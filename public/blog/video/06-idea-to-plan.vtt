@@ -1,0 +1,104 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.174
+A vague idea gets questions first,
+before any plan.
+
+00:00:03.174 --> 00:00:05.789
+A vague request is cheap to build wrongly,
+
+00:00:05.789 --> 00:00:08.652
+because the agent fills
+each gap with a guess.
+
+00:00:08.652 --> 00:00:11.888
+So Friday researches alone
+first and writes a brief.
+
+00:00:11.888 --> 00:00:16.183
+Then it asks me one question per call,
+with its recommendation first.
+
+00:00:16.183 --> 00:00:19.171
+Every round ends with a
+ledger of what I agreed,
+
+00:00:19.171 --> 00:00:21.660
+what it assumed, and what is still open.
+
+00:00:21.660 --> 00:00:24.150
+It goes another round until I say build.
+
+00:00:24.750 --> 00:00:27.340
+The ledger carries over into the plan.
+
+00:00:27.340 --> 00:00:29.658
+Agreed items become its Decisions.
+
+00:00:29.658 --> 00:00:33.202
+Assumed items become its Risks,
+labelled as assumed.
+
+00:00:33.202 --> 00:00:35.111
+Open items become my ruling.
+
+00:00:35.111 --> 00:00:38.724
+The plan also fixes what ships,
+what is out of scope,
+
+00:00:38.724 --> 00:00:42.200
+the risk tier,
+and the proof the work must produce.
+
+00:00:43.000 --> 00:00:45.220
+The plan is a graph, not a to-do list.
+
+00:00:45.220 --> 00:00:47.731
+Each step is a node,
+chained by depends on,
+
+00:00:47.731 --> 00:00:50.944
+and each node carries a
+command that proves it is done.
+
+00:00:50.944 --> 00:00:55.208
+The template is one chain: a setup,
+a build, a fresh-context self-review,
+
+00:00:55.208 --> 00:00:58.011
+then the outward nodes:
+the draft merge request,
+
+00:00:58.011 --> 00:01:02.217
+marking it ready and the review rounds,
+the merge, and closing the task.
+
+00:01:02.217 --> 00:01:04.320
+The nodes gated confirm wait for me.
+
+00:01:04.320 --> 00:01:08.525
+Those gates are labels, and the
+orchestrator waits on them by procedure.
+
+00:01:09.250 --> 00:01:13.822
+A node is ready when it is todo and
+every dependency is done or skipped.
+
+00:01:13.822 --> 00:01:17.696
+Once setup is done,
+nodes that share nothing run in parallel.
+
+00:01:17.696 --> 00:01:21.443
+One of them hits an open question,
+so it parks and asks me,
+
+00:01:21.443 --> 00:01:24.047
+and the node that needs its answer waits.
+
+00:01:24.047 --> 00:01:27.540
+The orchestrator keeps starting
+every other ready node.
+
+00:01:27.540 --> 00:01:31.350
+One open question parks only
+the nodes that need its answer.

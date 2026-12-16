@@ -1,0 +1,120 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:00.981
+Sessions crash.
+
+00:00:00.981 --> 00:00:05.494
+A session can die at any moment,
+and several sessions share one repo.
+
+00:00:05.494 --> 00:00:08.240
+So nothing important lives in the session.
+
+00:00:08.240 --> 00:00:10.529
+Node state lives in the graph file.
+
+00:00:10.529 --> 00:00:12.295
+Proof lives in the journal.
+
+00:00:12.295 --> 00:00:16.350
+Runtime values live in the facts file,
+and git holds the code.
+
+00:00:17.000 --> 00:00:20.361
+Each step of the execute loop
+writes to a different place.
+
+00:00:20.361 --> 00:00:22.852
+Set doing writes the
+graph and the journal.
+
+00:00:22.852 --> 00:00:24.823
+The worker edits the working tree.
+
+00:00:24.823 --> 00:00:28.473
+Recording the report stores the
+changed files and a report row.
+
+00:00:28.473 --> 00:00:30.153
+The check journals a run row.
+
+00:00:30.153 --> 00:00:32.819
+The commit adds a commit
+row and a git commit.
+
+00:00:32.819 --> 00:00:35.774
+The check runs again,
+and set done closes the node.
+
+00:00:35.774 --> 00:00:39.888
+So if the session dies after the commit,
+the commit row is still there:
+
+00:00:39.888 --> 00:00:44.350
+resume re-runs the check and marks the
+node done if green, without a rebuild.
+
+00:00:45.000 --> 00:00:49.643
+On resume, a script reads the files
+and prints advice, and the agent acts.
+
+00:00:49.643 --> 00:00:52.592
+For a node still doing,
+if a commit row exists,
+
+00:00:52.592 --> 00:00:56.796
+it re-runs the check and marks it
+done if green, without a rebuild.
+
+00:00:56.796 --> 00:01:00.247
+If the report lists changed
+files and the check is red,
+
+00:01:00.247 --> 00:01:02.192
+it reverts exactly those files.
+
+00:01:02.192 --> 00:01:04.765
+With no list, the node goes back to todo.
+
+00:01:04.765 --> 00:01:08.090
+Dirty files no node claims
+are listed and left alone.
+
+00:01:08.090 --> 00:01:10.600
+Never a blanket revert, never git clean.
+
+00:01:11.250 --> 00:01:14.448
+And an agent can say a node
+is done when it is not.
+
+00:01:14.448 --> 00:01:17.458
+So the worker's report is a claim,
+nothing more.
+
+00:01:17.458 --> 00:01:20.279
+The frozen check runs
+and journals a run row.
+
+00:01:20.279 --> 00:01:24.668
+The node is done only when a passing
+run sits on the current tree key.
+
+00:01:24.668 --> 00:01:28.368
+Refused, its changed files are
+reverted and it tries again.
+
+00:01:28.368 --> 00:01:31.315
+A second fail parks it
+with one question to me.
+
+00:01:31.315 --> 00:01:35.453
+The only way around it is a logged
+override with a written reason.
+
+00:01:35.453 --> 00:01:38.776
+So a node can no longer
+become done on a claim alone,
+
+00:01:38.776 --> 00:01:42.225
+and a closed loop says whether
+it left anything behind.

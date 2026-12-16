@@ -1,0 +1,70 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.098
+Most of what the agent
+does is easy to take back.
+
+00:00:03.098 --> 00:00:06.891
+Deactivating a customer is not,
+so a person keeps that step.
+
+00:00:06.891 --> 00:00:11.760
+The workflow pauses and waits for an
+approval signal, with a 24 hour timeout.
+
+00:00:11.760 --> 00:00:14.984
+A person approves on the ticket,
+and the tool runs.
+
+00:00:14.984 --> 00:00:17.260
+If the timeout passes, nothing runs.
+
+00:00:17.260 --> 00:00:20.674
+A person can also take over
+by reassigning the ticket,
+
+00:00:20.674 --> 00:00:25.100
+and an escalation sets a group and
+a tag from a closed set of reasons.
+
+00:00:25.750 --> 00:00:29.558
+A reply that is fine in one market
+can break a rule in another,
+
+00:00:29.558 --> 00:00:33.004
+so a market opens only when
+four independent gates agree.
+
+00:00:33.004 --> 00:00:36.269
+A trigger filter decides
+which events start the agent.
+
+00:00:36.269 --> 00:00:38.928
+An enabled-regions
+config lists the regions.
+
+00:00:38.928 --> 00:00:43.885
+Each playbook has its own list of regions,
+and the ticket has a region of its own.
+
+00:00:43.885 --> 00:00:46.122
+When all four agree, the agent works.
+
+00:00:46.122 --> 00:00:51.200
+If any gate is closed, it does not act, so
+one wrong setting does not open a market.
+
+00:00:52.000 --> 00:00:54.939
+A playbook runs in
+shadow status by default.
+
+00:00:54.939 --> 00:00:59.814
+I open one market at a time, and I
+read each gate back after I change it.
+
+00:00:59.814 --> 00:01:04.355
+Each playbook has a kill switch,
+and it is read again on every turn.
+
+00:01:04.355 --> 00:01:06.025
+Several markets are live.

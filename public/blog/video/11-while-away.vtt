@@ -1,0 +1,107 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.229
+A session sometimes has to wait on
+a deploy, a chat reply or a time.
+
+00:00:04.229 --> 00:00:08.706
+If that wait lives only inside the
+session, the dashboard cannot see it.
+
+00:00:08.706 --> 00:00:11.256
+So the session registers a watch: a kind,
+
+00:00:11.256 --> 00:00:14.490
+a target and a one-line note,
+stored on its own row.
+
+00:00:14.490 --> 00:00:19.092
+A separate poller reads it every 5
+minutes, even while the session sleeps.
+
+00:00:19.092 --> 00:00:22.014
+It writes an event,
+and the owning session gets
+
+00:00:22.014 --> 00:00:24.875
+a short message,
+woken first if it was asleep.
+
+00:00:25.500 --> 00:00:27.784
+Sessions also stall for dull reasons,
+
+00:00:27.784 --> 00:00:30.993
+and the dashboard fixes
+only what it can prove safe.
+
+00:00:30.993 --> 00:00:34.264
+After an API error it types continue,
+once per error.
+
+00:00:34.264 --> 00:00:37.782
+A shell that has been silent
+for 30 minutes gets a prompt
+
+00:00:37.782 --> 00:00:40.991
+asking the session to check
+it and kill it if stuck.
+
+00:00:40.991 --> 00:00:43.521
+The dashboard never kills a shell itself.
+
+00:00:43.521 --> 00:00:47.471
+When my login expires,
+it starts the sign-in, and I complete it.
+
+00:00:47.471 --> 00:00:52.100
+A permission prompt becomes a question
+card, and it is never auto-answered.
+
+00:00:52.750 --> 00:00:56.619
+I want many agents running at once,
+and most of them are waiting,
+
+00:00:56.619 --> 00:00:59.714
+so the dashboard has two
+ways to put a session away.
+
+00:00:59.714 --> 00:01:03.524
+They differ in who decides,
+whether the session wakes by itself,
+
+00:01:03.524 --> 00:01:05.845
+and whether it stays on the live board.
+
+00:01:05.845 --> 00:01:09.833
+Asleep is the dashboard's call:
+after 2 hours idle on someone else,
+
+00:01:09.833 --> 00:01:14.595
+or 10 minutes for a plan that is ready,
+it stops the agent and frees its memory.
+
+00:01:14.595 --> 00:01:18.048
+My answer or an event wakes
+it with the same conversation.
+
+00:01:18.048 --> 00:01:22.750
+Parked is mine: I press Park, the pane
+closes, and only Resume starts it again.
+
+00:01:23.500 --> 00:01:26.286
+Only a session that is done closes itself.
+
+00:01:26.286 --> 00:01:30.731
+It has no watch, no open question
+and every merge request finished.
+
+00:01:30.731 --> 00:01:33.716
+Even then it closes only
+outside quiet hours,
+
+00:01:33.716 --> 00:01:36.502
+from 8 in the evening to 8 in the morning.
+
+00:01:36.502 --> 00:01:41.875
+The rest of the day it can close, so I no
+longer close finished sessions by hand.

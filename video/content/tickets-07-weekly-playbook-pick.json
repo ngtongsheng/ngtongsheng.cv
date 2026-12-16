@@ -1,0 +1,108 @@
+{
+  "slug": "tickets-07-weekly-playbook-pick",
+  "title": "A weekly skill picks the next playbook worth writing",
+  "scenes": [
+    {
+      "id": "s1",
+      "kind": "converge",
+      "narration": "Support sees many ticket types and nobody can read them all, so I used to pick the next playbook by feel. That meant guessing which type was worth the work, and I wanted that choice made from the data and the real threads. Now a skill looks every week. It asks the data warehouse which ticket types cost agents the most replies. Replies stand in for effort, because the warehouse has no handle time. A ledger remembers every past decision, so no type is analysed twice. And a sample of real threads is read for each type, kept de-identified. All three feed the skill, and it judges the pattern: one repeat path, the edge cases, and the data and tools needed.",
+      "sources": [
+        {
+          "icon": "dashboard",
+          "label": "Data warehouse",
+          "tag": "Replies as effort",
+          "say": "warehouse"
+        },
+        {
+          "icon": "journal",
+          "label": "Decision ledger",
+          "tag": "No type twice",
+          "say": "ledger"
+        },
+        {
+          "icon": "request",
+          "label": "Real threads",
+          "tag": "De-identified samples",
+          "say": "threads"
+        }
+      ],
+      "join": {
+        "icon": "skill",
+        "label": "Weekly skill",
+        "say": "feed"
+      },
+      "onward": [
+        {
+          "icon": "review",
+          "label": "Judges the pattern",
+          "say": "judges"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "kind": "fork",
+      "narration": "Then a hard blocker can end it. A regulated action, an identity judgment, or no one repeat path rejects the type, with no person involved. Otherwise the skill proposes the type, with a score from 1 to 5.",
+      "source": {
+        "icon": "review",
+        "label": "Judged type"
+      },
+      "gate": {
+        "icon": "check",
+        "label": "Hard blocker?",
+        "say": "blocker"
+      },
+      "branches": [
+        {
+          "icon": "deny",
+          "label": "Rejected",
+          "via": "Yes",
+          "alert": true,
+          "say": "rejects"
+        },
+        {
+          "icon": "plan",
+          "label": "Proposed",
+          "via": "No",
+          "tag": "Score 1 to 5",
+          "say": "proposes"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "kind": "hub",
+      "narration": "A proposal posts a report as a page and a chat message, with no raw ticket text, and adds a ledger row. A person accepts or rejects it, and writes the playbook. The skill never drafts one.",
+      "center": {
+        "icon": "plan",
+        "label": "Proposal"
+      },
+      "satellites": [
+        {
+          "icon": "journal",
+          "label": "Report page",
+          "say": "report",
+          "out": true
+        },
+        {
+          "icon": "voice",
+          "label": "Chat message",
+          "say": "chat",
+          "out": true
+        },
+        {
+          "icon": "folder",
+          "label": "Ledger row",
+          "say": "ledger",
+          "out": true
+        },
+        {
+          "icon": "person",
+          "label": "A person decides",
+          "tag": "Writes the playbook",
+          "say": "person"
+        }
+      ]
+    }
+  ]
+}

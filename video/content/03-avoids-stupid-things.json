@@ -1,0 +1,153 @@
+{
+  "slug": "03-avoids-stupid-things",
+  "title": "How Friday avoids stupid things",
+  "scenes": [
+    {
+      "id": "s1",
+      "kind": "tally",
+      "narration": "I can hand Friday work without watching every step, because my forty core rules split three ways. Six are hard denies: a hook blocks the call when its arguments alone prove it wrong. Four are reminders, added as context while the call still runs. My settings hold twenty hook scripts. The other thirty are judgment, one-line rules the agent applies itself, like: a plan step is not my approval.",
+      "left": {
+        "label": "Hooks",
+        "stats": [
+          {
+            "value": 6,
+            "label": "hard denies",
+            "say": "six"
+          },
+          {
+            "value": 4,
+            "label": "reminders",
+            "icon": "rules",
+            "say": "four"
+          },
+          {
+            "value": 20,
+            "label": "hook scripts",
+            "icon": "hook",
+            "say": "twenty"
+          }
+        ]
+      },
+      "right": {
+        "label": "Judgment",
+        "slot": 2,
+        "stats": [
+          {
+            "value": 30,
+            "label": "judgment rules",
+            "say": "thirty"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s2",
+      "kind": "fork",
+      "narration": "Here is the call path. The agent proposes a tool call, and the guard looks at it. If the arguments alone prove it wrong, the call is denied. If a warn hook matches, a reminder is added and the call runs. Otherwise the call simply runs. And if a guard cannot run at all, the call is denied too: every guard fails closed, because a false deny is a worse failure than a false warn.",
+      "source": {
+        "icon": "agent",
+        "label": "Tool call",
+        "say": "proposes"
+      },
+      "gate": {
+        "icon": "hook",
+        "label": "Guard",
+        "say": "guard"
+      },
+      "branches": [
+        {
+          "icon": "deny",
+          "label": "Denied",
+          "via": "Provably wrong",
+          "alert": true,
+          "say": "denied"
+        },
+        {
+          "icon": "rules",
+          "label": "Reminder, runs",
+          "via": "Warn matches",
+          "say": "reminder"
+        },
+        {
+          "icon": "terminal",
+          "label": "Call runs",
+          "via": "Otherwise",
+          "say": "Otherwise"
+        },
+        {
+          "icon": "deny",
+          "label": "Fails closed",
+          "via": "Guard cannot run",
+          "alert": true,
+          "say": "cannot run"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "kind": "flow",
+      "narration": "One giant rule file would fill the agent's context on every task. So the rules are split into twelve domain files, and sixteen patterns decide which file a call needs. When the agent is about to run a merge request command, one pattern matches, and the merge request rules join its context just before the call runs. Each file arrives once per session, and it never blocks the call.",
+      "steps": [
+        {
+          "icon": "terminal",
+          "label": "About to run",
+          "say": "about to run"
+        },
+        {
+          "icon": "graph",
+          "label": "Pattern matches",
+          "say": "matches"
+        },
+        {
+          "icon": "rules",
+          "label": "MR rules",
+          "say": "merge request rules"
+        },
+        {
+          "icon": "agent",
+          "label": "In its context",
+          "say": "context just"
+        },
+        {
+          "icon": "check",
+          "label": "Call runs",
+          "say": "never blocks"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "kind": "fork",
+      "narration": "A colleague's ask in a chat thread goes to one of three tiers. Tier one is a read-only question: Friday verifies it live and replies in the thread. Tier two commits me, to a timeline, an opinion or a promise, so Friday drafts it to me first. Tier three is a state change or personal data, so Friday declines it in the thread and tells me. When it is unsure, it takes the higher tier. That is how I hand Friday work without watching every step.",
+      "source": {
+        "icon": "team",
+        "label": "Colleague asks",
+        "say": "colleague"
+      },
+      "branches": [
+        {
+          "icon": "request",
+          "label": "Reply in thread",
+          "tag": "Verified live",
+          "via": "Tier 1: read-only",
+          "say": "Tier one"
+        },
+        {
+          "icon": "person",
+          "label": "Draft to me",
+          "tag": "I send it",
+          "via": "Tier 2: commits me",
+          "say": "Tier two"
+        },
+        {
+          "icon": "deny",
+          "label": "Declined",
+          "tag": "I am told",
+          "via": "Tier 3: state change",
+          "alert": true,
+          "say": "Tier three"
+        }
+      ]
+    }
+  ]
+}

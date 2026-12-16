@@ -1,0 +1,50 @@
+import type { NextConfig } from "next";
+
+const config: NextConfig = {
+  poweredByHeader: false,
+  productionBrowserSourceMaps: false,
+  // The strict CSP blocks the dev badge's inline styles, so it renders as a blank box over the logo.
+  devIndicators: false,
+  // The blog page reads its article from disk at runtime; make sure the file ships with the route.
+  outputFileTracingIncludes: {
+    "/blog/how-i-automate-my-work": [
+      "./src/app/blog/how-i-automate-my-work/article.html",
+    ],
+    "/blog/how-our-agentic-setup-works": [
+      "./src/app/blog/how-our-agentic-setup-works/article.html",
+    ],
+  },
+  async headers() {
+    return [
+      {
+        // The Content-Security-Policy is per request (it carries a nonce), so src/proxy.ts sets it.
+        source: "/:path*",
+        headers: [
+          {
+            key: "Strict-Transport-Security",
+            value: "max-age=63072000; includeSubDomains",
+          },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          {
+            key: "Permissions-Policy",
+            value:
+              "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+          },
+        ],
+      },
+      {
+        // Company links are private: keep them out of search results and out of Referer headers.
+        // The pattern also matches unknown links, which render the public page, so the two look the same (and the two-segment API paths, where the headers do no harm).
+        // Listed after the rule above so its no-referrer replaces the default.
+        source: "/:company/:role",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+        ],
+      },
+    ];
+  },
+};
+
+export default config;

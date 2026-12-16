@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pnpm chats:export*)",
+      "Bash(pnpm eval*)",
+      "Bash(pnpm company:add*)",
+      "Bash(pnpm company:list*)",
+      "Bash(pnpm company:off*)",
+      "Bash(pnpm migrate*)",
+      "Bash(pnpm company:cvs*)"
+    ]
+  }
+}

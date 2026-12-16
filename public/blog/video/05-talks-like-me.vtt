@@ -1,0 +1,89 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.179
+Friday writes like me,
+and how it writes depends on who reads it.
+
+00:00:04.179 --> 00:00:08.743
+Every message keeps one ask or answer,
+with no recap, opener or closer.
+
+00:00:08.743 --> 00:00:11.571
+Around it go links and ids,
+pipeline status,
+
+00:00:11.571 --> 00:00:13.886
+or only the problem and the outcome.
+
+00:00:13.886 --> 00:00:16.650
+Take one message: a
+merge request is ready.
+
+00:00:16.650 --> 00:00:21.471
+I read the draft first, with each merge
+request, task or issue as its link.
+
+00:00:21.471 --> 00:00:26.614
+A developer gets the link and the one ask,
+with pipeline status only on failure.
+
+00:00:26.614 --> 00:00:30.407
+A non-dev colleague on the chat
+roster gets the problem and
+
+00:00:30.407 --> 00:00:34.200
+the outcome only: no ids,
+no tool links, no reviewer names.
+
+00:00:35.000 --> 00:00:38.638
+Each draft comes from a forked
+context on a cheap model,
+
+00:00:38.638 --> 00:00:41.171
+and then it is checked and shown to me.
+
+00:00:41.171 --> 00:00:44.744
+The send-guard lint runs the
+same check as a real send.
+
+00:00:44.744 --> 00:00:47.212
+I read the draft, edit it and mark it.
+
+00:00:47.212 --> 00:00:50.785
+My marked text goes out verbatim,
+only through the CLI,
+
+00:00:50.785 --> 00:00:54.358
+with an identity check before
+anything posts as Friday.
+
+00:00:54.358 --> 00:00:58.775
+Only a read-only reply, verified live,
+goes out without my go-ahead.
+
+00:00:59.500 --> 00:01:03.113
+It all rests on one style
+file of about 4,800 words,
+
+00:01:03.113 --> 00:01:06.378
+with 15 verbatim examples
+and 8 override pairs.
+
+00:01:06.378 --> 00:01:09.783
+The drafter reads it by
+path and never copies it.
+
+00:01:09.783 --> 00:01:11.659
+And when I rewrite a draft,
+
+00:01:11.659 --> 00:01:15.688
+the before and after go into
+the style file the same turn.
+
+00:01:15.688 --> 00:01:19.232
+The file keeps changing,
+so it is not a final spec.
+
+00:01:19.232 --> 00:01:22.775
+That is how Friday writes
+drafts that read like me.

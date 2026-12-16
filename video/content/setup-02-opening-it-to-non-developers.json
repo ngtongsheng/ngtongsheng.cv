@@ -1,0 +1,181 @@
+{
+  "slug": "setup-02-opening-it-to-non-developers",
+  "title": "Opening it to non-developers",
+  "scenes": [
+    {
+      "id": "s1",
+      "kind": "matrix",
+      "narration": "The usual path asks for a toolchain, a code host account and a set of secrets, and each one is a reason to wait for a developer. A support analyst needs an answer from a company system, and an ops lead needs a workflow. Opening it up removes all three. A non-developer needs no toolchain setup, no code host account and no secret to start.",
+      "columns": [
+        {
+          "icon": "build",
+          "label": "Toolchain",
+          "say": "toolchain"
+        },
+        {
+          "icon": "git",
+          "label": "Code host account",
+          "say": "account"
+        },
+        {
+          "icon": "hook",
+          "label": "Secrets",
+          "say": "secrets"
+        }
+      ],
+      "rows": [
+        {
+          "icon": "work",
+          "label": "The usual path",
+          "say": "wait",
+          "cells": ["yes", "yes", "yes"]
+        },
+        {
+          "icon": "check",
+          "label": "Opening it up",
+          "say": "removes",
+          "cells": ["no", "no", "no"]
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "kind": "lanes",
+      "narration": "One install and one sign-in replace the toolchain. A one-line installer sets up git, a runtime manager, a pinned runtime and the platform binary. Sign-in is a browser step. The proxy then issues its own token, valid for a short time and renewable. A non-developer gets the smallest set of permissions, and access starts read only.",
+      "lanes": [
+        {
+          "icon": "terminal",
+          "label": "On the laptop"
+        },
+        {
+          "icon": "plug",
+          "label": "The platform"
+        }
+      ],
+      "steps": [
+        {
+          "icon": "script",
+          "label": "Installer",
+          "say": "installer",
+          "writes": [0]
+        },
+        {
+          "icon": "person",
+          "label": "Sign-in",
+          "say": "browser",
+          "writes": [0]
+        },
+        {
+          "icon": "hook",
+          "label": "Token",
+          "say": "token",
+          "writes": [1]
+        },
+        {
+          "icon": "rules",
+          "label": "Permissions",
+          "say": "smallest",
+          "writes": [1]
+        },
+        {
+          "icon": "review",
+          "label": "Read only",
+          "say": "read",
+          "writes": [1]
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "kind": "fork",
+      "narration": "A change ships without a code host account. Git goes through the proxy, which exists for restricted users who must not have direct access. A push is allowed to one branch prefix only, and it opens a draft merge request that code owners review. A push to any other branch is denied.",
+      "source": {
+        "icon": "person",
+        "label": "Non-developer",
+        "tag": "No code host account"
+      },
+      "gate": {
+        "icon": "rules",
+        "label": "One branch prefix",
+        "say": "prefix"
+      },
+      "branches": [
+        {
+          "icon": "merge",
+          "label": "Draft merge request",
+          "tag": "Code owners review",
+          "say": "draft"
+        },
+        {
+          "icon": "deny",
+          "label": "Any other branch",
+          "alert": true,
+          "say": "other"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "kind": "flow",
+      "narration": "A team member asks in plain words, and a support playbook goes in without git. The playbook skill adds it in shadow mode, where the playbook runs in production and each reply, action and close becomes an internal note. Owners read those notes. The skill never sets a playbook to enabled.",
+      "steps": [
+        {
+          "icon": "voice",
+          "label": "Plain words",
+          "say": "plain"
+        },
+        {
+          "icon": "skill",
+          "label": "Playbook skill",
+          "tag": "Never enables it",
+          "say": "skill"
+        },
+        {
+          "icon": "review",
+          "label": "Shadow mode",
+          "tag": "Runs in production",
+          "say": "shadow"
+        },
+        {
+          "icon": "journal",
+          "label": "Owners read notes",
+          "say": "owners"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "kind": "converge",
+      "narration": "Some changes the skill does not take. A new tool, a new region or a change to an existing playbook stops at the stop rules. A developer takes it from there.",
+      "sources": [
+        {
+          "icon": "build",
+          "label": "New tool",
+          "say": "tool"
+        },
+        {
+          "icon": "folder",
+          "label": "New region",
+          "say": "region"
+        },
+        {
+          "icon": "plan",
+          "label": "Changed playbook",
+          "say": "change"
+        }
+      ],
+      "join": {
+        "icon": "rules",
+        "label": "Stop rules",
+        "say": "stop"
+      },
+      "onward": [
+        {
+          "icon": "person",
+          "label": "A developer",
+          "say": "developer"
+        }
+      ]
+    }
+  ]
+}

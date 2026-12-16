@@ -1,0 +1,118 @@
+{
+  "slug": "09-memory-in-files",
+  "title": "A memory that outlives the session",
+  "scenes": [
+    {
+      "id": "s1",
+      "kind": "tree",
+      "narration": "A session's chat memory dies with it, so every loop keeps its state in files. The work repo holds an archive that git ignores, about 120 project folders, and a generated index. A project holds its loops, about 490 live and about 100 archived. Each loop folder splits its files three ways. Human-read files, the brief and the plan, explain. Machine-read files, the graph and the journal, drive the work. Proof, the evidence and research, backs the claims. A fresh session reads all of it and carries on. At the latest read the repo held about 590 graph files and about 28,000 journal rows, and no journal row was unparseable.",
+      "nodes": [
+        {
+          "icon": "git",
+          "label": "Work repo",
+          "say": "repo"
+        },
+        {
+          "icon": "foundation",
+          "label": "Archive",
+          "tag": "Git-ignored",
+          "parent": 0,
+          "say": "archive"
+        },
+        {
+          "icon": "folder",
+          "label": "Project folders",
+          "tag": "About 120",
+          "parent": 0,
+          "say": "project"
+        },
+        {
+          "icon": "dashboard",
+          "label": "Index",
+          "tag": "Generated",
+          "parent": 0,
+          "say": "index"
+        },
+        {
+          "icon": "folder",
+          "label": "Loop folder",
+          "tag": "About 490 live",
+          "parent": 2,
+          "say": "loops"
+        },
+        {
+          "icon": "person",
+          "label": "Human-read",
+          "tag": "Brief, plan",
+          "parent": 4,
+          "say": "human"
+        },
+        {
+          "icon": "graph",
+          "label": "Machine-read",
+          "tag": "Graph, journal",
+          "parent": 4,
+          "say": "machine"
+        },
+        {
+          "icon": "check",
+          "label": "Proof",
+          "tag": "Evidence, research",
+          "parent": 4,
+          "say": "proof"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "kind": "converge",
+      "narration": "Session one, session two and session three each own one loop in a shared working tree. Each stages only the paths it owns, and never adds everything. A scan then checks the staged content for secrets and personal data. A clean change becomes a commit whose message says why, and the push goes only to my private origin. If the scan finds something, the commit is refused: it prints the file and the class, never the value. And a missing scanner fails closed, so no commit skips the check.",
+      "sources": [
+        {
+          "icon": "agent",
+          "label": "Session 1",
+          "tag": "One loop",
+          "say": "session"
+        },
+        {
+          "icon": "agent",
+          "label": "Session 2",
+          "tag": "One loop",
+          "say": "session"
+        },
+        {
+          "icon": "agent",
+          "label": "Session 3",
+          "tag": "One loop",
+          "say": "session"
+        }
+      ],
+      "join": {
+        "icon": "review",
+        "label": "Scan",
+        "tag": "Fails closed",
+        "say": "scan"
+      },
+      "onward": [
+        {
+          "icon": "git",
+          "label": "Commit",
+          "tag": "Says why",
+          "say": "commit"
+        },
+        {
+          "icon": "foundation",
+          "label": "Private origin",
+          "tag": "Push goes here",
+          "say": "private"
+        }
+      ],
+      "refuse": {
+        "icon": "deny",
+        "label": "Refused",
+        "tag": "File and class",
+        "say": "refused"
+      }
+    }
+  ]
+}

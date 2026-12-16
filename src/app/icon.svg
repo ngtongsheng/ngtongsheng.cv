@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none" stroke-width="2.5">
+  <title>TS</title>
+  <style>
+    path { stroke: #16181d; }
+    @media (prefers-color-scheme: dark) { path { stroke: #eceef2; } }
+  </style>
+  <path d="M4 8H20M12 8V32" />
+  <path d="M36 8H27a6 6 0 0 0 0 12h4a6 6 0 0 1 0 12H22" />
+</svg>

@@ -1,0 +1,24 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.vercel/
+.DS_Store
+
+# Secrets stay local; only the example is tracked.
+.env*
+!.env.example
+
+# Company JSON files and logos for company:add; personal, not committed.
+companies/
+
+# Visitor chat exports and eval answers are personal data; reviewed locally, never committed.
+/chat-review/
+chat-eval.md
+
+# Chapter video renders and cached TTS audio; rebuilt locally.
+video/out/
+video/.cache/
+__pycache__/
+.pytest_cache/

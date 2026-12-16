@@ -1,0 +1,47 @@
+{
+  "name": "ngtongsheng.cv",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "check": "biome check && node scripts/check-public-clean.ts",
+    "format": "biome format --write",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "chats:export": "node --env-file=.env.production scripts/chats-export.ts",
+    "eval": "node --env-file=.env.production ./node_modules/vitest/vitest.mjs run src/eval",
+    "migrate": "node --env-file=.env.production scripts/migrate.ts",
+    "company:add": "node --env-file=.env.production scripts/company-add.ts",
+    "company:list": "node --env-file=.env.production scripts/company-list.ts",
+    "company:off": "node --env-file=.env.production scripts/company-off.ts",
+    "company:cvs": "node --env-file=.env.production scripts/company-cvs.ts",
+    "attack": "node scripts/attack-run.ts"
+  },
+  "dependencies": {
+    "@ai-sdk/deepseek": "^3.0.80",
+    "@neondatabase/serverless": "^1.2.0",
+    "@react-pdf/renderer": "^4.9.0",
+    "ai": "^7.0.164",
+    "next": "^16.4.5",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "server-only": "^0.0.1",
+    "three": "0.187.0",
+    "unpdf": "^1.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.6",
+    "@electric-sql/pglite": "^0.5.15",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "0.187.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.0"
+  }
+}

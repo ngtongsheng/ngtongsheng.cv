@@ -1,0 +1,346 @@
+:root {
+  /* Neutral tokens per phase. Dusk is the default, so the page is dark without <html data-phase>. */
+  --panel: rgb(20 22 28 / 0.92);
+  /* Bubbles let more of the island through than the controls do. */
+  --bubble: rgb(20 22 28 / 0.74);
+  --ink: #eceef2;
+  --ink-soft: #b4b9c4;
+  --line: rgb(236 238 242 / 0.22);
+  --accent: #eceef2;
+  --on-accent: #14161c;
+  --ui: var(--font-ui), "Helvetica Neue", Arial, sans-serif;
+  /* Room kept clear above the conversation for the logo. */
+  --talk-top: calc(96px + env(safe-area-inset-top, 0px));
+  --talk-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+}
+
+[data-phase="dawn"],
+[data-phase="day"] {
+  --panel: rgb(250 250 248 / 0.92);
+  --bubble: rgb(250 250 248 / 0.74);
+  --ink: #16181d;
+  --ink-soft: #454a55;
+  --line: rgb(22 24 29 / 0.22);
+  --accent: #16181d;
+  --on-accent: #fafaf8;
+}
+
+[data-phase="night"] {
+  --panel: rgb(12 14 20 / 0.92);
+  --bubble: rgb(12 14 20 / 0.74);
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: #14161c;
+  overflow: hidden;
+  font-family: var(--ui);
+}
+
+.talk {
+  position: fixed;
+  z-index: 2;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: var(--talk-bottom);
+  width: min(720px, calc(100% - 32px));
+  max-height: calc(100dvh - var(--talk-top) - var(--talk-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font: 400 16px / 1.55 var(--ui);
+  color: var(--ink);
+}
+
+/* Same colours as the 3D sky in src/island/time-of-day.ts, so the page looks finished before and
+   without WebGL. <html data-phase> is set before first paint by the script in layout.tsx; without
+   it the backdrop is dusk. The island steps back while the visitor types. */
+.island {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(180deg, #8ea0dc 0%, #f9c9a8 55%, #d9a6c4 100%);
+  transition: filter 240ms ease-out;
+}
+
+[data-phase="dawn"] .island {
+  background: linear-gradient(180deg, #8fb4e6 0%, #ffe2b0 55%, #bcc8e8 100%);
+}
+
+[data-phase="day"] .island {
+  background: linear-gradient(180deg, #5fa8ea 0%, #bfe0f2 55%, #94c4dc 100%);
+}
+
+[data-phase="night"] .island {
+  background: linear-gradient(180deg, #0a1030 0%, #2a3470 55%, #1a1f4a 100%);
+}
+
+/* Fades in once the first frame is drawn. */
+.island canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+
+.island canvas[data-ready] {
+  opacity: 1;
+}
+
+body:has(.talk input:focus) .island {
+  filter: blur(3px) saturate(0.65);
+}
+
+/* Holds the Turnstile widget, which only shows itself when Cloudflare wants a click. */
+.bot-check:empty {
+  display: none;
+}
+
+/* Takes whatever height .talk has left and scrolls inside itself. */
+.messages {
+  flex: 0 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 2px 2px;
+}
+
+/* One flat surface shared by bubbles, the question box, buttons and the identity marks. */
+.bubble,
+.talk input,
+.job-post-upload,
+.linkedin,
+.music,
+.cv-download {
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  /* Border inside the size, so the logo, LinkedIn and CV marks share one 44px height. */
+  box-sizing: border-box;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+/* Chat bubbles: rounded, with a tighter corner on the speaker's side. */
+.bubble {
+  background: var(--bubble);
+  border-radius: 18px 18px 18px 4px;
+  align-self: flex-start;
+  max-width: 85%;
+  padding: 12px 16px;
+  overflow-wrap: anywhere;
+}
+
+.bubble.asked {
+  align-self: flex-end;
+  background: color-mix(in srgb, var(--accent) 82%, transparent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+  border-radius: 18px 18px 4px;
+}
+
+.bubble > :first-child {
+  margin-top: 0;
+}
+
+.bubble > :last-child {
+  margin-bottom: 0;
+}
+
+.bubble p {
+  margin: 0;
+}
+
+.bubble p + p {
+  margin-top: 10px;
+}
+
+.bubble ul,
+.bubble ol {
+  margin: 8px 0;
+  padding-left: 22px;
+}
+
+.bubble li + li {
+  margin-top: 4px;
+}
+
+.bubble a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+/* A stronger border than the bubbles, so the question box reads as a field to type in. */
+.talk input {
+  border-color: var(--ink-soft);
+  border-radius: 23px;
+  flex: 1 1 auto;
+  min-width: 0;
+  font: inherit;
+  padding: 10px 18px;
+}
+
+.talk input:hover,
+.talk input:focus {
+  border-color: var(--ink);
+}
+
+.talk input::placeholder {
+  color: var(--ink-soft);
+}
+
+.talk form {
+  display: flex;
+  gap: 8px;
+}
+
+.job-post-upload {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+}
+
+.job-post-upload:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.job-post-upload svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+.talk input:focus-visible,
+.job-post-upload:focus-visible,
+.messages:focus-visible,
+.linkedin:focus-visible,
+.music:focus-visible,
+.cv-download:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.identity > * {
+  position: fixed;
+  z-index: 2;
+}
+
+/* Bare mark, no tile: it sits straight on the sky. */
+.logo {
+  color: var(--ink);
+  left: max(24px, env(safe-area-inset-left, 0px));
+  top: calc(24px + env(safe-area-inset-top, 0px));
+  width: 44px;
+  height: 44px;
+  padding: 6px;
+  box-sizing: border-box;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.3));
+}
+
+/* Top right, beside the CV button. */
+.linkedin {
+  right: calc(max(24px, env(safe-area-inset-right, 0px)) + 52px);
+  top: calc(24px + env(safe-area-inset-top, 0px));
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+
+/* Top right row, right to left: mute, LinkedIn, Download CV. */
+.music {
+  right: max(24px, env(safe-area-inset-right, 0px));
+  top: calc(24px + env(safe-area-inset-top, 0px));
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+}
+
+.music svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.cv-download {
+  right: calc(max(24px, env(safe-area-inset-right, 0px)) + 104px);
+  top: calc(24px + env(safe-area-inset-top, 0px));
+  height: 44px;
+  padding: 0 14px;
+  font: 500 14px / 1 var(--ui);
+  cursor: pointer;
+}
+
+.cv-download:disabled {
+  cursor: progress;
+}
+
+/* Plain text pinned to the bottom edge; the shadow keeps it readable over the light day sky. */
+.notice {
+  position: fixed;
+  z-index: 2;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+  width: max-content;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  color: #fff;
+  font: 400 12px / 1.3 var(--ui);
+  text-align: center;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.55);
+}
+
+.linkedin:hover,
+.music:hover,
+.cv-download:hover:not(:disabled),
+.job-post-upload:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+
+.linkedin svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .island {
+    transition: none;
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --talk-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .talk {
+    font-size: 16px;
+  }
+}

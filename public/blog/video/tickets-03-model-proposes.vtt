@@ -1,0 +1,126 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.120
+A decision tool is schema only,
+so calling one executes nothing.
+
+00:00:04.120 --> 00:00:05.923
+Code then runs three checks.
+
+00:00:05.923 --> 00:00:08.176
+The tool must be on the allow-list,
+
+00:00:08.176 --> 00:00:12.618
+the confidence must clear a floor,
+and the text must pass its checks.
+
+00:00:12.618 --> 00:00:15.837
+If all three pass,
+the call goes to shadow mode or
+
+00:00:15.837 --> 00:00:19.184
+the approval pause,
+and only then does the tool run.
+
+00:00:19.184 --> 00:00:22.725
+If any one fails,
+the call is refused and nothing runs.
+
+00:00:23.500 --> 00:00:25.662
+The voice comes from the playbook.
+
+00:00:25.662 --> 00:00:28.842
+The workflow scores the
+customer's sentiment once,
+
+00:00:28.842 --> 00:00:31.894
+before the first reply,
+and every turn reads it.
+
+00:00:31.894 --> 00:00:35.709
+Each playbook also carries tone rules,
+such as acknowledging
+
+00:00:35.709 --> 00:00:39.715
+frustration first, and a few
+example exchanges of a good reply.
+
+00:00:39.715 --> 00:00:42.513
+The turn reads all three,
+and the reply goes
+
+00:00:42.513 --> 00:00:45.375
+out in our voice from
+a normal agent account.
+
+00:00:46.000 --> 00:00:48.319
+One guard holds for every playbook.
+
+00:00:48.319 --> 00:00:50.638
+The agent never claims to be human.
+
+00:00:50.638 --> 00:00:54.613
+If a customer asks whether it is a bot,
+it answers honestly,
+
+00:00:54.613 --> 00:00:57.925
+or it hands the ticket to
+a person without a word.
+
+00:00:58.750 --> 00:01:01.672
+Here is one example playbook,
+account closure.
+
+00:01:01.672 --> 00:01:04.594
+The model cannot talk
+its way past its checks.
+
+00:01:04.594 --> 00:01:08.215
+An account that is already
+inactive has nothing to close.
+
+00:01:08.215 --> 00:01:10.946
+A premium customer is
+offered a call first,
+
+00:01:10.946 --> 00:01:13.487
+and if they accept, a person takes over.
+
+00:01:13.487 --> 00:01:17.489
+Eligibility is computed in code
+from balance and pending money.
+
+00:01:17.489 --> 00:01:21.491
+A data error is never a zero balance,
+so it escalates silently.
+
+00:01:21.491 --> 00:01:26.128
+Pending money, a suspension or a
+compliance hold escalates with a reason.
+
+00:01:26.128 --> 00:01:31.400
+Only an eligible account closes, and that
+is destructive, so it waits for approval.
+
+00:01:32.000 --> 00:01:34.531
+The same flow reads as a ticket thread.
+
+00:01:34.531 --> 00:01:37.776
+The customer asks to close,
+and the first internal
+
+00:01:37.776 --> 00:01:41.216
+note holds the sentiment
+read and the customer facts.
+
+00:01:41.216 --> 00:01:44.526
+The agent offers a call,
+and the customer declines.
+
+00:01:44.526 --> 00:01:47.641
+A second note says the
+close waits for approval.
+
+00:01:47.641 --> 00:01:51.925
+A person approves, and the customer
+is told the account is closed.

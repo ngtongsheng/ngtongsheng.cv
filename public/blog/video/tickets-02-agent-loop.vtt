@@ -1,0 +1,72 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:01.471
+An agent turn is a loop.
+
+00:00:01.471 --> 00:00:04.782
+Each step asks a small fast
+model through the gateway,
+
+00:00:04.782 --> 00:00:08.889
+and the tool choice is required,
+so every step ends in a tool call.
+
+00:00:08.889 --> 00:00:10.483
+A read tool fetches facts.
+
+00:00:10.483 --> 00:00:12.935
+Its result goes back into the next step.
+
+00:00:12.935 --> 00:00:16.797
+A decision tool leaves the loop
+as a proposal that code checks.
+
+00:00:16.797 --> 00:00:18.575
+A turn takes at most 4 steps.
+
+00:00:18.575 --> 00:00:22.682
+A durable workflow is also a loop,
+one that holds state and timers.
+
+00:00:22.682 --> 00:00:27.525
+The engine already had the shape I needed,
+so I put the agent's loop inside it.
+
+00:00:28.250 --> 00:00:31.970
+The wait windows are timers,
+so a ticket can sleep for days.
+
+00:00:31.970 --> 00:00:36.062
+The ticket holds the state,
+and the workflow only keeps the clock.
+
+00:00:36.062 --> 00:00:39.472
+The claim writes an assignee
+and a tag onto the ticket.
+
+00:00:39.472 --> 00:00:42.757
+Then the workflow waits out
+the customer-wait window,
+
+00:00:42.757 --> 00:00:46.601
+which each playbook sets,
+for example 72 hours before closure.
+
+00:00:46.601 --> 00:00:51.375
+When it ends, one nudge goes to the
+customer, and then the ticket closes out.
+
+00:00:52.000 --> 00:00:55.544
+A ticket that is waiting
+can leave in two other ways.
+
+00:00:55.544 --> 00:00:59.223
+A customer reply sends the
+workflow back into the loop,
+
+00:00:59.223 --> 00:01:01.496
+at any wait, even after the nudge.
+
+00:01:01.496 --> 00:01:05.375
+A take-over or an escalation
+hands the ticket to a person.

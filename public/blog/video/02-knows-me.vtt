@@ -1,0 +1,104 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.857
+Friday starts every
+task already knowing me.
+
+00:00:02.857 --> 00:00:08.246
+It reads forty core rules, fourteen files
+of domain rules, and twenty-eight skills.
+
+00:00:08.246 --> 00:00:12.401
+A roster of chat ids,
+and a ledger of a hundred open follow-ups.
+
+00:00:12.401 --> 00:00:16.751
+My style file, the tracker's model
+and my habits sit behind it too.
+
+00:00:16.751 --> 00:00:21.750
+Only the lessons log waits for the next
+retro, and Friday reads it on demand.
+
+00:00:22.500 --> 00:00:23.780
+Take meeting booking.
+
+00:00:23.780 --> 00:00:27.436
+My meetings go only between ten and six,
+and never at lunch.
+
+00:00:27.436 --> 00:00:31.823
+Friday reads the clock and the
+attendee's timezone, computes the allowed
+
+00:00:31.823 --> 00:00:36.149
+band with a script, checks free and
+busy times, and drafts the options.
+
+00:00:36.149 --> 00:00:40.536
+Once a slot is booked, it reads the
+event back and sets a prep reminder.
+
+00:00:40.536 --> 00:00:44.436
+The booking itself waits for me:
+Friday books only after I pick.
+
+00:00:44.436 --> 00:00:47.300
+And a hook denies any
+booking outside the band.
+
+00:00:48.000 --> 00:00:50.720
+Chasing a silent reviewer
+runs the same way.
+
+00:00:50.720 --> 00:00:54.615
+Friday reads my open merge requests
+against the live code host,
+
+00:00:54.615 --> 00:00:59.313
+and sorts each one: reviewers silent,
+action on me, or the pipeline stalled.
+
+00:00:59.313 --> 00:01:03.641
+For each group of silent reviewers
+it drafts one nudge, and I send it.
+
+00:01:03.641 --> 00:01:08.525
+It logs the chase in a ledger and repeats
+it on a backoff for up to seven days.
+
+00:01:08.525 --> 00:01:11.925
+When the merge request lands,
+a sweep closes the chase.
+
+00:01:12.750 --> 00:01:16.565
+Booking and chasing are two of
+the asks that run on one spine.
+
+00:01:16.565 --> 00:01:19.703
+Whatever I ask, Friday reads,
+picks the right flow,
+
+00:01:19.703 --> 00:01:23.025
+acts alone, stops for me,
+and leaves something behind.
+
+00:01:23.025 --> 00:01:24.748
+A meeting stops for my pick.
+
+00:01:24.748 --> 00:01:27.271
+A stuck merge request stops for my nudge.
+
+00:01:27.271 --> 00:01:30.778
+A chat thread becomes a project
+with nothing to wait for,
+
+00:01:30.778 --> 00:01:32.316
+because it is reversible.
+
+00:01:32.316 --> 00:01:36.685
+A question someone asked me stops
+only when the answer would commit me.
+
+00:01:36.685 --> 00:01:38.900
+One spine, four very different asks.

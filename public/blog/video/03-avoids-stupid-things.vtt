@@ -1,0 +1,115 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.179
+I can hand Friday work
+without watching every step,
+
+00:00:03.179 --> 00:00:05.984
+because my forty core
+rules split three ways.
+
+00:00:05.984 --> 00:00:08.665
+Six are hard denies:
+a hook blocks the call
+
+00:00:08.665 --> 00:00:11.159
+when its arguments alone prove it wrong.
+
+00:00:11.159 --> 00:00:15.086
+Four are reminders, added as
+context while the call still runs.
+
+00:00:15.086 --> 00:00:17.392
+My settings hold twenty hook scripts.
+
+00:00:17.392 --> 00:00:20.821
+The other thirty are judgment,
+one-line rules the agent
+
+00:00:20.821 --> 00:00:24.125
+applies itself,
+like: a plan step is not my approval.
+
+00:00:24.750 --> 00:00:26.153
+Here is the call path.
+
+00:00:26.153 --> 00:00:29.852
+The agent proposes a tool call,
+and the guard looks at it.
+
+00:00:29.852 --> 00:00:33.551
+If the arguments alone prove it wrong,
+the call is denied.
+
+00:00:33.551 --> 00:00:37.505
+If a warn hook matches,
+a reminder is added and the call runs.
+
+00:00:37.505 --> 00:00:39.482
+Otherwise the call simply runs.
+
+00:00:39.482 --> 00:00:44.776
+And if a guard cannot run at all, the call
+is denied too: every guard fails closed,
+
+00:00:44.776 --> 00:00:48.475
+because a false deny is a worse
+failure than a false warn.
+
+00:00:49.250 --> 00:00:53.353
+One giant rule file would fill
+the agent's context on every task.
+
+00:00:53.353 --> 00:00:56.384
+So the rules are split
+into twelve domain files,
+
+00:00:56.384 --> 00:00:59.666
+and sixteen patterns decide
+which file a call needs.
+
+00:00:59.666 --> 00:01:04.464
+When the agent is about to run a merge
+request command, one pattern matches,
+
+00:01:04.464 --> 00:01:08.947
+and the merge request rules join its
+context just before the call runs.
+
+00:01:08.947 --> 00:01:13.050
+Each file arrives once per session,
+and it never blocks the call.
+
+00:01:13.750 --> 00:01:17.484
+A colleague's ask in a chat
+thread goes to one of three tiers.
+
+00:01:17.484 --> 00:01:19.893
+Tier one is a read-only question: Friday
+
+00:01:19.893 --> 00:01:22.483
+verifies it live and
+replies in the thread.
+
+00:01:22.483 --> 00:01:24.591
+Tier two commits me, to a timeline,
+
+00:01:24.591 --> 00:01:28.024
+an opinion or a promise,
+so Friday drafts it to me first.
+
+00:01:28.024 --> 00:01:30.795
+Tier three is a state
+change or personal data,
+
+00:01:30.795 --> 00:01:33.746
+so Friday declines it in
+the thread and tells me.
+
+00:01:33.746 --> 00:01:36.396
+When it is unsure,
+it takes the higher tier.
+
+00:01:36.396 --> 00:01:39.950
+That is how I hand Friday work
+without watching every step.

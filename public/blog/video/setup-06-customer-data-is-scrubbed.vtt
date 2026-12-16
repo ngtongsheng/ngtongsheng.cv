@@ -1,0 +1,85 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.923
+An agent must not see the
+customer behind the data it reads.
+
+00:00:03.923 --> 00:00:07.976
+But a support ticket holds a name,
+a phone number and a story,
+
+00:00:07.976 --> 00:00:11.572
+and a workflow log holds
+whatever the workflow touched.
+
+00:00:11.572 --> 00:00:15.625
+So the proxy scrubs both,
+before anything can reach the agent.
+
+00:00:16.250 --> 00:00:19.032
+Four filters run in order on every record.
+
+00:00:19.032 --> 00:00:22.809
+A field allowlist lets only
+named fields leave the proxy.
+
+00:00:22.809 --> 00:00:26.651
+A known value scrub takes out
+the requester's own details.
+
+00:00:26.651 --> 00:00:29.898
+Presidio swaps each span
+for a typed placeholder,
+
+00:00:29.898 --> 00:00:33.210
+such as PERSON or EMAIL,
+across many entity types.
+
+00:00:33.210 --> 00:00:37.848
+A shape scan is the last gate for
+anything that still looks like data.
+
+00:00:37.848 --> 00:00:40.100
+Then clean text reaches the agent.
+
+00:00:40.750 --> 00:00:44.225
+Presidio masks what it recognises,
+and it can miss.
+
+00:00:44.225 --> 00:00:47.291
+So a decision model gate
+asks one question on
+
+00:00:47.291 --> 00:00:50.357
+every request: does this
+text still hold PII.
+
+00:00:50.357 --> 00:00:52.878
+Most text says no and passes at once.
+
+00:00:52.878 --> 00:00:58.397
+Only flagged text goes to a span model,
+and the proxy masks the spans it returns.
+
+00:00:58.397 --> 00:01:00.101
+The gate then asks again.
+
+00:01:00.101 --> 00:01:04.325
+Text that still fails is withheld,
+and the agent gets nothing.
+
+00:01:05.000 --> 00:01:09.110
+A written measurement found that
+a measurable share of third-party
+
+00:01:09.110 --> 00:01:12.535
+names and a few phone numbers
+remained after scrubbing.
+
+00:01:12.535 --> 00:01:15.587
+Scrubbing is a measured control,
+not a guarantee,
+
+00:01:15.587 --> 00:01:18.825
+and a service is scrubbed
+only when it has opted in.

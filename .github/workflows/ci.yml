@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    # Dummy values: the build must not need real secrets. Format matches src/config/env.ts.
+    env:
+      DATABASE_URL: postgres://ci:ci@localhost:5432/ci
+      DEEPSEEK_API_KEY: ci-dummy
+      TURNSTILE_SECRET_KEY: 1x0000000000000000000000000000000AA
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: 1x00000000000000000000AA
+      SESSION_SECRET: ci-dummy-session-secret-32-chars-minimum
+      VISITOR_KEY_SECRET: ci-dummy-visitor-secret-32-chars-minimum
+      CRON_SECRET: ci-dummy-cron-secret-32-chars-minimum
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build

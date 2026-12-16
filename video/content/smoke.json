@@ -1,0 +1,70 @@
+{
+  "slug": "smoke",
+  "title": "Kit smoke test",
+  "scenes": [
+    {
+      "id": "s1",
+      "kind": "title",
+      "narration": "This is a short smoke test for the explainer kit. It checks the voice, the layout and the captions.",
+      "heading": "Smoke test",
+      "stack": [
+        {
+          "icon": "voice",
+          "label": "Voice"
+        },
+        {
+          "icon": "dashboard",
+          "label": "Layout"
+        },
+        {
+          "icon": "script",
+          "label": "Captions"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "kind": "flow",
+      "narration": "Every chapter becomes a pipeline. A script is written, the voice is synthesised, the scenes are composed, and the render is checked frame by frame.",
+      "steps": [
+        {
+          "icon": "script",
+          "label": "Script",
+          "say": "script"
+        },
+        {
+          "icon": "voice",
+          "label": "Voice",
+          "say": "voice"
+        },
+        {
+          "icon": "build",
+          "label": "Scenes",
+          "say": "scenes"
+        },
+        {
+          "icon": "film",
+          "label": "Render",
+          "say": "render"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "kind": "close",
+      "narration": "That is the whole loop. If these frames look right, the kit is ready for the first chapter.",
+      "pair": [
+        {
+          "icon": "film",
+          "label": "These frames",
+          "say": "frames"
+        },
+        {
+          "icon": "check",
+          "label": "Kit ready",
+          "say": "ready"
+        }
+      ]
+    }
+  ]
+}

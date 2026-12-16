@@ -1,0 +1,81 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.421
+Some changes are too big for one loop.
+
+00:00:02.421 --> 00:00:07.262
+One long session fills its context with
+old noise, and the agent gets worse.
+
+00:00:07.262 --> 00:00:10.766
+So in a grill,
+I split a big change into smaller loops.
+
+00:00:10.766 --> 00:00:14.397
+Each starts from a clean
+session with only what it needs,
+
+00:00:14.397 --> 00:00:17.709
+and carries one chain of
+work and one merge request.
+
+00:00:17.709 --> 00:00:21.850
+A plan that cannot name one thing
+that ships is really two loops.
+
+00:00:22.500 --> 00:00:25.766
+A program file lists each
+loop and what it depends on.
+
+00:00:25.766 --> 00:00:29.031
+Loops one and two need nothing,
+and both are complete.
+
+00:00:29.031 --> 00:00:31.753
+Loop three needs loop one,
+and it is running.
+
+00:00:31.753 --> 00:00:34.777
+Loop four needs loops one and two,
+so it is ready.
+
+00:00:34.777 --> 00:00:36.833
+Loop five waits on three and four.
+
+00:00:36.833 --> 00:00:41.550
+At most three loops run at once, and a
+loop parked on me still holds its slot.
+
+00:00:42.250 --> 00:00:45.595
+If I type the commands for every loop,
+I am the scheduler.
+
+00:00:45.595 --> 00:00:47.384
+So the dashboard runs a driver.
+
+00:00:47.384 --> 00:00:51.075
+It scans at most once a minute,
+never between eight at night and
+
+00:00:51.075 --> 00:00:54.709
+eight in the morning,
+and starts a planner for each ready loop.
+
+00:00:54.709 --> 00:00:58.228
+With Execute set to manual,
+the executor waits for my answer.
+
+00:00:58.228 --> 00:01:01.458
+It builds until the draft merge request,
+which I review.
+
+00:01:01.458 --> 00:01:04.919
+Ready for review asks me first,
+and the merge asks me again.
+
+00:01:04.919 --> 00:01:09.014
+Then the next scan finds the dependents
+ready, with no command from me.
+
+00:01:09.014 --> 00:01:10.975
+I decide only at these four steps.

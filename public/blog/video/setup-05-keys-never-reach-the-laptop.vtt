@@ -1,0 +1,75 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.886
+Every company system
+has its own credential,
+
+00:00:02.886 --> 00:00:07.872
+and each credential on a laptop is one
+more thing to leak, rotate or forget.
+
+00:00:07.872 --> 00:00:11.676
+That holds for a developer as
+much as for a non-developer.
+
+00:00:11.676 --> 00:00:14.300
+So we keep the credentials in one place.
+
+00:00:15.000 --> 00:00:18.293
+The CLI sends a short-lived
+token and nothing else.
+
+00:00:18.293 --> 00:00:22.685
+Anything unclear is denied,
+and so is a call that fails either gate.
+
+00:00:22.685 --> 00:00:27.334
+The proxy first checks the scope on
+the token, then maps the method to a
+
+00:00:27.334 --> 00:00:32.049
+permission, so a read needs read access
+and a DELETE needs delete access.
+
+00:00:32.049 --> 00:00:35.794
+Only after both gates does it
+add the upstream credential.
+
+00:00:35.794 --> 00:00:38.700
+A timeout or a server
+error fails closed too.
+
+00:00:39.500 --> 00:00:41.424
+LLM keys work the same way.
+
+00:00:41.424 --> 00:00:44.276
+The agent host asks the proxy for a key.
+
+00:00:44.276 --> 00:00:49.835
+The proxy alone holds the master key,
+and it issues a short-lived virtual key,
+
+00:00:49.835 --> 00:00:52.615
+with a monthly budget and a rate limit.
+
+00:00:52.615 --> 00:00:56.036
+Model calls to the LLM
+gateway carry that lease.
+
+00:00:56.036 --> 00:00:59.600
+If setup is incomplete,
+the proxy issues no lease.
+
+00:01:00.250 --> 00:01:02.854
+So the laptop holds a token and a lease.
+
+00:01:02.854 --> 00:01:05.653
+The upstream credentials
+and the master key
+
+00:01:05.653 --> 00:01:08.387
+stay in the proxy, which alone holds them.
+
+00:01:08.387 --> 00:01:13.400
+What changed is that a laptop never
+holds the master key, only a short lease.

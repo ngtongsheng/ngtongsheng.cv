@@ -1,0 +1,360 @@
+{
+  "slug": "01-how-i-work",
+  "title": "How I work: one dashboard on top of a company foundation",
+  "scenes": [
+    {
+      "id": "s1",
+      "kind": "title",
+      "narration": "This is how I work. One dashboard, on top of a company foundation.",
+      "heading": "How I work",
+      "stack": [
+        {
+          "icon": "dashboard",
+          "label": "One dashboard"
+        },
+        {
+          "icon": "foundation",
+          "label": "Company foundation",
+          "say": "company foundation"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "kind": "hub",
+      "narration": "Friday is my assistant agent. It knows me, my team, my work, my habits and my rules, and it does routine work for me.",
+      "center": {
+        "icon": "agent",
+        "label": "Friday",
+        "tag": "Assistant agent"
+      },
+      "satellites": [
+        {
+          "icon": "person",
+          "label": "Me",
+          "say": "knows me"
+        },
+        {
+          "icon": "team",
+          "label": "My team",
+          "say": "team"
+        },
+        {
+          "icon": "work",
+          "label": "My work",
+          "say": "work"
+        },
+        {
+          "icon": "habit",
+          "label": "Habits"
+        },
+        {
+          "icon": "rules",
+          "label": "Rules"
+        },
+        {
+          "icon": "routine",
+          "label": "Routine work",
+          "say": "routine",
+          "out": true
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "kind": "layers",
+      "narration": "I mostly work through the AI dashboard, where I see every session and steer it. Or I talk to a session in its terminal. The sessions keep their memory in the work folder, with plans, graphs and journals in git. Underneath sits the company layer, the shared foundation that feeds every session.",
+      "layers": [
+        {
+          "label": "Me",
+          "items": [
+            {
+              "icon": "person",
+              "label": "I steer",
+              "say": "mostly"
+            }
+          ]
+        },
+        {
+          "label": "Personal",
+          "say": "dashboard",
+          "items": [
+            {
+              "icon": "dashboard",
+              "label": "AI dashboard",
+              "say": "dashboard"
+            },
+            {
+              "icon": "agent",
+              "label": "Sessions",
+              "say": "every session"
+            },
+            {
+              "icon": "terminal",
+              "label": "Terminal",
+              "say": "terminal"
+            },
+            {
+              "icon": "folder",
+              "label": "Work folder",
+              "say": "work folder"
+            }
+          ]
+        },
+        {
+          "label": "Git",
+          "say": "plans",
+          "items": [
+            {
+              "icon": "plan",
+              "label": "Plans",
+              "say": "plans"
+            },
+            {
+              "icon": "graph",
+              "label": "Graphs",
+              "say": "graphs"
+            },
+            {
+              "icon": "journal",
+              "label": "Journals",
+              "say": "journals"
+            }
+          ]
+        },
+        {
+          "label": "Company",
+          "slot": 2,
+          "feeds": "feeds every session",
+          "say": "company layer",
+          "items": [
+            {
+              "icon": "skill",
+              "label": "Skills"
+            },
+            {
+              "icon": "hook",
+              "label": "Hooks"
+            },
+            {
+              "icon": "plug",
+              "label": "Connectors"
+            },
+            {
+              "icon": "rules",
+              "label": "Managed rules"
+            },
+            {
+              "icon": "runtime",
+              "label": "Runtime"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "kind": "flow",
+      "narration": "When I start new work, I hand Friday a request. It files the task, researches, plans, and builds each piece against a check. It routes the review events and closes the loop. My part is small. I answer the interview, review the draft, and say yes to the merge.",
+      "steps": [
+        {
+          "icon": "request",
+          "label": "Request",
+          "say": "request"
+        },
+        {
+          "icon": "plan",
+          "label": "Plan",
+          "say": "files the task",
+          "touch": {
+            "label": "Interview",
+            "say": "interview"
+          }
+        },
+        {
+          "icon": "build",
+          "label": "Build",
+          "say": "builds"
+        },
+        {
+          "icon": "review",
+          "label": "Review",
+          "say": "review events",
+          "touch": {
+            "label": "Draft",
+            "say": "review the draft"
+          }
+        },
+        {
+          "icon": "merge",
+          "label": "Merge",
+          "say": "closes",
+          "touch": {
+            "label": "Yes",
+            "say": "yes to the merge"
+          }
+        }
+      ],
+      "me": {
+        "icon": "person",
+        "label": "Me",
+        "say": "my part"
+      },
+      "loop": {
+        "label": "Closes the loop",
+        "say": "loop"
+      }
+    },
+    {
+      "id": "s5",
+      "kind": "loop",
+      "narration": "Planning and execution run alone. A check that fails once is reverted and retried. A second failure escalates one question to me. Every draft merge request waits for my review, and the merge always asks me.",
+      "label": "Runs alone",
+      "ring": [
+        {
+          "icon": "plan",
+          "label": "Plan",
+          "say": "planning"
+        },
+        {
+          "icon": "build",
+          "label": "Build",
+          "say": "execution"
+        },
+        {
+          "icon": "check",
+          "label": "Check",
+          "say": "check"
+        }
+      ],
+      "me": {
+        "icon": "person",
+        "label": "Me"
+      },
+      "events": [
+        {
+          "icon": "retry",
+          "label": "Revert, retry",
+          "say": "reverted",
+          "source": 2,
+          "to": "ring",
+          "alert": true
+        },
+        {
+          "icon": "question",
+          "label": "One question",
+          "say": "escalates",
+          "source": 2,
+          "to": "me",
+          "alert": true
+        },
+        {
+          "icon": "review",
+          "label": "Draft MR",
+          "say": "draft",
+          "source": 1,
+          "to": "me"
+        },
+        {
+          "icon": "merge",
+          "label": "Merge",
+          "say": "merge always",
+          "source": 1,
+          "to": "me"
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "kind": "layers",
+      "narration": "Two layers sit under all of this. My own layer has 28 skills, 20 hook scripts and 40 core rules. The company layer brings a large library of shared skills, its own hook registrations and one managed block of rules. Friday's delivery flow calls the company skills it needs.",
+      "layers": [
+        {
+          "label": "Personal",
+          "items": [
+            {
+              "icon": "skill",
+              "label": "Skills",
+              "tag": "28",
+              "say": "28"
+            },
+            {
+              "icon": "hook",
+              "label": "Hook scripts",
+              "tag": "20",
+              "say": "20"
+            },
+            {
+              "icon": "rules",
+              "label": "Core rules",
+              "tag": "40",
+              "say": "40"
+            }
+          ]
+        },
+        {
+          "label": "Company",
+          "slot": 2,
+          "feeds": "Friday's delivery",
+          "items": [
+            {
+              "icon": "skill",
+              "label": "Shared skills",
+              "say": "library"
+            },
+            {
+              "icon": "hook",
+              "label": "Hook registrations",
+              "say": "registrations"
+            },
+            {
+              "icon": "rules",
+              "label": "Managed rules",
+              "say": "managed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s7",
+      "kind": "close",
+      "narration": "So I stay where the decisions are, and Friday does the routine work. The rest of this post opens up each part: Friday, how work is planned and proven, the work folder, and the dashboard.",
+      "pair": [
+        {
+          "icon": "person",
+          "label": "I decide",
+          "say": "decisions"
+        },
+        {
+          "icon": "agent",
+          "label": "Friday",
+          "tag": "Routine work",
+          "say": "routine"
+        }
+      ],
+      "next": [
+        {
+          "icon": "agent",
+          "label": "Friday",
+          "say": "Friday, how"
+        },
+        {
+          "icon": "check",
+          "label": "Planned and proven",
+          "say": "planned"
+        },
+        {
+          "icon": "folder",
+          "label": "Work folder",
+          "say": "folder"
+        },
+        {
+          "icon": "dashboard",
+          "label": "Dashboard",
+          "say": "dashboard"
+        }
+      ]
+    }
+  ]
+}

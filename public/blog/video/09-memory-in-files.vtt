@@ -1,0 +1,80 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.016
+A session's chat memory dies with it,
+so every loop keeps its state in files.
+
+00:00:05.016 --> 00:00:08.143
+The work repo holds an
+archive that git ignores,
+
+00:00:08.143 --> 00:00:11.336
+about 120 project folders,
+and a generated index.
+
+00:00:11.336 --> 00:00:15.570
+A project holds its loops,
+about 490 live and about 100 archived.
+
+00:00:15.570 --> 00:00:18.502
+Each loop folder splits
+its files three ways.
+
+00:00:18.502 --> 00:00:21.759
+Human-read files,
+the brief and the plan, explain.
+
+00:00:21.759 --> 00:00:25.798
+Machine-read files,
+the graph and the journal, drive the work.
+
+00:00:25.798 --> 00:00:29.121
+Proof, the evidence and research,
+backs the claims.
+
+00:00:29.121 --> 00:00:32.182
+A fresh session reads
+all of it and carries on.
+
+00:00:32.182 --> 00:00:35.961
+At the latest read the repo
+held about 590 graph files and
+
+00:00:35.961 --> 00:00:40.000
+about 28,000 journal rows,
+and no journal row was unparseable.
+
+00:00:40.750 --> 00:00:43.261
+Session one, session two and session three
+
+00:00:43.261 --> 00:00:45.832
+each own one loop in
+a shared working tree.
+
+00:00:45.832 --> 00:00:49.539
+Each stages only the paths it owns,
+and never adds everything.
+
+00:00:49.539 --> 00:00:53.605
+A scan then checks the staged content
+for secrets and personal data.
+
+00:00:53.605 --> 00:00:56.894
+A clean change becomes a
+commit whose message says why,
+
+00:00:56.894 --> 00:00:59.525
+and the push goes only
+to my private origin.
+
+00:00:59.525 --> 00:01:02.574
+If the scan finds something,
+the commit is refused:
+
+00:01:02.574 --> 00:01:05.564
+it prints the file and the class,
+never the value.
+
+00:01:05.564 --> 00:01:09.450
+And a missing scanner fails closed,
+so no commit skips the check.

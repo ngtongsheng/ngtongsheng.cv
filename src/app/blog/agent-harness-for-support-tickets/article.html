@@ -1,0 +1,1007 @@
+<!--
+DESIGN NOTES FOR READERS WHO VIEW SOURCE
+The page tells the story at a high level. The diagrams carry the detail.
+All values are synthetic or rounded.
+-->
+
+<div class="page">
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Support automation, an AI customer-service agent</p>
+    <h1>An agent harness for support tickets, built on the Temporal engine we already run</h1>
+    <p class="lede">Support tickets need the same few moves again and again, and a person makes most of them. I did not write a new agent runtime. I added an agent harness to Temporal, the durable workflow engine the company already runs, so each ticket gets one workflow.</p>
+    <section class="legend-card" aria-label="Colour legend">
+      <h2>What the colours mean</h2>
+      <p>Every diagram on this page uses the same colours.</p>
+      <ul class="legend">
+        <li><span class="sw human"></span><span><b>A person:</b> a step a person takes</span></li>
+        <li><span class="sw co"></span><span><b>Already ran:</b> the company engine and its services</span></li>
+        <li><span class="sw me"></span><span><b>Agent harness:</b> the layer the agent runs in</span></li>
+        <li><span class="sw hi"></span><span><b>Focus:</b> the part the story turns on</span></li>
+        <li><span class="sw alone"></span><span><b>Acts alone:</b> runs without asking, then passes a check</span></li>
+        <li><span class="sw draft"></span><span><b>Waits:</b> needs a person before it goes on</span></li>
+        <li><span class="sw deny"></span><span><b>Denied:</b> stopped, refused or never allowed</span></li>
+        <li><span class="sw warn"></span><span><b>Careful:</b> shadow mode or a default that stays off</span></li>
+        <li><span class="sw learn"></span><span><b>Lesson:</b> something a failure taught me</span></li>
+        <li><span class="sw "></span><span><b>Plain:</b> a neutral step; dashed means outside the system</span></li>
+      </ul>
+    </section>
+    <div class="leverage"><b>Result</b><span>One agent works support tickets across several live markets, and a person stays at the destructive steps.</span></div>
+  </div>
+</header>
+
+<nav class="snav" aria-label="Sections">
+  <div class="wrap">
+    <span class="snav-title">Support agent</span>
+    <a href="#overview">Overview</a>
+    <a href="#loop">Turn loop</a>
+    <a href="#code">Code disposes</a>
+    <a href="#people">People</a>
+    <a href="#watch">Watching</a>
+    <a href="#hands">Tests and playbooks</a>
+    <a href="#pick">Next playbook</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<section class="sec" id="overview">
+  <div class="sec-head"><span class="sec-n">00</span><h2>The harness is a thin layer on an engine that already ran</h2></div>
+  <video class="chap-video" controls preload="none" playsinline poster="/blog/video/tickets-01-thin-layer.jpg" aria-label="Video: The harness is a thin layer on an engine that already ran"><source src="/blog/video/tickets-01-thin-layer.mp4" type="video/mp4"><track kind="captions" src="/blog/video/tickets-01-thin-layer.vtt" srclang="en" label="English" default></video>
+  <p class="prose">The top layer ran before the agent did. A ticketing trigger reaches a gateway, an event stream and a worker, and the worker starts a Temporal workflow. The layer below it is the agent harness. Playbooks say what the agent may do, tools let it act, and guardrails and gates decide what runs. A watchdog checks the whole thing without a model. An agent has to remember a ticket across hours and days, survive a restart and never answer one message twice, which is a lot to build into a new runtime. So I started from the engine and asked what it was missing. The worker starts one workflow for each ticket and derives its id from the ticket id, so a redelivered event finds the workflow that already exists.</p>
+  <figure class="fig">
+    <div class="fig-scroll">
+<svg class="dg" viewBox="0 0 1200 790" role="img" aria-label="Overview. Customers write in a Zendesk ticket or on WhatsApp, and Instagram and LINE are drawn as next channels, not yet integrated. The company layer already ran. Ticketing triggers and a WhatsApp trigger reach an API gateway, an event stream, a worker and the Temporal workflow engine. The bottom layer is the agent harness. Playbooks, an agent turn loop inside the workflow, tools, guardrails in code, gates, a watchdog and a human approval path. The loop calls the LLM gateway, tools propose actions, guardrails and gates decide what runs, and people approve destructive steps.">
+  <defs>
+    <marker id="ov-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk " d="M1 1L11 6L1 11z"/></marker>
+    <marker id="ov-ac" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk acc" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="ov-ok" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk ok" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="ov-bad" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk bad" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="ov-dr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk draft" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="ov-co" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk co" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="ov-wn" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk warn" d="M1 1L11 6L1 11z"/></marker>
+    </defs>
+  <rect class="d-layer " x="8" y="10" width="1184" height="120" rx="10"/>
+  <text class="h " x="24" y="36">Where customers write</text>
+  <rect class="d-layer co" x="8" y="160" width="1184" height="260" rx="10"/>
+  <text class="h " x="930" y="190">Already running, company layer</text>
+  <rect class="d-layer me" x="8" y="440" width="1184" height="330" rx="10"/>
+  <text class="h " x="24" y="466">The agent harness</text>
+  <rect class="d-box ext" x="24" y="56" width="190" height="56" rx="10"/>
+  <text class="t c" x="119.0" y="79.5">Zendesk ticket</text>
+  <text class="s c" x="119.0" y="98.5">email and web form</text>
+  <rect class="d-box ext" x="254" y="56" width="190" height="56" rx="10"/>
+  <text class="t c" x="349.0" y="79.5">WhatsApp message</text>
+  <text class="s c" x="349.0" y="98.5">customer chat</text>
+  <rect class="d-box ext" x="24" y="200" width="190" height="64" rx="10"/>
+  <text class="t c" x="119.0" y="218.0">Ticketing triggers</text>
+  <text class="s c" x="119.0" y="237.0">created, comment, approve</text>
+  <text class="s c" x="119.0" y="256.0">solved, take-over</text>
+  <rect class="d-box ext" x="254" y="200" width="190" height="64" rx="10"/>
+  <text class="t c" x="349.0" y="227.5">WhatsApp trigger</text>
+  <text class="s c" x="349.0" y="246.5">through a messaging bridge</text>
+  <path class="a co" d="M119 112 V200" marker-end="url(#ov-co)"/>
+  <path class="a co" d="M349 112 V200" marker-end="url(#ov-co)"/>
+  <rect class="d-box ext" x="484" y="56" width="190" height="56" rx="10"/>
+  <text class="t c" x="579.0" y="79.5">Instagram</text>
+  <text class="s c" x="579.0" y="98.5">not integrated yet</text>
+  <rect class="d-box ext" x="714" y="56" width="190" height="56" rx="10"/>
+  <text class="t c" x="809.0" y="79.5">LINE</text>
+  <text class="s c" x="809.0" y="98.5">not integrated yet</text>
+  <rect class="d-box ext" x="484" y="200" width="420" height="64" rx="10"/>
+  <text class="t c" x="694.0" y="227.5">Next channel triggers</text>
+  <text class="s c" x="694.0" y="246.5">same intake path, same workflow</text>
+  <path class="a co async" d="M579 112 V200" marker-end="url(#ov-co)"/>
+  <path class="a co async" d="M809 112 V200" marker-end="url(#ov-co)"/>
+  <rect class="d-box co" x="24" y="300" width="200" height="90" rx="10"/>
+  <text class="t c" x="124.0" y="340.5">API gateway</text>
+  <text class="s c" x="124.0" y="359.5">takes each event</text>
+  <rect class="d-box co" x="284" y="300" width="200" height="90" rx="10"/>
+  <text class="t c" x="384.0" y="340.5">Event stream</text>
+  <text class="s c" x="384.0" y="359.5">one shared topic</text>
+  <rect class="d-box co" x="544" y="300" width="200" height="90" rx="10"/>
+  <text class="t c" x="644.0" y="331.0">Worker</text>
+  <text class="s c" x="644.0" y="350.0">starts a workflow</text>
+  <text class="s c" x="644.0" y="369.0">for each ticket</text>
+  <rect class="d-box hi" x="804" y="300" width="370" height="90" rx="10"/>
+  <text class="t c" x="989.0" y="331.0">Temporal workflow engine</text>
+  <text class="s c" x="989.0" y="350.0">one workflow per ticket,</text>
+  <text class="s c" x="989.0" y="369.0">id from the ticket id</text>
+  <path class="a co" d="M119 264 V300" marker-end="url(#ov-co)"/>
+  <path class="a co" d="M349 264 V276 Q349 288 337 288 H162 Q150 288 150 300" marker-end="url(#ov-co)"/>
+  <path class="a co" d="M224 345 H284" marker-end="url(#ov-co)"/>
+  <path class="a co" d="M484 345 H544" marker-end="url(#ov-co)"/>
+  <path class="a co" d="M744 345 H804" marker-end="url(#ov-co)"/>
+  <path class="a" d="M989 390 V428 H440 V490" marker-end="url(#ov-ar)"/>
+  <text class="lbl c" x="740" y="466">runs the loop</text>
+  <rect class="d-box me" x="20" y="490" width="220" height="88" rx="10"/>
+  <text class="t c" x="130.0" y="520.0">Playbooks</text>
+  <text class="s c" x="130.0" y="539.0">markdown, regions, channels,</text>
+  <text class="s c" x="130.0" y="558.0">wait windows, shadow or live</text>
+  <rect class="d-box me" x="330" y="490" width="220" height="88" rx="10"/>
+  <text class="t c" x="440.0" y="520.0">Agent turn loop</text>
+  <text class="s c" x="440.0" y="539.0">runs inside the workflow,</text>
+  <text class="s c" x="440.0" y="558.0">at most 4 steps a turn</text>
+  <rect class="d-box me" x="640" y="490" width="220" height="88" rx="10"/>
+  <text class="t c" x="750.0" y="520.0">Tools</text>
+  <text class="s c" x="750.0" y="539.0">read tools fetch facts,</text>
+  <text class="s c" x="750.0" y="558.0">decision tools are schema only</text>
+  <rect class="d-box me" x="950" y="490" width="220" height="88" rx="10"/>
+  <text class="t c" x="1060.0" y="520.0">Guardrails in code</text>
+  <text class="s c" x="1060.0" y="539.0">allow-list, a confidence</text>
+  <text class="s c" x="1060.0" y="558.0">floor, text checks</text>
+  <rect class="d-box me" x="20" y="640" width="220" height="88" rx="10"/>
+  <text class="t c" x="130.0" y="670.0">Watchdog</text>
+  <text class="s c" x="130.0" y="689.0">joins only, no model,</text>
+  <text class="s c" x="130.0" y="708.0">reads session and event rows</text>
+  <rect class="d-box co" x="330" y="640" width="220" height="88" rx="10"/>
+  <text class="t c" x="440.0" y="670.0">LLM gateway</text>
+  <text class="s c" x="440.0" y="689.0">small fast model,</text>
+  <text class="s c" x="440.0" y="708.0">in the cluster</text>
+  <rect class="d-box human" x="640" y="640" width="220" height="88" rx="10"/>
+  <text class="t c on-ink" x="750.0" y="670.0">People</text>
+  <text class="s c on-ink" x="750.0" y="689.0">approve destructive steps,</text>
+  <text class="s c on-ink" x="750.0" y="708.0">take over a ticket</text>
+  <rect class="d-box me" x="950" y="640" width="220" height="88" rx="10"/>
+  <text class="t c" x="1060.0" y="670.0">Gates</text>
+  <text class="s c" x="1060.0" y="689.0">4 region gates, shadow status,</text>
+  <text class="s c" x="1060.0" y="708.0">a kill switch per playbook</text>
+  <path class="a" d="M240 534 H330" marker-end="url(#ov-ar)"/>
+  <text class="lbl c" x="285" y="524">reads</text>
+  <path class="a" d="M550 534 H640" marker-end="url(#ov-ar)"/>
+  <text class="lbl c" x="595" y="524">runs</text>
+  <path class="a" d="M860 534 H950" marker-end="url(#ov-ar)"/>
+  <text class="lbl c" x="905" y="524">propose</text>
+  <path class="a co" d="M440 578 V640" marker-end="url(#ov-co)"/>
+  <text class="co-t" x="452" y="614">asks</text>
+  <path class="a gate" d="M1060 578 V640" marker-end="url(#ov-ac)"/>
+  <text class="acc-t" x="1072" y="614">passes</text>
+  <path class="a draft" d="M950 684 H860" marker-end="url(#ov-dr)"/>
+  <text class="draft-t c" x="905" y="674">approval</text>
+</svg>
+    </div>
+    <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
+    <figcaption><b>Customers write in, the company layer already ran, and the bottom layer is the agent harness.</b> The engine runs the agent loop, and the LLM gateway serves the model calls. Guardrails and gates sit between a proposal and an action.</figcaption>
+  </figure>
+</section>
+
+<section class="chap" id="loop">
+  <div class="chap-head"><div class="chap-n">1</div><div class="chap-t"><h2>The agent loop is a workflow loop</h2><p class="chap-job">An agent turn is a loop. The model proposes a step, a tool runs and the result goes back to the model. A durable workflow is also a loop that holds state and timers. The engine already had the shape I needed, so I put the loop inside it.</p></div></div>
+  <video class="chap-video" controls preload="none" playsinline poster="/blog/video/tickets-02-agent-loop.jpg" aria-label="Video: The agent loop is a workflow loop"><source src="/blog/video/tickets-02-agent-loop.mp4" type="video/mp4"><track kind="captions" src="/blog/video/tickets-02-agent-loop.vtt" srclang="en" label="English" default></video>
+  <div class="sub-head"><span class="sub-n">1.1</span><h3>Each step is a model call and a tool run, at most 4 times a turn</h3></div>
+  <figure class="fig">
+    <div class="fig-scroll">
+<svg class="dg" viewBox="0 0 1200 320" role="img" aria-label="The agent turn is a loop inside the workflow. An event wakes the workflow. Each step asks a small fast model through the LLM gateway, and the model proposes a tool call. A read tool runs and its result returns to the next step. A decision tool goes back to the workflow as a proposal that code checks. A turn takes at most 4 steps.">
+  <defs>
+    <marker id="lp-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk " d="M1 1L11 6L1 11z"/></marker>
+    <marker id="lp-ac" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk acc" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="lp-ok" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk ok" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="lp-bad" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk bad" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="lp-dr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk draft" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="lp-co" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk co" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="lp-wn" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk warn" d="M1 1L11 6L1 11z"/></marker>
+    </defs>
+  <rect class="d-layer hi" x="8" y="10" width="1184" height="140" rx="10"/>
+  <text class="h " x="22" y="36">Workflow</text>
+  <rect class="d-layer " x="8" y="160" width="1184" height="150" rx="10"/>
+  <text class="h " x="22" y="186">Activities</text>
+  <rect class="d-box co" x="200" y="45" width="180" height="70" rx="10"/>
+  <text class="t c" x="290.0" y="75.5">Event arrives</text>
+  <text class="s c" x="290.0" y="94.5">signal or trigger</text>
+  <rect class="d-box me" x="480" y="45" width="180" height="70" rx="10"/>
+  <text class="t c" x="570.0" y="75.5">Next step</text>
+  <text class="s c" x="570.0" y="94.5">at most 4 per turn</text>
+  <rect class="d-box me" x="1010" y="45" width="170" height="70" rx="10"/>
+  <text class="t c" x="1095.0" y="75.5">Guardrails run</text>
+  <text class="s c" x="1095.0" y="94.5">code checks the call</text>
+  <rect class="d-box co" x="480" y="195" width="180" height="70" rx="10"/>
+  <text class="t c" x="570.0" y="216.0">LLM call</text>
+  <text class="s c" x="570.0" y="235.0">small fast model,</text>
+  <text class="s c" x="570.0" y="254.0">tool choice required</text>
+  <rect class="d-box co" x="760" y="195" width="180" height="70" rx="10"/>
+  <text class="t c" x="850.0" y="225.5">Read tool runs</text>
+  <text class="s c" x="850.0" y="244.5">facts come back</text>
+  <path class="a co" d="M380 80 H480" marker-end="url(#lp-co)"/>
+  <text class="co-t c" x="430" y="72">starts</text>
+  <path class="a" d="M570 115 V195" marker-end="url(#lp-ar)"/>
+  <text class="lbl" x="582" y="160">asks</text>
+  <path class="a" d="M660 230 H760" marker-end="url(#lp-ar)"/>
+  <text class="lbl c" x="710" y="222">read tool</text>
+  <path class="a ok" d="M850 195 V96 Q850 80 834 80 H662" marker-end="url(#lp-ok)"/>
+  <text class="ok-t" x="862" y="130">result, next step</text>
+  <path class="a draft" d="M570 265 V276 Q570 292 586 292 H1079 Q1095 292 1095 276 V117" marker-end="url(#lp-dr)"/>
+  <text class="draft-t c" x="830" y="284">decision tool, schema only</text>
+</svg>
+    </div>
+    <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
+    <figcaption><b>A read tool loops back, and a decision tool leaves the loop for the guardrails.</b> Each model call and each tool run is a separate activity. A read tool result starts the next step, and a decision tool ends the turn.</figcaption>
+  </figure>
+  <p class="prose">A small fast model runs through an in-cluster LLM gateway. It classifies intake at low reasoning effort and runs turns at medium. A turn takes at most 4 steps, and the tool choice is required, so every step ends in a tool call. Read tools fetch facts, and decision tools propose an action. Before the first reply the workflow also reads the requester and scores the customer's sentiment once with the same small model. The score goes into every turn as context, so a playbook can say to acknowledge frustration first.</p>
+  <div class="sub-head"><span class="sub-n">1.2</span><h3>The wait windows are timers, so a ticket can sleep for days</h3></div>
+  <figure class="fig">
+    <div class="fig-scroll">
+<svg class="dg" viewBox="0 0 1200 385" role="img" aria-label="The ticket lifecycle with its timers. A created ticket is classified, then claimed with an assignee and a tag. The workflow works it in the turn loop and waits for the customer. When the customer-wait window ends, one nudge goes out, and then the ticket closes out. A customer reply sends the workflow back into the loop, and a take-over or escalation hands it to a person.">
+  <defs>
+    <marker id="tm-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk " d="M1 1L11 6L1 11z"/></marker>
+    <marker id="tm-ac" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk acc" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="tm-ok" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk ok" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="tm-bad" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk bad" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="tm-dr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk draft" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="tm-co" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk co" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="tm-wn" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk warn" d="M1 1L11 6L1 11z"/></marker>
+    </defs>
+  <rect class="d-layer " x="8" y="10" width="1184" height="200" rx="10"/>
+  <text class="h " x="22" y="36">The ticket holds the state</text>
+  <rect class="d-layer hi" x="8" y="245" width="1184" height="125" rx="10"/>
+  <text class="h " x="22" y="271">The workflow keeps the clock</text>
+  <rect class="d-box" x="56" y="100" width="140" height="70" rx="10"/>
+  <text class="t c" x="126.0" y="130.5">Classified</text>
+  <text class="s c" x="126.0" y="149.5">email and web</text>
+  <rect class="d-box" x="248" y="100" width="140" height="70" rx="10"/>
+  <text class="t c" x="318.0" y="130.5">Claimed</text>
+  <text class="s c" x="318.0" y="149.5">assignee and tag</text>
+  <rect class="d-box hi" x="440" y="100" width="140" height="70" rx="10"/>
+  <text class="t c" x="510.0" y="130.5">Working</text>
+  <text class="s c" x="510.0" y="149.5">turn loop</text>
+  <rect class="d-box" x="632" y="100" width="140" height="70" rx="10"/>
+  <text class="t c" x="702.0" y="130.5">Waiting</text>
+  <text class="s c" x="702.0" y="149.5">closure window</text>
+  <rect class="d-box" x="824" y="100" width="140" height="70" rx="10"/>
+  <text class="t c" x="894.0" y="130.5">Nudged</text>
+  <text class="s c" x="894.0" y="149.5">one nudge sent</text>
+  <rect class="d-box alone" x="1016" y="100" width="140" height="70" rx="10"/>
+  <text class="t c" x="1086.0" y="130.5">Closed</text>
+  <text class="s c" x="1086.0" y="149.5">close-out</text>
+  <path class="a" d="M196 135 H248" marker-end="url(#tm-ar)"/>
+  <text class="lbl c" x="222" y="127">claim</text>
+  <path class="a" d="M388 135 H440" marker-end="url(#tm-ar)"/>
+  <text class="lbl c" x="414" y="127">start</text>
+  <path class="a" d="M580 135 H632" marker-end="url(#tm-ar)"/>
+  <text class="lbl c" x="606" y="127">sent</text>
+  <path class="a" d="M772 135 H824" marker-end="url(#tm-ar)"/>
+  <text class="lbl c" x="798" y="127">timer</text>
+  <path class="a" d="M964 135 H1016" marker-end="url(#tm-ar)"/>
+  <text class="lbl c" x="990" y="127">timer</text>
+  <path class="a ok" d="M702 100 V86 Q702 70 686 70 H486 Q470 70 470 86 V98" marker-end="url(#tm-ok)"/>
+  <text class="ok-t" x="712" y="90">customer replies</text>
+  <path class="a ok" d="M894 100 V66 Q894 50 878 50 H566 Q550 50 550 66 V98" marker-end="url(#tm-ok)"/>
+  <text class="ok-t c" x="718" y="44">or replies after the nudge</text>
+  <rect class="d-box draft" x="360" y="275" width="220" height="70" rx="10"/>
+  <text class="t c" x="470.0" y="305.5">A person has it</text>
+  <text class="s c" x="470.0" y="324.5">take-over or escalation</text>
+  <path class="a draft" d="M470 170 V275" marker-end="url(#tm-dr)"/>
+  <text class="draft-t" x="482" y="231">hand off</text>
+  <rect class="d-box co" x="640" y="262" width="540" height="90" rx="10"/>
+  <text class="t c" x="910.0" y="283.5">Timers in the workflow</text>
+  <text class="s c" x="910.0" y="302.5">customer-wait window, for example 72 h before closure</text>
+  <text class="s c" x="910.0" y="321.5">one nudge to the customer</text>
+  <text class="s c" x="910.0" y="340.5">close-out when the window ends</text>
+  <path class="a co async" d="M702 262 V172" marker-end="url(#tm-co)"/>
+  <text class="co-t" x="714" y="231">sets the clock</text>
+</svg>
+    </div>
+    <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
+    <figcaption><b>The ticket holds the state, and the workflow only keeps the clock.</b> The state sits on the ticket, and the workflow keeps only the clock. A reply at any wait sends it back to work.</figcaption>
+  </figure>
+  <p class="prose">A customer does not answer at once. The workflow waits out the customer-wait window, which each playbook sets, for example 72 hours before closure. It sends one nudge and then closes out. The claim writes an assignee and a tag onto the ticket, so the state sits on the ticket and the workflow keeps only the clock.</p>
+</section>
+
+<section class="chap" id="code">
+  <div class="chap-head"><div class="chap-n">2</div><div class="chap-t"><h2>The model proposes and code disposes</h2><p class="chap-job">A model that can close tickets and deactivate customers will sometimes propose the wrong thing. I put the closure rule in the prompt first, and prose alone failed. So the model proposes, and code decides what runs.</p></div></div>
+  <video class="chap-video" controls preload="none" playsinline poster="/blog/video/tickets-03-model-proposes.jpg" aria-label="Video: The model proposes and code disposes"><source src="/blog/video/tickets-03-model-proposes.mp4" type="video/mp4"><track kind="captions" src="/blog/video/tickets-03-model-proposes.vtt" srclang="en" label="English" default></video>
+  <div class="sub-head"><span class="sub-n">2.1</span><h3>Three checks in code stand between a proposal and a tool</h3></div>
+  <figure class="fig">
+    <div class="fig-scroll">
+<svg class="dg" viewBox="0 0 1200 330" role="img" aria-label="Every proposal passes three checks in code. The model proposes one tool call. Code checks that the tool is on the allow-list, that the confidence clears a floor and that the text passes its checks. A call that fails any check is refused and nothing runs. A passing call goes to shadow mode or the approval pause, and only then does the tool run.">
+  <defs>
+    <marker id="gr-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk " d="M1 1L11 6L1 11z"/></marker>
+    <marker id="gr-ac" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk acc" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="gr-ok" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk ok" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="gr-bad" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk bad" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="gr-dr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk draft" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="gr-co" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk co" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="gr-wn" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk warn" d="M1 1L11 6L1 11z"/></marker>
+    </defs>
+  <rect class="d-box" x="20" y="90" width="180" height="80" rx="10"/>
+  <text class="t c" x="110.0" y="125.5">Model proposes</text>
+  <text class="s c" x="110.0" y="144.5">one tool call per step</text>
+  <polygon class="d-gate " points="237,130 285,82 333,130 285,178"/>
+  <text class="lbl c" x="285" y="135">allow-list</text>
+  <polygon class="d-gate " points="367,130 415,82 463,130 415,178"/>
+  <text class="lbl c" x="415" y="135">confidence</text>
+  <polygon class="d-gate " points="497,130 545,82 593,130 545,178"/>
+  <text class="lbl c" x="545" y="135">text checks</text>
+  <text class="ok-t c" x="415" y="66">above a floor</text>
+  <path class="a" d="M200 130 H237" marker-end="url(#gr-ar)"/>
+  <path class="a ok" d="M333 130 H367" marker-end="url(#gr-ok)"/>
+  <path class="a ok" d="M463 130 H497" marker-end="url(#gr-ok)"/>
+  <path class="a ok" d="M593 130 H650" marker-end="url(#gr-ok)"/>
+  <rect class="d-box draft" x="650" y="90" width="210" height="80" rx="10"/>
+  <text class="t c" x="755.0" y="125.5">Shadow or approval</text>
+  <text class="s c" x="755.0" y="144.5">shadow notes, or a pause</text>
+  <rect class="d-box alone" x="930" y="90" width="220" height="80" rx="10"/>
+  <text class="t c" x="1040.0" y="125.5">Tool runs</text>
+  <text class="s c" x="1040.0" y="144.5">only now</text>
+  <path class="a ok" d="M860 130 H930" marker-end="url(#gr-ok)"/>
+  <text class="ok-t c" x="895" y="122">passes</text>
+  <rect class="d-box deny" x="230" y="240" width="370" height="70" rx="10"/>
+  <text class="t c" x="415.0" y="270.5">Refused, nothing runs</text>
+  <text class="s c" x="415.0" y="289.5">the call never reaches a tool</text>
+  <path class="a bad" d="M285 178 V240" marker-end="url(#gr-bad)"/>
+  <text class="bad-t" x="297" y="215">no</text>
+  <path class="a bad" d="M415 178 V240" marker-end="url(#gr-bad)"/>
+  <text class="bad-t" x="427" y="215">no</text>
+  <path class="a bad" d="M545 178 V240" marker-end="url(#gr-bad)"/>
+  <text class="bad-t" x="557" y="215">no</text>
+  <rect class="d-box me" x="20" y="215" width="180" height="95" rx="10"/>
+  <text class="t c" x="110.0" y="248.5">Schema only</text>
+  <text class="s c" x="110.0" y="267.5">a decision tool runs</text>
+  <text class="s c" x="110.0" y="286.5">nothing by itself</text>
+</svg>
+    </div>
+    <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
+    <figcaption><b>Three checks in code stand between a proposal and a tool.</b> A decision tool is schema only, so a proposal executes nothing. Code decides what runs.</figcaption>
+  </figure>
+  <p class="prose">The decision tools are schema only. Calling one executes nothing, it only describes what the model wants. Code then checks the allow-list, a confidence floor and the text. Only after that do shadow mode and the approval pause get their say.</p>
+  <div class="sub-head"><span class="sub-n">2.2</span><h3>The voice comes from the playbook, and one rule holds for every playbook</h3></div>
+  <figure class="fig">
+    <div class="fig-scroll">
+<svg class="dg" viewBox="0 0 1200 460" role="img" aria-label="How the agent keeps our voice. A sentiment score scored once before the first reply, the playbook&#x27;s policy with its tone rules, and the playbook&#x27;s example exchanges all feed the agent turn. The turn produces a reply in our voice from a normal agent account. A global guard says the agent never claims to be human. If a customer asks whether it is a bot, the agent answers honestly or escalates silently to a person.">
+  <defs>
+    <marker id="vo-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk " d="M1 1L11 6L1 11z"/></marker>
+    <marker id="vo-ac" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk acc" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="vo-ok" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk ok" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="vo-bad" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk bad" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="vo-dr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk draft" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="vo-co" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk co" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="vo-wn" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk warn" d="M1 1L11 6L1 11z"/></marker>
+    </defs>
+  <rect class="d-layer " x="8" y="10" width="1184" height="260" rx="10"/>
+  <text class="h " x="22" y="36">Every reply</text>
+  <rect class="d-layer hi" x="8" y="295" width="1184" height="155" rx="10"/>
+  <text class="h " x="22" y="321">When a customer asks if it is a bot</text>
+  <rect class="d-box co" x="40" y="55" width="250" height="80" rx="10"/>
+  <text class="t c" x="165.0" y="81.0">Sentiment score</text>
+  <text class="s c" x="165.0" y="100.0">scored once, before</text>
+  <text class="s c" x="165.0" y="119.0">the first reply</text>
+  <rect class="d-box me" x="330" y="55" width="250" height="80" rx="10"/>
+  <text class="t c" x="455.0" y="81.0">Playbook policy</text>
+  <text class="s c" x="455.0" y="100.0">tone rules, such as</text>
+  <text class="s c" x="455.0" y="119.0">acknowledge frustration first</text>
+  <rect class="d-box me" x="620" y="55" width="250" height="80" rx="10"/>
+  <text class="t c" x="745.0" y="81.0">Example exchanges</text>
+  <text class="s c" x="745.0" y="100.0">what a good reply</text>
+  <text class="s c" x="745.0" y="119.0">sounds like</text>
+  <rect class="d-box hi" x="40" y="175" width="830" height="70" rx="10"/>
+  <text class="t c" x="455.0" y="205.5">Agent turn</text>
+  <text class="s c" x="455.0" y="224.5">reads all three as context</text>
+  <rect class="d-box alone" x="930" y="175" width="230" height="70" rx="10"/>
+  <text class="t c" x="1045.0" y="205.5">Reply in our voice</text>
+  <text class="s c" x="1045.0" y="224.5">from a normal agent account</text>
+  <path class="a" d="M165 135 V175" marker-end="url(#vo-ar)"/>
+  <path class="a" d="M455 135 V175" marker-end="url(#vo-ar)"/>
+  <path class="a" d="M745 135 V175" marker-end="url(#vo-ar)"/>
+  <path class="a ok" d="M870 210 H930" marker-end="url(#vo-ok)"/>
+  <rect class="d-box ext" x="40" y="335" width="250" height="70" rx="10"/>
+  <text class="t c" x="165.0" y="365.5">Customer asks</text>
+  <text class="s c" x="165.0" y="384.5">is this a bot?</text>
+  <rect class="d-box deny" x="360" y="335" width="300" height="70" rx="10"/>
+  <text class="t c" x="510.0" y="365.5">Never claims to be human</text>
+  <text class="s c" x="510.0" y="384.5">a global guard, for every playbook</text>
+  <rect class="d-box alone" x="760" y="315" width="240" height="56" rx="10"/>
+  <text class="t c" x="880.0" y="348.0">Answers honestly</text>
+  <rect class="d-box draft" x="760" y="381" width="240" height="56" rx="10"/>
+  <text class="t c" x="880.0" y="404.5">Escalates silently</text>
+  <text class="s c" x="880.0" y="423.5">to a person</text>
+  <path class="a" d="M290 370 H360" marker-end="url(#vo-ar)"/>
+  <path class="a ok" d="M660 370 H688 Q700 370 700 358 V355 Q700 343 712 343 H760" marker-end="url(#vo-ok)"/>
+  <path class="a draft" d="M660 370 H688 Q700 370 700 382 V397 Q700 409 712 409 H760" marker-end="url(#vo-dr)"/>
+</svg>
+    </div>
+    <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
+    <figcaption><b>The voice comes from the playbook, and one rule holds for every playbook.</b> Tone sits in each playbook, next to the rules it follows, and one global guard keeps the agent honest about what it is.</figcaption>
+  </figure>
+  <p class="prose">Before the first reply the workflow scores the customer's sentiment, and every turn reads it. Each playbook carries its own tone rules in its policy and shows a few example exchanges of what a good reply sounds like. Replies go out from a normal agent account. One guard holds for every playbook. The agent never claims to be human, so if a customer asks whether it is a bot, it answers honestly or hands the ticket to a person without a word.</p>
+  <div class="sub-head"><span class="sub-n">2.3</span><h3>One example playbook, account closure, runs through checks the model cannot talk its way past</h3></div>
+  <figure class="fig">
+    <div class="fig-scroll">
+<svg class="dg" viewBox="0 0 1200 530" role="img" aria-label="An account closure from request to outcome. The customer asks to close and an identity check runs. An already inactive account has nothing to close. A premium customer is offered a call with their contact point first. If they accept, the agent escalates so a person schedules and makes the call, and it never places the call. A declined call is never a reason to escalate, and the flow goes on. Eligibility is computed in code from balance and pending money. An eligible account is closed, and the close is a destructive step that pauses for human approval. Pending money, a suspension or a compliance hold escalates with a closed-set reason. A data error or no data never closes and escalates silently.">
+  <defs>
+    <marker id="ac-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk " d="M1 1L11 6L1 11z"/></marker>
+    <marker id="ac-ac" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk acc" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="ac-ok" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk ok" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="ac-bad" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk bad" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="ac-dr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk draft" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="ac-co" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk co" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="ac-wn" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk warn" d="M1 1L11 6L1 11z"/></marker>
+    </defs>
+  <rect class="d-box" x="20" y="70" width="170" height="80" rx="10"/>
+  <text class="t c" x="105.0" y="105.5">Customer asks</text>
+  <text class="s c" x="105.0" y="124.5">to close the account</text>
+  <rect class="d-box alone" x="215" y="70" width="150" height="80" rx="10"/>
+  <text class="t c" x="290.0" y="105.5">Identity check</text>
+  <text class="s c" x="290.0" y="124.5">who is asking</text>
+  <polygon class="d-gate " points="400,110 470,65 540,110 470,155"/>
+  <text class="lbl c" x="470" y="115">Inactive?</text>
+  <polygon class="d-gate " points="580,110 650,65 720,110 650,155"/>
+  <text class="lbl c" x="650" y="115">Premium?</text>
+  <rect class="d-box alone" x="770" y="70" width="190" height="80" rx="10"/>
+  <text class="t c" x="865.0" y="96.0">Offer a call</text>
+  <text class="s c" x="865.0" y="115.0">with their contact</text>
+  <text class="s c" x="865.0" y="134.0">point first</text>
+  <polygon class="d-gate " points="1010,110 1075,65 1140,110 1075,155"/>
+  <text class="lbl c" x="1075" y="115">Accepts?</text>
+  <rect class="d-box" x="390" y="215" width="160" height="60" rx="10"/>
+  <text class="t c" x="470.0" y="250.0">Nothing to close</text>
+  <rect class="d-box draft" x="990" y="215" width="200" height="100" rx="10"/>
+  <text class="t c" x="1090.0" y="251.0">Escalate</text>
+  <text class="s c" x="1090.0" y="270.0">a person schedules the call,</text>
+  <text class="s c" x="1090.0" y="289.0">the agent never places it</text>
+  <rect class="d-box hi" x="560" y="215" width="400" height="100" rx="10"/>
+  <text class="t c" x="760.0" y="251.0">Eligibility, computed in code</text>
+  <text class="s c" x="760.0" y="270.0">from balance and pending money, not from model prose</text>
+  <text class="s c" x="760.0" y="289.0">zero balance, no pending dividends, withdrawals, deposits</text>
+  <polygon class="d-gate " points="730,440 800,395 870,440 800,485"/>
+  <text class="lbl c" x="800" y="445">Eligible?</text>
+  <rect class="d-box deny" x="20" y="385" width="380" height="110" rx="10"/>
+  <text class="t c" x="210.0" y="435.5">Never close, escalate silently</text>
+  <text class="s c" x="210.0" y="454.5">an unknown balance is not a zero balance</text>
+  <rect class="d-box draft" x="440" y="385" width="230" height="110" rx="10"/>
+  <text class="t c" x="555.0" y="416.5">Escalate with a reason</text>
+  <text class="s c" x="555.0" y="435.5">pending money, a suspension</text>
+  <text class="s c" x="555.0" y="454.5">or a compliance hold, with a</text>
+  <text class="s c" x="555.0" y="473.5">closed-set reason</text>
+  <rect class="d-box draft" x="940" y="400" width="230" height="80" rx="10"/>
+  <text class="t c" x="1055.0" y="426.0">Close the account</text>
+  <text class="s c" x="1055.0" y="445.0">destructive, so it</text>
+  <text class="s c" x="1055.0" y="464.0">pauses for approval</text>
+  <path class="a" d="M190 110 H215" marker-end="url(#ac-ar)"/>
+  <path class="a ok" d="M365 110 H400" marker-end="url(#ac-ok)"/>
+  <path class="a" d="M540 110 H580" marker-end="url(#ac-ar)"/>
+  <text class="lbl c" x="560" y="102">no</text>
+  <path class="a" d="M720 110 H770" marker-end="url(#ac-ar)"/>
+  <text class="lbl c" x="745" y="102">yes</text>
+  <path class="a ok" d="M960 110 H1010" marker-end="url(#ac-ok)"/>
+  <path class="a" d="M470 155 V215" marker-end="url(#ac-ar)"/>
+  <text class="lbl" x="482" y="190">yes</text>
+  <path class="a" d="M650 155 V215" marker-end="url(#ac-ar)"/>
+  <text class="lbl" x="662" y="190">no, or said close</text>
+  <path class="a draft" d="M1140 110 H1164 Q1180 110 1180 126 V215" marker-end="url(#ac-dr)"/>
+  <text class="draft-t" x="1146" y="100">yes</text>
+  <path class="a" d="M1075 155 V174 Q1075 190 1059 190 H946 Q930 190 930 206 V215" marker-end="url(#ac-ar)"/>
+  <text class="lbl c" x="1000" y="182">no, declines</text>
+  <path class="a" d="M800 315 V395" marker-end="url(#ac-ar)"/>
+  <path class="a draft" d="M870 440 H940" marker-end="url(#ac-dr)"/>
+  <text class="draft-t c" x="905" y="432">yes</text>
+  <path class="a draft" d="M730 440 H670" marker-end="url(#ac-dr)"/>
+  <text class="draft-t c" x="700" y="432">no</text>
+  <path class="a bad" d="M560 290 H226 Q210 290 210 306 V385" marker-end="url(#ac-bad)"/>
+  <text class="bad-t c" x="390" y="312">data error or no data</text>
+</svg>
+    </div>
+    <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
+    <figcaption><b>A closure runs through checks the model cannot talk its way past.</b> Eligibility comes from balance and pending money computed in code, never from model prose. A data error is never a zero balance.</figcaption>
+  </figure>
+  <p class="prose">Account closure is one of the example playbooks. Two state machines run on every ticket. The lifecycle is the one in chapter 1, and the account-status machine has many states and gates closure. Suspended, blocked and blacklisted accounts are human-only. Eligibility comes from balance and pending money computed in code, so an unknown balance is never read as zero.</p>
+  <div class="sub-head"><span class="sub-n">2.4</span><h3>The same flow reads as a ticket thread, with an internal note at each decision</h3></div>
+  <figure class="fig">
+    <div class="fig-scroll">
+<svg class="dg" viewBox="0 0 1200 940" role="img" aria-label="An example support ticket for the account closure flow, as it appears in the ticketing platform. The customer asks to close the account. The agent&#x27;s first internal note starts the session with a sentiment read and the customer facts. The agent offers a call, the customer declines, and an internal note says the close waits for approval. A person approves, the agent tells the customer the account is closed, and the ticket is solved.">
+  <defs>
+    <marker id="tk-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk " d="M1 1L11 6L1 11z"/></marker>
+    <marker id="tk-ac" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk acc" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="tk-ok" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk ok" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="tk-bad" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk bad" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="tk-dr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk draft" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="tk-co" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk co" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="tk-wn" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk warn" d="M1 1L11 6L1 11z"/></marker>
+    </defs>
+  <text class="t fs-19" x="25" y="48">Closing my account</text>
+  <text class="s" x="25" y="72">Via API</text>
+  <rect class="d-box alone" x="1099" y="32" width="76" height="28" rx="14"/>
+  <text class="s c" x="1137" y="51">Open</text>
+  <line x1="19" y1="92" x2="1181" y2="92" stroke="#c9c3b3"/>
+  <circle class="d-box " cx="35" cy="124" r="16"/>
+  <circle cx="35" cy="120" r="5" fill="#9a9482"/>
+  <path d="M26 134 a9 8 0 0 1 18 0z" fill="#9a9482"/>
+  <text class="t" x="63" y="125">Customer</text>
+  <text class="s" x="137" y="125">12:36</text>
+  <rect class="d-box " x="63" y="136" width="1118" height="35" rx="10"/>
+  <text class="s" x="77" y="158">Hi, I would like to close my account.</text>
+  <circle class="d-box alone" cx="35" cy="201" r="16"/>
+  <text class="t c" x="35" y="206">S</text>
+  <text class="t" x="63" y="202">Agent</text>
+  <rect x="113" y="188" width="62" height="19" rx="9.5" fill="#7a5a00"/>
+  <text class="c badge-text" x="144" y="202">Internal</text>
+  <text class="s" x="185" y="202">12:37</text>
+  <rect class="d-box warn" x="63" y="213" width="1118" height="226" rx="10"/>
+  <text class="t" x="79" y="239">[AI agent] Session started</text>
+  <text class="t fs-13" x="79" y="269">Sentiment</text>
+  <line x1="79" y1="277" x2="609" y2="277" stroke="#d9c37a"/>
+  <text class="t fs-12" x="87" y="296">Polarity</text>
+  <text class="s" x="199" y="296">Neutral</text>
+  <line x1="79" y1="303" x2="609" y2="303" stroke="#d9c37a"/>
+  <text class="t fs-12" x="87" y="322">Emotion</text>
+  <text class="s" x="199" y="322">No strong emotion</text>
+  <line x1="79" y1="329" x2="609" y2="329" stroke="#d9c37a"/>
+  <text class="t fs-12" x="87" y="348">Reason</text>
+  <text class="s" x="199" y="348">Polite, straightforward request to close.</text>
+  <line x1="79" y1="355" x2="609" y2="355" stroke="#d9c37a"/>
+  <text class="t fs-12" x="87" y="374">Confidence</text>
+  <text class="s" x="199" y="374">0.98</text>
+  <line x1="79" y1="381" x2="609" y2="381" stroke="#d9c37a"/>
+  <text class="t fs-13" x="643" y="269">Customer</text>
+  <line x1="643" y1="277" x2="1143" y2="277" stroke="#d9c37a"/>
+  <text class="t fs-12" x="651" y="296">Customer ID</text>
+  <text class="s" x="763" y="296">C-1001</text>
+  <line x1="643" y1="303" x2="1143" y2="303" stroke="#d9c37a"/>
+  <text class="t fs-12" x="651" y="322">Region</text>
+  <text class="s" x="763" y="322">sg</text>
+  <line x1="643" y1="329" x2="1143" y2="329" stroke="#d9c37a"/>
+  <text class="t fs-12" x="651" y="348">Status</text>
+  <text class="s" x="763" y="348">active</text>
+  <line x1="643" y1="355" x2="1143" y2="355" stroke="#d9c37a"/>
+  <text class="t fs-12" x="651" y="374">Tier</text>
+  <text class="s" x="763" y="374">premium</text>
+  <line x1="643" y1="381" x2="1143" y2="381" stroke="#d9c37a"/>
+  <text class="s" x="79" y="425">Workflow ID: csa-2001</text>
+  <circle class="d-box alone" cx="35" cy="469" r="16"/>
+  <text class="t c" x="35" y="474">S</text>
+  <text class="t" x="63" y="470">Agent</text>
+  <text class="s" x="113" y="470">12:37</text>
+  <rect class="d-box alone" x="63" y="481" width="1118" height="54" rx="10"/>
+  <text class="s" x="77" y="503">Hi Rachel, thank you for being a valued client. Would you like a call with your account contact to discuss your request?</text>
+  <text class="s" x="77" y="522">Kind regards, The Support Team</text>
+  <circle class="d-box " cx="35" cy="565" r="16"/>
+  <circle cx="35" cy="561" r="5" fill="#9a9482"/>
+  <path d="M26 575 a9 8 0 0 1 18 0z" fill="#9a9482"/>
+  <text class="t" x="63" y="566">Customer</text>
+  <text class="s" x="137" y="566">12:41</text>
+  <rect class="d-box " x="63" y="577" width="1118" height="35" rx="10"/>
+  <text class="s" x="77" y="599">No thanks, please just close it.</text>
+  <circle class="d-box alone" cx="35" cy="642" r="16"/>
+  <text class="t c" x="35" y="647">S</text>
+  <text class="t" x="63" y="643">Agent</text>
+  <rect x="113" y="629" width="62" height="19" rx="9.5" fill="#7a5a00"/>
+  <text class="c badge-text" x="144" y="643">Internal</text>
+  <text class="s" x="185" y="643">12:41</text>
+  <rect class="d-box warn" x="63" y="654" width="1118" height="54" rx="10"/>
+  <text class="s" x="77" y="676">Pending approval: deactivate customer. Call declined, balance is zero, nothing is pending.</text>
+  <text class="s" x="77" y="695">Closing is a destructive step, so it waits for a person.</text>
+  <line x1="63" y1="732" x2="1181" y2="732" stroke="#c9c3b3" stroke-width="1"/>
+  <rect x="511" y="722" width="222" height="22" rx="11" fill="#fffdf9" stroke="#c9c3b3"/>
+  <text class="s c" x="622.0" y="737">A person approved the close</text>
+  <circle class="d-box alone" cx="35" cy="774" r="16"/>
+  <text class="t c" x="35" y="779">S</text>
+  <text class="t" x="63" y="775">Agent</text>
+  <text class="s" x="113" y="775">12:49</text>
+  <rect class="d-box alone" x="63" y="786" width="1118" height="54" rx="10"/>
+  <text class="s" x="77" y="808">Your account is now closed. Thank you for being with us.</text>
+  <text class="s" x="77" y="827">Kind regards, The Support Team</text>
+  <line x1="63" y1="864" x2="1181" y2="864" stroke="#c9c3b3" stroke-width="1"/>
+  <rect x="522" y="854" width="201" height="22" rx="11" fill="#fffdf9" stroke="#c9c3b3"/>
+  <text class="s c" x="622.0" y="869">Status changed to Solved</text>
+</svg>
+    </div>
+    <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
+    <figcaption><b>The same flow reads as a ticket thread, with an internal note at each decision.</b> The yellow internal notes are for the support team. The first one holds the sentiment read and the customer facts the agent worked from.</figcaption>
+  </figure>
+  <p class="prose">This ticket is laid out like a real one. The customer reads only the public replies. The first internal note holds the sentiment read and the customer facts, so a person who opens the ticket sees what the agent saw. A customer who accepts the call is handed to a person at the offer step.</p>
+</section>
+
+<section class="chap" id="people">
+  <div class="chap-head"><div class="chap-n">3</div><div class="chap-t"><h2>People keep the destructive steps, and markets open one gate at a time</h2><p class="chap-job">Most of what the agent does is easy to take back. Deactivating a customer is not, and a reply that is fine in one market can break a rule in another. I wanted a person at the first and a gate at the second.</p></div></div>
+  <video class="chap-video" controls preload="none" playsinline poster="/blog/video/tickets-04-people-and-gates.jpg" aria-label="Video: People keep the destructive steps, and markets open one gate at a time"><source src="/blog/video/tickets-04-people-and-gates.mp4" type="video/mp4"><track kind="captions" src="/blog/video/tickets-04-people-and-gates.vtt" srclang="en" label="English" default></video>
+  <div class="sub-head"><span class="sub-n">3.1</span><h3>A destructive step waits for a person, and the wait has an end</h3></div>
+  <figure class="fig">
+    <div class="fig-scroll">
+<svg class="dg" viewBox="0 0 1200 410" role="img" aria-label="A person stays at the destructive step. The agent wants to deactivate a customer. The workflow pauses and waits for an approval signal for up to 24 hours. A person approves on the ticket and the tool runs, or the timeout passes and nothing runs. A person can take over by reassigning the ticket, and an escalation sets a group and a tag from a closed set of reasons.">
+  <defs>
+    <marker id="hu-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk " d="M1 1L11 6L1 11z"/></marker>
+    <marker id="hu-ac" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk acc" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="hu-ok" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk ok" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="hu-bad" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk bad" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="hu-dr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk draft" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="hu-co" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk co" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="hu-wn" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk warn" d="M1 1L11 6L1 11z"/></marker>
+    </defs>
+  <rect class="d-layer " x="8" y="10" width="1184" height="110" rx="10"/>
+  <text class="h " x="22" y="36">Agent</text>
+  <rect class="d-layer hi" x="8" y="150" width="1184" height="110" rx="10"/>
+  <text class="h " x="22" y="176">Workflow</text>
+  <rect class="d-layer " x="8" y="290" width="1184" height="110" rx="10"/>
+  <text class="h " x="22" y="316">Person</text>
+  <rect class="d-box" x="190" y="32" width="180" height="66" rx="10"/>
+  <text class="t c" x="280.0" y="60.5">Wants to deactivate</text>
+  <text class="s c" x="280.0" y="79.5">the destructive tool</text>
+  <rect class="d-box" x="880" y="32" width="180" height="66" rx="10"/>
+  <text class="t c" x="970.0" y="51.0">Escalates</text>
+  <text class="s c" x="970.0" y="70.0">group and tag, from a</text>
+  <text class="s c" x="970.0" y="89.0">closed set of reasons</text>
+  <rect class="d-box draft" x="190" y="172" width="180" height="66" rx="10"/>
+  <text class="t c" x="280.0" y="200.5">Pauses and waits</text>
+  <text class="s c" x="280.0" y="219.5">for an approval signal</text>
+  <rect class="d-box deny" x="420" y="172" width="180" height="66" rx="10"/>
+  <text class="t c" x="510.0" y="200.5">Timeout at 24 h</text>
+  <text class="s c" x="510.0" y="219.5">no approval, no action</text>
+  <rect class="d-box alone" x="650" y="172" width="180" height="66" rx="10"/>
+  <text class="t c" x="740.0" y="200.5">Tool runs</text>
+  <text class="s c" x="740.0" y="219.5">after the approval</text>
+  <rect class="d-box" x="880" y="172" width="180" height="66" rx="10"/>
+  <text class="t c" x="970.0" y="200.5">Agent hands off</text>
+  <text class="s c" x="970.0" y="219.5">to a person</text>
+  <rect class="d-box human" x="190" y="312" width="180" height="66" rx="10"/>
+  <text class="t c on-ink" x="280.0" y="340.5">Approves</text>
+  <text class="s c on-ink" x="280.0" y="359.5">on the ticket</text>
+  <rect class="d-box human" x="880" y="312" width="180" height="66" rx="10"/>
+  <text class="t c on-ink" x="970.0" y="340.5">Takes over</text>
+  <text class="s c on-ink" x="970.0" y="359.5">reassigns the ticket</text>
+  <path class="a" d="M280 98 V172" marker-end="url(#hu-ar)"/>
+  <text class="lbl" x="292" y="140">proposes</text>
+  <path class="a bad async" d="M370 205 H420" marker-end="url(#hu-bad)"/>
+  <text class="bad-t c" x="395" y="197">24 h</text>
+  <path class="a draft" d="M280 238 V312" marker-end="url(#hu-dr)"/>
+  <text class="draft-t" x="292" y="280">waits</text>
+  <path class="a ok" d="M370 345 H724 Q740 345 740 329 V240" marker-end="url(#hu-ok)"/>
+  <text class="ok-t c" x="540" y="337">approval signal</text>
+  <path class="a" d="M970 98 V172" marker-end="url(#hu-ar)"/>
+  <text class="lbl" x="982" y="140">escalates</text>
+  <path class="a draft" d="M970 312 V240" marker-end="url(#hu-dr)"/>
+  <text class="draft-t" x="982" y="280">reassigns</text>
+</svg>
+    </div>
+    <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
+    <figcaption><b>A destructive step waits for a person, and the wait has an end.</b> The workflow waits for the approval signal and gives up after 24 hours. A take-over or an escalation hands the ticket to a person.</figcaption>
+  </figure>
+  <p class="prose">Deactivating a customer is the destructive tool. The workflow pauses on it and waits for the approval signal, with a 24 hour timeout. A person can also take over by reassigning the ticket. An escalation sets a group and a tag from a closed set of reasons.</p>
+  <div class="sub-head"><span class="sub-n">3.2</span><h3>A market opens only when four independent gates agree</h3></div>
+  <figure class="fig">
+    <div class="fig-scroll">
+<svg class="dg" viewBox="0 0 1200 320" role="img" aria-label="Four independent gates open a market. A ticket passes a trigger filter, an enabled-regions config, the playbook&#x27;s own regions and the ticket&#x27;s region. If any gate is closed the agent does not act.">
+  <defs>
+    <marker id="rg-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk " d="M1 1L11 6L1 11z"/></marker>
+    <marker id="rg-ac" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk acc" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="rg-ok" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk ok" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="rg-bad" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk bad" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="rg-dr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk draft" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="rg-co" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk co" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="rg-wn" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk warn" d="M1 1L11 6L1 11z"/></marker>
+    </defs>
+  <rect class="d-box ext" x="10" y="90" width="140" height="80" rx="10"/>
+  <text class="t c" x="80.0" y="125.5">Ticket arrives</text>
+  <text class="s c" x="80.0" y="144.5">a new event</text>
+  <rect class="d-box co" x="190" y="90" width="165" height="80" rx="10"/>
+  <text class="t c" x="272.5" y="125.5">Trigger filter</text>
+  <text class="s c" x="272.5" y="144.5">which events start it</text>
+  <circle class="d-badge" cx="190" cy="90" r="11"/><text class="d-badge-n" x="190" y="94.5">1</text>
+  <rect class="d-box co" x="385" y="90" width="165" height="80" rx="10"/>
+  <text class="t c" x="467.5" y="125.5">Enabled regions</text>
+  <text class="s c" x="467.5" y="144.5">set in a config</text>
+  <circle class="d-badge" cx="385" cy="90" r="11"/><text class="d-badge-n" x="385" y="94.5">2</text>
+  <rect class="d-box co" x="580" y="90" width="165" height="80" rx="10"/>
+  <text class="t c" x="662.5" y="125.5">Playbook regions</text>
+  <text class="s c" x="662.5" y="144.5">each playbook's list</text>
+  <circle class="d-badge" cx="580" cy="90" r="11"/><text class="d-badge-n" x="580" y="94.5">3</text>
+  <rect class="d-box co" x="775" y="90" width="165" height="80" rx="10"/>
+  <text class="t c" x="857.5" y="125.5">Ticket region</text>
+  <text class="s c" x="857.5" y="144.5">the ticket's own</text>
+  <circle class="d-badge" cx="775" cy="90" r="11"/><text class="d-badge-n" x="775" y="94.5">4</text>
+  <rect class="d-box alone" x="980" y="90" width="210" height="80" rx="10"/>
+  <text class="t c" x="1085.0" y="125.5">Agent works</text>
+  <text class="s c" x="1085.0" y="144.5">only when all four agree</text>
+  <path class="a" d="M150 130 H190" marker-end="url(#rg-ar)"/>
+  <path class="a ok" d="M355 130 H385" marker-end="url(#rg-ok)"/>
+  <path class="a ok" d="M550 130 H580" marker-end="url(#rg-ok)"/>
+  <path class="a ok" d="M745 130 H775" marker-end="url(#rg-ok)"/>
+  <path class="a ok" d="M940 130 H980" marker-end="url(#rg-ok)"/>
+  <rect class="d-box deny" x="190" y="230" width="750" height="60" rx="10"/>
+  <text class="t c" x="565.0" y="255.5">Agent does not act</text>
+  <text class="s c" x="565.0" y="274.5">any closed gate keeps the market shut</text>
+  <path class="a bad" d="M272.5 170 V230" marker-end="url(#rg-bad)"/>
+  <text class="bad-t" x="284.5" y="205">no</text>
+  <path class="a bad" d="M467.5 170 V230" marker-end="url(#rg-bad)"/>
+  <text class="bad-t" x="479.5" y="205">no</text>
+  <path class="a bad" d="M662.5 170 V230" marker-end="url(#rg-bad)"/>
+  <text class="bad-t" x="674.5" y="205">no</text>
+  <path class="a bad" d="M857.5 170 V230" marker-end="url(#rg-bad)"/>
+  <text class="bad-t" x="869.5" y="205">no</text>
+</svg>
+    </div>
+    <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
+    <figcaption><b>A market opens only when four independent gates agree.</b> Each gate is checked on its own, so one wrong setting does not open a market.</figcaption>
+  </figure>
+  <p class="prose">The gates are a trigger filter, an enabled-regions config, the playbook's own regions and the ticket's region. I open one market at a time and read each gate back after I change it. A playbook runs in shadow status by default, and its kill switch is read again on every turn. Several markets are live.</p>
+</section>
+
+<section class="chap" id="watch">
+  <div class="chap-head"><div class="chap-n">4</div><div class="chap-t"><h2>Watching without a model</h2><p class="chap-job">The agent stopped for several days and nothing told me. The model provider had failed. I did not want a second model to judge the first, so I built a watcher from joins.</p></div></div>
+  <video class="chap-video" controls preload="none" playsinline poster="/blog/video/tickets-05-watching-without-a-model.jpg" aria-label="Video: Watching without a model"><source src="/blog/video/tickets-05-watching-without-a-model.mp4" type="video/mp4"><track kind="captions" src="/blog/video/tickets-05-watching-without-a-model.vtt" srclang="en" label="English" default></video>
+  <div class="sub-head"><span class="sub-n">4.1</span><h3>A watchdog made of joins replaces days of silence with an alert</h3></div>
+  <figure class="fig">
+    <div class="fig-scroll">
+<svg class="dg" viewBox="0 0 1200 500" role="img" aria-label="Before and after the watchdog. Before, the model provider failed, the agent stopped for several days and nothing told anyone. After, a watchdog reads the observability sheet and the ticketing platform twice each and joins them with no model. A definite signal raises an outage alert in a chat channel and arms a rollback. Anything else is reported only. A coverage invariant, one owner per region, replaces counts of silent windows.">
+  <defs>
+    <marker id="wd-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk " d="M1 1L11 6L1 11z"/></marker>
+    <marker id="wd-ac" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk acc" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="wd-ok" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk ok" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="wd-bad" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk bad" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="wd-dr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk draft" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="wd-co" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk co" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="wd-wn" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk warn" d="M1 1L11 6L1 11z"/></marker>
+    </defs>
+  <line class="d-sep" x1="600" y1="0" x2="600" y2="500"/>
+  <text class="h" x="24" y="30">Before the watchdog</text>
+  <text class="h" x="624" y="30">With the watchdog</text>
+  <rect class="d-box ext" x="150" y="60" width="300" height="80" rx="10"/>
+  <text class="t c" x="300.0" y="95.5">Model provider fails</text>
+  <text class="s c" x="300.0" y="114.5">the model stops answering</text>
+  <rect class="d-box deny" x="150" y="190" width="300" height="80" rx="10"/>
+  <text class="t c" x="300.0" y="225.5">Agent stops working</text>
+  <text class="s c" x="300.0" y="244.5">for several days</text>
+  <rect class="d-box deny" x="150" y="320" width="300" height="80" rx="10"/>
+  <text class="t c" x="300.0" y="355.5">Nothing tells anyone</text>
+  <text class="s c" x="300.0" y="374.5">no alarm, no report</text>
+  <path class="a bad" d="M300 140 V190" marker-end="url(#wd-bad)"/>
+  <text class="bad-t" x="312" y="170">then</text>
+  <path class="a bad" d="M300 270 V320" marker-end="url(#wd-bad)"/>
+  <text class="bad-t" x="312" y="300">and</text>
+  <rect class="d-box co" x="630" y="50" width="230" height="80" rx="10"/>
+  <text class="t c" x="745.0" y="76.0">Observability sheet</text>
+  <text class="s c" x="745.0" y="95.0">session and event rows,</text>
+  <text class="s c" x="745.0" y="114.0">read twice</text>
+  <rect class="d-box co" x="900" y="50" width="230" height="80" rx="10"/>
+  <text class="t c" x="1015.0" y="85.5">Ticketing platform</text>
+  <text class="s c" x="1015.0" y="104.5">tickets, read twice</text>
+  <rect class="d-box hi" x="705" y="180" width="350" height="80" rx="10"/>
+  <text class="t c" x="880.0" y="215.5">Joins, no model</text>
+  <text class="s c" x="880.0" y="234.5">session rows against tickets</text>
+  <path class="a co" d="M745 130 V180" marker-end="url(#wd-co)"/>
+  <path class="a co" d="M1015 130 V180" marker-end="url(#wd-co)"/>
+  <polygon class="d-gate " points="805,340 880,292 955,340 880,388"/>
+  <text class="lbl c" x="880" y="345">definite signal?</text>
+  <path class="a gate" d="M880 260 V292" marker-end="url(#wd-ac)"/>
+  <rect class="d-box warn" x="620" y="300" width="155" height="80" rx="10"/>
+  <text class="t c" x="697.5" y="335.5">Report only</text>
+  <text class="s c" x="697.5" y="354.5">report in chat</text>
+  <rect class="d-box alone" x="1000" y="300" width="180" height="80" rx="10"/>
+  <text class="t c" x="1090.0" y="326.0">Outage alert</text>
+  <text class="s c" x="1090.0" y="345.0">to a chat channel,</text>
+  <text class="s c" x="1090.0" y="364.0">rollback armed</text>
+  <path class="a" d="M805 340 H775" marker-end="url(#wd-ar)"/>
+  <text class="lbl c" x="790" y="332">no</text>
+  <path class="a ok" d="M955 340 H1000" marker-end="url(#wd-ok)"/>
+  <text class="ok-t c" x="977" y="332">yes</text>
+  <rect class="d-box me" x="630" y="420" width="540" height="65" rx="10"/>
+  <text class="t c" x="900.0" y="448.0">Coverage invariant</text>
+  <text class="s c" x="900.0" y="467.0">one owner per region, not a count of silent windows</text>
+</svg>
+    </div>
+    <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
+    <figcaption><b>A watchdog made of joins replaces days of silence with an alert.</b> The watchdog calls no model. It reads each source twice, and it arms a rollback only on a definite signal.</figcaption>
+  </figure>
+  <p class="prose">The watchdog calls no model. It reads each source twice, so one bad read raises no alarm, and it arms a rollback only on a definite signal. Coverage is an invariant, one owner per region, in place of a count of silent windows. Writes to the observability sheet swallow their failures, so logging never blocks a ticket.</p>
+</section>
+
+<section class="chap" id="hands">
+  <div class="chap-head"><div class="chap-n">5</div><div class="chap-t"><h2>The AI runs the tests, and non-developers add the playbooks</h2><p class="chap-job">A change to a support agent is only proven when real tickets run through the whole chain. A new playbook should not wait for a developer either, because the people who know the policy sit in support. I put the AI on both jobs.</p></div></div>
+  <video class="chap-video" controls preload="none" playsinline poster="/blog/video/tickets-06-ai-tests-and-playbooks.jpg" aria-label="Video: The AI runs the tests, and non-developers add the playbooks"><source src="/blog/video/tickets-06-ai-tests-and-playbooks.mp4" type="video/mp4"><track kind="captions" src="/blog/video/tickets-06-ai-tests-and-playbooks.vtt" srclang="en" label="English" default></video>
+  <div class="sub-head"><span class="sub-n">5.1</span><h3>One sentence starts a smoke test, and the AI does the rest</h3></div>
+  <figure class="fig">
+    <div class="fig-scroll">
+<svg class="dg" viewBox="0 0 1200 320" role="img" aria-label="A hands-off smoke test. I tell the AI to run a smoke test. It sets itself up by starting the worker stack and building one staging customer for each account state. It drives real tickets through the live chain in live mode, and asserts on every end-to-end scenario against ticket state and stored rows. It writes a transcript, a summary, a parity table and a defect log, and reports back. After the first sentence nobody starts or approves anything.">
+  <defs>
+    <marker id="sm-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk " d="M1 1L11 6L1 11z"/></marker>
+    <marker id="sm-ac" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk acc" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="sm-ok" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk ok" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="sm-bad" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk bad" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="sm-dr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk draft" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="sm-co" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk co" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="sm-wn" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk warn" d="M1 1L11 6L1 11z"/></marker>
+    </defs>
+  <rect class="d-box human" x="20" y="40" width="230" height="90" rx="10"/>
+  <text class="t c on-ink" x="135.0" y="80.5">I tell the AI</text>
+  <text class="s c on-ink" x="135.0" y="99.5">run a smoke test</text>
+  <circle class="d-badge" cx="20" cy="40" r="11"/><text class="d-badge-n" x="20" y="44.5">1</text>
+  <rect class="d-box alone" x="330" y="40" width="230" height="90" rx="10"/>
+  <text class="t c" x="445.0" y="61.5">Sets itself up</text>
+  <text class="s c" x="445.0" y="80.5">starts the worker stack,</text>
+  <text class="s c" x="445.0" y="99.5">one staging customer</text>
+  <text class="s c" x="445.0" y="118.5">per account state</text>
+  <circle class="d-badge" cx="330" cy="40" r="11"/><text class="d-badge-n" x="330" y="44.5">2</text>
+  <rect class="d-box alone" x="640" y="40" width="230" height="90" rx="10"/>
+  <text class="t c" x="755.0" y="71.0">Drives real tickets</text>
+  <text class="s c" x="755.0" y="90.0">through the live chain,</text>
+  <text class="s c" x="755.0" y="109.0">in live mode</text>
+  <circle class="d-badge" cx="640" cy="40" r="11"/><text class="d-badge-n" x="640" y="44.5">3</text>
+  <rect class="d-box alone" x="950" y="40" width="230" height="90" rx="10"/>
+  <text class="t c" x="1065.0" y="71.0">Asserts on each scenario</text>
+  <text class="s c" x="1065.0" y="90.0">every end-to-end scenario,</text>
+  <text class="s c" x="1065.0" y="109.0">ticket state and stored rows</text>
+  <circle class="d-badge" cx="950" cy="40" r="11"/><text class="d-badge-n" x="950" y="44.5">4</text>
+  <rect class="d-box alone" x="950" y="200" width="230" height="90" rx="10"/>
+  <text class="t c" x="1065.0" y="231.0">Writes evidence</text>
+  <text class="s c" x="1065.0" y="250.0">transcript, summary,</text>
+  <text class="s c" x="1065.0" y="269.0">parity table, defect log</text>
+  <circle class="d-badge" cx="950" cy="200" r="11"/><text class="d-badge-n" x="950" y="204.5">5</text>
+  <rect class="d-box alone" x="640" y="200" width="230" height="90" rx="10"/>
+  <text class="t c" x="755.0" y="240.5">Reports back</text>
+  <text class="s c" x="755.0" y="259.5">results and defects</text>
+  <circle class="d-badge" cx="640" cy="200" r="11"/><text class="d-badge-n" x="640" y="204.5">6</text>
+  <rect class="d-box hi" x="20" y="200" width="560" height="90" rx="10"/>
+  <text class="t c" x="300.0" y="240.5">After one sentence, nobody starts or approves anything</text>
+  <text class="s c" x="300.0" y="259.5">the AI runs the whole smoke test on its own</text>
+  <path class="a" d="M250 85 H330" marker-end="url(#sm-ar)"/>
+  <text class="lbl c" x="290" y="77">asks</text>
+  <path class="a ok" d="M560 85 H640" marker-end="url(#sm-ok)"/>
+  <text class="ok-t c" x="600" y="77">ready</text>
+  <path class="a ok" d="M870 85 H950" marker-end="url(#sm-ok)"/>
+  <text class="ok-t c" x="910" y="77">results</text>
+  <path class="a ok" d="M1065 130 V200" marker-end="url(#sm-ok)"/>
+  <text class="ok-t" x="1077" y="170">pass or fail</text>
+  <path class="a ok" d="M950 245 H870" marker-end="url(#sm-ok)"/>
+  <text class="ok-t c" x="910" y="237">done</text>
+</svg>
+    </div>
+    <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
+    <figcaption><b>The AI runs the whole smoke test on its own and reports back.</b> One sentence starts the run. The AI sets up, drives, asserts, writes the evidence and reports back.</figcaption>
+  </figure>
+  <p class="prose">I tell the AI to run a smoke test for a playbook. It starts the worker stack, builds one staging customer for each account state and drives real tickets through the live chain in live mode. It asserts on every end-to-end scenario and writes a transcript, a summary, a parity table and a defect log. Then it reports back.</p>
+  <div class="sub-head"><span class="sub-n">5.2</span><h3>A support analyst adds a playbook with no git account</h3></div>
+  <figure class="fig">
+    <div class="fig-scroll">
+<svg class="dg" viewBox="0 0 1200 465" role="img" aria-label="A non-developer adds a playbook with no git account. The requester asks in plain words. An existing data knowledge skill carries what each customer data tool returns, the ticket fields and the account-state classes. The AI skill sets up access and a branch, interviews in plain words, writes one playbook file, runs the checks and opens a draft merge request to the owners. A new tool, region or support group, an edit to an existing playbook or a lower safety value stops for a developer. The playbook runs in shadow, and the owners review it and decide when it goes live.">
+  <defs>
+    <marker id="pv-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk " d="M1 1L11 6L1 11z"/></marker>
+    <marker id="pv-ac" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk acc" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="pv-ok" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk ok" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="pv-bad" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk bad" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="pv-dr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk draft" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="pv-co" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk co" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="pv-wn" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk warn" d="M1 1L11 6L1 11z"/></marker>
+    </defs>
+  <rect class="d-layer " x="8" y="10" width="1184" height="120" rx="10"/>
+  <text class="h " x="22" y="36">Requester</text>
+  <rect class="d-layer hi" x="8" y="170" width="1184" height="120" rx="10"/>
+  <text class="h " x="22" y="196">The AI skill</text>
+  <rect class="d-layer " x="8" y="330" width="1184" height="120" rx="10"/>
+  <text class="h " x="22" y="356">Review</text>
+  <rect class="d-box human" x="190" y="30" width="170" height="80" rx="10"/>
+  <text class="t c on-ink" x="275.0" y="65.5">Asks in plain words</text>
+  <text class="s c on-ink" x="275.0" y="84.5">no git account</text>
+  <rect class="d-box co" x="395" y="30" width="250" height="80" rx="10"/>
+  <text class="t c" x="520.0" y="56.0">Existing data knowledge skill</text>
+  <text class="s c" x="520.0" y="75.0">what each data tool returns,</text>
+  <text class="s c" x="520.0" y="94.0">ticket fields, account states</text>
+  <rect class="d-box me" x="190" y="190" width="170" height="80" rx="10"/>
+  <text class="t c" x="275.0" y="225.5">Access and branch</text>
+  <text class="s c" x="275.0" y="244.5">no git account needed</text>
+  <rect class="d-box me" x="395" y="190" width="170" height="80" rx="10"/>
+  <text class="t c" x="480.0" y="225.5">Interview</text>
+  <text class="s c" x="480.0" y="244.5">plain words, one by one</text>
+  <rect class="d-box me" x="600" y="190" width="170" height="80" rx="10"/>
+  <text class="t c" x="685.0" y="216.0">One playbook file</text>
+  <text class="s c" x="685.0" y="235.0">id, regions, tool list,</text>
+  <text class="s c" x="685.0" y="254.0">thresholds, timeouts</text>
+  <rect class="d-box me" x="805" y="190" width="170" height="80" rx="10"/>
+  <text class="t c" x="890.0" y="225.5">Runs the checks</text>
+  <text class="s c" x="890.0" y="244.5">validation, tests, lint</text>
+  <rect class="d-box me" x="1010" y="190" width="170" height="80" rx="10"/>
+  <text class="t c" x="1095.0" y="225.5">Draft merge request</text>
+  <text class="s c" x="1095.0" y="244.5">to the owners</text>
+  <rect class="d-box warn" x="395" y="350" width="190" height="80" rx="10"/>
+  <text class="t c" x="490.0" y="376.0">A developer</text>
+  <text class="s c" x="490.0" y="395.0">new tool, region or group,</text>
+  <text class="s c" x="490.0" y="414.0">edit, lowered safety value</text>
+  <rect class="d-box human" x="600" y="350" width="170" height="80" rx="10"/>
+  <text class="t c on-ink" x="685.0" y="385.5">Owners go live</text>
+  <text class="s c on-ink" x="685.0" y="404.5">they decide when</text>
+  <rect class="d-box warn" x="805" y="350" width="170" height="80" rx="10"/>
+  <text class="t c" x="890.0" y="376.0">Runs in shadow</text>
+  <text class="s c" x="890.0" y="395.0">replies and actions</text>
+  <text class="s c" x="890.0" y="414.0">become internal notes</text>
+  <rect class="d-box human" x="1010" y="350" width="170" height="80" rx="10"/>
+  <text class="t c on-ink" x="1095.0" y="385.5">Owners review</text>
+  <text class="s c on-ink" x="1095.0" y="404.5">the draft merge request</text>
+  <path class="a" d="M275 110 V190" marker-end="url(#pv-ar)"/>
+  <text class="lbl" x="287" y="155">asks</text>
+  <path class="a co" d="M480 110 V190" marker-end="url(#pv-co)"/>
+  <text class="co-t" x="492" y="155">reads</text>
+  <path class="a ok" d="M360 230 H395" marker-end="url(#pv-ok)"/>
+  <path class="a ok" d="M565 230 H600" marker-end="url(#pv-ok)"/>
+  <path class="a ok" d="M770 230 H805" marker-end="url(#pv-ok)"/>
+  <path class="a ok" d="M975 230 H1010" marker-end="url(#pv-ok)"/>
+  <path class="a warn" d="M480 270 V350" marker-end="url(#pv-wn)"/>
+  <text class="warn-t" x="492" y="315">needs more</text>
+  <path class="a draft" d="M1095 270 V350" marker-end="url(#pv-dr)"/>
+  <text class="draft-t" x="1107" y="315">draft MR</text>
+  <path class="a draft" d="M1010 390 H975" marker-end="url(#pv-dr)"/>
+  <path class="a draft" d="M805 390 H770" marker-end="url(#pv-dr)"/>
+</svg>
+    </div>
+    <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
+    <figcaption><b>A non-developer asks in plain words, and owners decide when it goes live.</b> The skill does every git step. The owners decide when a shadow playbook goes live.</figcaption>
+  </figure>
+  <p class="prose">The skill writes one playbook file and opens a draft merge request, and everything else stays with people. A new playbook starts in shadow, so the owners decide when it goes live. Anything beyond a playbook file stops for a developer. An existing skill carries what each customer data tool returns, the ticket fields and the account-state classes, so the next playbook starts from it and not from scratch.</p>
+</section>
+
+<section class="chap" id="pick">
+  <div class="chap-head"><div class="chap-n">6</div><div class="chap-t"><h2>A weekly skill picks the next playbook worth writing</h2><p class="chap-job">Support sees many ticket types and nobody can read them all. Choosing the next playbook by feel meant guessing which type was worth the work. I gave that choice to a skill that reads the data warehouse and the real threads.</p></div></div>
+  <video class="chap-video" controls preload="none" playsinline poster="/blog/video/tickets-07-weekly-playbook-pick.jpg" aria-label="Video: A weekly skill picks the next playbook worth writing"><source src="/blog/video/tickets-07-weekly-playbook-pick.mp4" type="video/mp4"><track kind="captions" src="/blog/video/tickets-07-weekly-playbook-pick.vtt" srclang="en" label="English" default></video>
+  <div class="sub-head"><span class="sub-n">6.1</span><h3>The skill ranks by agent effort, skips what was decided and pitches the rest</h3></div>
+  <figure class="fig">
+    <div class="fig-scroll">
+<svg class="dg" viewBox="0 0 1200 420" role="img" aria-label="A weekly skill picks the next playbook. It asks the data warehouse which ticket types cost agents the most replies, skips types already decided in a ledger, reads a sample of real threads and judges the pattern. A hard blocker rejects the type. Otherwise it proposes the type with a score, posts a report and adds a ledger row. A person accepts or rejects, then writes the playbook.">
+  <defs>
+    <marker id="mn-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk " d="M1 1L11 6L1 11z"/></marker>
+    <marker id="mn-ac" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk acc" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="mn-ok" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk ok" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="mn-bad" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk bad" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="mn-dr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk draft" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="mn-co" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk co" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="mn-wn" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk warn" d="M1 1L11 6L1 11z"/></marker>
+    </defs>
+  <rect class="d-box alone" x="20" y="40" width="230" height="80" rx="10"/>
+  <text class="t c" x="135.0" y="75.5">Weekly run</text>
+  <text class="s c" x="135.0" y="94.5">the skill starts on a schedule</text>
+  <circle class="d-badge" cx="20" cy="40" r="11"/><text class="d-badge-n" x="20" y="44.5">1</text>
+  <rect class="d-box co" x="330" y="40" width="230" height="80" rx="10"/>
+  <text class="t c" x="445.0" y="66.0">Asks the data warehouse</text>
+  <text class="s c" x="445.0" y="85.0">ticket types ranked by</text>
+  <text class="s c" x="445.0" y="104.0">agent replies, as effort</text>
+  <circle class="d-badge" cx="330" cy="40" r="11"/><text class="d-badge-n" x="330" y="44.5">2</text>
+  <rect class="d-box alone" x="640" y="40" width="230" height="80" rx="10"/>
+  <text class="t c" x="755.0" y="66.0">Skips decided types</text>
+  <text class="s c" x="755.0" y="85.0">a ledger remembers every</text>
+  <text class="s c" x="755.0" y="104.0">past decision</text>
+  <circle class="d-badge" cx="640" cy="40" r="11"/><text class="d-badge-n" x="640" y="44.5">3</text>
+  <rect class="d-box alone" x="950" y="40" width="230" height="80" rx="10"/>
+  <text class="t c" x="1065.0" y="66.0">Reads real threads</text>
+  <text class="s c" x="1065.0" y="85.0">a sample per type,</text>
+  <text class="s c" x="1065.0" y="104.0">kept de-identified</text>
+  <circle class="d-badge" cx="950" cy="40" r="11"/><text class="d-badge-n" x="950" y="44.5">4</text>
+  <rect class="d-box alone" x="950" y="170" width="230" height="80" rx="10"/>
+  <text class="t c" x="1065.0" y="196.0">Judges the pattern</text>
+  <text class="s c" x="1065.0" y="215.0">one repeat path, edge cases,</text>
+  <text class="s c" x="1065.0" y="234.0">data and tools needed</text>
+  <circle class="d-badge" cx="950" cy="170" r="11"/><text class="d-badge-n" x="950" y="174.5">5</text>
+  <polygon class="d-gate " points="700,210 770,165 840,210 770,255"/>
+  <text class="lbl c" x="770" y="215">blocker?</text>
+  <rect class="d-box alone" x="400" y="170" width="230" height="80" rx="10"/>
+  <text class="t c" x="515.0" y="205.5">Proposes it</text>
+  <text class="s c" x="515.0" y="224.5">with a score from 1 to 5</text>
+  <rect class="d-box deny" x="670" y="300" width="200" height="80" rx="10"/>
+  <text class="t c" x="770.0" y="326.0">Rejects it</text>
+  <text class="s c" x="770.0" y="345.0">regulated action, identity</text>
+  <text class="s c" x="770.0" y="364.0">judgment, no one path</text>
+  <rect class="d-box alone" x="400" y="300" width="230" height="80" rx="10"/>
+  <text class="t c" x="515.0" y="326.0">Report and ledger row</text>
+  <text class="s c" x="515.0" y="345.0">a page and a chat message,</text>
+  <text class="s c" x="515.0" y="364.0">no raw ticket text</text>
+  <rect class="d-box human" x="60" y="300" width="270" height="80" rx="10"/>
+  <text class="t c on-ink" x="195.0" y="326.0">A person decides</text>
+  <text class="s c on-ink" x="195.0" y="345.0">accepts or rejects, then</text>
+  <text class="s c on-ink" x="195.0" y="364.0">writes the playbook</text>
+  <path class="a" d="M250 80 H330" marker-end="url(#mn-ar)"/>
+  <path class="a" d="M560 80 H640" marker-end="url(#mn-ar)"/>
+  <path class="a" d="M870 80 H950" marker-end="url(#mn-ar)"/>
+  <path class="a" d="M1065 120 V170" marker-end="url(#mn-ar)"/>
+  <path class="a" d="M950 210 H840" marker-end="url(#mn-ar)"/>
+  <path class="a ok" d="M700 210 H630" marker-end="url(#mn-ok)"/>
+  <text class="ok-t c" x="665" y="200">no</text>
+  <path class="a bad" d="M770 255 V300" marker-end="url(#mn-bad)"/>
+  <text class="bad-t" x="782" y="282">yes</text>
+  <path class="a" d="M515 250 V300" marker-end="url(#mn-ar)"/>
+  <path class="a" d="M670 340 H630" marker-end="url(#mn-ar)"/>
+  <path class="a draft" d="M400 340 H330" marker-end="url(#mn-dr)"/>
+</svg>
+    </div>
+    <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
+    <figcaption><b>A weekly skill finds the ticket type most worth automating next.</b> The skill ranks by agent effort, skips decided types, reads real threads and judges them. A person decides, and the skill never writes the playbook.</figcaption>
+  </figure>
+  <p class="prose">Every week the skill asks the data warehouse which ticket types cost agents the most replies. Replies stand in for effort, because the warehouse has no handle time. A ledger remembers every past decision, so no type is analysed twice. For each remaining type the skill reads a sample of real threads and looks for one repeat path. A hard blocker rejects the type with no person involved. Otherwise it proposes the type with a score, posts a report and adds a ledger row. A person accepts or rejects it and writes the playbook. The skill never drafts one.</p>
+</section>
+
+</main>
+</div>
+
+<footer class="foot"><div class="wrap">Our support agent. Generic labels only; counts are rounded.</div></footer>

@@ -1,0 +1,98 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:01.768
+I run many sessions at once,
+
+00:00:01.768 --> 00:00:05.556
+and each one stops to ask me
+something in a different place.
+
+00:00:05.556 --> 00:00:08.839
+Four kinds of question come
+in: a session's own ask,
+
+00:00:08.839 --> 00:00:12.564
+a pane prompt, a permission
+dialog and a connector sign-in.
+
+00:00:12.564 --> 00:00:17.299
+The dashboard puts them all in one inbox,
+and I pick an option on the card.
+
+00:00:17.299 --> 00:00:20.267
+The answer goes back to
+the session that asked.
+
+00:00:20.267 --> 00:00:22.729
+About 1,300 sessions have been tracked,
+
+00:00:22.729 --> 00:00:26.075
+and about 5,600 questions
+answered through the board.
+
+00:00:26.750 --> 00:00:31.413
+Neither the agent's five statuses nor
+the pane manager's four can say whether
+
+00:00:31.413 --> 00:00:36.198
+an agent is idle because it waits on a
+deploy or because the next step is mine.
+
+00:00:36.198 --> 00:00:40.316
+So a session states facts through
+a small command line tool, and the
+
+00:00:40.316 --> 00:00:44.737
+dashboard observes the rest: errors,
+merge request status, loop progress.
+
+00:00:44.737 --> 00:00:47.039
+A sentence in prose is never an input.
+
+00:00:47.039 --> 00:00:50.491
+One function checks six states
+in order: need, then work,
+
+00:00:50.491 --> 00:00:53.398
+then done, then task,
+then wait, and last, idle.
+
+00:00:53.398 --> 00:00:54.669
+The first match wins.
+
+00:00:54.669 --> 00:00:59.575
+A session waiting on me, with a reason,
+lands on task, and wait is never reached.
+
+00:01:00.250 --> 00:01:03.747
+Answering used to mean switching
+to the session that asked.
+
+00:01:03.747 --> 00:01:07.185
+Now a small programmable pad
+does it: 12 keys and 2 knobs,
+
+00:01:07.185 --> 00:01:09.082
+set by a file uploaded over USB.
+
+00:01:09.082 --> 00:01:10.979
+Keys one to four pick an option.
+
+00:01:10.979 --> 00:01:15.010
+The next row steps between questions,
+clears the search and deletes.
+
+00:01:15.010 --> 00:01:19.396
+The last row finds, dictates, sends
+typed text and steps the board filter.
+
+00:01:19.396 --> 00:01:23.309
+The top knob moves focus,
+and pressing it sends the picked answer.
+
+00:01:23.309 --> 00:01:24.731
+The bottom knob scrolls.
+
+00:01:24.731 --> 00:01:28.525
+Pick with one key, send with the
+knob: two presses and no mouse.

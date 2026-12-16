@@ -1,0 +1,80 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.698
+I should not have to correct Friday twice.
+
+00:00:02.698 --> 00:00:05.268
+When I correct it, or it catches itself,
+
+00:00:05.268 --> 00:00:09.765
+Friday writes a lesson: what happened,
+the rule, and what enforces it.
+
+00:00:09.765 --> 00:00:13.941
+In the same turn it classifies
+the lesson into exactly one class.
+
+00:00:13.941 --> 00:00:18.117
+It tags the rule line and the
+lesson with that class, then trims,
+
+00:00:18.117 --> 00:00:21.650
+and lint fails on an untriaged
+story or a dangling tag.
+
+00:00:22.250 --> 00:00:25.102
+Each lesson lands in one of four classes.
+
+00:00:25.102 --> 00:00:30.180
+A hook lesson extends the decision
+function, adds a test and wires it in.
+
+00:00:30.180 --> 00:00:33.102
+A code check lesson gets a fix and a test.
+
+00:00:33.102 --> 00:00:38.458
+A rule lesson edits the existing line,
+and adds a new line only if none fits.
+
+00:00:38.458 --> 00:00:42.075
+An archive entry is a fact only,
+so nothing changes.
+
+00:00:42.750 --> 00:00:46.929
+Stories wait in the lessons log,
+and sessions never import it.
+
+00:00:46.929 --> 00:00:51.040
+At each retro, every story maps to a rule,
+a guard or a drop.
+
+00:00:51.040 --> 00:00:56.162
+Then the log is flushed back to its
+header, and git keeps the older stories.
+
+00:00:56.162 --> 00:00:58.925
+The log is short again after every retro.
+
+00:00:59.750 --> 00:01:04.446
+Caps keep the rules short enough to
+follow, and lint enforces every one.
+
+00:01:04.446 --> 00:01:08.360
+The domain rules hold 7,885 of
+8,000 words, so 115 are left.
+
+00:01:08.360 --> 00:01:12.925
+The largest rule file has 30 left,
+and the core rules file has only 9.
+
+00:01:12.925 --> 00:01:18.143
+So when I want a new rule, lint counts
+the words and fails: it does not fit yet.
+
+00:01:18.143 --> 00:01:21.861
+I merge or delete an old rule,
+and then the new one fits.
+
+00:01:21.861 --> 00:01:27.275
+The files are nearly full on purpose, so
+the rule set stays short enough to follow.

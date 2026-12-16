@@ -1,0 +1,97 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.457
+A change to a support agent is only proven
+
+00:00:02.457 --> 00:00:05.147
+when real tickets run
+through the whole chain.
+
+00:00:05.147 --> 00:00:07.954
+So I give the AI one
+sentence: run a smoke test.
+
+00:00:07.954 --> 00:00:10.528
+It sets itself up,
+with the worker stack and
+
+00:00:10.528 --> 00:00:13.101
+one staging customer
+for each account state.
+
+00:00:13.101 --> 00:00:15.792
+It drives real tickets
+through the live chain,
+
+00:00:15.792 --> 00:00:18.190
+and asserts on every end-to-end scenario.
+
+00:00:18.190 --> 00:00:20.997
+It writes the evidence,
+a transcript, a summary,
+
+00:00:20.997 --> 00:00:24.741
+a parity table and a defect log,
+and then it reports back to me.
+
+00:00:24.741 --> 00:00:28.250
+After that one sentence,
+nobody starts or approves anything.
+
+00:00:29.000 --> 00:00:32.724
+Here the skill sets up access
+and a branch for the analyst,
+
+00:00:32.724 --> 00:00:36.323
+interviews them in plain words,
+writes one playbook file,
+
+00:00:36.323 --> 00:00:40.237
+runs the checks and opens a draft
+merge request to the owners.
+
+00:00:40.237 --> 00:00:45.350
+That is the second job: a support analyst
+can add a playbook with no git account.
+
+00:00:45.350 --> 00:00:48.948
+A new playbook runs in shadow,
+so its replies and actions
+
+00:00:48.948 --> 00:00:52.925
+become internal notes,
+and the owners decide when it goes live.
+
+00:00:53.750 --> 00:00:55.032
+The line is simple.
+
+00:00:55.032 --> 00:00:59.552
+The skill writes one playbook file
+and opens a draft merge request.
+
+00:00:59.552 --> 00:01:02.453
+A developer takes
+anything beyond the file.
+
+00:01:02.453 --> 00:01:05.759
+A new tool,
+region or support group is beyond it.
+
+00:01:05.759 --> 00:01:10.481
+So is an edit to an existing playbook,
+and so is a lower safety value.
+
+00:01:10.481 --> 00:01:12.775
+Everything else stays with people.
+
+00:01:13.500 --> 00:01:17.656
+One existing skill carries the
+data knowledge: what each customer
+
+00:01:17.656 --> 00:01:21.492
+data tool returns,
+the ticket fields and the account states.
+
+00:01:21.492 --> 00:01:25.200
+So the next playbook starts from it,
+and not from scratch.

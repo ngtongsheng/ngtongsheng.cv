@@ -1,0 +1,157 @@
+{
+  "slug": "04-gets-smarter",
+  "title": "How Friday gets smarter every day",
+  "scenes": [
+    {
+      "id": "s1",
+      "kind": "flow",
+      "narration": "I should not have to correct Friday twice. When I correct it, or it catches itself, Friday writes a lesson: what happened, the rule, and what enforces it. In the same turn it classifies the lesson into exactly one class. It tags the rule line and the lesson with that class, then trims, and lint fails on an untriaged story or a dangling tag.",
+      "steps": [
+        {
+          "icon": "review",
+          "label": "Correction",
+          "say": "correct"
+        },
+        {
+          "icon": "journal",
+          "label": "Write a lesson",
+          "say": "lesson"
+        },
+        {
+          "icon": "graph",
+          "label": "Classify",
+          "say": "classifies"
+        },
+        {
+          "icon": "rules",
+          "label": "Tag both",
+          "say": "tags"
+        },
+        {
+          "icon": "check",
+          "label": "Trim and lint",
+          "say": "trims"
+        }
+      ],
+      "me": {
+        "icon": "person",
+        "label": "Me"
+      }
+    },
+    {
+      "id": "s2",
+      "kind": "fork",
+      "narration": "Each lesson lands in one of four classes. A hook lesson extends the decision function, adds a test and wires it in. A code check lesson gets a fix and a test. A rule lesson edits the existing line, and adds a new line only if none fits. An archive entry is a fact only, so nothing changes.",
+      "source": {
+        "icon": "journal",
+        "label": "Lesson",
+        "say": "lesson lands"
+      },
+      "branches": [
+        {
+          "icon": "hook",
+          "label": "Hook",
+          "tag": "Function, test, wiring",
+          "say": "hook"
+        },
+        {
+          "icon": "check",
+          "label": "Code check",
+          "tag": "A fix and test",
+          "say": "code check"
+        },
+        {
+          "icon": "rules",
+          "label": "Rule",
+          "tag": "Edit the line",
+          "say": "rule lesson"
+        },
+        {
+          "icon": "folder",
+          "label": "Archive",
+          "tag": "Nothing changes",
+          "say": "archive"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "kind": "flow",
+      "narration": "Stories wait in the lessons log, and sessions never import it. At each retro, every story maps to a rule, a guard or a drop. Then the log is flushed back to its header, and git keeps the older stories. The log is short again after every retro.",
+      "steps": [
+        {
+          "icon": "journal",
+          "label": "Story waits",
+          "say": "wait"
+        },
+        {
+          "icon": "review",
+          "label": "Retro",
+          "say": "retro"
+        },
+        {
+          "icon": "rules",
+          "label": "Rule or guard",
+          "say": "maps"
+        },
+        {
+          "icon": "retry",
+          "label": "Flush the log",
+          "say": "flushed"
+        },
+        {
+          "icon": "git",
+          "label": "Git keeps history",
+          "say": "git"
+        }
+      ],
+      "loop": {
+        "label": "Short again",
+        "say": "short again"
+      }
+    },
+    {
+      "id": "s4",
+      "kind": "meter",
+      "narration": "Caps keep the rules short enough to follow, and lint enforces every one. The domain rules hold 7,885 of 8,000 words, so 115 are left. The largest rule file has 30 left, and the core rules file has only 9. So when I want a new rule, lint counts the words and fails: it does not fit yet. I merge or delete an old rule, and then the new one fits. The files are nearly full on purpose, so the rule set stays short enough to follow.",
+      "bars": [
+        {
+          "label": "Domain rules",
+          "value": 7885,
+          "cap": 8000,
+          "unit": "words",
+          "say": "domain rules"
+        },
+        {
+          "label": "Largest rule file",
+          "value": 2670,
+          "cap": 2700,
+          "unit": "words",
+          "say": "largest"
+        },
+        {
+          "label": "Core rules file",
+          "value": 1191,
+          "cap": 1200,
+          "unit": "words",
+          "say": "core rules file"
+        }
+      ],
+      "trade": {
+        "bar": 2,
+        "new": {
+          "label": "New rule",
+          "say": "new rule"
+        },
+        "fail": {
+          "label": "Lint fails",
+          "say": "fails"
+        },
+        "out": {
+          "label": "Merge or delete",
+          "say": "merge"
+        }
+      }
+    }
+  ]
+}

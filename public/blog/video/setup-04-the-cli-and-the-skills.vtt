@@ -1,0 +1,100 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.485
+A person who wants an agent to reach
+a company system needs two things.
+
+00:00:04.485 --> 00:00:06.695
+They need a way to call the system,
+
+00:00:06.695 --> 00:00:10.359
+and instructions that tell the
+agent how to use it safely.
+
+00:00:10.359 --> 00:00:14.969
+If each team handed out its own,
+nobody would share a door or a rulebook.
+
+00:00:14.969 --> 00:00:19.075
+So I give everyone the same two:
+the internal CLI and the skills.
+
+00:00:19.750 --> 00:00:21.247
+The CLI is one door.
+
+00:00:21.247 --> 00:00:24.242
+Each company system has its own command.
+
+00:00:24.242 --> 00:00:27.312
+The desktop extension is a second way in.
+
+00:00:27.312 --> 00:00:31.056
+It serves the same CLI as tools,
+so a desktop user
+
+00:00:31.056 --> 00:00:34.650
+reaches the same systems
+through the same proxy.
+
+00:00:35.250 --> 00:00:39.447
+By default, only the BI tool and
+the spreadsheet database are on.
+
+00:00:39.447 --> 00:00:44.225
+A toggle adds any other permission,
+and it takes effect at the next login.
+
+00:00:45.000 --> 00:00:48.254
+The desktop extension
+checks for updates hourly.
+
+00:00:48.254 --> 00:00:52.456
+A candidate goes to a shadow server,
+which validates it first.
+
+00:00:52.456 --> 00:00:54.625
+Only then does it update itself.
+
+00:00:55.250 --> 00:00:58.319
+Skills and guard hooks
+live in plugin sources,
+
+00:00:58.319 --> 00:01:01.322
+and a marketplace release
+is built from them.
+
+00:01:01.322 --> 00:01:03.991
+A one-line install sets up a new laptop.
+
+00:01:03.991 --> 00:01:08.461
+A session-start hook then runs a
+background sync, daily by default.
+
+00:01:08.461 --> 00:01:11.130
+Several agent hosts get the same skills,
+
+00:01:11.130 --> 00:01:14.800
+so they reach every laptop
+without anyone pulling them.
+
+00:01:15.500 --> 00:01:19.750
+The sync looks after itself
+and after a person's own text.
+
+00:01:19.750 --> 00:01:24.953
+The self-update checks a SHA-256 and
+needs no personal code host login.
+
+00:01:24.953 --> 00:01:27.958
+Managed instructions sit between markers,
+
+00:01:27.958 --> 00:01:31.475
+and a three-way merge
+keeps a person's own text.
+
+00:01:32.250 --> 00:01:33.762
+Hooks are speed bumps.
+
+00:01:33.762 --> 00:01:39.125
+They stop accidents, not a person, so
+the real enforcement stays in the proxy.

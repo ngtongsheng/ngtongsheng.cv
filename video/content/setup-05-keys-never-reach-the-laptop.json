@@ -1,0 +1,156 @@
+{
+  "slug": "setup-05-keys-never-reach-the-laptop",
+  "title": "Keys never reach the laptop",
+  "scenes": [
+    {
+      "id": "s1",
+      "kind": "fork",
+      "narration": "Every company system has its own credential, and each credential on a laptop is one more thing to leak, rotate or forget. That holds for a developer as much as for a non-developer. So we keep the credentials in one place.",
+      "source": {
+        "icon": "hook",
+        "label": "Credential on a laptop"
+      },
+      "branches": [
+        {
+          "icon": "deny",
+          "label": "Leaks",
+          "alert": true,
+          "say": "leak"
+        },
+        {
+          "icon": "retry",
+          "label": "Needs rotating",
+          "say": "rotate"
+        },
+        {
+          "icon": "question",
+          "label": "Gets forgotten",
+          "say": "forget"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "kind": "cascade",
+      "narration": "The CLI sends a short-lived token and nothing else. Anything unclear is denied, and so is a call that fails either gate. The proxy first checks the scope on the token, then maps the method to a permission, so a read needs read access and a DELETE needs delete access. Only after both gates does it add the upstream credential. A timeout or a server error fails closed too.",
+      "inputs": [
+        {
+          "icon": "hook",
+          "label": "Short-lived token",
+          "say": "token"
+        },
+        {
+          "icon": "request",
+          "label": "Unclear call",
+          "alert": true,
+          "say": "unclear"
+        }
+      ],
+      "states": [
+        {
+          "icon": "rules",
+          "label": "Scope check",
+          "say": "scope"
+        },
+        {
+          "icon": "check",
+          "label": "Method check",
+          "say": "maps"
+        },
+        {
+          "icon": "plug",
+          "label": "Upstream credential",
+          "say": "upstream"
+        }
+      ],
+      "stop": {
+        "index": 2,
+        "label": "Credential added",
+        "say": "add"
+      }
+    },
+    {
+      "id": "s3",
+      "kind": "lanes",
+      "narration": "LLM keys work the same way. The agent host asks the proxy for a key. The proxy alone holds the master key, and it issues a short-lived virtual key, with a monthly budget and a rate limit. Model calls to the LLM gateway carry that lease. If setup is incomplete, the proxy issues no lease.",
+      "lanes": [
+        {
+          "icon": "terminal",
+          "label": "Laptop"
+        },
+        {
+          "icon": "plug",
+          "label": "Credential proxy"
+        },
+        {
+          "icon": "agent",
+          "label": "LLM gateway"
+        }
+      ],
+      "steps": [
+        {
+          "icon": "request",
+          "label": "Asks for a key",
+          "say": "asks",
+          "writes": [0, 1]
+        },
+        {
+          "icon": "foundation",
+          "label": "Master key stays",
+          "say": "master",
+          "writes": [1]
+        },
+        {
+          "icon": "calendar",
+          "label": "Short lease",
+          "say": "virtual",
+          "writes": [1, 0]
+        },
+        {
+          "icon": "agent",
+          "label": "Calls carry lease",
+          "say": "calls",
+          "writes": [0, 2]
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "kind": "layers",
+      "narration": "So the laptop holds a token and a lease. The upstream credentials and the master key stay in the proxy, which alone holds them. What changed is that a laptop never holds the master key, only a short lease.",
+      "layers": [
+        {
+          "label": "On the laptop",
+          "slot": 2,
+          "items": [
+            {
+              "icon": "hook",
+              "label": "Short-lived token"
+            },
+            {
+              "icon": "calendar",
+              "label": "Short lease"
+            }
+          ]
+        },
+        {
+          "label": "Credential proxy",
+          "slot": 1,
+          "feeds": "alone",
+          "items": [
+            {
+              "icon": "plug",
+              "label": "Upstream credentials",
+              "say": "upstream"
+            },
+            {
+              "icon": "foundation",
+              "label": "Master key",
+              "say": "master"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

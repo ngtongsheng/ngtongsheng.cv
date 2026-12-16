@@ -1,0 +1,1421 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How our agentic setup works</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Hanken+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
+<style>
+/* kit.css: shared look for every showcase page. Paste it whole into the page's <style>.
+   Layout: one full-width column (max 1200) of sections, each led by one figure.
+   Theme: tokens in :root; dark redefines the same tokens. No JS, no external asset but Google Fonts.
+   Palette: cream ground and deep-ink text, with seven hues that each carry one meaning (see KIT.md "Colour meanings"). */
+
+:root {
+  --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Hanken Grotesk", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --bg: #faf6ee;
+  --surface: #fffdf9;
+  --surface-2: #f0eadc;
+  --ink: #1e1a2b;
+  --ink-2: #4a4560;
+  --ink-3: #625d73;
+  --line: #ddd5c3;
+  --line-strong: #a39a85;
+  --grid: #eae3d2;
+
+  /* structure: headings, nav, gates, focus. Not a meaning hue. */
+  --accent: #2d3b63;
+  --accent-ink: #ffffff;
+  --accent-soft: #e1e6f2;
+
+  /* meaning hues: ok = teal (acts alone, passes), warn = mustard (reminder), bad = pink (blocked, denied) */
+  --ok: #0d6b66;
+  --ok-soft: #d3eeea;
+  --warn: #7f5d00;
+  --warn-soft: #f6e9bb;
+  --bad: #ad2358;
+  --bad-soft: #f8dbe5;
+  /* sky = company layer, sage = personal layer, peach = drafts for me to approve, purple = learning and memory */
+  --sky: #28668f;
+  --sky-soft: #d9eaf6;
+  --sage: #476a36;
+  --sage-soft: #dfecd8;
+  --peach: #9c4a17;
+  --peach-soft: #fbe3d1;
+  --purple: #5b3e96;
+  --purple-soft: #e5def2;
+
+  --bar-muted: #c9c1ad;
+  --lane: #f5f0e4;
+  --radius: 8px;
+  color-scheme: light;
+}
+
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15121c;
+    --surface: #1e1a28;
+    --surface-2: #272233;
+    --ink: #ece8f4;
+    --ink-2: #b7b1c8;
+    --ink-3: #aaa4be;
+    --line: #322c40;
+    --line-strong: #5c5472;
+    --grid: #231f2e;
+    --accent: #a9bbe8;
+    --accent-ink: #15121c;
+    --accent-soft: #25304f;
+    --ok: #5fd3c9;
+    --ok-soft: #12332f;
+    --warn: #e6c75c;
+    --warn-soft: #3a2f0c;
+    --bad: #f28bb1;
+    --bad-soft: #3d1827;
+    --sky: #8cc2ea;
+    --sky-soft: #172f42;
+    --sage: #a5cf8e;
+    --sage-soft: #20321a;
+    --peach: #f4a878;
+    --peach-soft: #3d2312;
+    --purple: #b79df0;
+    --purple-soft: #2c2145;
+    --bar-muted: #4a4260;
+    --lane: #1a1623;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #15121c;
+  --surface: #1e1a28;
+  --surface-2: #272233;
+  --ink: #ece8f4;
+  --ink-2: #b7b1c8;
+  --ink-3: #aaa4be;
+  --line: #322c40;
+  --line-strong: #5c5472;
+  --grid: #231f2e;
+  --accent: #a9bbe8;
+  --accent-ink: #15121c;
+  --accent-soft: #25304f;
+  --ok: #5fd3c9;
+  --ok-soft: #12332f;
+  --warn: #e6c75c;
+  --warn-soft: #3a2f0c;
+  --bad: #f28bb1;
+  --bad-soft: #3d1827;
+  --sky: #8cc2ea;
+  --sky-soft: #172f42;
+  --sage: #a5cf8e;
+  --sage-soft: #20321a;
+  --peach: #f4a878;
+  --peach-soft: #3d2312;
+  --purple: #b79df0;
+  --purple-soft: #2c2145;
+  --bar-muted: #4a4260;
+  --lane: #1a1623;
+  color-scheme: dark;
+}
+
+/* ---------- base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-padding-top: 72px; -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.6 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; color: var(--ink); }
+h1 { font-size: clamp(30px, 4.6vw, 56px); line-height: 1.06; letter-spacing: -0.025em; font-weight: 700; }
+h2 { font-size: clamp(22px, 2.6vw, 30px); line-height: 1.2; letter-spacing: -0.015em; font-weight: 650; }
+h3 { font-size: 18px; line-height: 1.3; font-weight: 600; }
+p { margin: 0 0 12px; max-width: 65ch; }
+a { color: var(--accent); text-underline-offset: 3px; }
+code, .mono { font-family: var(--font-mono); font-size: 0.9em; }
+code { background: var(--surface-2); border-radius: 4px; padding: 1px 5px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+/* ---------- hero ---------- */
+.hero { position: relative; padding: clamp(28px, 5vw, 64px) 0 clamp(24px, 3vw, 36px); border-bottom: 1px solid var(--line); overflow: hidden; }
+.hero::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 85%);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 85%);
+}
+.hero .wrap { position: relative; }
+.eyebrow {
+  display: flex; align-items: center; gap: 12px; margin: 0 0 18px;
+  font: 600 13px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent);
+}
+.eyebrow::after { content: ""; flex: 0 0 48px; height: 2px; background: var(--accent); }
+.hero h1 { max-width: 24ch; }
+.lede { margin: 18px 0 0; font-size: 18px; color: var(--ink-2); max-width: 62ch; }
+.leverage {
+  display: flex; gap: 14px; align-items: baseline; margin-top: 24px; max-width: 880px;
+  padding: 14px 18px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+  border-radius: 0 var(--radius) var(--radius) 0; font-size: 17px; line-height: 1.45;
+}
+.leverage b { flex: none; font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+
+/* ---------- fact tiles ---------- */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 28px 0 0; padding: 0; list-style: none; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: 4px 4px var(--radius) var(--radius); padding: 14px 18px 16px; }
+.tile-n { font: 700 38px/1.05 var(--font-display); letter-spacing: -0.02em; }
+.tile-n small { font-size: 18px; font-weight: 600; color: var(--ink-2); margin-left: 3px; }
+.tile-l { margin-top: 6px; font-weight: 600; font-size: 15px; line-height: 1.3; }
+.tile-s { margin-top: 2px; font-size: 13px; color: var(--ink-3); line-height: 1.4; }
+@media (prefers-reduced-motion: no-preference) {
+  .tile { transition: transform 0.15s ease, border-color 0.15s ease; }
+  .tile:hover { transform: translateY(-2px); border-color: var(--accent); }
+}
+
+/* ---------- sticky nav ---------- */
+.snav { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); }
+@supports (background: color-mix(in srgb, red 50%, blue)) {
+  .snav { background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+}
+.snav .wrap { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.snav .wrap::-webkit-scrollbar { display: none; }
+.snav-title { flex: none; margin-right: 14px; font: 700 15px/1 var(--font-display); letter-spacing: -0.01em; white-space: nowrap; }
+.snav a {
+  flex: none; display: flex; gap: 8px; align-items: baseline; padding: 14px 10px 12px; white-space: nowrap;
+  font-size: 14px; font-weight: 500; color: var(--ink-2); text-decoration: none; border-bottom: 2px solid transparent;
+}
+.snav a i { font: 500 12px var(--font-mono); font-style: normal; color: var(--ink-3); }
+.snav a:hover { color: var(--ink); border-bottom-color: var(--accent); }
+
+/* ---------- sections ---------- */
+.sec { padding: clamp(32px, 5vw, 56px) 0 8px; border-bottom: 1px solid var(--line); }
+.sec:last-of-type { border-bottom: 0; }
+.sec-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 18px; }
+.sec-n { flex: none; font: 600 13px/1 var(--font-mono); color: var(--accent); letter-spacing: 0.06em; }
+
+figure.fig { margin: 0 0 20px; }
+.fig-scroll {
+  overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  scrollbar-width: thin;
+}
+figcaption { margin-top: 10px; max-width: 80ch; font-size: 14.5px; line-height: 1.5; color: var(--ink-2); }
+figcaption b { color: var(--ink); font-weight: 600; }
+.sec p.prose, .prose { color: var(--ink-2); }
+.cols-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-bottom: 20px; }
+.callout { margin: 0 0 20px; padding: 14px 18px; background: var(--accent-soft); border-left: 4px solid var(--accent); border-radius: 0 var(--radius) var(--radius) 0; max-width: 80ch; }
+.callout p:last-child { margin-bottom: 0; }
+
+/* ---------- chips and tables ---------- */
+.chip {
+  display: inline-flex; align-items: center; gap: 5px; padding: 1px 9px; border-radius: 999px; white-space: nowrap;
+  font: 500 12.5px/1.6 var(--font-mono); color: var(--ink-2); background: var(--surface-2); border: 1px solid var(--line);
+}
+.chip.acc { color: var(--accent); background: var(--accent-soft); border-color: transparent; }
+.chip.ok { color: var(--ok); background: var(--ok-soft); border-color: transparent; }
+.chip.ok::before { content: "\2713"; }
+.chip.warn { color: var(--warn); background: var(--warn-soft); border-color: transparent; }
+.chip.warn::before { content: "!"; font-weight: 700; }
+.chip.bad { color: var(--bad); background: var(--bad-soft); border-color: transparent; }
+.chip.bad::before { content: "\2715"; }
+
+.tbl-wrap { overflow-x: auto; margin: 0 0 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+table.tbl { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+table.tbl { min-width: 640px; } /* narrow screens scroll inside .tbl-wrap instead of squeezing columns */
+.tbl th {
+  text-align: left; padding: 10px 16px; background: var(--surface-2); color: var(--ink-3);
+  font: 600 12px/1.3 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap;
+}
+.tbl td { padding: 11px 16px; vertical-align: top; border-top: 1px solid var(--line); line-height: 1.45; }
+.tbl td:first-child { font-weight: 600; white-space: nowrap; }
+.tbl td.num, .tbl th.num { text-align: right; }
+details.data { margin: 0 0 20px; }
+details.data summary { cursor: pointer; font: 500 13px var(--font-mono); color: var(--ink-2); padding: 4px 0; }
+
+footer.foot { padding: 28px 0 56px; font: 500 12.5px/1.6 var(--font-mono); color: var(--ink-3); }
+
+/* ---------- decision cards ---------- */
+
+/* ---------- SVG diagram primitives (see KIT.md) ---------- */
+svg.dg { display: block; width: 100%; min-width: 880px; height: auto; font-family: var(--font-body); font-size: 14px; }
+.dg text { fill: var(--ink); font-family: var(--font-body); font-size: 14px; }
+.dg .t { font-weight: 650; }
+.dg .s { fill: var(--ink-3); font-size: 13px; }
+.dg .m { font-family: var(--font-mono); font-size: 13px; fill: var(--ink-2); }
+.dg .h { font: 600 12.5px var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; fill: var(--ink-3); }
+.dg .c { text-anchor: middle; }
+.dg .e { text-anchor: end; }
+.dg .lbl { fill: var(--ink-2); font-size: 13px; }
+.dg .acc-t { fill: var(--accent); font-weight: 600; }
+.dg .ok-t { fill: var(--ok); font-weight: 600; }
+.dg .bad-t { fill: var(--bad); font-weight: 600; }
+.dg .warn-t { fill: var(--warn); font-weight: 600; }
+
+.dg .d-box { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.4; }
+.dg .d-box.hi { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+.dg .d-box.ext { fill: var(--surface-2); stroke-dasharray: 5 4; }
+.dg .d-box.human { fill: var(--ink); stroke: var(--ink); }
+.dg text.on-ink { fill: var(--bg); }
+.dg .d-human-glyph { fill: var(--bg); stroke: none; }
+
+.dg .d-lane { fill: var(--lane); }
+.dg .d-lane-h { fill: var(--surface-2); stroke: var(--line); stroke-width: 1; }
+.dg .d-sep { stroke: var(--line); stroke-width: 1; }
+
+.dg .a { fill: none; stroke: var(--ink-2); stroke-width: 1.6; }
+.dg .a.gate { stroke: var(--accent); stroke-width: 2.4; }
+.dg .a.async { stroke-dasharray: 6 5; }
+.dg .a.ok { stroke: var(--ok); }
+.dg .a.bad { stroke: var(--bad); }
+.dg .mk { fill: var(--ink-2); }
+.dg .mk.acc { fill: var(--accent); }
+.dg .mk.ok { fill: var(--ok); }
+.dg .mk.bad { fill: var(--bad); }
+
+.dg .d-gate { fill: var(--surface); stroke: var(--accent); stroke-width: 2.2; }
+.dg .d-badge { fill: var(--accent); }
+.dg text.d-badge-n { fill: var(--accent-ink); font-size: 13px; font-weight: 700; text-anchor: middle; }
+.dg .d-tag { fill: var(--accent); }
+.dg text.d-tag-t { fill: var(--accent-ink); font: 700 11.5px var(--font-mono); letter-spacing: 0.06em; text-anchor: middle; }
+
+.dg .d-layer { fill: var(--surface); stroke: var(--line); stroke-width: 1.2; }
+.dg .d-layer.hi { fill: var(--accent-soft); stroke: var(--accent); }
+.dg .d-chip { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.2; }
+
+.dg .d-state { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.5; }
+.dg .d-state.hi { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+.dg .d-state.ok { fill: var(--ok-soft); stroke: var(--ok); }
+.dg .d-state.bad { fill: var(--bad-soft); stroke: var(--bad); }
+.dg .d-state-ring { fill: none; stroke: var(--ok); stroke-width: 1.5; }
+.dg .d-init { fill: var(--ink); }
+
+.dg .grid-l { stroke: var(--grid); stroke-width: 1; }
+.dg .axis { stroke: var(--line-strong); stroke-width: 1.4; }
+.dg .bar { fill: var(--bar-muted); }
+.dg .bar.hi { fill: var(--accent); }
+@media (prefers-reduced-motion: no-preference) { .dg .bar { transition: opacity 0.15s ease; } }
+.dg g.bar-g:hover .bar { opacity: 0.8; }
+
+/* ---------- meaning hues (additive): sky company, sage personal, teal alone, peach draft, pink deny, mustard warn, purple learn ---------- */
+.chip.co { color: var(--sky); background: var(--sky-soft); border-color: transparent; }
+.chip.me { color: var(--sage); background: var(--sage-soft); border-color: transparent; }
+.chip.draft { color: var(--peach); background: var(--peach-soft); border-color: transparent; }
+.chip.draft::before { content: "\2026"; }
+.chip.learn { color: var(--purple); background: var(--purple-soft); border-color: transparent; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 0 0 16px; padding: 12px 16px; list-style: none; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.legend li { display: flex; align-items: center; gap: 9px; font-size: 14px; line-height: 1.3; color: var(--ink-2); }
+.legend li b { color: var(--ink); font-weight: 600; }
+.sw { flex: none; width: 26px; height: 16px; border-radius: 4px; border: 2px solid var(--line-strong); background: var(--surface); }
+.sw.co { background: var(--sky-soft); border-color: var(--sky); }
+.sw.me { background: var(--sage-soft); border-color: var(--sage); }
+.sw.alone { background: var(--ok-soft); border-color: var(--ok); }
+.sw.draft { background: var(--peach-soft); border-color: var(--peach); }
+.sw.deny { background: var(--bad-soft); border-color: var(--bad); }
+.sw.warn { background: var(--warn-soft); border-color: var(--warn); }
+.sw.learn { background: var(--purple-soft); border-color: var(--purple); }
+.sw.hi { background: var(--accent-soft); border-color: var(--accent); }
+.sw.human { background: var(--ink); border-color: var(--ink); }
+.dg .plate { fill: color-mix(in srgb, #ffffff 55%, transparent); stroke: var(--line-strong); stroke-width: 1.6; }
+.dg .cap { fill: #1e1a2b; stroke: #1e1a2b; stroke-width: 1.4; }
+.dg .cap.hi { stroke: var(--accent); stroke-width: 4; }
+.dg .cap-t { fill: #ffffff; font-weight: 650; text-anchor: middle; }
+.dg .cap-s { fill: #cfc9dd; font-size: 14px; text-anchor: middle; }
+.dg .cap-ic { fill: none; stroke: #ffffff; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.dg .dial { fill: #1e1a2b; }
+.dg .dial-in { fill: #2c2740; stroke: #6a6482; stroke-width: 1; }
+.dg .dial-n { fill: none; stroke: #6a6482; stroke-width: 7; stroke-dasharray: 3.2 6.45; }
+.dg .dial-tick { stroke: #ffffff; stroke-width: 4; stroke-linecap: round; }
+
+.dg .d-box.co, .dg .d-chip.co, .dg .d-layer.co { fill: var(--sky-soft); stroke: var(--sky); }
+.dg .d-box.me, .dg .d-chip.me, .dg .d-layer.me { fill: var(--sage-soft); stroke: var(--sage); }
+.dg .d-box.alone, .dg .d-chip.alone, .dg .d-layer.alone { fill: var(--ok-soft); stroke: var(--ok); }
+.dg .d-box.draft, .dg .d-chip.draft, .dg .d-layer.draft { fill: var(--peach-soft); stroke: var(--peach); }
+.dg .d-box.deny, .dg .d-chip.deny, .dg .d-layer.deny { fill: var(--bad-soft); stroke: var(--bad); }
+.dg .d-box.warn, .dg .d-chip.warn, .dg .d-layer.warn { fill: var(--warn-soft); stroke: var(--warn); }
+.dg .d-box.learn, .dg .d-chip.learn, .dg .d-layer.learn { fill: var(--purple-soft); stroke: var(--purple); }
+.dg .d-box.co, .dg .d-box.me, .dg .d-box.alone, .dg .d-box.draft, .dg .d-box.deny, .dg .d-box.warn, .dg .d-box.learn { stroke-width: 2; }
+.dg .d-layer.co, .dg .d-layer.me { stroke-width: 1.6; }
+.dg .d-state.draft { fill: var(--peach-soft); stroke: var(--peach); }
+.dg .d-state.learn { fill: var(--purple-soft); stroke: var(--purple); }
+.dg .d-state.alone { fill: var(--ok-soft); stroke: var(--ok); }
+.dg .d-gate.alone { fill: var(--ok-soft); stroke: var(--ok); }
+.dg .d-gate.draft { fill: var(--peach-soft); stroke: var(--peach); }
+.dg .d-gate.deny { stroke: var(--bad); }
+.dg .d-gate.learn { stroke: var(--purple); }
+
+.dg .a.draft { stroke: var(--peach); stroke-width: 2.2; }
+.dg .a.learn { stroke: var(--purple); stroke-width: 2.2; }
+.dg .a.co { stroke: var(--sky); stroke-width: 2.2; }
+.dg .a.warn { stroke: var(--warn); stroke-width: 2.2; }
+.dg .mk.draft { fill: var(--peach); }
+.dg .mk.learn { fill: var(--purple); }
+.dg .mk.co { fill: var(--sky); }
+.dg .mk.warn { fill: var(--warn); }
+.dg .co-t { fill: var(--sky); font-weight: 600; }
+.dg .me-t { fill: var(--sage); font-weight: 600; }
+.dg .draft-t { fill: var(--peach); font-weight: 600; }
+.dg .learn-t { fill: var(--purple); font-weight: 600; }
+.dg .d-badge.draft { fill: var(--peach); }
+.dg .d-badge.learn { fill: var(--purple); }
+.dg .d-badge.alone { fill: var(--ok); }
+.dg .d-badge.deny { fill: var(--bad); }
+.dg .bar.deny { fill: var(--bad); }
+.dg .bar.warn { fill: var(--warn); }
+.dg .bar.learn { fill: var(--purple); }
+.dg .bar.alone { fill: var(--ok); }
+.dg .bar.draft { fill: var(--peach); }
+.dg .bar.co { fill: var(--sky); }
+.dg .bar.rule { fill: var(--line-strong); }
+.dg .d-lane-h.alone { fill: var(--ok-soft); stroke: var(--ok); }
+.dg .d-lane-h.draft { fill: var(--peach-soft); stroke: var(--peach); }
+.dg .d-lane-h.deny { fill: var(--bad-soft); stroke: var(--bad); }
+
+@media (max-width: 400px) {
+  .leverage { flex-direction: column; gap: 6px; }
+}
+
+/* ---------- chapters: long pages with several parts ---------- */
+.chap { padding: clamp(36px, 6vw, 72px) 0 12px; border-top: 2px solid var(--ink); }
+.chap-head { display: flex; align-items: flex-end; gap: clamp(16px, 3vw, 32px); margin-bottom: clamp(18px, 3vw, 30px); }
+.chap-n { flex: none; font: 700 clamp(64px, 11vw, 120px)/0.8 var(--font-display); letter-spacing: -0.05em; color: var(--accent); }
+.chap-t h2 { font-size: clamp(26px, 3.6vw, 42px); line-height: 1.1; letter-spacing: -0.02em; }
+.chap-job { margin: 10px 0 0; max-width: 62ch; font-size: 17px; color: var(--ink-2); }
+.sub-head { display: flex; align-items: baseline; gap: 12px; margin: clamp(26px, 4vw, 40px) 0 14px; }
+.sub-n { flex: none; font: 600 13px/1 var(--font-mono); color: var(--accent); letter-spacing: 0.06em; }
+.sub-head h3 { font-size: clamp(18px, 2vw, 22px); }
+@media (max-width: 520px) { .chap-head { flex-direction: column; align-items: flex-start; gap: 8px; } }
+
+/* ---------- narrow screens: scroll hint and stacked tables ---------- */
+.scroll-hint { display: none; margin: 6px 0 0; font: 500 12px/1.4 var(--font-mono); color: var(--ink-3); }
+@media (max-width: 900px) { .scroll-hint { display: block; } }
+@media (max-width: 600px) {
+  table.tbl.stack { min-width: 0; }
+  .tbl.stack thead { display: none; }
+  .tbl.stack tr { display: block; padding: 8px 0; border-top: 1px solid var(--line); }
+  .tbl.stack tr:first-child { border-top: 0; }
+  .tbl.stack td { display: block; border-top: 0; padding: 4px 16px; white-space: normal; }
+  .tbl.stack td::before { content: attr(data-l); display: block; font: 600 11px/1.6 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+}
+@media print { .scroll-hint { display: none; } }
+
+/* ---------- print: no nav, diagrams kept whole ---------- */
+@media print {
+  .snav { display: none; }
+  body { background: #fff; font-size: 12pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .hero::before { display: none; }
+  .fig-scroll { overflow: visible; }
+  svg.dg { min-width: 0; }
+  table.tbl { min-width: 0; }
+  .sec, figure.fig, .tile, .tbl-wrap { break-inside: avoid; }
+}
+
+/* ---------- large lane figures: bigger text, tinted lanes, sticky lane header ---------- */
+.dg.lg text { font-size: 15px; }
+.dg.lg .t { font-size: 17px; }
+.dg.lg .s { font-size: 16px; }
+.dg.lg .lbl { font-size: 16px; }
+.dg.lg .h { font-size: 14px; }
+.dg.lg text.d-badge-n { font-size: 13px; }
+.dg .d-melane { fill: color-mix(in srgb, var(--ink) 7%, transparent); }
+.dg .d-band.a { fill: var(--lane); }
+.dg .d-band.b { fill: var(--surface-2); }
+.dg .d-sep.dash { stroke-dasharray: 6 5; stroke: var(--line-strong); }
+.lane-head { display: grid; min-width: 880px; position: sticky; top: 52px; z-index: 10; border-bottom: 1px solid var(--line-strong); background: var(--surface); }
+.lane-head span { padding: 10px 14px; font: 650 13px var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); border-left: 1px solid var(--line); }
+.lane-head span:first-child { border-left: 0; background: color-mix(in srgb, var(--ink) 7%, var(--surface)); }
+@media (min-width: 900px) { .fig-lanes .fig-scroll { overflow: visible; } }
+.fig .fig-scroll svg.dg { display: block; border-radius: var(--radius); }
+.fig-lanes .fig-scroll svg.dg { border-radius: 0 0 var(--radius) var(--radius); }
+.lane-head { border-radius: var(--radius) var(--radius) 0 0; overflow: hidden; }
+@media (max-width: 899px) { .fig-lanes .fig-scroll svg.dg { border-radius: 0; } }
+@media (max-width: 899px) { .lane-head { position: static; } }
+
+/* ---------- legend card at the top of the page ---------- */
+.legend-card { margin-top: 24px; max-width: 1000px; padding: 18px 22px 20px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); }
+.legend-card h2 { margin: 0 0 4px; font: 650 13px var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+.legend-card p { margin: 0 0 14px; font-size: 16px; color: var(--ink-2); }
+.legend-card .legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px 28px; margin: 0; padding: 0; border: 0; background: none; }
+.legend-card .legend li { gap: 14px; font-size: 16px; line-height: 1.35; }
+.legend-card .sw { width: 28px; height: 28px; border-radius: 7px; }
+/* ---------- additions for the "one spine" section (additive; no existing rule changed) ---------- */
+.spine { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 0 0 14px; padding: 0; list-style: none; counter-reset: spine; }
+.spine li { position: relative; padding: 12px 14px 12px 46px; background: var(--surface); border: 1.5px solid var(--line-strong); border-radius: var(--radius); font-size: 15px; line-height: 1.35; color: var(--ink-2); }
+.spine li::before { counter-increment: spine; content: counter(spine); position: absolute; left: 12px; top: 12px; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font: 700 13px/22px var(--font-mono); text-align: center; }
+.spine li b { display: block; color: var(--ink); font-weight: 650; font-size: 16px; }
+.spine li:nth-child(3) { background: var(--ok-soft); border-color: var(--ok); }
+.spine li:nth-child(3)::before { background: var(--ok); }
+.spine li:nth-child(4) { background: var(--peach-soft); border-color: var(--peach); }
+.spine li:nth-child(4)::before { background: var(--peach); }
+.spine li:nth-child(5) { background: var(--purple-soft); border-color: var(--purple); }
+.spine li:nth-child(5)::before { background: var(--purple); }
+@media (max-width: 520px) { .spine { grid-template-columns: 1fr; } }
+.dg .d-lane-h.learn { fill: var(--purple-soft); stroke: var(--purple); }
+</style>
+</head>
+<body>
+<!--
+DESIGN NOTES FOR READERS WHO VIEW SOURCE
+The page tells the story at a high level. Three comment blocks hold the deeper detail, one per group of chapters.
+1. SYSTEM: Non-developer path. Placed before chapter 1.
+2. SYSTEM: CLI and skills. Placed before chapter 3.
+3. SYSTEM: Proxy and scrubbing. Placed before chapter 4 (covers chapters 4 and 5).
+Internal figures are left out; the blocks describe the design only.
+-->
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Our agentic setup, for developers and non-developers</p>
+    <h1>How our agentic setup works</h1>
+    <p class="lede">A developer wants an agent that can reach company systems. A support analyst wants the same, with no toolchain and no keys. I want both on one safe path, so we open it to non-developers first and let everyone else share it.</p>
+    <section class="legend-card" aria-label="Colour legend">
+      <h2>What the colours mean</h2>
+      <p>Every diagram on this page uses the same colours.</p>
+      <ul class="legend">
+        <li><span class="sw human"></span><span><b>A person:</b> a step a human does</span></li>
+        <li><span class="sw co"></span><span><b>Platform:</b> a shared company part</span></li>
+        <li><span class="sw hi"></span><span><b>Focus:</b> the part the story turns on</span></li>
+        <li><span class="sw alone"></span><span><b>Passes:</b> acts alone, then passes a check</span></li>
+        <li><span class="sw draft"></span><span><b>Waits:</b> a draft that needs a person</span></li>
+        <li><span class="sw deny"></span><span><b>Denied:</b> stopped or withheld</span></li>
+        <li><span class="sw warn"></span><span><b>Limit:</b> measured, best effort, or sent to a developer</span></li>
+        <li><span class="sw "></span><span><b>Plain:</b> a neutral step; dashed means outside the platform</span></li>
+      </ul>
+    </section>
+    <div class="leverage"><b>Result</b><span>Any user, developer or not, installs once, signs in once and works through an agent. The keys stay in the proxy, and replies from services that hold customer data are scrubbed on the way back.</span></div>
+    <ul class="tiles">
+      <li class="tile"><div class="tile-n">1</div><div class="tile-l">Credential proxy</div><div class="tile-s">Every call passes through it</div></li>
+      <li class="tile"><div class="tile-n">0</div><div class="tile-l">Upstream keys on a laptop</div><div class="tile-s">The proxy alone holds them</div></li>
+      <li class="tile"><div class="tile-n">2</div><div class="tile-l">Gates before every call</div><div class="tile-s">Scope first, then method</div></li>
+      <li class="tile"><div class="tile-n">4</div><div class="tile-l">Scrub filters in order</div><div class="tile-s">Any failure withholds the field</div></li>
+      <li class="tile"><div class="tile-n">1</div><div class="tile-l">CLI for every system</div><div class="tile-s">Plus a desktop extension</div></li>
+    </ul>
+  </div>
+</header>
+
+<nav class="snav" aria-label="Sections">
+  <div class="wrap">
+    <span class="snav-title">Agentic setup</span>
+    <a href="#overview"><i>00</i>Overview</a>
+    <a href="#open"><i>01</i>Non-developers</a>
+    <a href="#n8n"><i>02</i>n8n</a>
+    <a href="#shared"><i>03</i>CLI and skills</a>
+    <a href="#keys"><i>04</i>Keys</a>
+    <a href="#scrub"><i>05</i>Scrubbing</a>
+    <a href="#failures"><i>06</i>What goes wrong</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<section class="sec" id="overview">
+  <div class="sec-head"><span class="sec-n">00</span><h2>One proxy sits between every user and every company system</h2></div>
+  <p class="prose">Here is how it works for any user, developer or not. A person works through an agent host on a laptop. The agent calls an internal CLI with a short-lived token. Every call goes through one credential proxy, and the reply is scrubbed on the way back. The same proxy fronts the LLM gateway.</p>
+  <figure class="fig">
+    <div class="fig-scroll">
+<svg class="dg" viewBox="0 0 1200 660" role="img" aria-label="Overview. A user on a laptop, developer or not, asks an agent host in plain words. The host runs skills and guard hooks. The internal CLI sends a short-lived token to the credential proxy. The proxy checks the scope, then checks the method, then adds the upstream credential, and a call it cannot place is denied. It reaches company systems and the LLM gateway. The reply returns through the PII scrubber, which swaps customer data for typed placeholders, and the scrubbed reply goes back to the CLI.">
+  <defs>
+    <marker id="ov-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk " d="M1 1L11 6L1 11z"/></marker>
+    <marker id="ov-ac" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk acc" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="ov-ok" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk ok" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="ov-bad" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk bad" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="ov-dr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk draft" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="ov-co" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk co" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="ov-wn" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk warn" d="M1 1L11 6L1 11z"/></marker>
+    </defs>
+  <rect class="d-layer " x="12" y="60" width="550" height="360" rx="10"/>
+  <text class="h " x="34" y="86">On the laptop</text>
+  <rect class="d-layer hi" x="650" y="60" width="240" height="420" rx="10"/>
+  <text class="h " x="672" y="86">Credential proxy</text>
+  <rect class="d-layer " x="960" y="60" width="230" height="420" rx="10"/>
+  <text class="h " x="982" y="86">Company systems</text>
+  <rect class="d-box human" x="26" y="170" width="134" height="100" rx="10"/>
+  <text class="t c on-ink" x="93.0" y="206.0">Any user</text>
+  <text class="s c on-ink" x="93.0" y="225.0">developer or</text>
+  <text class="s c on-ink" x="93.0" y="244.0">non-developer</text>
+  <rect class="d-box" x="205" y="100" width="185" height="290" rx="10"/>
+  <text class="t c" x="297.5" y="132.0">Agent host</text>
+  <text class="s c" x="297.5" y="154.0">runs the agent</text>
+  <rect class="d-box co" x="225" y="200" width="145" height="44" rx="10"/>
+  <text class="t c" x="297.5" y="227.0">Skills</text>
+  <rect class="d-box co" x="225" y="262" width="145" height="44" rx="10"/>
+  <text class="t c" x="297.5" y="289.0">Guard hooks</text>
+  <rect class="d-box co" x="420" y="170" width="120" height="100" rx="10"/>
+  <text class="t c" x="480.0" y="206.0">Internal CLI</text>
+  <text class="s c" x="480.0" y="225.0">one command</text>
+  <text class="s c" x="480.0" y="244.0">per system</text>
+  <rect class="d-box" x="670" y="110" width="200" height="84" rx="10"/>
+  <text class="t c" x="770.0" y="138.0">Scope check</text>
+  <text class="s c" x="770.0" y="157.0">does the token cover</text>
+  <text class="s c" x="770.0" y="176.0">this system?</text>
+  <circle class="d-badge" cx="670" cy="110" r="11"/><text class="d-badge-n" x="670" y="114.5">1</text>
+  <rect class="d-box" x="670" y="208" width="200" height="84" rx="10"/>
+  <text class="t c" x="770.0" y="236.0">Method check</text>
+  <text class="s c" x="770.0" y="255.0">read, create, update</text>
+  <text class="s c" x="770.0" y="274.0">or delete</text>
+  <circle class="d-badge" cx="670" cy="208" r="11"/><text class="d-badge-n" x="670" y="212.5">2</text>
+  <rect class="d-box" x="670" y="306" width="200" height="84" rx="10"/>
+  <text class="t c" x="770.0" y="334.0">Upstream credential</text>
+  <text class="s c" x="770.0" y="353.0">added here, held only</text>
+  <text class="s c" x="770.0" y="372.0">by the proxy</text>
+  <circle class="d-badge" cx="670" cy="306" r="11"/><text class="d-badge-n" x="670" y="310.5">3</text>
+  <rect class="d-box deny" x="670" y="408" width="200" height="52" rx="10"/>
+  <text class="t c" x="770.0" y="429.5">Denied</text>
+  <text class="s c" x="770.0" y="448.5">unclear, 5xx or timeout</text>
+  <rect class="d-box ext" x="980" y="110" width="190" height="46" rx="10"/>
+  <text class="t c" x="1075.0" y="138.0">Code host</text>
+  <rect class="d-box ext" x="980" y="168" width="190" height="46" rx="10"/>
+  <text class="t c" x="1075.0" y="196.0">Ticketing</text>
+  <rect class="d-box ext" x="980" y="226" width="190" height="46" rx="10"/>
+  <text class="t c" x="1075.0" y="254.0">n8n</text>
+  <rect class="d-box ext" x="980" y="284" width="190" height="46" rx="10"/>
+  <text class="t c" x="1075.0" y="312.0">BI tool</text>
+  <rect class="d-box ext" x="980" y="342" width="190" height="46" rx="10"/>
+  <text class="t c" x="1075.0" y="370.0">Zendesk</text>
+  <rect class="d-box co" x="980" y="404" width="190" height="60" rx="10"/>
+  <text class="t c" x="1075.0" y="429.5">LLM gateway</text>
+  <text class="s c" x="1075.0" y="448.5">short key leases</text>
+  <rect class="d-box co" x="650" y="540" width="240" height="90" rx="10"/>
+  <text class="t c" x="770.0" y="571.0">PII scrubber</text>
+  <text class="s c" x="770.0" y="590.0">Presidio swaps customer data</text>
+  <text class="s c" x="770.0" y="609.0">for typed placeholders</text>
+  <path class="a" d="M160 220 H205" marker-end="url(#ov-ar)"/>
+  <text class="lbl c" x="182" y="212">asks</text>
+  <path class="a" d="M390 220 H420" marker-end="url(#ov-ar)"/>
+  <path class="a co" d="M540 220 H650" marker-end="url(#ov-co)"/>
+  <text class="co-t c" x="600" y="212">token</text>
+  <path class="a co" d="M890 270 H960" marker-end="url(#ov-co)"/>
+  <text class="co-t c" x="925" y="262">calls</text>
+  <path class="a" d="M1075 480 V585 H892" marker-end="url(#ov-ar)"/>
+  <text class="lbl c" x="984" y="577">raw reply</text>
+  <path class="a ok" d="M650 585 H480 V272" marker-end="url(#ov-ok)"/>
+  <text class="ok-t c" x="565" y="577">scrubbed reply</text>
+</svg>
+    </div>
+    <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
+    <figcaption><b>Every call to a company system passes through one credential proxy, and every reply is scrubbed on the way back.</b> A user asks in plain words. The CLI sends a short-lived token, and the proxy checks scope and method before it adds the upstream key. The reply comes back through the scrubber. The same proxy fronts the LLM gateway.</figcaption>
+  </figure>
+</section>
+<!--
+SYSTEM: Non-developer path
+Placed before chapter 1. Covers chapter 1.
+
+Purpose
+Let non-developers reach internal systems and build automations without a toolchain, a code host account or per-service secrets. The page gives the story; this block holds the detail.
+
+Getting started
+- A one-line installer with an agents flag sets up git, a runtime manager, a pinned runtime and the platform binary.
+- Login is browser single sign-on. The credential proxy then issues its own short-lived, renewable token. A headless session logs in in two steps, manual first, then resume.
+- No code host account is needed. Git goes through the proxy for restricted users who must not have direct access. A push is allowed only to one dedicated branch prefix, as a draft merge request created with push options, and code owners review it.
+- The desktop runtime is a required plugin. It sets up the runtime manager, a script runtime and the code host CLI, and it runs in a Linux guest. Rollout is a marketplace sync.
+- Non-developers get the smallest set of scopes.
+
+n8n
+- A set of skills covers the front door, build, cutover, debug, egress, custom nodes and a plugin hook.
+- Publish, unpublish and archive state their side effects first and wait for a yes. A success response is not proof, so each write is read back.
+- Credentials live only in stored n8n credentials, never in node fields. Each person uses their own API key, entered in a dialog and never in chat.
+- Cutover: clone as a dev copy, bind dev credentials, strip other triggers, run the recipient guard, which refuses a dev copy that could message a real person, test with a real trigger, run the untouched check, which proves the other nodes were left alone, then write only the changed nodes.
+- A pre-publish PII scanner covers LLM nodes, and one region refuses. Customer data reaches a model only through the LLM gateway node.
+- Production egress is denied by default, with an explicit grant. Each project has one error handler.
+- No workflow or project counts are stated anywhere, so the page gives none.
+
+Support playbooks
+- A support automation member adds a shadow-mode playbook without git knowledge. The roles are an ops automation role, a support automation role and a support desk role.
+- In shadow mode the playbook runs in production, and every reply, action and close becomes an internal note. Owners review those notes. A separate change enables the playbook, and the skill does not make it.
+- Stop rules send new tools, new regions and changes to existing playbooks to a developer.
+-->
+<section class="chap" id="open">
+  <div class="chap-head"><div class="chap-n">1</div><div class="chap-t"><h2>Opening it to non-developers</h2><p class="chap-job">A support analyst needs an answer from a company system, and an ops lead needs a workflow. The usual path asks for a toolchain, a code host account and a set of secrets, and each one is a reason to wait for a developer. Everything else on this page exists to make this path safe.</p></div></div>
+  <div class="sub-head"><span class="sub-n">1.1</span><h3>One install and one sign-in replace the toolchain</h3></div>
+  <figure class="fig">
+    <div class="fig-scroll">
+<svg class="dg" viewBox="0 0 1200 330" role="img" aria-label="Five steps from nothing to read-only access. A one-line installer sets up git, a runtime manager and a pinned runtime. A browser sign-in follows. The platform issues a short-lived token, the smallest set of permissions applies, and access starts read only. A headless session logs in in two steps and then resumes.">
+  <defs>
+    <marker id="st-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk " d="M1 1L11 6L1 11z"/></marker>
+    <marker id="st-ac" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk acc" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="st-ok" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk ok" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="st-bad" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk bad" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="st-dr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk draft" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="st-co" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk co" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="st-wn" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk warn" d="M1 1L11 6L1 11z"/></marker>
+    </defs>
+  <rect class="d-layer " x="8" y="20" width="496" height="190" rx="10"/>
+  <text class="h " x="30" y="46">On the laptop</text>
+  <rect class="d-layer co" x="524" y="20" width="668" height="190" rx="10"/>
+  <text class="h " x="546" y="46">The platform</text>
+  <rect class="d-box" x="28" y="64" width="210" height="120" rx="10"/>
+  <text class="t c" x="133.0" y="100.5">One-line installer</text>
+  <text class="s c" x="133.0" y="119.5">sets up git, a runtime</text>
+  <text class="s c" x="133.0" y="138.5">manager and a pinned</text>
+  <text class="s c" x="133.0" y="157.5">runtime</text>
+  <circle class="d-badge" cx="28" cy="64" r="11"/><text class="d-badge-n" x="28" y="68.5">1</text>
+  <rect class="d-box human" x="276" y="64" width="210" height="120" rx="10"/>
+  <text class="t c on-ink" x="381.0" y="119.5">Browser sign-in</text>
+  <text class="s c on-ink" x="381.0" y="138.5">company single sign-on</text>
+  <circle class="d-badge" cx="276" cy="64" r="11"/><text class="d-badge-n" x="276" y="68.5">2</text>
+  <rect class="d-box co" x="544" y="64" width="190" height="120" rx="10"/>
+  <text class="t c" x="639.0" y="110.0">Short-lived token</text>
+  <text class="s c" x="639.0" y="129.0">short access,</text>
+  <text class="s c" x="639.0" y="148.0">renewable refresh</text>
+  <circle class="d-badge" cx="544" cy="64" r="11"/><text class="d-badge-n" x="544" y="68.5">3</text>
+  <rect class="d-box co" x="768" y="64" width="190" height="120" rx="10"/>
+  <text class="t c" x="863.0" y="110.0">Smallest permissions</text>
+  <text class="s c" x="863.0" y="129.0">least privilege is</text>
+  <text class="s c" x="863.0" y="148.0">the default</text>
+  <circle class="d-badge" cx="768" cy="64" r="11"/><text class="d-badge-n" x="768" y="68.5">4</text>
+  <rect class="d-box alone" x="992" y="64" width="190" height="120" rx="10"/>
+  <text class="t c" x="1087.0" y="110.0">Read only first</text>
+  <text class="s c" x="1087.0" y="129.0">a toggle adds more at</text>
+  <text class="s c" x="1087.0" y="148.0">the next login</text>
+  <circle class="d-badge" cx="992" cy="64" r="11"/><text class="d-badge-n" x="992" y="68.5">5</text>
+  <rect class="d-box ext" x="276" y="240" width="210" height="70" rx="10"/>
+  <text class="t c" x="381.0" y="270.5">Headless session</text>
+  <text class="s c" x="381.0" y="289.5">two-step login, then resume</text>
+  <path class="a" d="M238 124 H276" marker-end="url(#st-ar)"/>
+  <path class="a co" d="M486 124 H544" marker-end="url(#st-co)"/>
+  <path class="a co" d="M734 124 H768" marker-end="url(#st-co)"/>
+  <path class="a ok" d="M958 124 H992" marker-end="url(#st-ok)"/>
+  <path class="a  async" d="M381 184 V240" marker-end="url(#st-ar)"/>
+</svg>
+    </div>
+    <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
+    <figcaption><b>Five steps take a non-developer from nothing to read-only access.</b> The token is short-lived, and the permission set starts at the smallest one.</figcaption>
+  </figure>
+  <p class="prose">The one-line installer sets up git, a runtime manager, a pinned runtime and the platform binary. Sign-in is a browser step. The proxy then issues its own token, valid for a short time and renewable. A non-developer gets the smallest set of permissions. A headless session logs in in two steps.</p>
+  <p class="prose">What changed is that a non-developer needs no toolchain setup, no code host account and no secret to start.</p>
+  <div class="sub-head"><span class="sub-n">1.2</span><h3>A change ships without a code host account</h3></div>
+  <figure class="fig">
+    <div class="fig-scroll">
+<svg class="dg" viewBox="0 0 1200 300" role="img" aria-label="How a non-developer ships a change without a code host account. A non-developer clones through read-only git on the proxy, pushes only to one branch prefix, and opens a draft merge request that code owners review. A push to any other branch is denied.">
+  <defs>
+    <marker id="sh-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk " d="M1 1L11 6L1 11z"/></marker>
+    <marker id="sh-ac" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk acc" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="sh-ok" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk ok" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="sh-bad" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk bad" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="sh-dr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk draft" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="sh-co" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk co" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="sh-wn" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk warn" d="M1 1L11 6L1 11z"/></marker>
+    </defs>
+  <rect class="d-box human" x="20" y="40" width="190" height="100" rx="10"/>
+  <text class="t c on-ink" x="115.0" y="85.5">Non-developer</text>
+  <text class="s c on-ink" x="115.0" y="104.5">no code host account</text>
+  <rect class="d-box co" x="260" y="40" width="190" height="100" rx="10"/>
+  <text class="t c" x="355.0" y="85.5">Read-only git</text>
+  <text class="s c" x="355.0" y="104.5">through the proxy</text>
+  <rect class="d-box alone" x="500" y="40" width="190" height="100" rx="10"/>
+  <text class="t c" x="595.0" y="85.5">Push to one prefix</text>
+  <text class="s c" x="595.0" y="104.5">the only branch allowed</text>
+  <rect class="d-box draft" x="740" y="40" width="190" height="100" rx="10"/>
+  <text class="t c" x="835.0" y="76.0">Draft merge request</text>
+  <text class="s c" x="835.0" y="95.0">created with push</text>
+  <text class="s c" x="835.0" y="114.0">options</text>
+  <rect class="d-box human" x="980" y="40" width="190" height="100" rx="10"/>
+  <text class="t c on-ink" x="1075.0" y="85.5">Code owners review</text>
+  <text class="s c on-ink" x="1075.0" y="104.5">before it can merge</text>
+  <rect class="d-box deny" x="500" y="190" width="190" height="80" rx="10"/>
+  <text class="t c" x="595.0" y="225.5">Any other branch</text>
+  <text class="s c" x="595.0" y="244.5">is denied</text>
+  <path class="a" d="M210 90 H260" marker-end="url(#sh-ar)"/>
+  <text class="lbl c" x="235" y="82">clone</text>
+  <path class="a ok" d="M450 90 H500" marker-end="url(#sh-ok)"/>
+  <text class="ok-t c" x="475" y="82">push</text>
+  <path class="a ok" d="M690 90 H740" marker-end="url(#sh-ok)"/>
+  <text class="ok-t c" x="715" y="82">opens</text>
+  <path class="a draft" d="M930 90 H980" marker-end="url(#sh-dr)"/>
+  <text class="draft-t c" x="955" y="82">asks</text>
+  <path class="a bad" d="M595 140 V190" marker-end="url(#sh-bad)"/>
+  <text class="bad-t" x="607" y="170">else</text>
+</svg>
+    </div>
+    <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
+    <figcaption><b>A change from a non-developer arrives as a draft that code owners review.</b> The proxy allows a push to one branch prefix only, and the merge request opens as a draft.</figcaption>
+  </figure>
+  <p class="prose">Git goes through the proxy, which exists for restricted users who must not have direct access. A push is allowed to one branch prefix only. It opens a draft merge request that code owners review.</p>
+  <div class="sub-head"><span class="sub-n">1.3</span><h3>A support playbook goes in without git</h3></div>
+  <figure class="fig">
+    <div class="fig-scroll">
+<svg class="dg" viewBox="0 0 1200 380" role="img" aria-label="How a support playbook is added in shadow mode. A non-developer describes the playbook in plain words. The playbook skill adds it in shadow mode with no git knowledge, and the skill never sets it to enabled. Owners review it. A new tool, a new region or a change to an existing playbook stops and goes to a developer.">
+  <defs>
+    <marker id="pb-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk " d="M1 1L11 6L1 11z"/></marker>
+    <marker id="pb-ac" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk acc" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="pb-ok" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk ok" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="pb-bad" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk bad" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="pb-dr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk draft" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="pb-co" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk co" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="pb-wn" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk warn" d="M1 1L11 6L1 11z"/></marker>
+    </defs>
+  <rect class="d-box human" x="20" y="60" width="240" height="110" rx="10"/>
+  <text class="t c on-ink" x="140.0" y="101.0">Non-developer</text>
+  <text class="s c on-ink" x="140.0" y="120.0">describes the playbook</text>
+  <text class="s c on-ink" x="140.0" y="139.0">in plain words</text>
+  <rect class="d-box co" x="320" y="60" width="240" height="110" rx="10"/>
+  <text class="t c" x="440.0" y="101.0">Playbook skill</text>
+  <text class="s c" x="440.0" y="120.0">adds it in shadow mode,</text>
+  <text class="s c" x="440.0" y="139.0">no git knowledge needed</text>
+  <rect class="d-box draft" x="620" y="60" width="240" height="110" rx="10"/>
+  <text class="t c" x="740.0" y="101.0">Waits for review</text>
+  <text class="s c" x="740.0" y="120.0">the skill never sets a</text>
+  <text class="s c" x="740.0" y="139.0">playbook to enabled</text>
+  <rect class="d-box human" x="920" y="60" width="240" height="110" rx="10"/>
+  <text class="t c on-ink" x="1040.0" y="101.0">Owners review</text>
+  <text class="s c on-ink" x="1040.0" y="120.0">they read the shadow</text>
+  <text class="s c on-ink" x="1040.0" y="139.0">notes it leaves</text>
+  <rect class="d-box warn" x="320" y="250" width="240" height="100" rx="10"/>
+  <text class="t c" x="440.0" y="286.0">Stop rules</text>
+  <text class="s c" x="440.0" y="305.0">new tools, new regions or a</text>
+  <text class="s c" x="440.0" y="324.0">change to an existing playbook</text>
+  <rect class="d-box human" x="620" y="250" width="240" height="100" rx="10"/>
+  <text class="t c on-ink" x="740.0" y="295.5">A developer</text>
+  <text class="s c on-ink" x="740.0" y="314.5">takes it from here</text>
+  <path class="a co" d="M260 115 H320" marker-end="url(#pb-co)"/>
+  <path class="a draft" d="M560 115 H620" marker-end="url(#pb-dr)"/>
+  <path class="a draft" d="M860 115 H920" marker-end="url(#pb-dr)"/>
+  <path class="a warn" d="M440 170 V250" marker-end="url(#pb-wn)"/>
+  <text class="warn-t" x="452" y="215">stops here</text>
+  <path class="a warn" d="M560 300 H620" marker-end="url(#pb-wn)"/>
+</svg>
+    </div>
+    <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
+    <figcaption><b>A non-developer adds a playbook without git, and owners read its shadow notes.</b> The skill can add a playbook in shadow mode, and it can never enable one.</figcaption>
+  </figure>
+  <p class="prose">Shadow mode means the playbook runs in production, and each reply, action and close becomes an internal note that owners read. A support team member asks the playbook skill for a new playbook in plain words. The skill never sets a playbook to enabled. A new tool, a new region or a change to an existing playbook goes to a developer.</p>
+</section>
+
+<section class="chap" id="n8n">
+  <div class="chap-head"><div class="chap-n">2</div><div class="chap-t"><h2>A non-developer builds an n8n workflow</h2><p class="chap-job">An ops analyst knows exactly which workflow they need. The usual path hands the work to a developer, because a mistake on a live workflow messages real people, and a log can hold customer data. There are two ways in. The analyst can work on the code repo like a developer, or build their own workflow in n8n. In both, every risky step stays off the live workflow.</p></div></div>
+  <div class="sub-head"><span class="sub-n">2.1</span><h3>A non-developer works on the code repo like a developer</h3></div>
+  <p class="prose">Some workflows take in customer data or call a company API. Those live in a code repo, and nobody edits them in n8n. A non-developer still changes them, with the AI doing the file work.</p>
+  <figure class="fig">
+    <div class="fig-scroll">
+<svg class="dg" viewBox="0 0 1200 570" role="img" aria-label="How a workflow that holds customer data changes. The author asks the AI to change the workflow file, runs local checks that match CI, and pushes a mapped copy to Dev for a test run. Non-developers reach the code host through the credential proxy. The author opens a merge request. CI runs static checks, unit tests and end to end tests, plus a model eval on an inactive copy for workflows that call a model. A developer reviews and merges. On merge CI deploys the file to the prod workflow and reads it back.">
+  <defs>
+    <marker id="mg-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk " d="M1 1L11 6L1 11z"/></marker>
+    <marker id="mg-ac" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk acc" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="mg-ok" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk ok" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="mg-bad" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk bad" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="mg-dr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk draft" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="mg-co" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk co" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="mg-wn" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk warn" d="M1 1L11 6L1 11z"/></marker>
+    </defs>
+  <rect class="d-layer " x="8" y="10" width="1184" height="100" rx="10"/>
+  <text class="h " x="22" y="38">Author and AI</text>
+  <rect class="d-layer " x="8" y="120" width="1184" height="100" rx="10"/>
+  <text class="h " x="22" y="148">Code host</text>
+  <rect class="d-layer " x="8" y="230" width="1184" height="100" rx="10"/>
+  <text class="h " x="22" y="258">CI</text>
+  <rect class="d-layer " x="8" y="340" width="1184" height="100" rx="10"/>
+  <text class="h " x="22" y="368">Dev environment</text>
+  <rect class="d-layer hi" x="8" y="450" width="1184" height="100" rx="10"/>
+  <text class="h " x="22" y="478">Prod environment</text>
+  <rect class="d-box" x="190" y="30" width="140" height="60" rx="10"/>
+  <text class="t c" x="260.0" y="55.5">AI edits a file</text>
+  <text class="s c" x="260.0" y="74.5">no hand edits</text>
+  <rect class="d-box" x="360" y="30" width="140" height="60" rx="10"/>
+  <text class="t c" x="430.0" y="55.5">Local checks</text>
+  <text class="s c" x="430.0" y="74.5">same as CI</text>
+  <rect class="d-box" x="530" y="30" width="140" height="60" rx="10"/>
+  <text class="t c" x="600.0" y="55.5">Push to Dev</text>
+  <text class="s c" x="600.0" y="74.5">then a test run</text>
+  <rect class="d-box" x="700" y="30" width="140" height="60" rx="10"/>
+  <text class="t c" x="770.0" y="55.5">Open the MR</text>
+  <text class="s c" x="770.0" y="74.5">non-devs via proxy</text>
+  <rect class="d-box" x="700" y="140" width="140" height="60" rx="10"/>
+  <text class="t c" x="770.0" y="165.5">MR on a branch</text>
+  <text class="s c" x="770.0" y="184.5">change summary</text>
+  <rect class="d-box human" x="1040" y="140" width="140" height="60" rx="10"/>
+  <text class="t c on-ink" x="1110.0" y="165.5">Developer merges</text>
+  <text class="s c on-ink" x="1110.0" y="184.5">after review</text>
+  <rect class="d-box co" x="700" y="250" width="140" height="60" rx="10"/>
+  <text class="t c" x="770.0" y="275.5">Checks and tests</text>
+  <text class="s c" x="770.0" y="294.5">static, unit, e2e</text>
+  <rect class="d-box draft" x="870" y="250" width="140" height="60" rx="10"/>
+  <text class="t c" x="940.0" y="275.5">Model eval</text>
+  <text class="s c" x="940.0" y="294.5">on an inactive copy</text>
+  <rect class="d-box co" x="1040" y="250" width="140" height="60" rx="10"/>
+  <text class="t c" x="1110.0" y="275.5">Deploy</text>
+  <text class="s c" x="1110.0" y="294.5">on merge, read back</text>
+  <rect class="d-box alone" x="530" y="360" width="140" height="60" rx="10"/>
+  <text class="t c" x="600.0" y="385.5">Dev copy</text>
+  <text class="s c" x="600.0" y="404.5">dev- webhook path</text>
+  <rect class="d-box hi" x="1040" y="470" width="140" height="60" rx="10"/>
+  <text class="t c" x="1110.0" y="495.5">Prod workflow</text>
+  <text class="s c" x="1110.0" y="514.5">deployer only</text>
+  <path class="a ok" d="M330 60 H360" marker-end="url(#mg-ok)"/>
+  <path class="a ok" d="M500 60 H530" marker-end="url(#mg-ok)"/>
+  <path class="a ok" d="M670 60 H700" marker-end="url(#mg-ok)"/>
+  <path class="a ok" d="M600 90 V360" marker-end="url(#mg-ok)"/>
+  <text class="ok-t" style="text-anchor:end" x="588" y="160">mapped to staging,</text>
+  <text class="ok-t" style="text-anchor:end" x="588" y="178">stops if unmapped</text>
+  <path class="a" d="M770 90 V140" marker-end="url(#mg-ar)"/>
+  <path class="a" d="M770 200 V250" marker-end="url(#mg-ar)"/>
+  <text class="lbl" x="782" y="246">every push</text>
+  <path class="a ok" d="M840 280 H870" marker-end="url(#mg-ok)"/>
+  <path class="a draft" d="M940 250 V170 H1040" marker-end="url(#mg-dr)"/>
+  <text class="draft-t" x="952" y="215">result on the MR</text>
+  <path class="a" d="M1110 200 V250" marker-end="url(#mg-ar)"/>
+  <text class="lbl" x="1122" y="246">merged</text>
+  <path class="a" d="M1110 310 V470" marker-end="url(#mg-ar)"/>
+  <text class="lbl" x="1122" y="400">publish</text>
+</svg>
+    </div>
+    <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
+    <figcaption><b>A workflow that holds customer data changes only through a reviewed merge.</b> Teal is the Dev path, where owners test a throwaway copy. The deployer is the only way into prod.</figcaption>
+  </figure>
+  <p class="prose">The author asks the AI to change the workflow file, and the same checks run on the laptop and in CI. A push to Dev maps credentials and hosts to staging and stops on anything it cannot map. A non-developer opens the merge request through the credential proxy, with no code host account. A developer reviews and merges, and then the deployer writes the prod workflow and reads it back. A workflow that calls a model also runs an eval on an inactive copy before the merge.</p>
+  <div class="sub-head"><span class="sub-n">2.2</span><h3>A non-developer builds their own n8n workflow</h3></div>
+  <p class="prose">A person with no toolchain still needs a safe way into n8n. They run one setup, sign in once in the browser and create their own key on the n8n API page. They paste it into a dialog, never into chat.</p>
+  <figure class="fig">
+    <div class="fig-scroll">
+<svg class="dg" viewBox="0 0 1200 340" role="img" aria-label="How a person gets n8n access. The machine must reach the instance over the VPN. The person signs in once in the browser, creates their own key on the n8n API page and pastes it into a dialog, never into chat. The key is saved in the credential proxy for execution logs and in the laptop keychain for their own calls. One workflow read proves it works. A person who does not want a key signs in to the n8n connector once instead.">
+  <defs>
+    <marker id="ob-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk " d="M1 1L11 6L1 11z"/></marker>
+    <marker id="ob-ac" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk acc" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="ob-ok" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk ok" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="ob-bad" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk bad" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="ob-dr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk draft" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="ob-co" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk co" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="ob-wn" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk warn" d="M1 1L11 6L1 11z"/></marker>
+    </defs>
+  <rect class="d-box co" x="20" y="70" width="200" height="120" rx="10"/>
+  <text class="t c" x="120.0" y="116.0">Reach check</text>
+  <text class="s c" x="120.0" y="135.0">the instance must be</text>
+  <text class="s c" x="120.0" y="154.0">reachable over the VPN</text>
+  <circle class="d-badge" cx="20" cy="70" r="11"/><text class="d-badge-n" x="20" y="74.5">1</text>
+  <rect class="d-box human" x="260" y="70" width="200" height="120" rx="10"/>
+  <text class="t c on-ink" x="360.0" y="116.0">Browser sign-in</text>
+  <text class="s c on-ink" x="360.0" y="135.0">one sign-in to the</text>
+  <text class="s c on-ink" x="360.0" y="154.0">credential proxy</text>
+  <circle class="d-badge" cx="260" cy="70" r="11"/><text class="d-badge-n" x="260" y="74.5">2</text>
+  <rect class="d-box human" x="500" y="70" width="200" height="120" rx="10"/>
+  <text class="t c on-ink" x="600.0" y="116.0">Their own key</text>
+  <text class="s c on-ink" x="600.0" y="135.0">created on the n8n API</text>
+  <text class="s c on-ink" x="600.0" y="154.0">page, pasted in a dialog</text>
+  <circle class="d-badge" cx="500" cy="70" r="11"/><text class="d-badge-n" x="500" y="74.5">3</text>
+  <rect class="d-box co" x="740" y="70" width="200" height="120" rx="10"/>
+  <text class="t c" x="840.0" y="116.0">Saved twice</text>
+  <text class="s c" x="840.0" y="135.0">in the proxy for logs,</text>
+  <text class="s c" x="840.0" y="154.0">in the keychain for calls</text>
+  <circle class="d-badge" cx="740" cy="70" r="11"/><text class="d-badge-n" x="740" y="74.5">4</text>
+  <rect class="d-box alone" x="980" y="70" width="200" height="120" rx="10"/>
+  <text class="t c" x="1080.0" y="116.0">One read proves it</text>
+  <text class="s c" x="1080.0" y="135.0">a workflow read shows</text>
+  <text class="s c" x="1080.0" y="154.0">the key works</text>
+  <circle class="d-badge" cx="980" cy="70" r="11"/><text class="d-badge-n" x="980" y="74.5">5</text>
+  <rect class="d-box ext" x="260" y="250" width="440" height="70" rx="10"/>
+  <text class="t c" x="480.0" y="280.5">No key wanted</text>
+  <text class="s c" x="480.0" y="299.5">sign in to the n8n connector once, with no key to handle</text>
+  <path class="a ok" d="M220 130 H260" marker-end="url(#ob-ok)"/>
+  <path class="a ok" d="M460 130 H500" marker-end="url(#ob-ok)"/>
+  <path class="a ok" d="M700 130 H740" marker-end="url(#ob-ok)"/>
+  <path class="a ok" d="M940 130 H980" marker-end="url(#ob-ok)"/>
+  <path class="a co" d="M360 190 V250" marker-end="url(#ob-co)"/>
+  <text class="co-t" x="372" y="226">or</text>
+  <path class="a co" d="M700 285 H1080 V192" marker-end="url(#ob-co)"/>
+</svg>
+    </div>
+    <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
+    <figcaption><b>Setup is one sign-in and a key the person creates.</b> The key never passes through chat, and a person who declines a key signs in to the connector instead.</figcaption>
+  </figure>
+  <p class="prose">The key is saved twice, in the credential proxy for execution logs and in the laptop keychain for their own calls. n8n limits the reach to that person's own projects and role. Execution logs are open to a few automation and engineering roles.</p>
+  <p class="prose">Say an ops analyst wants a workflow that handles one more case. They know the process and have no wish to learn the tool. They describe it to the agent in plain words, with the n8n skills loaded.</p>
+  <figure class="fig">
+    <div class="fig-scroll">
+<svg class="dg" viewBox="0 0 1200 190" role="img" aria-label="A non-developer builds their own n8n workflow by describing it. The analyst describes the workflow in plain words. The agent builds it in the team project with dev credentials. It runs against staging hosts. The agent states the side effects of publishing, and a person says yes before it publishes.">
+  <defs>
+    <marker id="vc-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk " d="M1 1L11 6L1 11z"/></marker>
+    <marker id="vc-ac" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk acc" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="vc-ok" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk ok" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="vc-bad" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk bad" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="vc-dr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk draft" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="vc-co" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk co" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="vc-wn" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk warn" d="M1 1L11 6L1 11z"/></marker>
+    </defs>
+  <rect class="d-box human" x="20" y="40" width="200" height="120" rx="10"/>
+  <text class="t c on-ink" x="120.0" y="86.0">Analyst asks</text>
+  <text class="s c on-ink" x="120.0" y="105.0">describes the workflow</text>
+  <text class="s c on-ink" x="120.0" y="124.0">in plain words</text>
+  <circle class="d-badge" cx="20" cy="40" r="11"/><text class="d-badge-n" x="20" y="44.5">1</text>
+  <rect class="d-box co" x="260" y="40" width="200" height="120" rx="10"/>
+  <text class="t c" x="360.0" y="86.0">Agent builds it</text>
+  <text class="s c" x="360.0" y="105.0">in the team project,</text>
+  <text class="s c" x="360.0" y="124.0">on dev credentials</text>
+  <circle class="d-badge" cx="260" cy="40" r="11"/><text class="d-badge-n" x="260" y="44.5">2</text>
+  <rect class="d-box alone" x="500" y="40" width="200" height="120" rx="10"/>
+  <text class="t c" x="600.0" y="86.0">Tested on staging</text>
+  <text class="s c" x="600.0" y="105.0">runs use dev creds</text>
+  <text class="s c" x="600.0" y="124.0">and staging hosts</text>
+  <circle class="d-badge" cx="500" cy="40" r="11"/><text class="d-badge-n" x="500" y="44.5">3</text>
+  <rect class="d-box draft" x="740" y="40" width="200" height="120" rx="10"/>
+  <text class="t c" x="840.0" y="86.0">Side effects stated</text>
+  <text class="s c" x="840.0" y="105.0">who gets what, and</text>
+  <text class="s c" x="840.0" y="124.0">what a publish changes</text>
+  <circle class="d-badge" cx="740" cy="40" r="11"/><text class="d-badge-n" x="740" y="44.5">4</text>
+  <rect class="d-box human" x="980" y="40" width="200" height="120" rx="10"/>
+  <text class="t c on-ink" x="1080.0" y="86.0">A person says yes</text>
+  <text class="s c on-ink" x="1080.0" y="105.0">only then does it</text>
+  <text class="s c on-ink" x="1080.0" y="124.0">publish</text>
+  <circle class="d-badge" cx="980" cy="40" r="11"/><text class="d-badge-n" x="980" y="44.5">5</text>
+  <path class="a ok" d="M220 100 H260" marker-end="url(#vc-ok)"/>
+  <path class="a ok" d="M460 100 H500" marker-end="url(#vc-ok)"/>
+  <path class="a draft" d="M700 100 H740" marker-end="url(#vc-dr)"/>
+  <path class="a draft" d="M940 100 H980" marker-end="url(#vc-dr)"/>
+</svg>
+    </div>
+    <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
+    <figcaption><b>An analyst builds a workflow in plain words, and nothing publishes without a yes.</b> The analyst only describes the workflow, and it is tested on staging before anyone is asked to publish.</figcaption>
+  </figure>
+  <p class="prose">The skills do the careful parts, and a person still says yes before it publishes. What changed is that the analyst starts a workflow without a developer.</p>
+</section>
+
+<!--
+SYSTEM: CLI and skills
+Placed before chapter 3. Covers chapter 3.
+
+Purpose
+Give every user the same door to company systems and the same rulebook, so nobody juggles per-service credentials.
+
+Internal CLI and extension
+- The internal CLI has one top-level command per system, with subcommands under each.
+- The desktop extension serves the CLI as tools, with its own settings. Only the BI tool and the spreadsheet database default on, and the support desk defaults off. A toggle adds the permission at the next login. It is macOS only. It checks for updates hourly, and a shadow server validates the candidate first.
+
+Marketplace
+- A set of plugins, a few of them required, carries the skills, agents, hooks and eval cases. Several agent providers are supported. The desktop coworker is not one of them.
+- Plugins group by domain, such as development, testing, data, design, security, workflow automation with n8n, the support desk, marketing, runtime and squad tools.
+- Core and squad plugin changes need review approval. A skill needs plugin validation and stays under a line cap.
+- A session-start hook runs a background sync, daily by default. The self-update checks a SHA-256 and needs no personal code host login. Managed instructions sit between markers with a three-way merge.
+- Hooks are speed bumps. They stop accidents, not a person. The real enforcement is in the proxy.
+- The reason on record is to reach internal systems without per-service credential juggling.
+-->
+<section class="chap" id="shared">
+  <div class="chap-head"><div class="chap-n">3</div><div class="chap-t"><h2>Everyone gets the same two things: the CLI and the skills</h2><p class="chap-job">A person who wants an agent to reach a company system needs two things. They need a way to call the system, and they need instructions that tell the agent how to use it safely. If each team handed out its own, nobody would share a door or a rulebook.</p></div></div>
+  <div class="sub-head"><span class="sub-n">3.1</span><h3>The internal CLI is one door, and the desktop extension is a second</h3></div>
+  <figure class="fig">
+    <div class="fig-scroll">
+<svg class="dg" viewBox="0 0 1200 390" role="img" aria-label="The internal CLI is one door. An agent host calls the internal CLI, which has one command per system. The CLI calls the credential proxy, and the proxy calls the company systems. The desktop extension is a second way in. It serves the same CLI as tools, and a toggle adds a permission at the next login. The extension checks for updates hourly, and a shadow server validates a candidate first.">
+  <defs>
+    <marker id="cl-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk " d="M1 1L11 6L1 11z"/></marker>
+    <marker id="cl-ac" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk acc" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="cl-ok" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk ok" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="cl-bad" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk bad" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="cl-dr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk draft" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="cl-co" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk co" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="cl-wn" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk warn" d="M1 1L11 6L1 11z"/></marker>
+    </defs>
+  <rect class="d-box" x="20" y="60" width="190" height="110" rx="10"/>
+  <text class="t c" x="115.0" y="110.5">Agent host</text>
+  <text class="s c" x="115.0" y="129.5">runs the agent</text>
+  <rect class="d-box co" x="290" y="60" width="220" height="110" rx="10"/>
+  <text class="t c" x="400.0" y="101.0">Internal CLI</text>
+  <text class="s c" x="400.0" y="120.0">one command for each</text>
+  <text class="s c" x="400.0" y="139.0">company system</text>
+  <rect class="d-box hi" x="590" y="60" width="220" height="110" rx="10"/>
+  <text class="t c" x="700.0" y="110.5">Credential proxy</text>
+  <text class="s c" x="700.0" y="129.5">checks every call</text>
+  <rect class="d-box ext" x="890" y="60" width="280" height="110" rx="10"/>
+  <text class="t c" x="1030.0" y="101.0">Company systems</text>
+  <text class="s c" x="1030.0" y="120.0">code host, ticketing, n8n,</text>
+  <text class="s c" x="1030.0" y="139.0">BI tool, Zendesk</text>
+  <rect class="d-box" x="20" y="230" width="190" height="110" rx="10"/>
+  <text class="t c" x="115.0" y="280.5">Desktop app</text>
+  <text class="s c" x="115.0" y="299.5">uses the extension</text>
+  <rect class="d-box co" x="290" y="230" width="260" height="110" rx="10"/>
+  <text class="t c" x="420.0" y="261.5">Desktop extension</text>
+  <text class="s c" x="420.0" y="280.5">serves the CLI as tools,</text>
+  <text class="s c" x="420.0" y="299.5">a toggle adds a permission</text>
+  <text class="s c" x="420.0" y="318.5">at the next login</text>
+  <rect class="d-box alone" x="640" y="245" width="240" height="80" rx="10"/>
+  <text class="t c" x="760.0" y="280.5">Shadow server</text>
+  <text class="s c" x="760.0" y="299.5">validates an update first</text>
+  <path class="a" d="M210 115 H290" marker-end="url(#cl-ar)"/>
+  <text class="lbl c" x="250" y="107">commands</text>
+  <path class="a co" d="M510 115 H590" marker-end="url(#cl-co)"/>
+  <text class="co-t c" x="550" y="107">token</text>
+  <path class="a co" d="M810 115 H890" marker-end="url(#cl-co)"/>
+  <text class="co-t c" x="850" y="107">calls</text>
+  <path class="a" d="M210 285 H290" marker-end="url(#cl-ar)"/>
+  <path class="a co" d="M400 230 V170" marker-end="url(#cl-co)"/>
+  <text class="co-t" x="412" y="205">same commands, as tools</text>
+  <path class="a ok" d="M550 285 H640" marker-end="url(#cl-ok)"/>
+  <text class="ok-t c" x="595" y="277">hourly check</text>
+</svg>
+    </div>
+    <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
+    <figcaption><b>The internal CLI is one door to the systems, and the desktop extension is a second way in.</b> The extension serves the CLI as tools, so a desktop user reaches the same systems through the same proxy.</figcaption>
+  </figure>
+  <p class="prose">Each company system has its own command in the internal CLI. The desktop extension serves the CLI as tools. Only the BI tool and the spreadsheet database default on, and a toggle adds a permission at the next login. The extension checks for updates hourly, and a shadow server validates a candidate before it updates.</p>
+  <div class="sub-head"><span class="sub-n">3.2</span><h3>Skills reach every laptop without anyone pulling them</h3></div>
+  <figure class="fig">
+    <div class="fig-scroll">
+<svg class="dg" viewBox="0 0 1200 380" role="img" aria-label="How skills reach a laptop. Skills and guard hooks are built from plugin sources into a marketplace release. A one-line install sets up a laptop. A session-start hook runs a background sync, daily by default, and several agent hosts get the same skills. The sync merges managed instructions between markers without overwriting a person&#x27;s own text, and the self-update checks a SHA-256 and needs no personal code host login.">
+  <defs>
+    <marker id="dl-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk " d="M1 1L11 6L1 11z"/></marker>
+    <marker id="dl-ac" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk acc" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="dl-ok" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk ok" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="dl-bad" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk bad" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="dl-dr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk draft" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="dl-co" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk co" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="dl-wn" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk warn" d="M1 1L11 6L1 11z"/></marker>
+    </defs>
+  <rect class="d-box" x="20" y="60" width="190" height="120" rx="10"/>
+  <text class="t c" x="115.0" y="106.0">Plugin sources</text>
+  <text class="s c" x="115.0" y="125.0">skills and guard hooks</text>
+  <text class="s c" x="115.0" y="144.0">live here</text>
+  <rect class="d-box co" x="250" y="60" width="190" height="120" rx="10"/>
+  <text class="t c" x="345.0" y="106.0">Marketplace release</text>
+  <text class="s c" x="345.0" y="125.0">built from the</text>
+  <text class="s c" x="345.0" y="144.0">plugin sources</text>
+  <rect class="d-box" x="480" y="60" width="190" height="120" rx="10"/>
+  <text class="t c" x="575.0" y="106.0">One-line install</text>
+  <text class="s c" x="575.0" y="125.0">one command sets up</text>
+  <text class="s c" x="575.0" y="144.0">a new laptop</text>
+  <rect class="d-box alone" x="710" y="60" width="190" height="120" rx="10"/>
+  <text class="t c" x="805.0" y="106.0">Daily background sync</text>
+  <text class="s c" x="805.0" y="125.0">a session-start hook</text>
+  <text class="s c" x="805.0" y="144.0">runs it by default</text>
+  <rect class="d-box co" x="940" y="60" width="240" height="120" rx="10"/>
+  <text class="t c" x="1060.0" y="106.0">Several agent hosts</text>
+  <text class="s c" x="1060.0" y="125.0">get the same skills</text>
+  <text class="s c" x="1060.0" y="144.0">and guard hooks</text>
+  <rect class="d-box alone" x="250" y="250" width="440" height="90" rx="10"/>
+  <text class="t c" x="470.0" y="281.0">Self-update</text>
+  <text class="s c" x="470.0" y="300.0">checks a SHA-256 and needs no</text>
+  <text class="s c" x="470.0" y="319.0">personal code host login</text>
+  <rect class="d-box alone" x="730" y="250" width="440" height="90" rx="10"/>
+  <text class="t c" x="950.0" y="281.0">Managed instructions</text>
+  <text class="s c" x="950.0" y="300.0">merged between markers with a three-way</text>
+  <text class="s c" x="950.0" y="319.0">merge, so a person's own text stays</text>
+  <path class="a" d="M210 120 H250" marker-end="url(#dl-ar)"/>
+  <path class="a ok" d="M440 120 H480" marker-end="url(#dl-ok)"/>
+  <path class="a ok" d="M670 120 H710" marker-end="url(#dl-ok)"/>
+  <path class="a ok" d="M900 120 H940" marker-end="url(#dl-ok)"/>
+  <path class="a ok" d="M740 180 V215 H470 V250" marker-end="url(#dl-ok)"/>
+  <text class="ok-t c" x="605" y="207">checks itself</text>
+  <path class="a ok" d="M830 180 V250" marker-end="url(#dl-ok)"/>
+  <text class="ok-t" x="842" y="220">merges</text>
+</svg>
+    </div>
+    <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
+    <figcaption><b>A release reaches every laptop through one daily background sync.</b> Nobody pulls an update by hand. The sync runs at session start and keeps a person's own text.</figcaption>
+  </figure>
+  <p class="prose">Skills and guard hooks are built from plugin sources into a marketplace release. A session-start hook runs a background sync, daily by default. Several agent hosts get the same skills. Managed instructions sit between markers, so a three-way merge keeps a person's own text. Hooks are speed bumps. They stop accidents, not a person, so the real enforcement stays in the proxy.</p>
+</section>
+
+<!--
+SYSTEM: Proxy and scrubbing
+Placed before chapter 4. Covers chapters 4 and 5.
+
+Credential proxy
+- Flow: bearer token, scope, method to permission, then credentials. GET and HEAD read, POST creates, PUT and PATCH update, DELETE deletes. A timeout, a 5xx or a deny all fail closed.
+- Scopes subsume by prefix. A per-user identity scope switches a call to the user's own credential. The consent page lists what a client asks for.
+- The proxy config has one service block per company system, most of them enabled in production. The login picker offers a curated list of scopes.
+- LLM keys: the proxy alone holds the master key. Clients get short-lived virtual keys with a monthly budget and rate limits. It fails closed if setup is incomplete.
+- Git requests and SQL queries are audited. One audit trail for every service is not verified, so the page does not claim it.
+
+PII scrubbing
+- Presidio runs as an analyzer service in the cluster. The proxy replaces the returned spans locally with typed placeholders such as PERSON and EMAIL.
+- The requested entity types cover person, email, phone, bank and card numbers, IP address, passport, date of birth, location, address and regional ID types.
+- Each call has a size limit, a worker limit and a time budget.
+- Fail closed: an analyzer failure, a timeout, an over-size input or a failed recall canary turns the field into withheld plus its length. A shape scan runs as the last gate on the Zendesk path.
+- Response-side opt-in per service. Only some service blocks have a policy, among them the support desk, n8n and the admin console. The admin console filter is best effort.
+
+Zendesk
+- The CLI reads tickets, audits, comments, users, search results, counts and fields, and prints JSON. People appear as opaque handles.
+- The request guard allows a short list of GET endpoints and refuses search queries that target a person. Output is projected from named fields only. A missing field is cheap and a leaked one is an incident.
+- Free text goes through a known-value scrub of the requester, then Presidio, then a shape scan.
+- Access is read only, with OAuth client credentials, a read scope and GET only. It is enabled in production.
+- A written measurement found that a measurable share of third-party names and a few phone numbers remained after scrubbing.
+
+n8n
+- Execution reads through the proxy are scrubbed with Presidio. A recent decision names execution logs as the biggest risk of customer data leaking to an AI.
+
+Not claimed
+Single egress for all agent traffic is a target design only. Presidio is not universal, since only the opted-in services use it. No claim that customer data never leaks. A read-write support desk passthrough, a shadow mode for one region and context-aware masking are not merged, so the page does not claim them.
+-->
+<section class="chap" id="keys">
+  <div class="chap-head"><div class="chap-n">4</div><div class="chap-t"><h2>Keys never reach the laptop</h2><p class="chap-job">Every company system has its own credential, and each credential on a laptop is one more thing to leak, rotate or forget. That holds for a developer as much as for a non-developer. We keep the credentials in one place, and the laptop holds a short-lived token.</p></div></div>
+  <div class="sub-head"><span class="sub-n">4.1</span><h3>Two gates run in order, and an unclear call is denied</h3></div>
+  <figure class="fig">
+    <div class="fig-scroll">
+<svg class="dg" viewBox="0 0 1200 440" role="img" aria-label="The two gates in order. The CLI sends a short-lived token. The proxy first checks the scope on the token, then maps the method to a permission, and only then adds the upstream credential and calls the company system. A call that fails either gate is denied, and a timeout or a server error fails closed.">
+  <defs>
+    <marker id="gt-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk " d="M1 1L11 6L1 11z"/></marker>
+    <marker id="gt-ac" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk acc" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="gt-ok" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk ok" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="gt-bad" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk bad" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="gt-dr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk draft" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="gt-co" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk co" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="gt-wn" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk warn" d="M1 1L11 6L1 11z"/></marker>
+    </defs>
+  <rect class="d-box co" x="20" y="120" width="180" height="100" rx="10"/>
+  <text class="t c" x="110.0" y="156.0">Internal CLI</text>
+  <text class="s c" x="110.0" y="175.0">sends a short-lived</text>
+  <text class="s c" x="110.0" y="194.0">token only</text>
+  <rect class="d-layer hi" x="240" y="40" width="710" height="250" rx="10"/>
+  <text class="h " x="262" y="66">Credential proxy, the only holder of upstream keys</text>
+  <rect class="d-box" x="265" y="100" width="190" height="120" rx="10"/>
+  <text class="t c" x="360.0" y="146.0">Scope check</text>
+  <text class="s c" x="360.0" y="165.0">does the token cover</text>
+  <text class="s c" x="360.0" y="184.0">this system?</text>
+  <circle class="d-badge" cx="265" cy="100" r="11"/><text class="d-badge-n" x="265" y="104.5">1</text>
+  <rect class="d-box" x="495" y="100" width="190" height="120" rx="10"/>
+  <text class="t c" x="590.0" y="146.0">Per method check</text>
+  <text class="s c" x="590.0" y="165.0">each method maps to</text>
+  <text class="s c" x="590.0" y="184.0">a permission</text>
+  <circle class="d-badge" cx="495" cy="100" r="11"/><text class="d-badge-n" x="495" y="104.5">2</text>
+  <rect class="d-box co" x="725" y="100" width="200" height="120" rx="10"/>
+  <text class="t c" x="825.0" y="146.0">Upstream credential</text>
+  <text class="s c" x="825.0" y="165.0">added here, never</text>
+  <text class="s c" x="825.0" y="184.0">on the laptop</text>
+  <circle class="d-badge" cx="725" cy="100" r="11"/><text class="d-badge-n" x="725" y="104.5">3</text>
+  <rect class="d-box ext" x="990" y="110" width="190" height="100" rx="10"/>
+  <text class="t c" x="1085.0" y="146.0">Company system</text>
+  <text class="s c" x="1085.0" y="165.0">code host, ticketing,</text>
+  <text class="s c" x="1085.0" y="184.0">n8n, BI tool, Zendesk</text>
+  <rect class="d-box deny" x="300" y="340" width="400" height="80" rx="10"/>
+  <text class="t c" x="500.0" y="366.0">Denied</text>
+  <text class="s c" x="500.0" y="385.0">anything unclear is denied. A timeout or a</text>
+  <text class="s c" x="500.0" y="404.0">server error fails closed too.</text>
+  <path class="a co" d="M200 170 H265" marker-end="url(#gt-co)"/>
+  <path class="a ok" d="M455 160 H495" marker-end="url(#gt-ok)"/>
+  <path class="a ok" d="M685 160 H725" marker-end="url(#gt-ok)"/>
+  <path class="a co" d="M925 160 H990" marker-end="url(#gt-co)"/>
+  <path class="a bad" d="M360 220 V340" marker-end="url(#gt-bad)"/>
+  <text class="bad-t" x="372" y="262">no scope</text>
+  <path class="a bad" d="M590 220 V340" marker-end="url(#gt-bad)"/>
+  <text class="bad-t" x="602" y="262">no permission</text>
+</svg>
+    </div>
+    <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
+    <figcaption><b>Two gates run in order, and anything unclear is denied.</b> Scope comes first, then a per method check. The proxy alone holds the upstream credential.</figcaption>
+  </figure>
+  <p class="prose">The first gate checks the scope on the token. The second maps the method to a permission, so a read needs read access and a DELETE needs delete access. Only after both gates does the proxy add the upstream credential. A timeout or a server error fails closed.</p>
+  <div class="sub-head"><span class="sub-n">4.2</span><h3>LLM keys are short leases with a budget</h3></div>
+  <figure class="fig">
+    <div class="fig-scroll">
+<svg class="dg" viewBox="0 0 1200 335" role="img" aria-label="How LLM access works. The agent host asks the credential proxy for a key. The proxy alone holds the master key and issues a short-lived virtual key lease, with a monthly budget and a rate limit. The lease goes to the laptop, and model calls to the LLM gateway carry it. An incomplete setup fails closed and issues no lease.">
+  <defs>
+    <marker id="ls-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk " d="M1 1L11 6L1 11z"/></marker>
+    <marker id="ls-ac" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk acc" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="ls-ok" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk ok" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="ls-bad" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk bad" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="ls-dr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk draft" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="ls-co" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk co" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="ls-wn" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk warn" d="M1 1L11 6L1 11z"/></marker>
+    </defs>
+  <rect class="d-box" x="20" y="90" width="190" height="100" rx="10"/>
+  <text class="t c" x="115.0" y="135.5">Agent host</text>
+  <text class="s c" x="115.0" y="154.5">needs a model key</text>
+  <rect class="d-box hi" x="300" y="90" width="220" height="100" rx="10"/>
+  <text class="t c" x="410.0" y="126.0">Credential proxy</text>
+  <text class="s c" x="410.0" y="145.0">holds the master key</text>
+  <text class="s c" x="410.0" y="164.0">alone</text>
+  <rect class="d-box alone" x="610" y="90" width="220" height="100" rx="10"/>
+  <text class="t c" x="720.0" y="126.0">Virtual key lease</text>
+  <text class="s c" x="720.0" y="145.0">short-lived, a monthly</text>
+  <text class="s c" x="720.0" y="164.0">budget, a rate limit</text>
+  <rect class="d-box co" x="940" y="90" width="220" height="100" rx="10"/>
+  <text class="t c" x="1050.0" y="135.5">LLM gateway</text>
+  <text class="s c" x="1050.0" y="154.5">serves the model calls</text>
+  <rect class="d-box deny" x="300" y="215" width="220" height="60" rx="10"/>
+  <text class="t c" x="410.0" y="240.5">Fails closed</text>
+  <text class="s c" x="410.0" y="259.5">on an incomplete setup</text>
+  <path class="a co" d="M210 140 H300" marker-end="url(#ls-co)"/>
+  <text class="co-t c" x="255" y="132">asks</text>
+  <path class="a ok" d="M520 140 H610" marker-end="url(#ls-ok)"/>
+  <text class="ok-t c" x="565" y="132">issues</text>
+  <path class="a ok" d="M720 190 V305 H115 V192" marker-end="url(#ls-ok)"/>
+  <text class="ok-t c" x="420" y="290">the lease goes to the laptop</text>
+  <path class="a co" d="M115 90 V40 H1050 V88" marker-end="url(#ls-co)"/>
+  <text class="co-t c" x="580" y="32">model calls carry the lease</text>
+  <path class="a bad" d="M410 190 V215" marker-end="url(#ls-bad)"/>
+  <text class="bad-t" x="422" y="206">no lease</text>
+</svg>
+    </div>
+    <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
+    <figcaption><b>The laptop holds a short lease, never the master key.</b> The master key never leaves the proxy. A lease is short-lived and carries a monthly budget and a rate limit.</figcaption>
+  </figure>
+  <p class="prose">The proxy alone holds the master key. A client gets a short-lived virtual key, with a monthly budget and a rate limit. If setup is incomplete, the proxy issues no lease.</p>
+  <p class="prose">What changed is that a laptop never holds the master key, only a short lease.</p>
+</section>
+
+<section class="chap" id="scrub">
+  <div class="chap-head"><div class="chap-n">5</div><div class="chap-t"><h2>Customer data is scrubbed on the way out</h2><p class="chap-job">A support ticket holds a name, a phone number and a story. A workflow log holds whatever the workflow touched. An agent that reads either one must not see the customer behind it.</p></div></div>
+  <div class="sub-head"><span class="sub-n">5.1</span><h3>Four filters run in order, and any failure withholds the field</h3></div>
+  <figure class="fig">
+    <div class="fig-scroll">
+<svg class="dg" viewBox="0 0 1200 360" role="img" aria-label="The scrub pipeline. A raw ticket or workflow log passes a field allowlist, a known value scrub, Presidio with typed placeholders and a shape scan, then reaches the agent as clean text. If the analyzer is down, a call times out, the text is too large or a recall check fails, the field becomes withheld plus its length.">
+  <defs>
+    <marker id="sc-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk " d="M1 1L11 6L1 11z"/></marker>
+    <marker id="sc-ac" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk acc" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="sc-ok" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk ok" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="sc-bad" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk bad" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="sc-dr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk draft" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="sc-co" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk co" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="sc-wn" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk warn" d="M1 1L11 6L1 11z"/></marker>
+    </defs>
+  <rect class="d-box ext" x="20" y="60" width="160" height="110" rx="10"/>
+  <text class="t c" x="100.0" y="101.0">Raw record</text>
+  <text class="s c" x="100.0" y="120.0">ticket text or a</text>
+  <text class="s c" x="100.0" y="139.0">workflow log</text>
+  <rect class="d-box co" x="220" y="60" width="160" height="110" rx="10"/>
+  <text class="t c" x="300.0" y="101.0">Field allowlist</text>
+  <text class="s c" x="300.0" y="120.0">only named fields</text>
+  <text class="s c" x="300.0" y="139.0">leave the proxy</text>
+  <circle class="d-badge" cx="220" cy="60" r="11"/><text class="d-badge-n" x="220" y="64.5">1</text>
+  <rect class="d-box co" x="420" y="60" width="160" height="110" rx="10"/>
+  <text class="t c" x="500.0" y="101.0">Known value scrub</text>
+  <text class="s c" x="500.0" y="120.0">the requester's own</text>
+  <text class="s c" x="500.0" y="139.0">details come out</text>
+  <circle class="d-badge" cx="420" cy="60" r="11"/><text class="d-badge-n" x="420" y="64.5">2</text>
+  <rect class="d-box hi" x="620" y="60" width="160" height="110" rx="10"/>
+  <text class="t c" x="700.0" y="101.0">Presidio</text>
+  <text class="s c" x="700.0" y="120.0">swaps each span for</text>
+  <text class="s c" x="700.0" y="139.0">a typed placeholder</text>
+  <circle class="d-badge" cx="620" cy="60" r="11"/><text class="d-badge-n" x="620" y="64.5">3</text>
+  <rect class="d-box co" x="820" y="60" width="160" height="110" rx="10"/>
+  <text class="t c" x="900.0" y="101.0">Shape scan</text>
+  <text class="s c" x="900.0" y="120.0">last gate for what</text>
+  <text class="s c" x="900.0" y="139.0">still looks like data</text>
+  <circle class="d-badge" cx="820" cy="60" r="11"/><text class="d-badge-n" x="820" y="64.5">4</text>
+  <rect class="d-box alone" x="1020" y="60" width="160" height="110" rx="10"/>
+  <text class="t c" x="1100.0" y="110.5">Clean text</text>
+  <text class="s c" x="1100.0" y="129.5">reaches the agent</text>
+  <rect class="d-box deny" x="540" y="240" width="400" height="90" rx="10"/>
+  <text class="t c" x="740.0" y="261.5">Fails closed</text>
+  <text class="s c" x="740.0" y="280.5">analyzer down, timeout, over size or a failed</text>
+  <text class="s c" x="740.0" y="299.5">recall check turns the field into withheld</text>
+  <text class="s c" x="740.0" y="318.5">plus its length</text>
+  <path class="a ok" d="M180 115 H220" marker-end="url(#sc-ok)"/>
+  <path class="a ok" d="M380 115 H420" marker-end="url(#sc-ok)"/>
+  <path class="a ok" d="M580 115 H620" marker-end="url(#sc-ok)"/>
+  <path class="a ok" d="M780 115 H820" marker-end="url(#sc-ok)"/>
+  <path class="a ok" d="M980 115 H1020" marker-end="url(#sc-ok)"/>
+  <path class="a bad" d="M700 170 V240" marker-end="url(#sc-bad)"/>
+  <text class="bad-t" x="712" y="208">on any failure</text>
+  <path class="a bad" d="M940 285 H1100 V172" marker-end="url(#sc-bad)"/>
+  <text class="bad-t c" x="1020" y="276">withheld, with length</text>
+</svg>
+    </div>
+    <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
+    <figcaption><b>Four filters run in order, and any failure withholds the field.</b> Each stage removes something the next one would otherwise see.</figcaption>
+  </figure>
+  <p class="prose">Presidio runs as an analyzer service in the cluster. The proxy replaces each span it returns with a typed placeholder such as PERSON or EMAIL. It looks for a set of entity types, among them names, emails, phone numbers and card numbers. When the analyzer fails, the field is withheld.</p>
+  <div class="sub-head"><span class="sub-n">5.2</span><h3>A second check runs before the agent reads anything</h3></div>
+  <figure class="fig">
+    <div class="fig-scroll">
+<svg class="dg" viewBox="0 0 1200 760" role="img" aria-label="The second PII check. An agent asks for a ticket, a log or a record. The proxy fetches it, Presidio masks what it recognises, and a decision model gate asks on every request whether the text still holds PII. If no, the clean text goes to the agent. If yes, a span model finds the PII, the proxy masks the spans it returns, and the same gate asks again. If the answer is no the clean text goes to the agent, and if it is still yes the text is withheld and the agent gets nothing.">
+  <defs>
+    <marker id="gt-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk " d="M1 1L11 6L1 11z"/></marker>
+    <marker id="gt-ac" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk acc" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="gt-ok" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk ok" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="gt-bad" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk bad" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="gt-dr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk draft" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="gt-co" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk co" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="gt-wn" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk warn" d="M1 1L11 6L1 11z"/></marker>
+    </defs>
+  <rect class="d-layer " x="330" y="20" width="860" height="725" rx="10"/>
+  <text class="h e" x="1170" y="46">Credential proxy</text>
+  <rect class="d-box human" x="20" y="60" width="240" height="100" rx="10"/>
+  <text class="t c on-ink" x="140.0" y="96.0">Agent</text>
+  <text class="s c on-ink" x="140.0" y="115.0">asks for a ticket,</text>
+  <text class="s c on-ink" x="140.0" y="134.0">log or record</text>
+  <rect class="d-box ext" x="400" y="60" width="300" height="90" rx="10"/>
+  <text class="t c" x="550.0" y="91.0">Fetch the data</text>
+  <text class="s c" x="550.0" y="110.0">Zendesk tickets, n8n execution</text>
+  <text class="s c" x="550.0" y="129.0">logs, customer records</text>
+  <rect class="d-box co" x="400" y="190" width="300" height="90" rx="10"/>
+  <text class="t c" x="550.0" y="230.5">Presidio, first pass</text>
+  <text class="s c" x="550.0" y="249.5">masks the PII it recognises</text>
+  <circle class="d-badge" cx="400" cy="190" r="11"/><text class="d-badge-n" x="400" y="194.5">1</text>
+  <rect class="d-box hi" x="400" y="330" width="300" height="100" rx="10"/>
+  <text class="t c" x="550.0" y="366.0">Gate: does it still hold PII?</text>
+  <text class="s c" x="550.0" y="385.0">yes or no, on every request</text>
+  <text class="s c" x="550.0" y="404.0">a fast decision model</text>
+  <circle class="d-badge" cx="400" cy="330" r="11"/><text class="d-badge-n" x="400" y="334.5">2</text>
+  <rect class="d-box co" x="400" y="470" width="300" height="100" rx="10"/>
+  <text class="t c" x="550.0" y="506.0">Span model finds the PII</text>
+  <text class="s c" x="550.0" y="525.0">a model returns the spans,</text>
+  <text class="s c" x="550.0" y="544.0">the proxy masks them</text>
+  <circle class="d-badge" cx="400" cy="470" r="11"/><text class="d-badge-n" x="400" y="474.5">3</text>
+  <rect class="d-box hi" x="400" y="610" width="300" height="100" rx="10"/>
+  <text class="t c" x="550.0" y="646.0">Gate again</text>
+  <text class="s c" x="550.0" y="665.0">same decision model,</text>
+  <text class="s c" x="550.0" y="684.0">same question</text>
+  <circle class="d-badge" cx="400" cy="610" r="11"/><text class="d-badge-n" x="400" y="614.5">4</text>
+  <rect class="d-box alone" x="20" y="330" width="240" height="100" rx="10"/>
+  <text class="t c" x="140.0" y="375.5">Clean text returned</text>
+  <text class="s c" x="140.0" y="394.5">to the agent</text>
+  <rect class="d-box deny" x="900" y="610" width="260" height="100" rx="10"/>
+  <text class="t c" x="1030.0" y="655.5">Text withheld</text>
+  <text class="s c" x="1030.0" y="674.5">the agent gets nothing</text>
+  <rect class="d-box " x="800" y="300" width="360" height="270" rx="10"/>
+  <text class="h" x="820" y="330">Why this order</text>
+  <text class="t" x="820" y="358" style="font-size:17px">A fast gate, a slow model</text>
+  <text x="820" y="392">The gate is a quick yes or no,</text>
+  <text x="820" y="418">so it can run on every request.</text>
+  <text x="820" y="444">The span model is slower, so it</text>
+  <text x="820" y="470">runs only when the gate says yes.</text>
+  <text x="820" y="496">Text that still fails after</text>
+  <text x="820" y="522">masking is withheld.</text>
+  <path class="a co" d="M260 110 H400" marker-end="url(#gt-co)"/>
+  <text class="co-t c" x="330" y="100">request</text>
+  <path class="a co" d="M550 150 V190" marker-end="url(#gt-co)"/>
+  <text class="co-t" x="562" y="175">raw text</text>
+  <path class="a co" d="M550 280 V330" marker-end="url(#gt-co)"/>
+  <text class="co-t" x="562" y="312">masked text</text>
+  <path class="a ok" d="M400 380 H260" marker-end="url(#gt-ok)"/>
+  <text class="ok-t c" x="330" y="370">no, fast path</text>
+  <path class="a draft" d="M550 430 V470" marker-end="url(#gt-dr)"/>
+  <text class="draft-t" x="562" y="455">yes, flagged text only</text>
+  <path class="a co" d="M550 570 V610" marker-end="url(#gt-co)"/>
+  <text class="co-t" x="562" y="595">masked again</text>
+  <path class="a ok" d="M400 660 H140 V432" marker-end="url(#gt-ok)"/>
+  <text class="ok-t c" x="270" y="650">no</text>
+  <path class="a bad" d="M700 660 H900" marker-end="url(#gt-bad)"/>
+  <text class="bad-t c" x="800" y="650">still yes</text>
+  <path class="a ok" d="M140 330 V162" marker-end="url(#gt-ok)"/>
+  <text class="ok-t" x="152" y="250">clean text only</text>
+</svg>
+    </div>
+    <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
+    <figcaption><b>The gate runs on every request, and the span model runs only on text the gate flags.</b> Text that still fails after masking is withheld, never passed on.</figcaption>
+  </figure>
+  <p class="prose">Presidio masks what it recognises, and it can miss. So a decision model gate asks one question on every request, does this text still hold PII. Most text says no and passes at once. Only flagged text goes to a span model, and the proxy masks the spans it returns. The gate then asks again. Text that still fails is withheld, and the agent gets nothing.</p>
+  <p class="prose">Scrubbing is a measured control, not a guarantee. A written measurement found that a measurable share of third-party names and a few phone numbers remained after scrubbing. A service is scrubbed only when it has opted in.</p>
+</section>
+
+<section class="sec" id="failures">
+  <div class="sec-head"><span class="sec-n">06</span><h2>What still goes wrong, and what catches it</h2></div>
+  <div class="tbl-wrap">
+    <table class="tbl stack">
+      <thead><tr><th>Part</th><th>Failure</th><th>What catches it</th><th>Posture</th></tr></thead>
+      <tbody>
+        <tr><td data-l="Part">Scrubbing</td><td data-l="Failure">The analyzer is down, times out or gets text that is too large</td><td data-l="What catches it">The field becomes withheld plus its length. A failed recall check does the same.</td><td data-l="Posture"><span class="chip ok">fails closed</span></td></tr>
+        <tr><td data-l="Part">Hooks</td><td data-l="Failure">A hook is bypassed</td><td data-l="What catches it">Hooks stop accidents, not a person. The proxy still checks scope and method on every call.</td><td data-l="Posture"><span class="chip acc">contained</span></td></tr>
+        <tr><td data-l="Part">Skills</td><td data-l="Failure">A skill asks for more than the user has</td><td data-l="What catches it">The scope check denies the call, because the token does not cover it.</td><td data-l="Posture"><span class="chip ok">blocked</span></td></tr>
+        <tr><td data-l="Part">Scopes</td><td data-l="Failure">A new extension tool needs a scope</td><td data-l="What catches it">A toggle adds the permission at the next login, and the consent page lists what the client asks for.</td><td data-l="Posture"><span class="chip warn">needs a login</span></td></tr>
+        <tr><td data-l="Part">Playbooks</td><td data-l="Failure">A playbook goes live unreviewed</td><td data-l="What catches it">The skill adds it in shadow mode and never enables it. Owners read its shadow notes.</td><td data-l="Posture"><span class="chip warn">needs a human</span></td></tr>
+        <tr><td data-l="Part">Updates</td><td data-l="Failure">An install goes stale</td><td data-l="What catches it">A background sync runs at session start, daily by default. The extension checks hourly and a shadow server validates the candidate.</td><td data-l="Posture"><span class="chip acc">recovers</span></td></tr>
+        <tr><td data-l="Part">Support desk</td><td data-l="Failure">A person tries to search by name</td><td data-l="What catches it">The request guard refuses search queries that target a person.</td><td data-l="Posture"><span class="chip ok">blocked</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="scroll-hint" aria-hidden="true">Swipe sideways to see every column</p>
+  <div class="callout"><p>Most catches sit in the proxy or the scrubber, not on the laptop. The measured misses are in chapter 5.</p></div>
+</section>
+
+</main>
+
+<footer class="foot"><div class="wrap">Our agentic setup. Generic labels only; no internal figures.</div></footer>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!--
+  Lens: what sits between the scenes and the viewer (assets/look.md "Stage", "Seams").
+  Grain adapted from registry item grain-overlay, held static: re-seeded grain would
+  spend most of the 6 MB budget under H.264. A vignette, and the dip seam: the frame
+  darkens 40% for 3 frames before a hard cut.
+  kit/compose.py fills __DURATION__ and __DIPS__ (seam times in seconds).
+-->
+<template id="lens-template">
+  <div data-composition-id="lens" data-width="1920" data-height="1080" data-duration="__DURATION__" id="root">
+    <style>
+      #root {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        pointer-events: none;
+      }
+      .lens-layer {
+        position: absolute;
+        inset: 0;
+      }
+      .lens-vignette {
+        background: radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.5) 100%);
+      }
+      .lens-grain {
+        background: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+        background-size: 256px 256px;
+        opacity: 0.05;
+      }
+      #lens-dip {
+        background: #000;
+        opacity: 0;
+      }
+    </style>
+    <div class="lens-layer lens-vignette"></div>
+    <div class="lens-layer lens-grain"></div>
+    <div id="lens-dip" class="lens-layer"></div>
+    <script src="../assets/gsap.min.js"></script>
+    <script>
+      (() => {
+        const DIPS = __DIPS__;
+        const tl = gsap.timeline({ paused: true });
+        for (const at of DIPS) {
+          tl.set("#lens-dip", { opacity: 0.4 }, at - 0.1);
+          tl.set("#lens-dip", { opacity: 0 }, at);
+        }
+        tl.set({}, {}, __DURATION__);
+        window.__timelines = window.__timelines || {};
+        window.__timelines.lens = tl;
+      })();
+    </script>
+  </div>
+</template>

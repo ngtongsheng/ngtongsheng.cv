@@ -1,0 +1,205 @@
+{
+  "slug": "tickets-03-model-proposes",
+  "title": "The model proposes and code disposes",
+  "scenes": [
+    {
+      "id": "s1",
+      "kind": "converge",
+      "narration": "A decision tool is schema only, so calling one executes nothing. Code then runs three checks. The tool must be on the allow-list, the confidence must clear a floor, and the text must pass its checks. If all three pass, the call goes to shadow mode or the approval pause, and only then does the tool run. If any one fails, the call is refused and nothing runs.",
+      "sources": [
+        {
+          "icon": "rules",
+          "label": "Allow-list",
+          "say": "allow-list"
+        },
+        {
+          "icon": "dashboard",
+          "label": "Confidence floor",
+          "say": "confidence"
+        },
+        {
+          "icon": "script",
+          "label": "Text checks",
+          "say": "text"
+        }
+      ],
+      "join": {
+        "icon": "check",
+        "label": "All pass",
+        "say": "three"
+      },
+      "onward": [
+        {
+          "icon": "review",
+          "label": "Shadow or approval",
+          "say": "shadow"
+        },
+        {
+          "icon": "build",
+          "label": "Tool runs",
+          "say": "tool"
+        }
+      ],
+      "refuse": {
+        "icon": "deny",
+        "label": "Refused",
+        "tag": "Nothing runs",
+        "say": "refused"
+      }
+    },
+    {
+      "id": "s2",
+      "kind": "hub",
+      "narration": "The voice comes from the playbook. The workflow scores the customer's sentiment once, before the first reply, and every turn reads it. Each playbook also carries tone rules, such as acknowledging frustration first, and a few example exchanges of a good reply. The turn reads all three, and the reply goes out in our voice from a normal agent account.",
+      "center": {
+        "icon": "agent",
+        "label": "Agent turn"
+      },
+      "satellites": [
+        {
+          "icon": "dashboard",
+          "label": "Sentiment score",
+          "say": "sentiment"
+        },
+        {
+          "icon": "rules",
+          "label": "Policy and tone",
+          "say": "tone"
+        },
+        {
+          "icon": "journal",
+          "label": "Example exchanges",
+          "say": "example"
+        },
+        {
+          "icon": "voice",
+          "label": "Reply in our voice",
+          "say": "reply",
+          "out": true
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "kind": "fork",
+      "narration": "One guard holds for every playbook. The agent never claims to be human. If a customer asks whether it is a bot, it answers honestly, or it hands the ticket to a person without a word.",
+      "source": {
+        "icon": "question",
+        "label": "Is this a bot?"
+      },
+      "gate": {
+        "icon": "rules",
+        "label": "Never claims human",
+        "say": "never"
+      },
+      "branches": [
+        {
+          "icon": "check",
+          "label": "Answers honestly",
+          "say": "honestly"
+        },
+        {
+          "icon": "person",
+          "label": "Escalates silently",
+          "say": "person"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "kind": "cascade",
+      "narration": "Here is one example playbook, account closure. The model cannot talk its way past its checks. An account that is already inactive has nothing to close. A premium customer is offered a call first, and if they accept, a person takes over. Eligibility is computed in code from balance and pending money. A data error is never a zero balance, so it escalates silently. Pending money, a suspension or a compliance hold escalates with a reason. Only an eligible account closes, and that is destructive, so it waits for approval.",
+      "inputs": [
+        {
+          "icon": "request",
+          "label": "Close my account",
+          "say": "closure"
+        }
+      ],
+      "states": [
+        {
+          "icon": "folder",
+          "label": "Already inactive",
+          "tag": "Nothing to close",
+          "say": "inactive"
+        },
+        {
+          "icon": "person",
+          "label": "Accepts a call",
+          "tag": "A person takes over",
+          "say": "call"
+        },
+        {
+          "icon": "question",
+          "label": "Data error",
+          "tag": "Escalate silently",
+          "say": "data"
+        },
+        {
+          "icon": "deny",
+          "label": "Pending or held",
+          "tag": "Escalate with reason",
+          "say": "pending"
+        },
+        {
+          "icon": "check",
+          "label": "Eligible",
+          "tag": "Close after approval",
+          "say": "eligible"
+        }
+      ],
+      "stop": {
+        "index": 4,
+        "label": "Waits for approval",
+        "say": "approval"
+      }
+    },
+    {
+      "id": "s5",
+      "kind": "lanes",
+      "narration": "The same flow reads as a ticket thread. The customer asks to close, and the first internal note holds the sentiment read and the customer facts. The agent offers a call, and the customer declines. A second note says the close waits for approval. A person approves, and the customer is told the account is closed.",
+      "lanes": [
+        {
+          "icon": "person",
+          "label": "Customer sees"
+        },
+        {
+          "icon": "journal",
+          "label": "Internal note"
+        }
+      ],
+      "steps": [
+        {
+          "icon": "request",
+          "label": "Asks to close",
+          "say": "asks",
+          "writes": [0]
+        },
+        {
+          "icon": "dashboard",
+          "label": "Sentiment note",
+          "say": "sentiment",
+          "writes": [1]
+        },
+        {
+          "icon": "voice",
+          "label": "Offers a call",
+          "say": "offers",
+          "writes": [0]
+        },
+        {
+          "icon": "review",
+          "label": "Approval note",
+          "say": "waits",
+          "writes": [1]
+        },
+        {
+          "icon": "check",
+          "label": "Closed",
+          "say": "closed",
+          "writes": [0]
+        }
+      ]
+    }
+  ]
+}

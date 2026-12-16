@@ -1,0 +1,73 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.660
+Support sees many ticket types
+and nobody can read them all,
+
+00:00:03.660 --> 00:00:06.344
+so I used to pick the
+next playbook by feel.
+
+00:00:06.344 --> 00:00:09.393
+That meant guessing which
+type was worth the work,
+
+00:00:09.393 --> 00:00:13.358
+and I wanted that choice made from
+the data and the real threads.
+
+00:00:13.358 --> 00:00:15.127
+Now a skill looks every week.
+
+00:00:15.127 --> 00:00:19.702
+It asks the data warehouse which ticket
+types cost agents the most replies.
+
+00:00:19.702 --> 00:00:23.971
+Replies stand in for effort,
+because the warehouse has no handle time.
+
+00:00:23.971 --> 00:00:28.180
+A ledger remembers every past decision,
+so no type is analysed twice.
+
+00:00:28.180 --> 00:00:32.511
+And a sample of real threads is read
+for each type, kept de-identified.
+
+00:00:32.511 --> 00:00:36.719
+All three feed the skill, and it
+judges the pattern: one repeat path,
+
+00:00:36.719 --> 00:00:39.525
+the edge cases,
+and the data and tools needed.
+
+00:00:40.250 --> 00:00:42.478
+Then a hard blocker can end it.
+
+00:00:42.478 --> 00:00:45.425
+A regulated action, an identity judgment,
+
+00:00:45.425 --> 00:00:50.025
+or no one repeat path rejects the type,
+with no person involved.
+
+00:00:50.025 --> 00:00:54.625
+Otherwise the skill proposes the type,
+with a score from 1 to 5.
+
+00:00:55.250 --> 00:00:59.055
+A proposal posts a report as
+a page and a chat message,
+
+00:00:59.055 --> 00:01:02.307
+with no raw ticket text,
+and adds a ledger row.
+
+00:01:02.307 --> 00:01:06.182
+A person accepts or rejects it,
+and writes the playbook.
+
+00:01:06.182 --> 00:01:08.050
+The skill never drafts one.

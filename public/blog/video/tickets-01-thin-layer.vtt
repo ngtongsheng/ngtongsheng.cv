@@ -1,0 +1,80 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.411
+Customers write in on a
+Zendesk ticket or on WhatsApp.
+
+00:00:03.411 --> 00:00:06.697
+Instagram and LINE are next,
+and not integrated yet.
+
+00:00:06.697 --> 00:00:09.287
+Every channel takes the same intake path,
+
+00:00:09.287 --> 00:00:12.319
+through a gateway,
+an event stream and a worker.
+
+00:00:12.319 --> 00:00:16.868
+A ticketing trigger fires when a
+ticket is created, commented on, solved
+
+00:00:16.868 --> 00:00:21.543
+or taken over, and a WhatsApp trigger
+comes in through a messaging bridge.
+
+00:00:21.543 --> 00:00:24.575
+This top layer already
+ran before the agent did.
+
+00:00:25.250 --> 00:00:28.246
+The worker starts one
+workflow for each ticket.
+
+00:00:28.246 --> 00:00:31.179
+It derives the workflow
+id from the ticket id.
+
+00:00:31.179 --> 00:00:33.474
+So a new ticket gets a new workflow,
+
+00:00:33.474 --> 00:00:37.490
+and a redelivered event finds
+the workflow that already exists.
+
+00:00:37.490 --> 00:00:40.550
+The workflow is where the
+agent's loop will run.
+
+00:00:41.250 --> 00:00:44.585
+An agent has to remember a
+ticket across hours and days,
+
+00:00:44.585 --> 00:00:47.742
+survive a restart and never
+answer one message twice.
+
+00:00:47.742 --> 00:00:50.244
+That is a lot to build into a new runtime.
+
+00:00:50.244 --> 00:00:53.758
+So I started from the engine
+and asked what it was missing.
+
+00:00:53.758 --> 00:00:55.783
+The layer below it is the harness.
+
+00:00:55.783 --> 00:00:58.999
+Playbooks say what the agent may do,
+tools let it act,
+
+00:00:58.999 --> 00:01:01.501
+and guardrails and gates decide what runs.
+
+00:01:01.501 --> 00:01:04.479
+A watchdog checks the whole
+thing without a model.
+
+00:01:04.479 --> 00:01:08.350
+So the harness stays a thin layer,
+on an engine that already ran.
