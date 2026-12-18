@@ -6,7 +6,6 @@ export const metadata: Metadata = {
   title: "How I automate my work",
   description:
     "Friday is an agent that knows me, my team and my rules. It does the routine work and drafts anything that needs my say. After each correction, it tightens its own rules.",
-  robots: { index: false, follow: false },
 };
 
 // Read once per server process; the file ships with the deploy through file tracing.

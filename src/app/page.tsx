@@ -5,7 +5,7 @@ export default function Page() {
   return (
     <main>
       <Conversation />
-      <IdentityMarks />
+      <IdentityMarks blogHref="/blog" />
     </main>
   );
 }

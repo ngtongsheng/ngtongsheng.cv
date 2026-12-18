@@ -118,6 +118,7 @@ body:has(.talk input:focus) .island {
 .bubble,
 .talk input,
 .job-post-upload,
+.blog-link,
 .linkedin,
 .music,
 .cv-download {
@@ -233,6 +234,7 @@ body:has(.talk input:focus) .island {
 .talk input:focus-visible,
 .job-post-upload:focus-visible,
 .messages:focus-visible,
+.blog-link:focus-visible,
 .linkedin:focus-visible,
 .music:focus-visible,
 .cv-download:focus-visible {
@@ -255,6 +257,18 @@ body:has(.talk input:focus) .island {
   padding: 6px;
   box-sizing: border-box;
   filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.3));
+}
+
+/* Top left, beside the logo. */
+.blog-link {
+  left: calc(max(24px, env(safe-area-inset-left, 0px)) + 52px);
+  top: calc(24px + env(safe-area-inset-top, 0px));
+  height: 44px;
+  padding: 0 14px;
+  display: grid;
+  place-items: center;
+  font: 500 14px / 1 var(--ui);
+  text-decoration: none;
 }
 
 /* Top right, beside the CV button. */
@@ -316,6 +330,7 @@ body:has(.talk input:focus) .island {
   text-shadow: 0 1px 2px rgb(0 0 0 / 0.55);
 }
 
+.blog-link:hover,
 .linkedin:hover,
 .music:hover,
 .cv-download:hover:not(:disabled),

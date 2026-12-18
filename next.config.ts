@@ -35,9 +35,9 @@ const config: NextConfig = {
       },
       {
         // Company links are private: keep them out of search results and out of Referer headers.
-        // The pattern also matches unknown links, which render the public page, so the two look the same (and the two-segment API paths, where the headers do no harm).
+        // The pattern also matches unknown links, which render the public page, so the two look the same (and the two-segment API paths, where the headers do no harm). Blog posts are also two segments, so they are excluded.
         // Listed after the rule above so its no-referrer replaces the default.
-        source: "/:company/:role",
+        source: "/:company((?!blog(?:/|$))[^/]+)/:role",
         headers: [
           { key: "X-Robots-Tag", value: "noindex" },
           { key: "Referrer-Policy", value: "no-referrer" },

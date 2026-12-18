@@ -4,10 +4,9 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Blog",
   description: "Notes on agentic systems and automation.",
-  robots: { index: false, follow: false },
 };
 
-const posts = [
+export const posts = [
   {
     slug: "agent-harness-for-support-tickets",
     eyebrow: "Support automation",

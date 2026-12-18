@@ -6,7 +6,6 @@ export const metadata: Metadata = {
   title: "How our agentic setup works",
   description:
     "A developer wants an agent that can reach company systems. A support analyst wants the same, with no toolchain and no keys. Both get one safe path, opened to non-developers first and shared with everyone else.",
-  robots: { index: false, follow: false },
 };
 
 // Read once per server process; the file ships with the deploy through file tracing.

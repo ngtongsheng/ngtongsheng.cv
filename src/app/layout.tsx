@@ -9,6 +9,7 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-ui" });
 
 export const metadata: Metadata = {
   title: "Tong Sheng Ng",
+  metadataBase: new URL("https://ngtongsheng.cv"),
 };
 
 export const viewport: Viewport = {

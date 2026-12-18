@@ -7,7 +7,6 @@ export const metadata: Metadata = {
     "An agent harness for support tickets, built on the Temporal engine we already run",
   description:
     "An agent harness on Temporal works support tickets across live markets. The model proposes; code, gates and people decide what runs.",
-  robots: { index: false, follow: false },
 };
 
 // Read once per server process; the file ships with the deploy through file tracing.
