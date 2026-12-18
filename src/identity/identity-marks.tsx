@@ -41,25 +41,27 @@ export function IdentityMarks({
           {logo}
         </a>
       )}
-      {blogHref !== undefined && (
-        // A plain <a>, not next/link: a full load drops the island's route CSS, which a client
-        // navigation would carry onto the blog.
-        <a className="blog-link" href={blogHref}>
-          Writing
-        </a>
-      )}
-      {siteConfig.linkedinUrl !== "" && (
-        <a className="linkedin" href={siteConfig.linkedinUrl}>
-          <svg viewBox="0 0 24 24">
-            <title>LinkedIn</title>
-            <rect x="3.8" y="9.5" width="3.4" height="10.7" />
-            <circle cx="5.5" cy="5.6" r="2" />
-            <path d="M10 9.5h3.2V11c.6-1 1.8-1.8 3.4-1.8 3 0 4 1.9 4 4.7v6.3h-3.4v-5.6c0-1.3-.4-2.3-1.7-2.3-1.4 0-2.1 1-2.1 2.4v5.5H10z" />
-          </svg>
-        </a>
-      )}
-      <MusicButton />
-      <DownloadCvButton link={cvLink} />
+      <div className="top-right">
+        {blogHref !== undefined && (
+          // A plain <a>, not next/link: a full load drops the island's route CSS, which a client
+          // navigation would carry onto the blog.
+          <a className="blog-link" href={blogHref}>
+            Writing
+          </a>
+        )}
+        <DownloadCvButton link={cvLink} />
+        {siteConfig.linkedinUrl !== "" && (
+          <a className="linkedin" href={siteConfig.linkedinUrl}>
+            <svg viewBox="0 0 24 24">
+              <title>LinkedIn</title>
+              <rect x="3.8" y="9.5" width="3.4" height="10.7" />
+              <circle cx="5.5" cy="5.6" r="2" />
+              <path d="M10 9.5h3.2V11c.6-1 1.8-1.8 3.4-1.8 3 0 4 1.9 4 4.7v6.3h-3.4v-5.6c0-1.3-.4-2.3-1.7-2.3-1.4 0-2.1 1-2.1 2.4v5.5H10z" />
+            </svg>
+          </a>
+        )}
+        <MusicButton />
+      </div>
     </div>
   );
 }

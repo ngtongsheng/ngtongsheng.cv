@@ -259,10 +259,16 @@ body:has(.talk input:focus) .island {
   filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.3));
 }
 
-/* Top left, beside the logo. */
-.blog-link {
-  left: calc(max(24px, env(safe-area-inset-left, 0px)) + 52px);
+/* Top right row, left to right: Writing, Download CV, LinkedIn, mute. */
+.top-right {
+  right: max(24px, env(safe-area-inset-right, 0px));
   top: calc(24px + env(safe-area-inset-top, 0px));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.blog-link {
   height: 44px;
   padding: 0 14px;
   display: grid;
@@ -271,20 +277,14 @@ body:has(.talk input:focus) .island {
   text-decoration: none;
 }
 
-/* Top right, beside the CV button. */
 .linkedin {
-  right: calc(max(24px, env(safe-area-inset-right, 0px)) + 52px);
-  top: calc(24px + env(safe-area-inset-top, 0px));
   width: 44px;
   height: 44px;
   display: grid;
   place-items: center;
 }
 
-/* Top right row, right to left: mute, LinkedIn, Download CV. */
 .music {
-  right: max(24px, env(safe-area-inset-right, 0px));
-  top: calc(24px + env(safe-area-inset-top, 0px));
   width: 44px;
   height: 44px;
   display: grid;
@@ -302,8 +302,6 @@ body:has(.talk input:focus) .island {
 }
 
 .cv-download {
-  right: calc(max(24px, env(safe-area-inset-right, 0px)) + 104px);
-  top: calc(24px + env(safe-area-inset-top, 0px));
   height: 44px;
   padding: 0 14px;
   font: 500 14px / 1 var(--ui);

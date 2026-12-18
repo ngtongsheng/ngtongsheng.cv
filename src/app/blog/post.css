@@ -139,13 +139,10 @@ body:has(.post) {
 .blog-page .identity > * {
   position: static;
 }
-/* The island places these by fixed offsets; flex order reproduces its left-to-right order. */
-.blog-page .identity > .cv-download {
-  order: -1;
+.blog-page .identity > .top-right {
+  margin-left: auto;
 }
 .blog-page .identity > .logo-link {
-  order: -2;
-  margin-right: auto;
   display: block;
   border-radius: 2px;
 }
