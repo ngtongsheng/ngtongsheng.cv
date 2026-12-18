@@ -387,6 +387,14 @@ code {
   color: var(--ink);
   border-bottom-color: var(--accent);
 }
+.snav a.is-current {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+  font-weight: 700;
+}
+.snav a.is-current i {
+  color: var(--accent);
+}
 
 /* ---------- page layout: side nav at wide widths, top bar below ---------- */
 .sec,
@@ -452,6 +460,11 @@ code {
   }
   .page:has(.snav) .snav a:hover {
     border-left-color: var(--accent);
+  }
+  .page:has(.snav) .snav a.is-current {
+    border-left-color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: 0 4px 4px 0;
   }
 }
 
