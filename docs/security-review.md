@@ -1,7 +1,6 @@
 # Security review
 
-Attack test run for loop 01, task 12, on 2026-11-09. Design under test:
-`docs/loops/01-island-resume/assets/security-design.md`.
+Attack test run for loop 01, task 12, on 2026-11-09. Design under test: `docs/security-design.md`.
 
 This review does not show the site is unbreakable. It shows that the attacks below failed against the local
 production build, and it lists what is still open.

@@ -44,7 +44,7 @@ shows the public page, and its company and role title stay taken.
 `pnpm check` (Biome plus the public-repo guard), `pnpm typecheck`, `pnpm test`, `pnpm build`. CI runs the same on pull
 requests and main. CI uses dummy env values, see `.github/workflows/ci.yml`.
 
-See `AGENTS.md` for the stack and rules, and `docs/loops/01-island-resume/` for the plan.
+See `AGENTS.md` for the stack and rules. Build plans live in the maintainer's private hub.
 
 ## License
 

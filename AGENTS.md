@@ -20,7 +20,7 @@ Chapter videos (`video/` kit, house style, render and verify): follow `.claude/s
 ## Rules
 
 - Global agent rules apply (`~/.agents/AGENTS.md`). Dependencies are limited to loop decision D21.
-- `docs/loops/01-island-resume/assets/security-design.md` governs all security work. Read it first.
+- `docs/security-design.md` governs all security work. Read it first.
 - Read `node_modules/next/dist/docs/` before using a Next API you are unsure of.
 - Never commit `.env*` other than `.env.example`. Nothing secret goes in the profile, prompts or company notes.
 
