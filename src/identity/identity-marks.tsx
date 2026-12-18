@@ -5,16 +5,13 @@ import { MusicButton } from "./music-button";
 /**
  * `cvLink` is the company link the visitor is on, so the CV can be tailored to that company.
  * `homeHref` makes the logo a link; only pages off the island pass it, since company pages must keep the visitor.
- * `blogHref` adds the Writing link; only the island passes it, since company pages must keep the visitor.
  */
 export function IdentityMarks({
   cvLink,
   homeHref,
-  blogHref,
 }: {
   cvLink?: { company: string; role: string };
   homeHref?: string;
-  blogHref?: string;
 }) {
   const logo = (
     <svg
@@ -42,13 +39,11 @@ export function IdentityMarks({
         </a>
       )}
       <div className="top-right">
-        {blogHref !== undefined && (
-          // A plain <a>, not next/link: a full load drops the island's route CSS, which a client
-          // navigation would carry onto the blog.
-          <a className="blog-link" href={blogHref}>
-            Writing
-          </a>
-        )}
+        {/* A plain <a>, not next/link: a full load drops the island's route CSS, which a client
+            navigation would carry onto the blog. */}
+        <a className="blog-link" href="/blog">
+          Writing
+        </a>
         <DownloadCvButton link={cvLink} />
         {siteConfig.linkedinUrl !== "" && (
           <a className="linkedin" href={siteConfig.linkedinUrl}>
