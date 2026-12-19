@@ -971,6 +971,9 @@ No claim that a scheduler runs the scheduled prompts. No real names, ids or path
     <figcaption><b>Friday answers tier 1, drafts tier 2 for me and declines tier 3.</b> When unsure, it takes the higher tier.</figcaption>
   </figure>
   <p class="prose">Friday verifies a tier 1 reply live before it goes out. Anything uncertain moves up one tier.</p>
+  <div class="sub-head"><span class="sub-n">2.5</span><h3>A merge waits for one exact answer</h3></div>
+  <p class="prose">A merge is the one step that reaches production, so the dashboard never answers a merge question for me. A review found that a merge ask could reach the auto-answer path. That was fixed on 2026-12-08.</p>
+  <p class="prose">A merge now needs my answer of Merge now, and the answer must name that MR's link and come from the last three days. Any other answer keeps the MR open. A hook checks this before the merge command runs, so a merge without that answer is denied.</p>
 </section>
 
 <section class="chap" id="learn">
@@ -1392,7 +1395,7 @@ Locking, a retry cap, a stuck detector as code, existence checks of evidence at 
 </svg>
     </div>
     <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
-    <figcaption><b>Grilling repeats until I say build.</b> A "grill me back" answer returns a verdict word plus at most 3 sentences, and a gap in it flips a ledger row. The dashboard's auto-answers are recorded as assumed, never as agreed.</figcaption>
+    <figcaption><b>Grilling repeats until I say build.</b> A "grill me back" answer returns a verdict word plus at most 3 sentences, and a gap in it flips a ledger row. The dashboard's auto-answers are recorded as decided, never as agreed.</figcaption>
   </figure>
   <p class="prose">The ledger carries over into the plan. Agreed items become its Decisions. Assumed items become its Risks, labelled as assumed. The plan also fixes what ships, what is out of scope, the risk tier and the proof the work must produce.</p>
   <figure class="fig">
@@ -1951,7 +1954,7 @@ Locking, a retry cap, a stuck detector as code, existence checks of evidence at 
   <p class="prose">So the dashboard runs a driver. It scans the programs at most once a minute and never between 20:00 and 08:00. For each ready loop it starts a planner, up to three running loops per program. When a loop completes, the next scan finds its dependents ready.</p>
   <figure class="fig">
     <div class="fig-scroll">
-<svg class="dg lg" viewBox="0 0 1200 714" role="img" aria-label="The self-advance cycle. A loop completes and its journal gets a complete line. The driver scans at most once a minute and never between 20:00 and 08:00, rates every loop and starts a planner for each ready loop, up to the cap of 3. The planner writes the plan and graph, then the plan hand-off. If Execute is auto the dashboard answers Execute now and the executor starts. If Execute is manual I answer. The executor builds, and the phase hand-off restarts it. Then the ship stage: the draft MR is gate 1 and I review it, ready for review asks me first, review rounds run until approved, and merge is gate 2 and asks me. The loop is then complete and the next scan sees its dependents as ready.">
+<svg class="dg lg" viewBox="0 0 1200 714" role="img" aria-label="The self-advance cycle. A loop completes and its journal gets a complete line. The driver scans at most once a minute and never between 20:00 and 08:00, rates every loop and starts a planner for each ready loop, up to the cap of 3. The planner writes the plan and graph, then the plan hand-off. I review its explainer and answer Execute now, and the executor starts. Not now sends the plan back to the planner. The executor builds, and the phase hand-off restarts it. Then the ship stage: the draft MR is gate 1 and I review it, ready for review asks me first, review rounds run until approved, and merge is gate 2 and asks me. The loop is then complete and the next scan sees its dependents as ready.">
   <defs>
     <marker id="cy-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk" d="M1 1L11 6L1 11z"/></marker>
     <marker id="cy-ok" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk ok" d="M1 1L11 6L1 11z"/></marker>
@@ -1973,13 +1976,13 @@ Locking, a retry cap, a stuck detector as code, existence checks of evidence at 
   <text class="t c" x="980" y="109">Planner writes the plan</text>
   <text class="s c" x="980" y="133">PLAN.md and graph, then</text>
   <text class="s c" x="980" y="154">the plan hand-off</text>
-  <polygon class="d-gate" points="870,305 980,240 1090,305 980,370"/>
-  <text class="lbl c" x="980" y="302">Execute</text>
-  <text class="lbl c" x="980" y="320">mode?</text>
+  <polygon class="d-gate" points="900,305 980,250 1060,305 980,360"/>
+  <text class="lbl c" x="980" y="302">Plan</text>
+  <text class="lbl c" x="980" y="320">hand-off?</text>
   <rect class="d-box alone" x="580" y="250" width="240" height="110" rx="10"/>
   <text class="t c" x="700" y="289">Executor starts</text>
-  <text class="s c" x="700" y="313">auto: the dashboard</text>
-  <text class="s c" x="700" y="334">answers Execute now</text>
+  <text class="s c" x="700" y="313">after I answer</text>
+  <text class="s c" x="700" y="334">Execute now</text>
   <rect class="d-box alone" x="300" y="250" width="240" height="110" rx="10"/>
   <text class="t c" x="420" y="289">Executor builds</text>
   <text class="s c" x="420" y="313">runs the plan's nodes</text>
@@ -1989,9 +1992,9 @@ Locking, a retry cap, a stuck detector as code, existence checks of evidence at 
   <text class="s c" x="140" y="313">auto: Restart now,</text>
   <text class="s c" x="140" y="334">a fresh executor ships</text>
   <rect class="d-box draft" x="860" y="430" width="240" height="100" rx="10"/>
-  <text class="t c" x="980" y="464">Execute: manual</text>
-  <text class="s c" x="980" y="488">I answer Execute now</text>
-  <text class="s c" x="980" y="509">or Not now</text>
+  <text class="t c" x="980" y="464">Not now</text>
+  <text class="s c" x="980" y="488">a note revises the plan</text>
+  <text class="s c" x="980" y="509">then it hands off again</text>
   <rect class="d-box draft" x="20" y="590" width="240" height="110" rx="10"/>
   <text class="t c" x="140" y="629">Draft MR</text>
   <text class="s c" x="140" y="653">gate 1: I review</text>
@@ -2008,12 +2011,13 @@ Locking, a retry cap, a stuck detector as code, existence checks of evidence at 
   <path class="a ok" d="M260 125 H300" marker-end="url(#cy-ok)"/>
   <path class="a ok" d="M540 125 H580" marker-end="url(#cy-ok)"/>
   <path class="a ok" d="M820 125 H860" marker-end="url(#cy-ok)"/>
-  <path class="a ok" d="M980 180 V240" marker-end="url(#cy-ok)"/>
-  <path class="a ok" d="M870 305 H820" marker-end="url(#cy-ok)"/>
-  <text class="ok-t c" x="845" y="292">auto</text>
-  <path class="a draft" d="M980 370 V430" marker-end="url(#cy-dr)"/>
-  <text class="draft-t" x="994" y="406">manual</text>
-  <path class="a draft" d="M860 480 H700 V360" marker-end="url(#cy-dr)"/>
+  <path class="a ok" d="M980 180 V248" marker-end="url(#cy-ok)"/>
+  <path class="a ok" d="M900 305 H822" marker-end="url(#cy-ok)"/>
+  <text class="ok-t c" x="860" y="274">Execute</text>
+  <text class="ok-t c" x="860" y="294">now</text>
+  <path class="a draft" d="M980 360 V428" marker-end="url(#cy-dr)"/>
+  <text class="draft-t" x="994" y="406">Not now</text>
+  <path class="a draft" d="M1100 480 H1125 V125 H1102" marker-end="url(#cy-dr)"/>
   <path class="a ok" d="M580 305 H540" marker-end="url(#cy-ok)"/>
   <path class="a ok" d="M300 305 H260" marker-end="url(#cy-ok)"/>
   <path class="a ok" d="M140 360 V590" marker-end="url(#cy-ok)"/>
@@ -2025,12 +2029,26 @@ Locking, a retry cap, a stuck detector as code, existence checks of evidence at 
 </svg>
     </div>
     <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
-    <figcaption><b>A finished loop starts the next one with no command from me.</b> Four steps wait for me: Execute set to manual, the draft MR review, ready for review and merge.</figcaption>
+    <figcaption><b>A finished loop starts the next loop's plan with no command from me.</b> Four steps wait for me: Execute now after I read the explainer, the draft MR review, ready for review and merge.</figcaption>
   </figure>
-  <p class="prose">I no longer type the plan command for the next loop, type execute after an auto plan, click Restart now or Close it, or pick which ready loop goes next. I no longer update the README loop index by hand or start a planner again after a failed start.</p>
-  <p class="prose">Some decisions stay with me: the split and its dependencies, each loop's Execute mode, the draft MR review, ready for review, merge, and any critical ask or action on production, money or personal data.</p>
+  <p class="prose">I no longer type the plan command for the next loop, click Restart now or Close it, or pick which ready loop goes next. I no longer update the README loop index by hand or start a planner again after a failed start.</p>
+  <p class="prose">Some decisions stay with me: the split and its dependencies, each loop's Execute mode, the explainer review and Execute now, the draft MR review, ready for review, merge, and any critical ask or action on production, money or personal data.</p>
   <p class="prose">The driver polls, so nothing is instant. It never notifies me about a stalled loop, and a loop with a blocked node keeps its slot while its dependents wait with no timeout.</p>
   <p class="prose">One grill sets a program going. After that I decide only at the four steps that wait for me.</p>
+  <div class="sub-head"><span class="sub-n">7.3</span><h3>A coordinator follows each project's programs</h3></div>
+  <p class="prose">Each project can have one coordinator session. It is a project manager that reads and tells, and it never builds. The driver starts no loop of a project until that project's coordinator is live. It spawns one when none is running, and a sleeping coordinator counts as live.</p>
+  <p class="prose">The driver feeds the coordinator what happens to the program: a loop starts, stalls or completes, and the whole program completes. Those events go out as one digest every 15 minutes, except a need, which goes at once. Nothing is sent from 20:00 to 08:00, apart from the first digest of each day.</p>
+  <p class="prose">When I pause a program to change its objective, the coordinator starts a replan session. That session asks me the new objective once. It rewrites only the loops that have not started, and it leaves started and complete loops alone. A paused program starts nothing, the coordinator included, until I resume it.</p>
+  <div class="tbl-wrap">
+    <table class="tbl stack">
+      <thead><tr><th>The coordinator does</th><th>The coordinator does not</th></tr></thead>
+      <tbody>
+        <tr><td data-l="The coordinator does">Reads its digests about sessions, MRs and loops</td><td data-l="The coordinator does not">Build, or edit a plan or a graph</td></tr>
+        <tr><td data-l="The coordinator does">Tells sessions through the CLI, once per target every 10 minutes</td><td data-l="The coordinator does not">Spawn more than three live children</td></tr>
+        <tr><td data-l="The coordinator does">Closes a session that is done or whose loop is complete</td><td data-l="The coordinator does not">Close a session that is neither done nor complete</td></tr>
+      </tbody>
+    </table>
+  </div>
 </section>
 
 <!--
@@ -2384,7 +2402,7 @@ That a watch can be created for a merge request directly. That watches respect q
   <path class="a draft" d="M800 425 H840" marker-end="url(#in-dr)"/>
   <rect class="d-box alone" x="840" y="570" width="340" height="130" rx="10"/>
   <text class="t c" x="1010" y="612">Marked auto</text>
-  <text class="s c" x="1010" y="636">the close hand-off, a hand-off</text>
+  <text class="s c" x="1010" y="636">the close hand-off, a phase hand-off</text>
   <text class="s c" x="1010" y="657">the plan marks auto, sign-in Skip</text>
   <path class="a ok" d="M800 635 H840" marker-end="url(#in-ok)"/>
   <rect class="d-box ext" x="20" y="784" width="1160" height="64" rx="10"/>
@@ -2396,7 +2414,7 @@ That a watch can be created for a merge request directly. That watches respect q
     <figcaption><b>Every question lands in one inbox, and the answer goes back to the session that asked.</b> A critical ask is never auto-answered.</figcaption>
   </figure>
   <p class="prose">An answer is typed once. The ledger row is written first, and the pane must be idle with an empty input box. The session's answered command fails and keeps the question unless the running server backs the answer, so an answer the server did not record does not count.</p>
-  <p class="prose">A few answers are marked auto. They are the close hand-off at the end of a loop, a hand-off the plan marks auto, and a sign-in Skip. A critical ask is never auto-answered. A wait cycle that no session can resolve reaches me as one card, with a Cancel for each wait.</p>
+  <p class="prose">A few answers are marked auto. They are the close hand-off at the end of a loop, a phase hand-off the plan marks auto, and a sign-in Skip. A critical ask is never auto-answered, and neither is the plan hand-off that asks me to review its explainer. A wait cycle that no session can resolve reaches me as one card, with a Cancel for each wait.</p>
   <p class="prose">I no longer switch between panes to find the question, or type the same answer twice.</p>
   <div class="sub-head"><span class="sub-n">9.3</span><h3>What the agent will not tell me</h3></div>
   <p class="prose">The agent runtime reports a process as one of five things: idle, busy, shell, waiting or hibernated. The terminal pane manager reports four: idle, working, blocked or done. Neither can tell an agent that is idle because it waits on a deploy from one that is idle because the next step is mine.</p>
