@@ -2040,16 +2040,7 @@ Locking, a retry cap, a stuck detector as code, existence checks of evidence at 
   <p class="prose">Each project can have one coordinator session. It is a project manager that reads and tells, and it never builds. The driver starts no loop of a project until that project's coordinator is live. It spawns one when none is running, and a sleeping coordinator counts as live.</p>
   <p class="prose">The driver feeds the coordinator what happens to the program: a loop starts, stalls or completes, and the whole program completes. Those events go out as one digest every 15 minutes, except a need, which goes at once. Nothing is sent from 20:00 to 08:00, apart from the first digest of each day.</p>
   <p class="prose">When I pause a program to change its objective, the coordinator starts a replan session. That session asks me the new objective once. It rewrites only the loops that have not started, and it leaves started and complete loops alone. A paused program starts nothing, the coordinator included, until I resume it.</p>
-  <div class="tbl-wrap">
-    <table class="tbl stack">
-      <thead><tr><th>The coordinator does</th><th>The coordinator does not</th></tr></thead>
-      <tbody>
-        <tr><td data-l="The coordinator does">Reads its digests about sessions, MRs and loops</td><td data-l="The coordinator does not">Build, or edit a plan or a graph</td></tr>
-        <tr><td data-l="The coordinator does">Tells sessions through the CLI, once per target every 10 minutes</td><td data-l="The coordinator does not">Spawn more than three live children</td></tr>
-        <tr><td data-l="The coordinator does">Closes a session that is done or whose loop is complete</td><td data-l="The coordinator does not">Close a session that is neither done nor complete</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <p class="prose">It reads its digests about sessions, merge requests and loops. It tells sessions through the CLI, once per target every 10 minutes, and it closes a session that is done or whose loop is complete. It does not build, and it does not edit a plan or a graph. It does not spawn more than three live children, and it does not close a session that is neither done nor complete.</p>
 </section>
 
 <!--
@@ -2898,18 +2889,7 @@ That a watch can be created for a merge request directly. That watches respect q
   </figure>
   <p class="prose">The explainer is the page I review. It shows what the loop ships and what the plan decided, with the assumptions marked. The plan writes its link to a file, and the hand-off refuses to run unless that file holds one https link. The hand-off always waits for me, even on a project where the dashboard answers every other ask by itself.</p>
   <p class="prose">If a decision is wrong, I say Not now with a note. The plan revises that decision, republishes the page to the same link and hands off again. Not now without a note changes nothing.</p>
-  <div class="tbl-wrap">
-    <table class="tbl stack">
-      <thead><tr><th>What</th><th>Before</th><th>Now</th></tr></thead>
-      <tbody>
-        <tr><td data-l="What">Open points in a plan</td><td data-l="Before">Asked in grill rounds before the plan</td><td data-l="Now">Decided by the agent, marked decided or assumed</td></tr>
-        <tr><td data-l="What">What I review</td><td data-l="Before">Each round's questions</td><td data-l="Now">One explainer page per plan</td></tr>
-        <tr><td data-l="What">Plan marked Execute: auto</td><td data-l="Before">The build started without my read</td><td data-l="Now">The build waits for my Execute now</td></tr>
-        <tr><td data-l="What">An answer the dashboard gave</td><td data-l="Before">Recorded as assumed</td><td data-l="Now">Recorded as decided, never as agreed</td></tr>
-        <tr><td data-l="What">Production, money, personal data</td><td data-l="Before">Asked</td><td data-l="Now">Still asked</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <p class="prose">Four things change. Open points in a plan used to be asked in grill rounds before the plan; now the agent decides them and marks each decided or assumed. I used to review each round's questions; now I review one explainer page per plan. A plan marked Execute: auto used to start the build without my read; now the build waits for my Execute now. An answer the dashboard gave used to be recorded as assumed; now it is recorded as decided, never as agreed. Production, money and personal data are still asked.</p>
   <p class="prose">This is an experiment, live since 2026-12-10. The check proves only that a link exists. Whether the explainer is right, and whether the agent's assumptions hold, is still my read. What I want to learn is whether one page per plan costs me less time than the rounds did, without more Not now answers or more fixes after the build.</p>
 </section>
 
