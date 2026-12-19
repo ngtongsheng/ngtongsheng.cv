@@ -55,6 +55,7 @@ All values in the examples are synthetic. Counts are rounded and dated as stated
     <a href="#folder"><i>08</i>Lasting memory</a>
     <a href="#dash"><i>09</i>Everything in one place</a>
     <a href="#away"><i>10</i>While I am away</a>
+    <a href="#decide"><i>11</i>Decide, then review</a>
   </div>
 </nav>
 
@@ -2834,6 +2835,82 @@ That a watch can be created for a merge request directly. That watches respect q
   <p class="prose">Asleep frees the agent's memory. After 2 hours idle on someone else, or 10 minutes for a plan that is ready to run, the dashboard stops the agent and leaves a small stub in the tab. It does this to at most 3 sessions every 10 minutes, and never to a session with an open question, a focused tab or typed text. My answer, a watch event, an MR event or Enter brings it back with the same conversation.</p>
   <p class="prose">Parking is my call. When I will not touch a session for a while, I press Park. The tab closes and the session moves to a Parked list on Home with my note. Nothing wakes it by itself, so Resume starts it again when I want it.</p>
   <p class="prose">A sleeping session no longer holds a running agent, so more of the machine goes to the sessions that are working.</p>
+</section>
+
+<section class="chap" id="decide">
+  <div class="chap-head"><div class="chap-n">11</div><div class="chap-t"><h2>Experiment: the agent decides, I review one page</h2><p class="chap-job">I want to spend less time talking to agents. So the agent now comes to me with a solution and its assumptions, and I review it only after I read one explainer page.</p></div></div>
+  <p class="prose">Until now a plan interviewed me. Each grill round asked a few questions, and I answered them before any code was written. The answers were good, but the rounds took my time on every loop, often for questions the agent could have settled by itself.</p>
+  <p class="prose">Since 2026-12-10 the plan settles its open points alone, within the decision rights. It writes each choice it made as decided, and each reading it could not confirm as assumed, so I can see which is which. It still asks me what the decision rights keep for me: production, money, personal data and anything sent to another person.</p>
+  <figure class="fig">
+    <div class="fig-scroll">
+<svg class="dg" viewBox="0 0 1200 430" role="img" aria-label="Before and now. Before: the plan asks a grill round, I answer every round, the next round repeats, then the plan is written and a plan marked Execute auto starts its build without my read. Now: the plan researches, decides alone and records each choice as decided or assumed, then publishes a private explainer. I read the explainer. Execute now starts the executor. Not now with a note sends the plan back to revise its decisions, republish and hand off again.">
+  <defs>
+    <marker id="ex-ok" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk ok" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="ex-dr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk draft" d="M1 1L11 6L1 11z"/></marker>
+  </defs>
+  <rect class="d-band a" x="0" y="0" width="1200" height="205"/>
+  <rect class="d-band b" x="0" y="205" width="1200" height="225"/>
+  <text class="h" x="20" y="30">Before: the plan interviews me</text>
+  <text class="h" x="20" y="235">Now: the agent decides, I review</text>
+  <rect class="d-box draft" x="20" y="60" width="180" height="84" rx="10"/>
+  <text class="t c" x="110" y="95">Grill round</text>
+  <text class="s c" x="110" y="117">the agent asks</text>
+  <rect class="d-box human" x="260" y="60" width="180" height="84" rx="10"/>
+  <text class="t c on-ink" x="350" y="95">I answer</text>
+  <text class="s c on-ink" x="350" y="117">every round</text>
+  <rect class="d-box alone" x="500" y="60" width="180" height="84" rx="10"/>
+  <text class="t c" x="590" y="95">Plan written</text>
+  <text class="s c" x="590" y="117">from my answers</text>
+  <rect class="d-box alone" x="740" y="60" width="180" height="84" rx="10"/>
+  <text class="t c" x="830" y="95">Build starts</text>
+  <text class="s c" x="830" y="117">on Execute: auto, unread</text>
+  <path class="a draft" d="M200 102 H258" marker-end="url(#ex-dr)"/>
+  <path class="a ok" d="M440 102 H498" marker-end="url(#ex-ok)"/>
+  <path class="a ok" d="M680 102 H738" marker-end="url(#ex-ok)"/>
+  <path class="a draft" d="M350 144 V172 H110 V146" marker-end="url(#ex-dr)"/>
+  <text class="draft-t c" x="230" y="192">next round</text>
+  <rect class="d-box alone" x="20" y="262" width="180" height="84" rx="10"/>
+  <text class="t c" x="110" y="297">Researches</text>
+  <text class="s c" x="110" y="319">writes the brief</text>
+  <rect class="d-box alone" x="260" y="262" width="180" height="84" rx="10"/>
+  <text class="t c" x="350" y="297">Decides alone</text>
+  <text class="s c" x="350" y="319">decided or assumed</text>
+  <rect class="d-box alone" x="500" y="262" width="180" height="84" rx="10"/>
+  <text class="t c" x="590" y="297">Publishes explainer</text>
+  <text class="s c" x="590" y="319">a private page</text>
+  <rect class="d-box human" x="740" y="262" width="180" height="84" rx="10"/>
+  <text class="t c on-ink" x="830" y="297">I read it</text>
+  <text class="s c on-ink" x="830" y="319">about 2 minutes</text>
+  <rect class="d-box alone" x="980" y="262" width="200" height="84" rx="10"/>
+  <text class="t c" x="1080" y="297">Executor starts</text>
+  <text class="s c" x="1080" y="319">builds the plan</text>
+  <path class="a ok" d="M200 304 H258" marker-end="url(#ex-ok)"/>
+  <path class="a ok" d="M440 304 H498" marker-end="url(#ex-ok)"/>
+  <path class="a draft" d="M680 304 H738" marker-end="url(#ex-dr)"/>
+  <path class="a ok" d="M920 304 H978" marker-end="url(#ex-ok)"/>
+  <text class="ok-t c" x="950" y="254">Execute now</text>
+  <path class="a draft" d="M830 346 V384 H350 V348" marker-end="url(#ex-dr)"/>
+  <text class="draft-t c" x="590" y="410">Not now, with a note: revise, republish, hand off again</text>
+</svg>
+    </div>
+    <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
+    <figcaption><b>The questions move from before the plan to one review after it.</b> I no longer answer rounds. I read one page and say Execute now or Not now.</figcaption>
+  </figure>
+  <p class="prose">The explainer is the page I review. It shows what the loop ships and what the plan decided, with the assumptions marked. The plan writes its link to a file, and the hand-off refuses to run unless that file holds one https link. The hand-off always waits for me, even on a project where the dashboard answers every other ask by itself.</p>
+  <p class="prose">If a decision is wrong, I say Not now with a note. The plan revises that decision, republishes the page to the same link and hands off again. Not now without a note changes nothing.</p>
+  <div class="tbl-wrap">
+    <table class="tbl stack">
+      <thead><tr><th>What</th><th>Before</th><th>Now</th></tr></thead>
+      <tbody>
+        <tr><td data-l="What">Open points in a plan</td><td data-l="Before">Asked in grill rounds before the plan</td><td data-l="Now">Decided by the agent, marked decided or assumed</td></tr>
+        <tr><td data-l="What">What I review</td><td data-l="Before">Each round's questions</td><td data-l="Now">One explainer page per plan</td></tr>
+        <tr><td data-l="What">Plan marked Execute: auto</td><td data-l="Before">The build started without my read</td><td data-l="Now">The build waits for my Execute now</td></tr>
+        <tr><td data-l="What">An answer the dashboard gave</td><td data-l="Before">Recorded as assumed</td><td data-l="Now">Recorded as decided, never as agreed</td></tr>
+        <tr><td data-l="What">Production, money, personal data</td><td data-l="Before">Asked</td><td data-l="Now">Still asked</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="prose">This is an experiment, live since 2026-12-10. The check proves only that a link exists. Whether the explainer is right, and whether the agent's assumptions hold, is still my read. What I want to learn is whether one page per plan costs me less time than the rounds did, without more Not now answers or more fixes after the build.</p>
 </section>
 
 </main>
