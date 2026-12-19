@@ -2040,6 +2040,67 @@ Locking, a retry cap, a stuck detector as code, existence checks of evidence at 
   <p class="prose">Each project can have one coordinator session. It is a project manager that reads and tells, and it never builds. The driver starts no loop of a project until that project's coordinator is live. It spawns one when none is running, and a sleeping coordinator counts as live.</p>
   <p class="prose">The driver feeds the coordinator what happens to the program: a loop starts, stalls or completes, and the whole program completes. Those events go out as one digest every 15 minutes, except a need, which goes at once. Nothing is sent from 20:00 to 08:00, apart from the first digest of each day.</p>
   <p class="prose">When I pause a program to change its objective, the coordinator starts a replan session. That session asks me the new objective once. It rewrites only the loops that have not started, and it leaves started and complete loops alone. A paused program starts nothing, the coordinator included, until I resume it.</p>
+  <figure class="fig">
+    <div class="fig-scroll">
+<svg class="dg" viewBox="0 0 1200 480" role="img" aria-label="The coordinator. Running a program: the driver starts no loop of a project until that project's coordinator is live, and spawns one when none runs. The driver sends the coordinator events: a loop starts, stalls or completes, or the program completes, as one digest every 15 minutes, and a need at once. The coordinator is a project manager that reads digests and tells, and never builds. It tells up to 3 live child sessions through the CLI, once per target every 10 minutes, and closes a session that is done or whose loop is complete. Pausing to change the objective: I pause the program, the coordinator starts a replan session, the session asks me the new objective once, and it rewrites only the loops not started. Started and complete loops stay as they are.">
+  <defs>
+    <marker id="co-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk" d="M1 1L11 6L1 11z"/></marker>
+  </defs>
+  <text class="h" x="20" y="34">Running a program</text>
+  <rect class="d-box" x="20" y="56" width="240" height="150" rx="10"/>
+  <text class="t c" x="140" y="90">Driver</text>
+  <text class="s c" x="140" y="114">starts no loop of a</text>
+  <text class="s c" x="140" y="135">project until its</text>
+  <text class="s c" x="140" y="156">coordinator is live,</text>
+  <text class="s c" x="140" y="177">and spawns one if none</text>
+  <rect class="d-box" x="300" y="56" width="260" height="150" rx="10"/>
+  <text class="t c" x="430" y="90">Events, as a digest</text>
+  <text class="s c" x="430" y="114">a loop starts, stalls or</text>
+  <text class="s c" x="430" y="135">completes, or the program</text>
+  <text class="s c" x="430" y="156">completes. One digest per</text>
+  <text class="s c" x="430" y="177">15 minutes, a need at once</text>
+  <rect class="d-box hi" x="620" y="56" width="280" height="150" rx="10"/>
+  <text class="t c" x="760" y="90">Coordinator</text>
+  <text class="s c" x="760" y="114">a project manager:</text>
+  <text class="s c" x="760" y="135">reads digests and tells,</text>
+  <text class="s c" x="760" y="156">never builds</text>
+  <text class="s c" x="760" y="177">one per project</text>
+  <rect class="d-box" x="960" y="56" width="220" height="150" rx="10"/>
+  <text class="t c" x="1070" y="90">Up to 3 live children</text>
+  <text class="s c" x="1070" y="114">told through the CLI,</text>
+  <text class="s c" x="1070" y="135">once per target every</text>
+  <text class="s c" x="1070" y="156">10 minutes. Closed when</text>
+  <text class="s c" x="1070" y="177">done or loop complete</text>
+  <path class="a" d="M260 131 H298" marker-end="url(#co-ar)"/>
+  <path class="a" d="M560 131 H618" marker-end="url(#co-ar)"/>
+  <path class="a" d="M900 131 H958" marker-end="url(#co-ar)"/>
+  <line class="d-sep" x1="20" y1="246" x2="1180" y2="246"/>
+  <text class="h" x="20" y="280">Pausing to change the objective</text>
+  <rect class="d-box human" x="20" y="300" width="240" height="140" rx="10"/>
+  <text class="t c on-ink" x="140" y="334">I pause the program</text>
+  <text class="s c on-ink" x="140" y="358">to change its objective</text>
+  <rect class="d-box" x="300" y="300" width="260" height="140" rx="10"/>
+  <text class="t c" x="430" y="334">Coordinator reacts</text>
+  <text class="s c" x="430" y="358">starts a replan session</text>
+  <text class="s c" x="430" y="379">a paused program starts</text>
+  <text class="s c" x="430" y="400">nothing until I resume</text>
+  <rect class="d-box draft" x="620" y="300" width="280" height="140" rx="10"/>
+  <text class="t c" x="760" y="334">Replan session</text>
+  <text class="s c" x="760" y="358">asks me the new</text>
+  <text class="s c" x="760" y="379">objective, once</text>
+  <rect class="d-box" x="960" y="300" width="220" height="140" rx="10"/>
+  <text class="t c" x="1070" y="334">Rewrites the plan</text>
+  <text class="s c" x="1070" y="358">only loops not started;</text>
+  <text class="s c" x="1070" y="379">started and complete</text>
+  <text class="s c" x="1070" y="400">loops stay as they are</text>
+  <path class="a" d="M260 370 H298" marker-end="url(#co-ar)"/>
+  <path class="a" d="M560 370 H618" marker-end="url(#co-ar)"/>
+  <path class="a" d="M900 370 H958" marker-end="url(#co-ar)"/>
+</svg>
+    </div>
+    <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
+    <figcaption><b>The coordinator reads and tells; it never builds.</b> The driver feeds it digests, and a pause hands the rewrite to a replan session that asks me once.</figcaption>
+  </figure>
   <p class="prose">It reads its digests about sessions, merge requests and loops. It tells sessions through the CLI, once per target every 10 minutes, and it closes a session that is done or whose loop is complete. It does not build, and it does not edit a plan or a graph. It does not spawn more than three live children, and it does not close a session that is neither done nor complete.</p>
 </section>
 
