@@ -1,0 +1,278 @@
+/** Builds the corner from its exported files and runs it on a canvas. */
+import {
+  type BufferGeometry,
+  Material,
+  Mesh,
+  PCFShadowMap,
+  Points,
+  Scene,
+  Texture,
+  WebGLRenderer,
+} from "three";
+import {
+  createQualityGovernor,
+  type DeviceHints,
+  type QualityTier,
+  startingTierIndex,
+} from "@/island/quality";
+import { yieldToMain } from "@/island/yield-to-main";
+import { createLampGlows, createSky, createSmoke } from "./atmosphere";
+import { colourTexture } from "./baked-materials";
+import { createCafeSign } from "./cafe-sign";
+import { createCamera } from "./camera";
+import { loadScene, lookForHour } from "./load-scene";
+import { createMovers } from "./movers";
+import { dressStaticParts, nodeNamed } from "./static-parts";
+import { reflections } from "./surroundings";
+import { createTonePass } from "./tone-pass";
+
+export interface SceneOptions {
+  reducedMotion: boolean;
+  device: DeviceHints;
+  /** Local hour, fractional, that sets the look for the whole visit. */
+  hour: number;
+  /** Aborting stops the load; the returned promise then rejects. */
+  signal?: AbortSignal;
+}
+
+export interface CornerScene {
+  /** True while an answer streams: the rider revs and the lamps brighten. */
+  setAnswering(answering: boolean): void;
+  /** Plain text on the cafe sign, capped at 24 characters; null shows the cafe's own name. */
+  setCafeSign(text: string | null): void;
+  dispose(): void;
+}
+
+/** With reduced motion things still drift, at a fifth of the speed, and the pointer is ignored. */
+const CALM = 0.2;
+const MAX_DELTA = 0.05;
+
+/** Waits for queued frames: resizing the drawing buffer under them stalls Apple GPUs. */
+async function gpuIdle(renderer: WebGLRenderer): Promise<void> {
+  const gl = renderer.getContext();
+  if (!(gl instanceof WebGL2RenderingContext)) return;
+  const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  if (!fence) return;
+  gl.flush();
+  while (gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED)
+    await new Promise((resolve) => setTimeout(resolve, 4));
+  gl.deleteSync(fence);
+}
+
+function disposeAll(scene: Scene) {
+  const geometries = new Set<BufferGeometry>();
+  const materials = new Set<Material>();
+  scene.traverse((object) => {
+    if (!(object instanceof Mesh || object instanceof Points)) return;
+    geometries.add(object.geometry);
+    const list: unknown[] = Array.isArray(object.material)
+      ? object.material
+      : [object.material];
+    for (const material of list)
+      if (material instanceof Material) materials.add(material);
+  });
+  const textures = new Set<Texture>();
+  for (const material of materials) {
+    for (const value of Object.values(material))
+      if (value instanceof Texture) textures.add(value);
+    material.dispose();
+  }
+  for (const geometry of geometries) geometry.dispose();
+  for (const texture of textures) texture.dispose();
+}
+
+/**
+ * Resolves once the first frame has been drawn, with shaders compiled and buffers uploaded.
+ * Rejects when WebGL 2 is unavailable, a file cannot be read or the signal aborts.
+ */
+export async function createScene(
+  canvas: HTMLCanvasElement,
+  options: SceneOptions,
+): Promise<CornerScene> {
+  const { signal } = options;
+  const files = await loadScene(lookForHour(options.hour), signal);
+  const { manifest, model } = files;
+  const governor = createQualityGovernor(startingTierIndex(options.device));
+
+  const textures = {
+    solid: colourTexture(files.solid),
+    ground: colourTexture(files.ground),
+    movers: colourTexture(files.movers),
+  };
+  const time = { value: 0 };
+  const viewHeight = { value: 1 };
+  const parts = dressStaticParts(model, manifest, files.tints, textures, time);
+  const movers = createMovers(model, manifest, textures.movers);
+  const sign = await createCafeSign(nodeNamed(model, "cafe-sign"));
+  signal?.throwIfAborted();
+
+  const sky = createSky(manifest.sky);
+  const lampGlows = createLampGlows(model, manifest.glows, viewHeight);
+  const smoke = createSmoke(parts.cloudLight, viewHeight);
+  const scene = new Scene();
+  scene.add(sky.mesh, model, movers.lights, lampGlows.points, smoke.group);
+
+  const renderer = new WebGLRenderer({
+    canvas,
+    antialias: false,
+    powerPreference: "high-performance",
+  });
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = PCFShadowMap;
+  const around = reflections(
+    renderer,
+    files.surroundings,
+    manifest.encoding.range,
+  );
+  scene.environment = around.texture;
+
+  const tone = createTonePass(
+    renderer,
+    files.tone,
+    manifest.tone,
+    governor.tier.samples,
+  );
+  const view = createCamera();
+
+  let tier = governor.tier;
+  const resize = () => {
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (!width || !height) return;
+    renderer.setSize(width, height, false);
+    const ratio = renderer.getPixelRatio();
+    viewHeight.value = Math.floor(height * ratio);
+    tone.setSize(
+      Math.floor(width * ratio),
+      Math.floor(height * ratio),
+      tier.samples,
+    );
+    view.resize(width / height);
+  };
+  const applyTier = (next: QualityTier) => {
+    tier = next;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, tier.pixelRatio));
+    movers.setShadowSize(tier.shadowMapSize);
+    lampGlows.points.visible = tier.bloom;
+    resize();
+  };
+  applyTier(tier);
+
+  const motion = options.reducedMotion ? CALM : 1;
+  const pointer = { x: 0, y: 0, easedX: 0, easedY: 0 };
+  const onPointerMove = (event: PointerEvent) => {
+    pointer.x = event.clientX / window.innerWidth - 0.5;
+    pointer.y = event.clientY / window.innerHeight - 0.5;
+  };
+  if (!options.reducedMotion)
+    window.addEventListener("pointermove", onPointerMove);
+  window.addEventListener("resize", resize);
+
+  let answering = false;
+  let energy = 0;
+  let last = performance.now();
+
+  /** Advances and draws one frame; returns the time since the previous one. */
+  const draw = () => {
+    const now = performance.now();
+    const elapsedMs = now - last;
+    last = now;
+    const realDelta = Math.min(elapsedMs / 1000, MAX_DELTA);
+    // Eases toward the target at one full swing per second, independent of reduced motion.
+    energy += Math.max(
+      -realDelta,
+      Math.min(realDelta, (answering ? 1 : 0) - energy),
+    );
+    const delta = realDelta * motion;
+    time.value += delta;
+    const t = time.value;
+
+    movers.update(t, delta, energy);
+    smoke.update(t);
+    const lift = 1 + energy * 0.4;
+    for (const [i, { material, strength }] of parts.glows.entries()) {
+      const flicker =
+        0.035 * Math.sin(t * (5.3 + i) + i * 2) +
+        0.025 * Math.sin(t * (11.7 + i * 1.9));
+      material.color.setScalar(strength * lift * (1 + flicker));
+    }
+    lampGlows.strength.value =
+      0.11 * (1 + energy * 1.8) * (1 + 0.04 * Math.sin(t * 6.1));
+    pointer.easedX += (pointer.x - pointer.easedX) * 0.04;
+    pointer.easedY += (pointer.y - pointer.easedY) * 0.04;
+    view.aim(pointer.easedX, pointer.easedY);
+    sky.follow(view.camera);
+    tone.render(scene, view.camera);
+    return elapsedMs;
+  };
+
+  let disposed = false;
+  const stepTo = async (next: QualityTier) => {
+    renderer.setAnimationLoop(null);
+    await gpuIdle(renderer);
+    if (disposed) return;
+    applyTier(next);
+    if (!document.hidden) start();
+  };
+  const frame = () => {
+    const stepped = governor.record(draw());
+    if (stepped) void stepTo(stepped);
+  };
+  const start = () => {
+    last = performance.now();
+    governor.reset();
+    renderer.setAnimationLoop(frame);
+  };
+  const onVisibility = () => {
+    if (document.hidden) renderer.setAnimationLoop(null);
+    else start();
+  };
+  const dispose = () => {
+    disposed = true;
+    renderer.setAnimationLoop(null);
+    document.removeEventListener("visibilitychange", onVisibility);
+    window.removeEventListener("pointermove", onPointerMove);
+    window.removeEventListener("resize", resize);
+    tone.dispose();
+    around.dispose();
+    movers.dispose();
+    disposeAll(scene);
+    // These two sit in shader uniforms, which the walk over materials does not reach.
+    textures.solid.dispose();
+    textures.ground.dispose();
+    for (const image of [
+      files.solid,
+      files.ground,
+      files.movers,
+      files.surroundings,
+      files.tone,
+    ])
+      image.close();
+    renderer.dispose();
+  };
+
+  try {
+    // Compile off the main thread where the browser can, for the target the scene is drawn into.
+    renderer.setRenderTarget(tone.target);
+    const compiled = renderer.compileAsync(scene, view.camera);
+    renderer.setRenderTarget(null);
+    await compiled;
+    await yieldToMain(signal);
+    draw();
+    signal?.throwIfAborted();
+  } catch (error) {
+    dispose();
+    throw error;
+  }
+
+  document.addEventListener("visibilitychange", onVisibility);
+  if (!document.hidden) start();
+
+  return {
+    setAnswering(next) {
+      answering = next;
+    },
+    setCafeSign: sign.set,
+    dispose,
+  };
+}
