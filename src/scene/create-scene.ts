@@ -22,6 +22,7 @@ import { createCafeSign } from "./cafe-sign";
 import { createCamera } from "./camera";
 import type { Cast } from "./characters/cast";
 import { loadCast } from "./characters/load-characters";
+import { loadRoad } from "./characters/ride";
 import { loadScene, lookForHour } from "./load-scene";
 import { createMovers } from "./movers";
 import { createSky } from "./sky";
@@ -95,7 +96,10 @@ export async function createScene(
   options: SceneOptions,
 ): Promise<CornerScene> {
   const { signal } = options;
-  const files = await loadScene(lookForHour(options.hour), signal);
+  const [files, road] = await Promise.all([
+    loadScene(lookForHour(options.hour), signal),
+    loadRoad(signal),
+  ]);
   const { manifest, model } = files;
   const governor = createQualityGovernor(startingTierIndex(options.device));
 
@@ -107,7 +111,13 @@ export async function createScene(
   const time = { value: 0 };
   const viewHeight = { value: 1 };
   const parts = dressStaticParts(model, manifest, files.tints, textures, time);
-  const movers = createMovers(model, manifest, textures.movers);
+  const movers = createMovers({
+    model,
+    manifest,
+    colours: textures.movers,
+    road,
+    grounds: [meshNamed(model, "ground"), meshNamed(model, "solid")],
+  });
   const sign = await createCafeSign(nodeNamed(model, "cafe-sign"));
   signal?.throwIfAborted();
 
@@ -197,7 +207,7 @@ export async function createScene(
     time.value += delta;
     const t = time.value;
 
-    movers.update(t, delta, energy);
+    movers.update(t, delta, energy, view.target);
     cast?.update(t);
     smoke.update(t);
     const lift = 1 + energy * 0.4;

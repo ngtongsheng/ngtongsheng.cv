@@ -2,6 +2,7 @@
 import {
   InstancedBufferAttribute,
   InstancedMesh,
+  type IUniform,
   Matrix4,
   PlaneGeometry,
   ShaderMaterial,
@@ -26,6 +27,8 @@ export interface Patch {
 export function createBlobShadows(
   patches: Patch[],
   tint: Manifest["shadow"]["tint"],
+  /** Scales the strength of all patches together. */
+  fade: IUniform<number> = { value: 1 },
 ): InstancedMesh {
   const geometry = new PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
   geometry.setAttribute(
@@ -40,13 +43,14 @@ export function createBlobShadows(
     polygonOffset: true,
     polygonOffsetFactor: -2,
     polygonOffsetUnits: -4,
-    uniforms: { tint: { value: new Vector3(...tint) } },
+    uniforms: { tint: { value: new Vector3(...tint) }, fade },
     vertexShader: `
+      uniform float fade;
       attribute float strength;
       varying float vStrength;
       varying vec2 vPlace;
       void main() {
-        vStrength = strength;
+        vStrength = strength * fade;
         vPlace = position.xz;
         gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);
       }`,

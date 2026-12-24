@@ -7,7 +7,7 @@ import castList from "./cast.json" with { type: "json" };
 
 const FOLDER = "/scene/characters/";
 /** Written by art/land/layout.py: where everything on the island stands. */
-const LAYOUT = "/scene/land/layout.json";
+export const LAYOUT = "/scene/land/layout.json";
 
 const manifestSchema = z.object({
   files: z.object({ people: fileSchema }),

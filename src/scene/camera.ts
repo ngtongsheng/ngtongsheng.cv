@@ -26,6 +26,8 @@ export function createCamera() {
   const target = TARGET.clone();
   return {
     camera,
+    /** What the camera looks at. */
+    target,
     resize(aspect: number) {
       camera.aspect = aspect;
       camera.fov = fieldOfView(aspect);

@@ -1,32 +1,49 @@
-/** The rider and the cats: lit live from the manifest, moving a little, with a soft shadow on what is baked. */
+/** The rider and the cats: lit live from the manifest, with a soft shadow on what is baked. */
 import {
   Color,
   DirectionalLight,
   DoubleSide,
   Group,
   Material,
+  MathUtils,
+  Matrix4,
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
   type Object3D,
   PointLight,
+  Quaternion,
   ShadowMaterial,
   type Texture,
   Vector3,
 } from "three";
 import { multiplied } from "./baked-materials";
+import { createBlobShadows, type Patch } from "./characters/blob-shadows";
+import type { ClosedPath } from "./characters/closed-path";
+import { createLampPool, type Lamp } from "./characters/lamp-pool";
+import { createRide } from "./characters/ride";
 import type { Manifest } from "./load-scene";
-import { meshNamed, nodeNamed } from "./static-parts";
+import { nodeNamed } from "./static-parts";
 
-const RIDE_ALONG = [
-  "rider-scooter",
-  "rider-body",
-  "rider-head",
-  "rider-scarf",
-  "rider-cat",
-  "rider-flowers",
-];
-const WHEELS = ["rider-wheel-front", "rider-wheel-rear", "rider-wheel-sidecar"];
+/** Half the width of the sun's shadow box, which moves with the rider. */
+const BOX = 2.5;
+/** Metres from the shadow lamp over which its shadow fades out and the soft patch fades in, a little sooner. */
+const SHADOW_OUT = { from: 4, to: 8.5 };
+const PATCH_IN = { from: 2.9, to: 5.5 };
+/** Under the rig hardly any light arrives, from the lamp or from elsewhere: this share of the shadow colour. */
+const UNDERNEATH = 0.2;
+/** In the rider's own frame: one wide patch under the whole rig and a dark spot where each wheel stands. */
+const PATCHES: Patch[] = [
+  { at: [-0.42, -0.05], size: [1.15, 1.45], strength: 0.85 },
+  { at: [0, 0.74], size: [0.16, 0.34], strength: 0.8 },
+  { at: [0, -0.56], size: [0.16, 0.34], strength: 0.8 },
+  { at: [-1, -0.1], size: [0.16, 0.34], strength: 0.8 },
+].map(({ at: [x = 0, z = 0], size: [wide = 0, long = 0], strength }) => ({
+  at: new Vector3(x, 0.008, z),
+  size: [wide, long],
+  turn: 0,
+  strength,
+}));
 
 function paint(
   mover: Object3D,
@@ -57,45 +74,106 @@ function paint(
   });
 }
 
-function lampsOf(manifest: Manifest, around: Vector3) {
+function lampsOf(manifest: Manifest) {
   const group = new Group();
-  const points: { light: PointLight; strength: number }[] = [];
+  const lamps: Lamp[] = [];
   let key: DirectionalLight | PointLight | null = null;
   for (const row of manifest.lights) {
     const colour = new Color().setRGB(...row.color);
-    let light: DirectionalLight | PointLight;
+    const isKey = row.castShadow && row.name === manifest.shadow.light;
     if (row.type === "directional") {
-      light = new DirectionalLight(colour, row.intensity);
-      const travel = new Vector3(...row.direction).normalize();
-      light.target.position.copy(around);
-      light.position.copy(around).addScaledVector(travel, -12);
-      group.add(light.target);
-    } else {
-      light = new PointLight(colour, row.intensity);
-      light.position.set(...row.position);
-      points.push({ light, strength: row.intensity });
-    }
-    group.add(light);
-    if (row.castShadow && row.name === manifest.shadow.light) key = light;
+      const light = new DirectionalLight(colour, row.intensity);
+      light.position
+        .set(...row.direction)
+        .normalize()
+        .multiplyScalar(-12);
+      group.add(light, light.target);
+      if (isKey) key = light;
+    } else if (isKey) {
+      key = new PointLight(colour, row.intensity);
+      key.position.set(...row.position);
+      group.add(key);
+    } else
+      lamps.push({
+        position: new Vector3(...row.position),
+        colour,
+        strength: row.intensity,
+      });
   }
   if (!key) throw new Error("The manifest names no light for the shadows");
-  return { group, points, key };
+  return { group, lamps, key };
+}
+
+/** Keeps the sun's shadow box round a point, in whole shadow-map pixels so that shadow edges do not crawl. */
+function followWithSun(sun: DirectionalLight) {
+  const offset = sun.position.clone().sub(sun.target.position);
+  const facing = new Quaternion().setFromRotationMatrix(
+    new Matrix4().lookAt(offset, new Vector3(), sun.up),
+  );
+  const back = facing.clone().invert();
+  return (point: Vector3) => {
+    const pixel = (2 * BOX) / sun.shadow.mapSize.x;
+    const { target } = sun;
+    target.position.copy(point).applyQuaternion(back);
+    target.position.x = Math.round(target.position.x / pixel) * pixel;
+    target.position.y = Math.round(target.position.y / pixel) * pixel;
+    target.position.applyQuaternion(facing);
+    sun.position.copy(target.position).add(offset);
+  };
+}
+
+/** Out of the shadow lamp's reach the rider gets a soft patch instead of a shadow that would stretch for ever. */
+function fadeWithLamp(
+  lamp: PointLight,
+  rider: Object3D,
+  shade: ShadowMaterial,
+  manifest: Manifest,
+) {
+  const fade = { value: 0 };
+  const [red, green, blue] = manifest.shadow.tint;
+  const patch = createBlobShadows(
+    PATCHES,
+    [red * UNDERNEATH, green * UNDERNEATH, blue * UNDERNEATH],
+    fade,
+  );
+  rider.add(patch);
+  return (point: Vector3) => {
+    const away = Math.hypot(
+      point.x - lamp.position.x,
+      point.z - lamp.position.z,
+    );
+    shade.opacity =
+      1 - MathUtils.smoothstep(away, SHADOW_OUT.from, SHADOW_OUT.to);
+    fade.value = MathUtils.smoothstep(away, PATCH_IN.from, PATCH_IN.to);
+  };
 }
 
 export interface Movers {
-  /** The lights and the shadow overlays go into the scene beside the model. */
+  /** The lights go into the scene beside the model. */
   lights: Group;
   setShadowSize(size: number): void;
   /** Frees the shadow map; geometry and materials go with the rest of the scene. */
   dispose(): void;
-  update(time: number, delta: number, energy: number): void;
+  /** `focus` is what the camera looks at: the lamps round it stay lit. */
+  update(time: number, delta: number, energy: number, focus: Vector3): void;
 }
 
-export function createMovers(
-  model: Object3D,
-  manifest: Manifest,
-  colours: Texture,
-): Movers {
+export interface MoversOptions {
+  model: Object3D;
+  manifest: Manifest;
+  colours: Texture;
+  road: ClosedPath;
+  /** Baked meshes that show the rider's shadow. */
+  grounds: Mesh[];
+}
+
+export function createMovers({
+  model,
+  manifest,
+  colours,
+  road,
+  grounds,
+}: MoversOptions): Movers {
   const rider = nodeNamed(model, "rider");
   const cafeCat = nodeNamed(model, "cafe-cat");
   const headlight = manifest.glows["glow-headlight"];
@@ -104,11 +182,9 @@ export function createMovers(
   // cat's shadow would land on the ground beneath.
   paint(cafeCat, colours, headlight, false);
 
-  model.updateMatrixWorld(true);
-  const { group, points, key } = lampsOf(
-    manifest,
-    rider.getWorldPosition(new Vector3()),
-  );
+  const { group, lamps, key } = lampsOf(manifest);
+  const pool = createLampPool(lamps);
+  group.add(pool.lights);
 
   key.castShadow = true;
   key.shadow.radius = 5;
@@ -116,8 +192,8 @@ export function createMovers(
   key.shadow.normalBias = 0.05;
   if (key instanceof DirectionalLight) {
     const camera = key.shadow.camera;
-    camera.left = camera.bottom = -2.5;
-    camera.right = camera.top = 2.5;
+    camera.left = camera.bottom = -BOX;
+    camera.right = camera.top = BOX;
     camera.near = 1;
     camera.far = 30;
   } else {
@@ -135,25 +211,20 @@ export function createMovers(
     polygonOffsetFactor: -1,
     polygonOffsetUnits: -2,
   });
-  for (const name of ["ground", "solid"]) {
-    const surface = meshNamed(model, name);
+  for (const surface of grounds) {
     const overlay = new Mesh(surface.geometry, shade);
     overlay.receiveShadow = true;
     overlay.renderOrder = 1;
     surface.add(overlay);
   }
 
-  const body = RIDE_ALONG.map((name) => {
-    const part = nodeNamed(model, name);
-    return { part, rest: part.position.y };
-  });
-  const wheels = WHEELS.map((name) => nodeNamed(model, name));
-  const head = nodeNamed(model, "rider-head");
-  const scarf = nodeNamed(model, "rider-scarf");
-  const headTurn = head.rotation.y;
-  const scarfTurn = scarf.rotation.y;
+  const lampStrength = key.intensity;
+  const ride = createRide(rider, road);
   const catRest = cafeCat.scale.y;
-  let idle = 0;
+  const follow =
+    key instanceof DirectionalLight
+      ? followWithSun(key)
+      : fadeWithLamp(key, rider, shade, manifest);
 
   return {
     lights: group,
@@ -166,19 +237,14 @@ export function createMovers(
     dispose() {
       key.dispose();
     },
-    update(time, delta, energy) {
-      // The engine idles; while an answer streams it revs and the wheels turn.
-      idle += delta * (7 + energy * 12);
-      const lift = Math.sin(idle) * (0.003 + energy * 0.004);
-      for (const { part, rest } of body) part.position.y = rest + lift;
-      for (const wheel of wheels) wheel.rotateX(delta * energy * 7);
-      head.rotation.y = headTurn + Math.sin(time * 0.5) * 0.06;
-      scarf.rotation.y =
-        scarfTurn + Math.sin(time * (2.3 + energy * 2)) * 0.035;
+    update(time, delta, energy, focus) {
+      ride.update(time, delta, energy);
+      follow(rider.position);
       // The napping cat breathes.
       cafeCat.scale.y = catRest * (1 + Math.sin(time * 1.5) * 0.018);
-      for (const { light, strength } of points)
-        light.intensity = strength * (1 + energy * 0.4);
+      const lift = 1 + energy * 0.4;
+      pool.update(delta, [rider.position, focus], lift);
+      if (key instanceof PointLight) key.intensity = lampStrength * lift;
     },
   };
 }
