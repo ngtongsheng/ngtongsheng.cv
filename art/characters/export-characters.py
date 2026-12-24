@@ -20,7 +20,7 @@ from mathutils.bvhtree import BVHTree
 ART = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ART)
 
-from characters import villagers
+from characters import cat, sheep, villagers
 from export import Shelf, joined
 from kit.gltf import Writer, y_up, y_up_matrix
 from kit.soup import flatten, merged, moved
@@ -29,8 +29,8 @@ OUT = os.path.join(ART, "..", "public", "scene", "characters")
 # In kB, compressed.
 SHARES = {"people": 200, "animals": 170, "air-and-water": 130}
 LIMIT = 600
-# Surfaces by name: (roughness, clear coat). "cloth" and "glaze" take a colour per copy.
-FINISHES = {"cloth": (0.85, 0), "glaze": (0.35, 0.6), "plain": (0.8, 0), "gloss": (0.12, 1)}
+# Surfaces by name: (roughness, clear coat). "cloth" and "glaze" take a colour per copy, "coat" is a cat's fur.
+FINISHES = {"cloth": (0.85, 0), "glaze": (0.35, 0.6), "coat": (0.85, 0), "plain": (0.8, 0), "gloss": (0.12, 1)}
 RAYS, REACH, DEPTH = 64, 0.45, 0.72
 
 
@@ -106,13 +106,24 @@ class Group:
             )
 
     def part(self, name, soup, finish=None, around=()):
-        """`finish` paints the whole part; without it shiny pieces get "gloss" and the rest "plain"."""
+        """`finish` paints the whole part; without it shiny pieces get "gloss" and the rest "plain". With "coat", the
+        fur takes it and its vertex colour stays a pattern: (stripe, open, pale). The other pieces are as without."""
         spots, normals = y_up(soup.verts)[soup.tris], y_up(soup.normals)
-        shade = creases(soup, around)[:, None]
+        shade = creases(soup, around)
+        tint = soup.points["tint"][:, :3]
+        colour = tint * shade[:, None]
+        names = np.where(soup.kinds == "gloss", "gloss", "plain")
+        if finish == "coat":
+            fur = soup.kinds == "fur"
+            verts = np.unique(soup.tris[fur])
+            colour[verts, 1] = shade[verts]
+            colour[verts, 0], colour[verts, 2] = tint[verts, 0], tint[verts, 2]
+            names[fur] = "coat"
+        elif finish is not None:
+            names = np.full(len(soup.tris), finish)
         # Whole 8-bit steps: finer ones cannot be seen here and would not compress.
-        colour = np.round(np.clip(soup.points["tint"][:, :3] * shade, 0, 1) * 255)[soup.tris] / 255
+        colour = np.round(np.clip(colour, 0, 1) * 255)[soup.tris] / 255
         pick, tris = joined([spots, normals, colour], soup.tris)
-        names = np.where(soup.kinds == "gloss", "gloss", "plain") if finish is None else np.full(len(tris), finish)
         mesh, unpack = self.gltf.mesh(
             spots.reshape(-1, 3)[pick],
             [(tris[names == kind], self.paints[str(kind)]) for kind in np.unique(names)],
@@ -126,9 +137,29 @@ class Group:
         self.gltf.node(name, matrix=y_up_matrix(np.array(matrix)))
 
 
+def settle(shape):
+    """Blender hands sculpted and bevelled faces back in another order on every run, which would give the file a new
+    name each time. This puts points and faces in one order."""
+    rows = np.round(np.concatenate([np.array(shape.verts), np.array([t[:3] for t in shape.tints])], axis=1), 6)
+    order = np.lexsort(rows.T[::-1])
+    place = np.empty(len(order), int)
+    place[order] = np.arange(len(order))
+    faces = []
+    for k, face in enumerate(shape.faces):
+        loop = [int(place[i]) for i in face]
+        first = loop.index(min(loop))
+        faces.append((loop[first:] + loop[:first], shape.slots[k], shape.wears[k]))
+    faces.sort()
+    for name in ("verts", "tints", "grains", "hulls"):
+        rows = getattr(shape, name)
+        setattr(shape, name, [rows[i] for i in order])
+    shape.faces, shape.slots, shape.wears = (list(column) for column in zip(*faces))
+
+
 def soups(shapes):
     out = {}
     for name, shape in shapes.items():
+        settle(shape)
         body = shape.finish(bpy.context.scene.collection, weighted=False)
         bpy.context.view_layer.update()
         out[name] = flatten(body, world=False)
@@ -167,7 +198,28 @@ def people():
     return group
 
 
-GROUPS = {"people": people}
+def animals():
+    made, group = soups(cat.parts() | sheep.parts()), Group()
+    head = made["cat-head"]
+    around = {}
+    for pose in ("sit", "nap", "walk"):
+        body = made[f"cat-{pose}"]
+        around[f"cat-{pose}"] = [moved(head, cat.PLACES[f"{pose}-head"])]
+        if pose == "walk":
+            around["cat-leg"] = [moved(body, np.linalg.inv(cat.PLACES["walk-hip-0"]))]
+            around["cat-head"] = [moved(body, np.linalg.inv(cat.PLACES["walk-head"]))]
+    around["sheep-head"] = [moved(made["sheep-body"], np.linalg.inv(sheep.PLACES["sheep-neck"]))]
+    around["sheep-body"] = [moved(made["sheep-head"], sheep.PLACES["sheep-neck"])]
+    finishes = dict.fromkeys(("cat-sit", "cat-nap", "cat-walk", "cat-head", "cat-tail", "cat-leg"), "coat")
+    finishes["cat-lids"] = "cloth"
+    for name, soup in made.items():
+        group.part(name, soup, finishes.get(name), around.get(name, ()))
+    for name, matrix in (cat.PLACES | sheep.PLACES).items():
+        group.place(name, matrix)
+    return group
+
+
+GROUPS = {"people": people, "animals": animals}
 
 
 def main():

@@ -108,5 +108,154 @@
         }
       ]
     }
+  ],
+  "cats": [
+    {
+      "seat": "cafe-roof-cat",
+      "pose": "nap",
+      "coat": "#4b4458",
+      "slope": {
+        "down": -1.08,
+        "angle": 0.55,
+        "lift": -0.02
+      },
+      "turn": -1.2,
+      "look": 0.7
+    },
+    {
+      "seat": "speaker-cat",
+      "pose": "sit",
+      "coat": "#fff6ec"
+    },
+    {
+      "seat": "book-stack-cat",
+      "pose": "nap",
+      "coat": "#8f8499"
+    },
+    {
+      "seat": "vending-cat",
+      "pose": "sit",
+      "coat": "#f0a04a"
+    },
+    {
+      "seat": "hammock-cat",
+      "pose": "nap",
+      "coat": "#f6d7b0"
+    },
+    {
+      "seat": "picnic-cat",
+      "pose": "sit",
+      "coat": "#4b4458"
+    },
+    {
+      "seat": "nook-cat",
+      "pose": "nap",
+      "coat": "#fff6ec"
+    },
+    {
+      "seat": "camp-cat",
+      "pose": "sit",
+      "coat": "#8f8499"
+    },
+    {
+      "seat": "observatory-cat",
+      "pose": "sit",
+      "coat": "#fff6ec"
+    },
+    {
+      "seat": "fishing-cat",
+      "pose": "sit",
+      "coat": "#f0a04a",
+      "size": 1.2
+    },
+    {
+      "seat": "scarecrow-cat",
+      "pose": "sit",
+      "coat": "#4b4458"
+    },
+    {
+      "seat": "swing-cat",
+      "pose": "sit",
+      "coat": "#f6d7b0",
+      "size": 1.05
+    }
+  ],
+  "strolls": [
+    {
+      "name": "meadow-walker",
+      "coat": "#f6d7b0",
+      "speed": 0.32,
+      "walk": 2.4,
+      "rest": 5,
+      "path": [
+        [8.5, -0.11, 6],
+        [8.21, -0.09, 5.47],
+        [7.46, -0.04, 5.14],
+        [6.54, -0.04, 5.14],
+        [5.79, -0.04, 5.47],
+        [5.5, -0.03, 6],
+        [5.79, -0.02, 6.53],
+        [6.54, 0.01, 6.86],
+        [7.46, 0, 6.86],
+        [8.21, -0.08, 6.53]
+      ]
+    },
+    {
+      "name": "garden-walker",
+      "coat": "#8f8499",
+      "speed": 0.27,
+      "walk": 3,
+      "rest": 6,
+      "path": [
+        [18, 0.11, 10.5],
+        [17.71, 0.07, 9.97],
+        [16.96, 0, 9.64],
+        [16.04, 0, 9.64],
+        [15.29, -0.01, 9.97],
+        [15, -0.01, 10.5],
+        [15.29, 0, 11.03],
+        [16.04, 0.03, 11.36],
+        [16.96, 0.05, 11.36],
+        [17.71, 0.1, 11.03]
+      ]
+    }
+  ],
+  "sheep": [
+    {
+      "seat": "sheep-1",
+      "size": 1,
+      "roam": 0.6,
+      "start": 0
+    },
+    {
+      "seat": "sheep-2",
+      "size": 0.9,
+      "roam": -1.2,
+      "start": 1.2
+    },
+    {
+      "seat": "sheep-3",
+      "size": 1.12,
+      "roam": -0.6,
+      "start": 0
+    },
+    {
+      "seat": "sheep-4",
+      "size": 0.9,
+      "roam": 0.55,
+      "start": 0
+    },
+    {
+      "seat": "sheep-5",
+      "size": 1,
+      "roam": -0.55,
+      "start": 0
+    },
+    {
+      "seat": "sheep-6",
+      "size": 1.12,
+      "roam": 0.65,
+      "start": 0
+    }
   ]
 }

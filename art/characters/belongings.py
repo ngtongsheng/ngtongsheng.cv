@@ -2,6 +2,8 @@
 
 import math
 
+from mathutils import Vector, noise
+
 from kit.palette import COFFEE, CORAL, MUSTARD, TEAL, TERRACOTTA, WHITE, WOOD
 from kit.shaping import TAU, Shape, mix, smoothstep, srgb
 
@@ -185,6 +187,14 @@ def beret():
     return shape
 
 
+def _batter(shape, first, amount):
+    """The kit's `wobble` differs from run to run (mathutils.noise.noise_vector does), so the export would too."""
+    offsets = [Vector(o) for o in ((3, 0, 0), (0, 7, 0), (0, 0, 11))]
+    for i in range(first, len(shape.verts)):
+        spot = shape.verts[i]
+        shape.verts[i] = spot + Vector([noise.noise(spot * 6 + o) for o in offsets]) * amount
+
+
 def straw_hat():
     """Wide and a little battered, with a coral ribbon."""
     shape = Shape("straw-hat", 217)
@@ -196,11 +206,13 @@ def straw_hat():
         return mix(pale, deep, 0.4 * ring + 0.25 * smoothstep(0.42, 0.47, r))
 
     with shape.placed((0.01, 0.03, 0.18), (-0.15, 0.04, 0), (1.09, 1.09, 1.0)):
+        first = len(shape.verts)
         shape.lathe(
             [(0.295, -0.006), (0.36, -0.022), (0.42, -0.03), (0.475, -0.022), (0.478, -0.01), (0.42, -0.016),
              (0.36, -0.006), (0.312, 0.012), (0.307, 0.08), (0.3, 0.15), (0.272, 0.21), (0.2, 0.24), (0, 0.245)],
-            (0, 0, 0), "satin", plait, detail=28, wobble=0.014,
+            (0, 0, 0), "satin", plait, detail=28,
         )  # fmt: skip
+        _batter(shape, first, 0.02)
         shape.lathe(
             [(0.318, 0.01), (0.33, 0.018), (0.327, 0.068), (0.31, 0.076)],
             (0, 0, 0),

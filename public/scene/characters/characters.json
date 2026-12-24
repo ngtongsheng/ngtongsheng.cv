@@ -1,9 +1,13 @@
 {
-  "bytes": 177369,
+  "bytes": 332435,
   "files": {
     "people": {
-      "file": "people.1325214b1e.glb.gz",
-      "bytes": 177369
+      "file": "people.d832ed9e85.glb.gz",
+      "bytes": 179125
+    },
+    "animals": {
+      "file": "animals.c5547d8db8.glb.gz",
+      "bytes": 153310
     }
   }
 }

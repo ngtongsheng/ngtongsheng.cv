@@ -1,7 +1,9 @@
-/** Fetches the villagers and who sits where. art/README.md, "Characters", describes the files. */
+/** Fetches the characters and who sits where. art/README.md, "Characters", describes the files. */
+import { Group } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { z } from "zod";
 import { fileSchema, gunzipped, type Manifest } from "../load-scene";
+import { createAnimals } from "./animals";
 import { type Cast, createCast } from "./cast";
 import castList from "./cast.json" with { type: "json" };
 
@@ -10,7 +12,7 @@ const FOLDER = "/scene/characters/";
 export const LAYOUT = "/scene/land/layout.json";
 
 const manifestSchema = z.object({
-  files: z.object({ people: fileSchema }),
+  files: z.object({ people: fileSchema, animals: fileSchema }),
 });
 
 const colour = z.string().regex(/^#[\da-f]{6}$/);
@@ -35,7 +37,44 @@ const personSchema = z.object({
     })
     .optional(),
 });
-const castSchema = z.object({ people: z.array(personSchema) });
+const catSchema = z.object({
+  seat: z.string(),
+  pose: z.enum(["sit", "nap"]),
+  coat: colour,
+  size: z.number().positive().optional(),
+  /** Extra spin on top of the seat's own, for a cat that would lie badly as the seat faces. */
+  turn: z.number().optional(),
+  /** How far a sleeping cat has its head turned, positive to its left. */
+  look: z.number().optional(),
+  /** What the seat lies on, when it is not level: `down` is the turn that faces downhill, `lift` off the surface. */
+  slope: z
+    .object({ down: z.number(), angle: z.number(), lift: z.number() })
+    .optional(),
+});
+const point = z.tuple([z.number(), z.number(), z.number()]);
+const strollSchema = z.object({
+  name: z.string(),
+  coat: colour,
+  /** Metres per second. */
+  speed: z.number().positive(),
+  /** Metres between two sits, and seconds one lasts, with sitting down and getting up. */
+  walk: z.number().positive(),
+  rest: z.number().min(2),
+  path: z.array(point).min(4),
+});
+const sheepSchema = z.object({
+  seat: z.string(),
+  size: z.number().positive(),
+  /** Radius of the circle it shuffles round, positive to the left, and metres round it where it starts. */
+  roam: z.number().refine((radius) => radius !== 0),
+  start: z.number().nonnegative(),
+});
+const castSchema = z.object({
+  people: z.array(personSchema),
+  cats: z.array(catSchema),
+  strolls: z.array(strollSchema),
+  sheep: z.array(sheepSchema),
+});
 
 /** `at` is the floor between the feet, or the top of a seat 0.46 high. A turn of 0 faces +Z. */
 const seatSchema = z.object({
@@ -44,7 +83,11 @@ const seatSchema = z.object({
 });
 const layoutSchema = z.object({ seats: z.record(z.string(), seatSchema) });
 
+export type CastList = z.infer<typeof castSchema>;
 export type Person = z.infer<typeof personSchema>;
+export type CatSpot = z.infer<typeof catSchema>;
+export type Stroll = z.infer<typeof strollSchema>;
+export type SheepSpot = z.infer<typeof sheepSchema>;
 export type Seat = z.infer<typeof seatSchema>;
 
 export function parseCharacters(json: unknown) {
@@ -65,13 +108,13 @@ async function get(path: string, signal?: AbortSignal): Promise<Response> {
   return response;
 }
 
-/** Null when nobody has a seat, or when a file is missing or broken: the scene goes on without them. */
+/** Null when nobody has a place, or when a file is missing or broken: the scene goes on without them. */
 export async function loadCast(
   look: Pick<Manifest, "shadow" | "glows">,
   signal?: AbortSignal,
 ): Promise<Cast | null> {
   try {
-    const { people } = parseCast(castList);
+    const list = parseCast(castList);
     const [manifest, seats] = await Promise.all([
       get(`${FOLDER}characters.json`, signal)
         .then((response) => response.json())
@@ -80,15 +123,37 @@ export async function loadCast(
         .then((response) => response.json())
         .then(parseSeats),
     ]);
-    const packed = await get(FOLDER + manifest.files.people.file, signal);
-    const model = await new GLTFLoader().parseAsync(
-      await gunzipped(packed),
-      FOLDER,
+    const model = async ({ file }: { file: string }) => {
+      const packed = await get(FOLDER + file, signal);
+      const bytes = await gunzipped(packed);
+      return (await new GLTFLoader().parseAsync(bytes, FOLDER)).scene;
+    };
+    const [people, animals] = await Promise.all([
+      model(manifest.files.people),
+      model(manifest.files.animals),
+    ]);
+    return together(
+      createCast(people, list.people, seats, look),
+      createAnimals(animals, list, seats, look),
     );
-    return createCast(model.scene, people, seats, look);
   } catch (error) {
     if (!signal?.aborted)
       console.error("The characters could not join the scene", error);
     return null;
   }
+}
+
+/** One group that moves them all. */
+function together(...casts: (Cast | null)[]): Cast | null {
+  const present = casts.filter((cast) => cast !== null);
+  if (present.length === 0) return null;
+  const group = new Group();
+  group.name = "cast";
+  for (const cast of present) group.add(...cast.group.children);
+  return {
+    group,
+    update(time) {
+      for (const cast of present) cast.update(time);
+    },
+  };
 }

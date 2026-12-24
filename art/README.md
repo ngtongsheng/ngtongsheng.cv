@@ -27,6 +27,7 @@ start it, also not after a GPU job. Never stop another session's training or bak
 
 ```sh
 node art/run-blender.mjs art/scenes/characters.py --look night     # line-up still, next to the corner's baked villager
+node art/run-blender.mjs art/scenes/characters.py --look day --view animals   # also cats, sheep
 node art/run-blender.mjs art/characters/export-characters.py       # rewrites public/scene/characters/, no bake, no GPU
 ```
 
@@ -36,11 +37,16 @@ group and `characters.json` with files and sizes. It prints kB per group and exi
 
 - **Parts.** Each node is one part, drawn as copies. Material names say how: `cloth` and `glaze` are light grey and take a
   colour per copy, `plain` and `gloss` keep their vertex colours. Creases are darkened into the vertex colours.
+- **Coat.** A cat's fur (material `coat`) stores (stripe, open, pale) in place of a colour; `src/scene/characters/coat.ts`
+  mixes it with the copy's coat.
+- **Same file every run.** Blender returns faces in another order each time and `noise_vector` another noise, so
+  `export-characters.py` sorts points and faces, and characters use no `wobble`.
 - **Places.** Empty nodes such as `seated-head` or `standing-right-hand` are frames on a body. Heads, hair and hats have
   their origin at the neck, where the head turns.
 - **Cast.** `src/scene/characters/cast.json` says who sits where: seat name, pose, colours, extras. A seat that
   `public/scene/land/layout.json` does not have is skipped. There, `at` is the floor between the feet or the top of a seat
-  0.46 high, in browser axes, and a `turn` of 0 faces +Z.
+  0.46 high, in browser axes, and a `turn` of 0 faces +Z. A cat on a slope (the cafe roof) also has `slope`, and may have
+  `turn` and `look`; the two walks are the only coordinates in the cast.
 - **Shelter.** Live light passes through roofs. `shelter` in the cast says from which height a roof shades someone, how much
   sky they see and how much window light reaches them.
 

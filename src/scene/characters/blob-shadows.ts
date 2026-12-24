@@ -24,6 +24,22 @@ export interface Patch {
   strength: number;
 }
 
+const laid = new Matrix4();
+const wide = new Vector3();
+
+/** Puts patch `i` somewhere else; its strength stays as it was made. */
+export function layPatch(
+  mesh: InstancedMesh,
+  i: number,
+  { at, size, turn }: Omit<Patch, "strength">,
+): void {
+  laid
+    .makeRotationY(turn)
+    .scale(wide.set(size[0], 1, size[1]))
+    .setPosition(at.x, at.y + LIFT, at.z);
+  mesh.setMatrixAt(i, laid);
+}
+
 export function createBlobShadows(
   patches: Patch[],
   tint: Manifest["shadow"]["tint"],
@@ -64,14 +80,7 @@ export function createBlobShadows(
       }`,
   });
   const mesh = new InstancedMesh(geometry, material, patches.length);
-  const matrix = new Matrix4();
-  for (const [i, { at, size, turn }] of patches.entries()) {
-    matrix
-      .makeRotationY(turn)
-      .scale(new Vector3(size[0], 1, size[1]))
-      .setPosition(at.x, at.y + LIFT, at.z);
-    mesh.setMatrixAt(i, matrix);
-  }
+  for (const [i, patch] of patches.entries()) layPatch(mesh, i, patch);
   mesh.name = "blob-shadows";
   mesh.renderOrder = 1;
   return mesh;
