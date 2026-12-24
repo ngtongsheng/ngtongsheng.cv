@@ -387,7 +387,11 @@ def copy_light(lights, seen, slots, area, own):
         share = (area * np.where(shown, 1, 1e-6))[:, None, None]
         whole = (light * share).sum(axis=(0, 1)) / np.maximum((own * share).sum(axis=(0, 1)), 1e-9)
         got, could = ((rows * share).sum(axis=-1) for rows in (light.astype(np.float64), own))
-        step = np.array([got[slots == k].sum() / max(could[slots == k].sum(), 1e-12) for k in range(SLOTS)])
+        # The mean is taken of how bright it looks. A plain one follows the few faces beside a lamp, and a street lamp's
+        # whole post would shine by night.
+        seen_as = got / np.maximum(got + could, 1e-12)
+        looks = [(seen_as * could)[slots == k].sum() / max(could[slots == k].sum(), 1e-12) for k in range(SLOTS)]
+        step = np.array([look / (1 - min(look, 0.999)) for look in looks])
         overall = got.sum() / max(could.sum(), 1e-12)
         top = max(step.max(), 1e-9)
         colours.append(whole * top / max(overall, 1e-9))

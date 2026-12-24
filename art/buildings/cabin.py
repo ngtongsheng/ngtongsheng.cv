@@ -9,12 +9,13 @@ import math
 from mathutils import Vector
 
 from kit.joinery import door
-from kit.palette import DARK_WOOD, IRON, TEAL, WARM_LIGHT
+from kit.palette import TEAL, WARM_LIGHT
 from kit.roofs import lay_shingle, shingle
 from kit.shaping import Shape, copy_of, srgb, transform
 from kit.walls import chimney, plinth, wall_lantern, window
 from land import layout
 from props import potted, storage
+from props.signpost import signpost
 
 NAME = "cabin"
 WIDTH, DEPTH, WALL = 3.2, 2.6, 2.1
@@ -97,19 +98,6 @@ def _roof(shape, collection, frame):
         shape.tube([(x, 0, WALL + RISE + 0.07), (x + 0.43, 0, WALL + RISE + 0.055)], [0.11, 0.085], "tile", shape.vary(0x2E5F4E, 0.1), detail=8)
 
 
-def _signpost(shape, x, y):
-    """A post with two pointed boards, nailed up by hand."""
-    shape.box((0.12, 0.12, 1.5), (x, y, 0.72), "wood", shape.vary(FRAME), turn=(0, 0.03, 0.4), bevel=0.025)
-    shape.box((0.17, 0.17, 0.07), (x + 0.02, y, 1.5), "wood", shape.vary(DARK_WOOD), turn=(0, 0.03, 0.4), bevel=0.02)
-    for k, (colour, way, turn) in enumerate(((0xE9C08A, 1, 0.18), (0x4E9A80, -1, -0.22))):
-        with shape.placed((x + 0.01, y - 0.09, 1.3 - k * 0.27), (0, shape.jitter(0.06), turn)):
-            points = [(-0.12, -0.09), (0.46, -0.09), (0.62, 0.0), (0.46, 0.09), (-0.12, 0.09)]
-            verts = [(way * u, d, v) for d in (-0.03, 0.03) for u, v in points]
-            faces = [[0, 1, 2, 3, 4][::way], [5, 6, 7, 8, 9][::-way], *[[i, (i + 1) % 5, (i + 1) % 5 + 5, i + 5][::-way] for i in range(5)]]
-            shape.add(verts, faces, "wood", shape.vary(colour, 0.05))
-            shape.ball(0.018, (0, -0.038, 0), "metal", srgb(IRON), detail=6)
-
-
 def _firewood(shape, x, y):
     """Split logs stacked against the wall, their ends to the front."""
     for row, count in enumerate((4, 3, 2)):
@@ -133,7 +121,7 @@ def build(collection):
     chimney(shape, -1.2, 1.1, WALL - 0.3, 4.0, rounds=1)
     potted.window_box(collection, frame, PANE, FRONT, shape.random)
     shape.box((1.12, 0.26, 0.22), (-0.75, FRONT - 0.2, 0.52), "wood", shape.vary(FRAME), bevel=0.025, cuts=2)
-    _signpost(shape, 1.95, -1.9)
+    signpost(shape, 1.95, -1.9, (0xE9C08A, 0x4E9A80))
     _firewood(shape, -1.45, FRONT - 0.4)
     shape.finish(collection, at=base, turn=(0, 0, turn))
     copy_of(storage.barrel(), collection, frame @ transform((-1.95, -0.6, -0.02), (0, 0, 0.7), 0.95))

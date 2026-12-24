@@ -157,7 +157,7 @@ def _branches(shape):
 def _door(shape):
     """A round headed door that stands open on a lit room, between two roots."""
     outline = arch(DOOR_WIDE, DOOR_HIGH, 14)
-    shape.add([(x, DOOR_Y, z + 0.08) for x, z in outline], [list(range(len(outline)))[::-1]], "glow-room", lambda v: mix(srgb(0x4A1A04), srgb(0x9A4A18), smoothstep(0.1, 1.6, v.z)))
+    shape.add([(x, DOOR_Y, z + 0.08) for x, z in outline], [list(range(len(outline)))[::-1]], "glow-room", lambda v: mix(srgb(0x301404), srgb(0x64360A), smoothstep(0.1, 1.6, v.z)))
     # Shelves and a stair seen against the light.
     for z, wide in ((0.95, 0.34), (1.3, 0.34)):
         shape.box((wide, 0.05, 0.05), (0.22, DOOR_Y - 0.03, z), "wood", srgb(0x6A3F2A), bevel=0.01)
@@ -349,7 +349,7 @@ def build(collection):
         stand(petals, x, y, rng.uniform(0.8, 1.25), 0.03)
 
     lamps += [
-        (frame @ Vector((0, DOOR_Y - 0.35, 1.25)), 16),
+        (frame @ Vector((0, DOOR_Y - 0.35, 1.25)), 5),
         (frame @ Vector((1.0, -1.55, 1.7)), 14),
     ]
     return lamps

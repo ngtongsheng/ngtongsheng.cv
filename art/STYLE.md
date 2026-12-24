@@ -79,3 +79,19 @@ Two neighbouring surfaces should differ in roughness, not only in colour.
 - Small white things fade into the day sky: flying ones need a mid-tone underside and dark wing tips.
 - Characters are lit live, so at night their colours lean pink. Check cream and white coats in the night look.
 - Text over grass or sand needs a backing; a text shadow is not enough by day.
+
+## Lessons from the whole island
+
+For the loops that add water, sky, glides and the final bakes:
+
+- Judge the wide shot first. One focal point (the great tree), three middle ones (the shops, the cafe, the highland), calm
+  lawn between. A small thing that nobody can see there goes on open lawn, not behind a roof.
+- After moving a place, check what sits on it. Things take the ground's height at the middle of their place; at the edge of a
+  terrace the ground may lie a metre lower.
+- A street lamp has 420 W. Within 5 m of a door it burns the wood out to pink; `DOOR_AWAY` in `art/land/layout.py` keeps it off.
+- AgX turns strong saturated light pale. A red lamp or a lit room stays red or amber by night only when it is painted much darker
+  than it should look: about 1.8 in the strongest channel after the glow's strength.
+- Boughs count when something drives past: the road needs 1.7 m to the outer side of its centre line, up to 2.4 m high.
+- The bed of the pond looks like dry sand where it is shallow. The water of loop 20 has to reach 3.9 m from the pond's middle.
+- Below the horizon the day sky is nearly white. Pale edges of hanging plants vanish in it until loop 20 colours it.
+- A moved building leaves its old shadow in the `land` and `corner` textures. Bake both again after any move.

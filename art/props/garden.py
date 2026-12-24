@@ -166,7 +166,7 @@ def _greenhouse(collection):
     _inside(shape, collection, frame)
     _glass(shape)
     shape.finish(collection, at=frame.translation, turn=frame.to_euler())
-    return [(frame @ Vector((0, -0.4, 1.9)), 130, (1.0, 0.62, 0.45), 0)]
+    return [(frame @ Vector((0, -0.4, 1.9)), 70, (1.0, 0.66, 0.36), 0)]
 
 
 # --- Vegetable beds ---------------------------------------------------------------------------------------------------
@@ -257,16 +257,17 @@ def _vegetable_beds(collection):
         shape.box((0.26, 0.035, 0.17), (2.09, y - 0.02, ground + 0.44), "wood", srgb(CREAM), turn=(0, shape.jitter(0.09), 0), bevel=0.01)
         shape.ball((0.05, 0.012, 0.05), (2.09, y - 0.04, ground + 0.44), "satin", srgb((0xEF8F5A, 0x6FAE58, 0xF29A3C, 0xE8503C)[row]), detail=5)
     # Beside the gardener: the watering can, a basket of what was picked and a fork left standing.
-    ground = layout.rise("vegetable-beds", -2.4, -1.0)
-    _watering_can(shape, (-2.4, -1.1, ground), 0.5)
-    basket = layout.rise("vegetable-beds", -2.4, 0.5)
-    shape.lathe([(0, 0), (0.24, 0), (0.31, 0.22), (0.33, 0.24), (0.29, 0.25), (0.26, 0.17), (0, 0.16)], (-2.4, 0.5, basket), "wood", srgb(0xC28E55), detail=10)
-    shape.ring(0.3, 0.025, (-2.4, 0.5, basket + 0.12), "wood", srgb(0x8A5A34), detail=12, sides=4)
+    ground = layout.rise("vegetable-beds", 2.8, -0.8)
+    _watering_can(shape, (2.8, -0.8, ground), 2.6)
+    x, y = 2.6, 1.0
+    basket = layout.rise("vegetable-beds", x, y)
+    shape.lathe([(0, 0), (0.24, 0), (0.31, 0.22), (0.33, 0.24), (0.29, 0.25), (0.26, 0.17), (0, 0.16)], (x, y, basket), "wood", srgb(0xC28E55), detail=10)
+    shape.ring(0.3, 0.025, (x, y, basket + 0.12), "wood", srgb(0x8A5A34), detail=12, sides=4)
     for k, kind in enumerate((_carrot(), _tomato(), _cabbage())):
         a = k * 2.1
-        copy_of(kind, collection, frame @ transform((-2.4 + math.cos(a) * 0.1, 0.5 + math.sin(a) * 0.1, basket + 0.19), (1.2 if k == 0 else 0, 0, a), 0.75 if k != 1 else 0.5))
-    shape.tube([(-2.15, 1.25, basket - 0.05), (-2.25, 1.3, basket + 0.75)], 0.025, "wood", srgb(TIMBER), detail=6)
-    shape.box((0.2, 0.05, 0.05), (-2.253, 1.302, basket + 0.77), "wood", srgb(CORAL), bevel=0.015)
+        copy_of(kind, collection, frame @ transform((x + math.cos(a) * 0.1, y + math.sin(a) * 0.1, basket + 0.19), (1.2 if k == 0 else 0, 0, a), 0.75 if k != 1 else 0.5))
+    shape.tube([(x - 0.2, y + 0.6, basket - 0.05), (x - 0.1, y + 0.65, basket + 0.75)], 0.025, "wood", srgb(TIMBER), detail=6)
+    shape.box((0.2, 0.05, 0.05), (x - 0.097, y + 0.652, basket + 0.77), "wood", srgb(CORAL), bevel=0.015)
     shape.finish(collection, at=frame.translation, turn=frame.to_euler())
 
 

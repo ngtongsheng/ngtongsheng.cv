@@ -72,11 +72,12 @@ def _foot_stones():
     return made
 
 
-def stone_foot(collection, centre, turn, radius, courses, rng, gap=0.0):
-    """Courses of stones round a tower that stands at `centre`. `gap` is how wide the front stays open for the door."""
+def stone_foot(collection, centre, turn, radius, courses, rng, gap=0.0, below=0):
+    """Courses of stones round a tower that stands at `centre`. `gap` is how wide the front stays open for the door, and
+    `below` how many courses reach down where the ground falls away."""
     stones = _foot_stones()
     ground = Matrix.Translation(centre) @ Matrix.Rotation(turn, 4, "Z")
-    for course in range(courses):
+    for course in range(-below, courses):
         count = max(6, round(TAU * radius / 0.52))
         for k in range(count):
             a = (k + 0.5 * course) / count * TAU

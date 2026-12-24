@@ -12,6 +12,7 @@ from kit.palette import CHROME, CORAL, CREAM, DARK_WOOD, INK, PLUM, STONE, TIMBE
 from kit.shaping import TAU, Shape, copy_of, source, srgb, transform
 from land import layout
 from props import lamp, lights, plants, potted
+from props.signpost import signpost
 
 FLAG = 0xE2CFB8
 
@@ -112,7 +113,7 @@ def _paths():
 
     doors = [
         beside(name, *layout.PLACES[name]["door"][:2]) for name in ("bookshop", "record-shop", "workshop", "great-tree")
-    ] + [beside("observatory", 0.0, -2.75)]  # fmt: skip
+    ]  # fmt: skip
     ways = [[min(layout.ROAD_LINE, key=lambda p: (p - door).length), door] for door in doors]
     # These go round what stands in the straight line.
     ways.append([Vector((-15.2, -13.9)), Vector((-11.8, -13.2)), beside("cabin", 0.45, -1.75)])
@@ -165,6 +166,26 @@ def stepping_stones(collection):
             copy_of(_step(), collection, transform((*spot, top), (0, 0, turn), (1, 1, deep / 0.34)))
         else:
             copy_of(_flagstone(rng.randrange(3)), collection, transform((*spot, ground), (0, 0, rng.uniform(0, TAU)), rng.uniform(0.85, 1.12)))
+
+
+STAIR_TOP, STAIR_FOOT = Vector((25.5, 4.55)), Vector((23.5, 3.05))
+
+
+def _observatory_stairs(collection):
+    """Solid stone steps up the side of the highland. They reach out over the road's verge, or they would be too steep."""
+    top, foot = layout.height(*STAIR_TOP) + 0.03, layout.height(*STAIR_FOOT)
+    count = round((top - foot) / 0.21)
+    way = STAIR_TOP - STAIR_FOOT
+    turn = math.atan2(way.y, way.x)
+    for k in range(count):
+        spot = STAIR_FOOT + way * ((k + 0.5) / count)
+        high = foot + (top - foot) * (k + 1) / count
+        deep = max(0.3, high - layout.height(*(spot - way.normalized() * 0.2)) + 0.15)
+        copy_of(_step(), collection, transform((*spot, high), (0, 0, turn), (1, 1.15, deep / 0.34)))
+    # The ground falls away under the doorstep, so a wider slab carries it.
+    door = layout.placed("observatory", 0.0, -2.72)
+    turn = layout.PLACES["observatory"]["turn"] + math.pi / 2
+    copy_of(_step(), collection, transform(door - Vector((0, 0, 0.07)), (0, 0, turn), (1.9, 1.75, 2.2)))
 
 
 # --- String lights ----------------------------------------------------------------------------------------------------
@@ -276,11 +297,21 @@ def door_pots(collection):
         potted.blooms(collection, base @ Matrix.Translation((0, 0, 0.34)), rng, size=0.85)
 
 
+def _signpost(collection):
+    """On the outer side of the road between the garden and the pond."""
+    x, y = 27.3, -17.8
+    shape = Shape("road-signpost", seed=542)
+    signpost(shape, 0, 0, (CREAM, CORAL))
+    shape.finish(collection, at=(x, y, layout.height(x, y)), turn=(0, 0, 0.15))
+
+
 def build(collection):
     """Adds everything along the road. Returns where the street lamps shine and the other lamps as (point, watts at night,
     colour, watts by day)."""
     _headphone_arch(collection)
     stepping_stones(collection)
+    _observatory_stairs(collection)
     garden_fence(collection)
     door_pots(collection)
+    _signpost(collection)
     return street_lamps(collection), string_posts(collection)

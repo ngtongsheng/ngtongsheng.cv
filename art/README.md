@@ -119,7 +119,7 @@ The bake has no water in it: the pond's bed is lit as if it lay open. Only the s
 
 Solid things of a new set that share one mesh, as `copy_of` makes them, are exported once and placed as instances. They have
 no texture. Each copy has one colour and nine brightness steps: its top, and four sides, each low and high. The steps are
-the baked light, averaged over the faces a camera can see. The mesh itself carries the colour of the material with darkened
+the baked light, averaged by how bright it looks over the faces a camera can see. The mesh itself carries the colour of the material with darkened
 creases. So a copy costs about 45 bytes, but a shadow edge across it is lost. A thing that is seen from up close and stands
 there once should not be a copy. `bake.py --melt` gives every copy its own texture instead, to compare. Lamp glass and panes
 of copies are melted into the `glow-*` and `glass` nodes.

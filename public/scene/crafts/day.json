@@ -1,17 +1,17 @@
 {
   "look": "day",
-  "bytes": 495873,
+  "bytes": 495172,
   "files": {
     "model": {
-      "file": "model.e9e4dccca7.glb.gz",
-      "bytes": 294546
+      "file": "model.f11cae7744.glb.gz",
+      "bytes": 295693
     },
     "solid": {
-      "file": "day-solid.7ba24083c5.avif",
-      "bytes": 198459
+      "file": "day-solid.4b5147f779.avif",
+      "bytes": 196611
     },
     "tints": {
-      "file": "day-tints.f6d1d35dd3.bin",
+      "file": "day-tints.ff7f2e7b9a.bin",
       "bytes": 2868
     }
   },

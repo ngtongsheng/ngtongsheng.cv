@@ -12,10 +12,11 @@ from props import plants, trees, undergrowth
 
 SPOKES, RINGS = 360, 70
 
+# (x, y, size, how wide for its height). Those beside the western road are slim, so that the scooter clears their boughs.
 PINES = [
-    (-12.8, -10.0, 0.65), (-17.4, -7.4, 1.0), (-17.6, -11.2, 1.25), (-12.4, -12.6, 1.0), (-7.0, -12.6, 0.95),
-    (-5.6, -13.4, 0.75), (-12.6, -9.0, 0.6), (-9.0, -22.4, 0.7), (-17.4, -16.0, 0.7), (33.0, -9.6, 0.8), (32.0, -13.0, 1.0),
-    (18.6, 10.6, 0.8),
+    (-12.8, -10.0, 0.65, 1), (-18.0, -8.6, 1.0, 0.7), (-18.05, -12.2, 1.25, 0.56), (-12.4, -12.6, 1.0, 1), (-7.0, -12.6, 0.95, 1),
+    (-5.6, -13.4, 0.75, 1), (-12.6, -9.0, 0.6, 1), (-9.0, -22.4, 0.7, 1), (-17.4, -16.0, 0.7, 1), (33.0, -9.6, 0.8, 1),
+    (32.0, -13.0, 1.0, 1), (18.6, 10.6, 0.8, 1),
 ]  # fmt: skip
 # (x, y, size, colour, turn)
 ROUND_TREES = [
@@ -26,7 +27,7 @@ SHRUBS = [
     (-11.6, -29.0, 0.9), (0.9, -33.9, 0.8), (18.9, -31.6, 1.0), (10.9, -23.6, 0.9), (17.8, -20.6, 0.8), (-5.4, -23.0, 0.9),
     (31.0, -23.6, 1.0), (19.6, -6.4, 0.9), (9.9, -5.4, 0.8), (22.4, -30.9, 0.8), (30.4, -8.6, 1.1), (3.6, -22.6, 0.8),
 ]  # fmt: skip
-MUSHROOMS = [(-8.0, -13.4), (-11.9, -14.2), (-11.9, -10.9), (-6.2, -16.8), (-12.2, -15.2), (-10.7, -19.4), (-16.0, -17.6)]
+MUSHROOMS = [(-6.4, -10.4), (-13.0, -16.8), (-11.9, -10.9), (-4.6, -18.8), (-12.2, -15.2), (-10.7, -19.4), (-16.0, -17.6)]
 # Loose groups of rock: (x, y, size of the biggest).
 BOULDERS = [
     (-10.4, -30.6, 0.75), (9.3, -34.6, 0.7), (22.0, -32.6, 0.65), (30.6, -26.6, 0.8), (-15.4, -23.0, 0.8), (32.0, -16.0, 0.8),
@@ -250,9 +251,9 @@ def wood(collection):
         if not _free(x, y, 0.3) or abs(layout.road_offset(x, y)) < ROAD_HALF + 0.4 or inland(x, y) < 0.4:
             raise ValueError(f"{name} at {x}, {y} stands on something")
 
-    for i, (x, y, size) in enumerate(PINES):
-        check("pine", x, y, 1.75 * size, 6.4 * size)
-        _stand(pine, collection, x, y, size, i * 1.7)
+    for i, (x, y, size, wide) in enumerate(PINES):
+        check("pine", x, y, 1.75 * size * wide, 6.4 * size)
+        _stand(pine, collection, x, y, (size * wide, size * wide, size), i * 1.7)
     for i, (x, y, size, colour, turn) in enumerate(ROUND_TREES):
         check("round tree", x, y, 1.85 * size, 4.5 * size)
         _stand(trunk, collection, x, y, size, turn)

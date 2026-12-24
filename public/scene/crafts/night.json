@@ -1,17 +1,17 @@
 {
   "look": "night",
-  "bytes": 511162,
+  "bytes": 510472,
   "files": {
     "model": {
-      "file": "model.e9e4dccca7.glb.gz",
-      "bytes": 294546
+      "file": "model.f11cae7744.glb.gz",
+      "bytes": 295693
     },
     "solid": {
-      "file": "night-solid.9623108490.avif",
-      "bytes": 213748
+      "file": "night-solid.5c3f4c8b9f.avif",
+      "bytes": 211911
     },
     "tints": {
-      "file": "night-tints.18e551a464.bin",
+      "file": "night-tints.0c3d2e51a3.bin",
       "bytes": 2868
     }
   },

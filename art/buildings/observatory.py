@@ -18,6 +18,8 @@ NAME, MAST = "observatory", "mast"
 WALL, DOME = 2.9, 2.28
 MAST_TOP = 6.3
 BEACON_RED = 0xFF4A55
+# What the lamp itself is painted with: anything paler burns out to white by night.
+BEACON_DEEP = 0x9C0A10
 
 
 def _tower(shape):
@@ -117,7 +119,7 @@ def _mast(shape):
 
 def _beacon(shape):
     shape.lathe([(0, 0), (0.15, 0), (0.15, 0.07), (0, 0.07)], (0, 0, 0), "glow-lamp", srgb(BEACON_RED), detail=12)
-    shape.ball((0.18, 0.18, 0.22), (0, 0, 0.2), "glow-lamp", srgb(BEACON_RED), detail=14)
+    shape.ball((0.18, 0.18, 0.22), (0, 0, 0.2), "glow-room", srgb(BEACON_DEEP), detail=14)
 
 
 def build(collection):
@@ -127,7 +129,7 @@ def build(collection):
     tower = Shape(NAME, seed=150)
     _tower(tower)
     tower.finish(collection, at=base, turn=(0, 0, turn))
-    stone_foot(collection, base, turn, 2.48, 2, tower.random, gap=1.55)
+    stone_foot(collection, base, turn, 2.48, 2, tower.random, gap=1.55, below=3)
 
     dome = Shape("observatory-dome", seed=151)
     _dome(dome)
@@ -135,7 +137,8 @@ def build(collection):
     keep_turning(body, "sway", axis=(0, 0, 1), speed=0.12, excited=3, reach=0.7)
 
     barrel = storage.barrel()
-    copy_of(barrel, collection, Matrix.Translation(layout.placed(NAME, -1.75, -2.05, 0)))
+    x, y, *_ = layout.SEATS["observatory-cat"][1:]
+    copy_of(barrel, collection, Matrix.Translation(layout.placed(NAME, x, y, layout.rise(NAME, x, y))))
 
     mast_turn = layout.PLACES[MAST]["turn"]
     mast = Shape("signal-mast", seed=152)
@@ -147,6 +150,6 @@ def build(collection):
     lit = beacon.finish(collection, at=top, turn=(0, 0, mast_turn), weighted=False)
     keep_turning(lit, "blink", speed=3.0, excited=2)
     return [
-        (layout.placed(NAME, 0, -3.5, 2.7), 12),
+        (layout.placed(NAME, 0, -3.5, 2.7), 7),
         (top + Vector((0, 0, 0.2)), 8, srgb(BEACON_RED)),
     ]

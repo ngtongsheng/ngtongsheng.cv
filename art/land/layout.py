@@ -150,7 +150,7 @@ def inland(x, y):
 HILL = {"at": (14.5, -3.5), "height": 2.8, "top": 1.6, "foot": 6.6}
 # Steps of the highland: (x, y, radius, height).
 TERRACES = [
-    (25.2, 6.4, 3.2, 2.9), (28.4, 4.2, 2.4, 3.6), (30.6, 0.6, 2.8, 3.6), (33.4, 1.6, 2.4, 3.6), (31.2, -3.4, 2.9, 4.4),
+    (26.0, 7.2, 3.6, 2.9), (28.4, 4.2, 2.4, 3.6), (30.6, 0.6, 2.8, 3.6), (33.4, 1.6, 2.4, 3.6), (31.2, -3.4, 2.9, 4.4),
 ]  # fmt: skip
 WATER = -0.18
 POND = {"at": (25.5, -26.5), "radius": 4.0, "depth": 0.8}
@@ -220,7 +220,7 @@ PLACES = {
     "cafe": {"at": (-1.5, 2.1), "turn": -0.3, "radius": 3.2, "height": 6.4, "door": (0, -1.9, 1), "sign": (0, -2.3, 3.2)},
     "great-tree": {"at": HILL["at"], "turn": -0.22, "radius": 1.9, "height": 10.2, "crown": 4.9, "door": (0, -1.5, 1.0)},
     "windmill": {"at": (31.2, -3.4), "turn": -0.26, "radius": 1.7, "height": 8.4},
-    "observatory": {"at": (25.2, 6.4), "turn": -0.17, "radius": 2.8, "height": 5.4},
+    "observatory": {"at": (26.0, 7.2), "turn": -0.17, "radius": 2.8, "height": 5.4, "door": (0, -2.6, 1)},
     "mast": {"at": (28.6, 4.3), "turn": -0.2, "radius": 0.9, "height": 6.6},
     "bookshop": {"at": (-2.4, -24.6), "turn": 0.18, "radius": 2.4, "clear": 4.6, "height": 6.8, "door": (0.75, -1.7, 1), "sign": (2.9, -0.9, 1.4)},
     "record-shop": {"at": (6.6, -25.6), "turn": -0.06, "radius": 2.9, "clear": 4.4, "height": 5.9, "door": (1.65, -1.8, 1), "sign": (-0.4, -0.6, 4.6)},
@@ -236,10 +236,10 @@ PLACES = {
     "laundry": {"at": (11.6, -13.4), "turn": 0.1, "radius": 2.4, "height": 3.0},
     "pond": {"at": POND["at"], "turn": 0.0, "radius": POND["radius"], "height": 0.0},
     "dock": {"at": (23.2, -24.6), "turn": 0.75, "radius": 1.0, "height": 2.4},
-    "boat": {"at": (27.6, -25.0), "turn": 0.7, "radius": 1.2, "height": 0.8},
+    "boat": {"at": (27.4, -25.3), "turn": 0.7, "radius": 1.2, "height": 0.8},
     "easel": {"at": (21.1, -28.0), "turn": 0.45, "radius": 0.9, "height": 2.2},
     "hammock": {"at": (2.5, -18.5), "turn": 0.5, "radius": 3.2, "height": 4.2},
-    "picnic": {"at": (0.5, -12.5), "turn": 0.3, "radius": 1.9, "height": 0.8},
+    "picnic": {"at": (1.9, -12.8), "turn": 0.3, "radius": 1.9, "height": 0.8},
     "reading-nook": {"at": (10.6, -18.8), "turn": -0.1, "radius": 2.0, "height": 3.1},
     "cassette": {"at": (7.3, -11.8), "turn": 0.0, "radius": 1.9, "height": 3.0},
     "headphone-arch": {"at": _ARCH_AT, "turn": _ARCH_TURN, "span": 2.95, "height": 6.6},
@@ -269,27 +269,28 @@ SEATS = {
     "cafe-guest": ("cafe", -3.55, -3.45, 0.47, 1.45, "person", "sit"),
     "cafe-table-cat": ("cafe", 2.08, -3.0, 0.78, 0.55, "cat", "nap"),
     "cafe-keeper": ("cafe", 0.9, -2.15, 0.1, 0.1, "person", "stand"),
-    "cafe-roof-cat": ("cafe", -1.7, -1.1, 3.6, 0.6, "cat", "nap"),
+    "cafe-roof-cat": ("cafe", -1.15, -1.1, 3.6, 0.6, "cat", "nap"),
     "speaker-cat": ("record-shop", -3.1, -0.9, 2.25, 0.2, "cat", "sit"),
     "book-stack-cat": ("bookshop", 2.9, -0.7, 2.35, -0.5, "cat", "nap"),
     "bench-reader": ("bookshop", -2.9, -1.3, 0.75, 0.0, "person", "sit"),
-    "vending-cat": ("vending-machine", 1.0, -0.45, 0.0, -0.5, "cat", "sit"),
+    "vending-cat": ("vending-machine", -0.55, -0.95, 0.04, -0.5, "cat", "sit"),
     "hammock-cat": ("hammock", 0.0, 0.0, 1.2, 1.57, "cat", "nap"),
     # On a stool: 0.46 above the ground it stands on, like the camper.
-    "hammock-friend": ("hammock", 2.6, -1.5, 0.46, -0.9, "person", "sit"),
+    "hammock-friend": ("hammock", -1.5, -1.7, 0.46, 0.9, "person", "sit"),
     "picnic-cat": ("picnic", -0.75, 0.45, 0.05, 1.0, "cat", "sit"),
     "nook-cat": ("reading-nook", 0.0, 0.0, 0.85, 0.0, "cat", "nap"),
-    "camp-cat": ("camp-fire", 1.4, 0.5, 0.0, -1.1, "cat", "sit"),
+    "camp-cat": ("camp-fire", 0.6, -1.25, 0.05, -1.1, "cat", "sit"),
     "camper": ("camp-fire", -1.1, -0.9, 0.45, 0.7, "person", "sit"),
-    "observatory-cat": ("observatory", -3.0, -1.9, 0.0, -0.3, "cat", "sit"),
+    # On the lid of a barrel that stands where the ground falls away.
+    "observatory-cat": ("observatory", -1.35, -2.55, 0.09, -0.3, "cat", "sit"),
     "fishing-cat": ("dock", 0.15, -3.2, 0.4, 0.0, "cat", "sit"),
     # Beside the canvas, looking at its painted side.
     "painter": ("easel", -1.05, -0.45, -0.06, 2.1, "person", "stand"),
     "scarecrow-cat": ("scarecrow", 1.1, -0.6, 0.0, -0.8, "cat", "sit"),
-    "gardener": ("vegetable-beds", -2.7, -0.4, 0.0, 1.2, "person", "stand"),
+    "gardener": ("vegetable-beds", 2.7, 0.2, 0.0, -0.9, "person", "stand"),
     "swing-cat": ("great-tree", -2.8, -1.2, 1.5, 0.0, "cat", "sit"),
 }  # fmt: skip
-SHEEP = [(-9.6, -21.6), (-3.2, -21.2), (-5.4, -16.4), (-1.6, -14.8), (-6.4, -19.8), (4.6, -21.6)]
+SHEEP = [(-5.9, -32.6), (27.9, -19.0), (14.4, -7.4), (-1.4, -9.8), (-6.4, -19.8), (29.9, -15.6)]
 
 # Smoke leaves the chimneys here, in the place's frame.
 SMOKE = {
@@ -354,6 +355,8 @@ def in_cafe_picture(at, radius, tall):
 # --- Lamps ------------------------------------------------------------------------------------------------------------
 
 LAMP_AWAY = ROAD_HALF + 0.55
+# Nearer than this a street lamp burns out the door it stands in front of.
+DOOR_AWAY = 5.0
 CORNER_LAMP = (3.3, 0.15, 0.5)
 
 
@@ -362,6 +365,8 @@ def _room_for_lamp(post):
     if any(math.dist(post, p["at"]) < p.get("radius", p.get("span", 0)) + 0.35 for p in PLACES.values()):
         return False
     if in_cafe_picture(post, 0.6, 3.5):
+        return False
+    if any(math.dist(post, placed(name, *p["door"]).xy) < DOOR_AWAY for name, p in PLACES.items() if "door" in p):
         return False
     for name, view in VIEWS.items():
         if view["subject"] in (None, "cafe"):
