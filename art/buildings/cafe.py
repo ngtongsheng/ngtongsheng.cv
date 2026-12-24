@@ -9,6 +9,7 @@ import os
 import bpy
 from mathutils import Matrix, Vector, noise
 
+from buildings import display
 from kit.palette import (
     COFFEE,
     CORAL,
@@ -645,6 +646,8 @@ def build(collection, movers, sign="The Corner Cafe"):
     _walls(lining, 0.16, reveal=0.0)
     lining_body = lining.finish(collection)
 
+    display_body = display.build(WINDOWS, -DEPTH / 2 + 0.17).finish(collection)
+
     text = _sign_text(movers, sign)
 
     boxes = []
@@ -664,7 +667,7 @@ def build(collection, movers, sign="The Corner Cafe"):
             )
             boxes.append(copy_of(kind, collection, frame @ local))
     return {
-        "objects": [body, roof_body, awning_body, lining_body, text, *boxes],
+        "objects": [body, roof_body, awning_body, lining_body, display_body, text, *boxes],
         "smoke": smoke,
         "sign_bulbs": sign_bulbs,
     }

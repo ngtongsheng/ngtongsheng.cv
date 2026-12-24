@@ -50,6 +50,13 @@ Two neighbouring surfaces should differ in roughness, not only in colour.
 - Leave lower centre calm: about 600 to 1320 across and 820 to 1010 down on a 1920x1080 page. The chat covers it.
 - Budget: under 400k triangles per area with copies counted. Repeat with `copy_of`, never by rebuilding.
 - Plants: leaf cards over a hidden hull. No smooth blobs, no cone grass. Flowers grow in drifts of one main colour.
+- Grass clumps are wide and flat: a few tall blades, many short ones of a single triangle, so neighbours overlap. Compact
+  tufts read as separate plugs on a carpet. The four greens drift over the lawn in patches of a few metres.
+- The ground under the grass is darker than the blades and streaked, so gaps read as depth. A lawn as bright as its grass
+  looks like felt.
+- Thin the grass where buildings hide it and spend it in the foreground. Under tables it grows at half height.
+- Lived-in spots count more than surface detail: a cake and a jar behind the glass did more for the cafe than its plaster.
+- Curved outlines seen against a light rim need 16 steps or more (`curve_through`); 8 read as facets.
 - Grass casts no shadow; with shadows the lawn turns black.
 
 ## Camera and light
@@ -59,3 +66,14 @@ Two neighbouring surfaces should differ in roughness, not only in colour.
 - Night: weak blue moon, warm lamps with real light behind every glowing part, AgX Medium High Contrast, exposure 0.9.
 - Every sign has its own lamps, or its name is lost at night.
 - Check each area in both looks before calling it done.
+
+## In the browser
+
+- Judge edges at 100 % on a plain 1x screen. The best tier draws at 1.5 times the size and averages tone-held colours; without
+  that, white trim against dark wood shows steps that the stills do not have.
+- Clouds: soft light from the bake, frayed edges from the sky shader. Do not add puffs to the mesh to make them softer.
+- Lens blur stays under 2 pixels at 1080 lines. It is there to part the cafe from the distance, not to be noticed.
+- Lamps get a small bright halo and a wide faint one. No full-screen bloom: it washes out the sign.
+- A mover sees lamps without their housings. If it looks too warm at night, lower that lamp's share or pale its colour in `SHADED`
+  (`art/export.py`), not the lamp in the scene.
+- Text over grass or sand needs a backing; a text shadow is not enough by day.

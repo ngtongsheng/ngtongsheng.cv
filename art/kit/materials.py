@@ -191,7 +191,9 @@ def _ground(w, tint, grain, wear):
     mask = w.ramp(ragged, 0.42, 0.62)
     fine = w.noise(place, 24.0, 6.0)
     broad = w.noise(place, 0.8, 3.0)
-    lawn = w.gain(tint, w.math("MULTIPLY", w.ramp(broad, 0.3, 0.7, 0.8, 1.15), w.ramp(fine, 0.3, 0.7, 0.8, 1.15)))
+    # Streaks that run away from the front camera look like the short grass between the modelled blades.
+    streaks = w.noise(place, 1.0, 3.0, (52.0, 15.0, 15.0))
+    lawn = w.gain(tint, w.math("MULTIPLY", w.ramp(broad, 0.3, 0.7, 0.8, 1.15), w.ramp(streaks, 0.32, 0.68, 0.55, 1.4)))
     tracks = w.attribute("track", "Fac")
     sand = w.blend(w.ramp(broad, 0.3, 0.7), (0.62, 0.43, 0.25, 1), (0.74, 0.55, 0.34, 1))
     sand = w.blend(w.math("MULTIPLY", tracks, 0.5), sand, (0.43, 0.28, 0.16, 1))

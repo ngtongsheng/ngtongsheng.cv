@@ -69,7 +69,8 @@ def build(collection):
             loop = [ids.get(k) for k in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))]
             if None not in loop:
                 faces.append(loop)
-    lawn, dry, deep = srgb(0x7FB04A), srgb(0xA9BE58), srgb(0x639A42)
+    # Darker than the blades on top of it, so the gaps between them read as depth.
+    lawn, dry, deep = srgb(0x6E9A3E), srgb(0x93A848), srgb(0x5A8A36)
 
     def turf(v):
         patch = noise.noise(Vector((v.x * 0.35, v.y * 0.35, 1.7)))
@@ -114,13 +115,19 @@ def _road_dash():
     return source(slab)
 
 
-def dress(collection, keep_clear, seed=2026):
-    """Scatters stones, grass and flowers with a fixed seed. `keep_clear` holds (x, y, radius) circles."""
+def dress(collection, keep_clear, trodden=(), seed=2026):
+    """Scatters stones, grass and flowers with a fixed seed.
+
+    `keep_clear` and `trodden` hold (x, y, radius) circles. Only short grass grows in the trodden ones.
+    """
     rng = Shape("scatter", seed).random
     pebbles, tufts, flowers = _pebbles(), plants.grass_kinds(), plants.flower_kinds()
 
+    def outside(circles, x, y, margin=0.0):
+        return all(math.hypot(x - cx, y - cy) > r + margin for cx, cy, r in circles)
+
     def is_clear(x, y, margin=0.0):
-        return all(math.hypot(x - cx, y - cy) > r + margin for cx, cy, r in keep_clear)
+        return outside([*keep_clear, *trodden], x, y, margin)
 
     def put(kind, x, y, scale, lean=0.0, sink=0.0):
         spin = Matrix.Rotation(rng.uniform(0, TAU), 4, "Z")
@@ -149,15 +156,18 @@ def dress(collection, keep_clear, seed=2026):
 
     # Lawn: thick where the camera looks, thin far away, always spilling a little over the sand's edge.
     placed = 0
-    while placed < 3100:
+    while placed < 2820:
         x, y = rng.uniform(-10.5, 10.5), rng.uniform(-7.4, 9.6)
         sand = sandiness(x, y)
-        if sand > 0.5 or rim(x, y) > 0.99 or not is_clear(x, y):
+        if sand > 0.5 or rim(x, y) > 0.99 or not outside(keep_clear, x, y):
             continue
-        clumps = noise.noise(Vector((x * 0.9, y * 0.9, 5))) * 0.5 + 0.55
-        if rng.random() > clumps * (1.0 if y < 4 else 0.45) + (0.5 if sand > 0.05 else 0):
+        clumps = noise.noise(Vector((x * 0.9, y * 0.9, 5))) * 0.25 + 0.75
+        if rng.random() > clumps * (1.0 if y < 1.5 else 0.5 if y < 4 else 0.22) + (0.4 if sand > 0.05 else 0):
             continue
-        put(rng.choice(tufts), x, y, rng.uniform(0.75, 1.35), 0.12)
+        # The four greens drift over the lawn in wide patches instead of mixing evenly.
+        patch = noise.noise(Vector((x * 0.32, y * 0.32, 9))) * 3.4 + 1.5 + rng.gauss(0, 0.7)
+        height_here = 0.45 if not outside(trodden, x, y) else 0.85 + 0.45 * clumps * rng.random()
+        put(tufts[min(3, max(0, round(patch)))], x, y, height_here, 0.12)
         placed += 1
 
     # Flowers grow in drifts of one main colour.

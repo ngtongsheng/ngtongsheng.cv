@@ -29,6 +29,8 @@ from props import plants
 BAKE = os.path.join(ART, "out", "cafe-corner", "bake")
 OUT = os.path.join(ART, "..", "public", "scene", "corner")
 LIMIT = 3_000_000
+# Grass covers most of the streaky lawn, so it can lose more than the walls and the props.
+GROUND_QUALITY = {"day": 48, "night": 60}
 RANGE = {"day": 1.0, "night": 0.5}
 KEY = {"day": "sun", "night": "street-light"}
 GLOWS = ("glow-lamp", "glow-string", "glow-room", "glow-headlight")
@@ -36,6 +38,11 @@ GLOWS = ("glow-lamp", "glow-string", "glow-room", "glow-headlight")
 SLOTS, SLOT_TOP = 9, 3.0
 LUT_SIZE, LUT_STOPS = 32, (-10.0, 6.0)
 SIGN = (2.8, 0.46)
+# Height of the flower crate's soil on the scooter, in the rider's own frame (art/characters/rider.py).
+BOUQUET_FOOT = 0.85
+# The lantern's own iron base shades what stands under it. The browser's lamp has no base, so the movers get less of it,
+# and a paler light, or the white helmet turns pink.
+SHADED = {"street-light": (0.45, (1.0, 0.76, 0.54))}
 # What the movers are made of: (material kinds, base roughness, metalness, clear coat).
 FINISHES = {
     "coat": (("paint", "gloss", "ceramic", "tile"), 0.32, 0.0, 1.0),
@@ -241,10 +248,13 @@ class Corner:
             self.gltf.node(f"{name}-mesh", parent=node, matrix=unpack, mesh=mesh)
         s = self.soup("bouquet")
         away = np.linalg.inv(self.shared["rider.frame"])
-        spots = y_up(s["verts"] @ away[:3, :3].T + away[:3, 3])[s["tris"]]
+        own = s["verts"] @ away[:3, :3].T + away[:3, 3]
+        spots = y_up(own)[s["tris"]]
+        # The live lamps do not see the crate around the stems, so their feet are darkened here.
+        shade = np.clip((own[:, 2] - BOUQUET_FOOT) / 0.18, 0.3, 1.0)[:, None]
         normals = s["normals"] @ self.shared["rider.frame"][:3, :3]
         normals = y_up(normals / np.linalg.norm(normals, axis=-1, keepdims=True))
-        tint = s["tint"][s["tris"]]
+        tint = (s["tint"] * shade)[s["tris"]]
         pick, tris = joined([spots, normals, tint], s["tris"])
         petal = self.gltf.material(
             "mover-flowers", doubleSided=True, pbrMetallicRoughness={"metallicFactor": 0, "roughnessFactor": 0.85}
@@ -322,11 +332,12 @@ def light_rows(lamps, look):
         x, y, z, ax, ay, az, red, green, blue, energy, size = map(float, numbers)
         if name in ("bulb-light", "sign-light"):
             continue
-        row = {"name": name, "color": [red, green, blue], "castShadow": name == KEY[look]}
+        share, colour = SHADED.get(name, (1.0, (red, green, blue)))
+        row = {"name": name, "color": list(colour), "castShadow": name == KEY[look]}
         if kind == "SUN":
             row |= {"type": "directional", "direction": [ax, az, -ay], "intensity": energy}
         else:
-            row |= {"type": "point", "position": [x, z, -y], "intensity": energy / (4 * np.pi), "radius": size}
+            row |= {"type": "point", "position": [x, z, -y], "intensity": share * energy / (4 * np.pi), "radius": size}
         out.append(row)
     return out
 
@@ -364,8 +375,8 @@ def main():
     for look in ("day", "night"):
         baked, reach = np.load(os.path.join(BAKE, f"{look}.npz")), RANGE[look]
         maps = {
-            name: shelf.image(f"{look}-{name}", "avif", encode(baked[name].astype(np.float32), reach), options.quality)
-            for name in ("solid", "ground")
+            name: shelf.image(f"{look}-{name}", "avif", encode(baked[name].astype(np.float32), reach), quality)
+            for name, quality in (("solid", options.quality), ("ground", GROUND_QUALITY[look]))
         }
         round_view = shelf.image(f"{look}-surroundings", "avif", encode(baked["surroundings"], reach), 85)
         tone = shelf.put(f"{look}-tone", "png", tone_table(baked["film"]))

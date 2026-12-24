@@ -17,9 +17,9 @@ def _cloud(seed):
         r = 0.6 + 1.3 * (1 - (x / 6.6) ** 2) * rng.uniform(0.6, 1.0)
         lumps.append(("ball", (x, 0, r * 0.35), (r * 1.3, r, r * 0.7)))
         # Smaller puffs budding off the top and the near side.
-        for _ in range(5):
+        for _ in range(6):
             a, b = rng.uniform(0, math.pi), rng.uniform(-1.5, 0.3)
-            s = r * rng.uniform(0.28, 0.5)
+            s = r * rng.uniform(0.16, 0.42)
             lumps.append(
                 (
                     "ball",
@@ -27,7 +27,7 @@ def _cloud(seed):
                     (s, s, s * 0.9),
                 )
             )
-    shape.sculpt(lumps, "cloud", lambda v: (0.93, 0.92, 0.95), voxel=0.1, smooth=2, triangles=2600)
+    shape.sculpt(lumps, "cloud", lambda v: (0.93, 0.92, 0.95), voxel=0.1, smooth=1, triangles=2600)
     return source(shape)
 
 

@@ -138,12 +138,15 @@ def grass_kinds():
     for seed in range(4):
         tuft = Shape(f"grass-{seed}", seed=50 + seed)
         rng = tuft.random
-        root, tip = srgb(0x7FB04A), srgb([0xAFD465, 0xA2CC5E, 0xC0DC72, 0x9AC65F][seed])
-        for _ in range(9):
+        root, tip = srgb(0x5F9440), srgb([0x8DBB52, 0xA2CC5E, 0xB4D468, 0xC9D873][seed])
+        # A few tall blades in the middle of a wide spread of short ones: neighbours grow into each other, so the
+        # lawn reads as one sward and not as separate tufts.
+        for k in range(17):
+            short = k >= 5
             a = rng.uniform(0, TAU)
             out = Vector((math.cos(a), math.sin(a), 0))
-            base = out * rng.uniform(0.0, 0.13)
-            tall, lean = rng.uniform(0.07, 0.15), rng.uniform(0.03, 0.1)
+            base = out * (rng.uniform(0.06, 0.27) if short else rng.uniform(0.0, 0.14))
+            tall, lean = rng.uniform(0.05, 0.1) if short else rng.uniform(0.09, 0.15), rng.uniform(0.02, 0.1)
             half = rng.uniform(0.011, 0.017)
             side = out.cross(Vector((0, 0, 1))).normalized()
             side = (side + out * rng.uniform(-0.6, 0.6)).normalized() * half
@@ -156,13 +159,16 @@ def grass_kinds():
                 middle + side * 0.8,
                 top,
             ]
+            faces = [[0, 1, 3, 2], [2, 3, 4]]
+            if short:
+                verts, faces = [verts[0], verts[1], top], [[0, 1, 2]]
             soft = (Vector((0, 0, 1)) + out * 0.25).normalized()
             tuft.add(
                 verts,
-                [[0, 1, 3, 2], [2, 3, 4]],
+                faces,
                 "leaf",
                 lambda v: mix(root, tip, min(1, max(0, v.z / 0.17))),
-                hulls=[soft] * 5,
+                hulls=[soft] * len(verts),
             )
         blades = source(tuft)
         # Blades that shade each other turn a lawn black; the sky still darkens their roots.
@@ -211,7 +217,7 @@ def flower_kinds():
             a = k / 3 * TAU + rng.uniform(-0.4, 0.4)
             top = Vector((math.cos(a) * 0.075, math.sin(a) * 0.075, rng.uniform(0.2, 0.31)))
             clump.tube([(0, 0, -0.03), top * 0.55, top], 0.006, "leaf", srgb(0x4F8A3E), detail=3)
-            _bloom(clump, top, petal, eye, rng.uniform(0.055, 0.07))
+            _bloom(clump, top, petal, eye, rng.uniform(0.07, 0.092))
         _foliage(clump, 9, 0.12)
         kinds[name] = source(clump)
     trail = Shape("flowers-trailing", seed=66)

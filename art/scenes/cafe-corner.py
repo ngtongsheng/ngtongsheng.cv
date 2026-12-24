@@ -143,10 +143,11 @@ def model():
 
     clear = [(*(placed @ Vector((x, y, 0))).to_2d(), r) for x, y, r in [
         (-0.4, -2.2, 0.5), (0.4, -2.2, 0.5), (-1.4, 0, 2.05), (0, 0, 2.05), (1.4, 0, 2.05), (3.4, -0.7, 0.8), (3.36, 0.3, 0.35), (3.22, -1.74, 0.3), (-3.05, -1.35, 0.32),
-        (-2.75, -3.45, 1.05), (2.2, -2.95, 1.0), (-0.95, -2.28, 0.25), (1.1, -2.3, 0.35), (2.75, -2.2, 0.28),
+        (2.2, -2.95, 1.0), (-0.95, -2.28, 0.25), (1.1, -2.3, 0.35), (2.75, -2.2, 0.28),
     ]]  # fmt: skip
     clear += [(*TREE, 0.4), (*LAMP, 0.32), (far_post.x, far_post.y, 0.1), (*RIDER, 1.3)]
-    corner.dress(planting, clear)
+    seats = placed @ Vector((-2.75, -3.45, 0))
+    corner.dress(planting, clear, trodden=[(seats.x, seats.y, 1.05)])
     heavens = group("sky")
     sky.clouds(heavens)
     sky.smoke(heavens, placed @ built["smoke"])

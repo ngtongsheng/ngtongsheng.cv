@@ -16,13 +16,14 @@ import {
   startingTierIndex,
 } from "@/island/quality";
 import { yieldToMain } from "@/island/yield-to-main";
-import { createLampGlows, createSky, createSmoke } from "./atmosphere";
+import { createLampGlows, createSmoke } from "./atmosphere";
 import { colourTexture } from "./baked-materials";
 import { createCafeSign } from "./cafe-sign";
 import { createCamera } from "./camera";
 import { loadScene, lookForHour } from "./load-scene";
 import { createMovers } from "./movers";
-import { dressStaticParts, nodeNamed } from "./static-parts";
+import { createSky } from "./sky";
+import { dressStaticParts, meshNamed, nodeNamed } from "./static-parts";
 import { reflections } from "./surroundings";
 import { createTonePass } from "./tone-pass";
 
@@ -46,6 +47,8 @@ export interface CornerScene {
 /** With reduced motion things still drift, at a fifth of the speed, and the pointer is ignored. */
 const CALM = 0.2;
 const MAX_DELTA = 0.05;
+/** On the best tier the picture is drawn at least this fine per CSS pixel, for calm edges on plain screens. */
+const FINE = 1.5;
 
 /** Waits for queued frames: resizing the drawing buffer under them stalls Apple GPUs. */
 async function gpuIdle(renderer: WebGLRenderer): Promise<void> {
@@ -106,7 +109,7 @@ export async function createScene(
   const sign = await createCafeSign(nodeNamed(model, "cafe-sign"));
   signal?.throwIfAborted();
 
-  const sky = createSky(manifest.sky);
+  const sky = createSky(manifest.sky, meshNamed(model, "clouds"));
   const lampGlows = createLampGlows(model, manifest.glows, viewHeight);
   const smoke = createSmoke(parts.cloudLight, viewHeight);
   const scene = new Scene();
@@ -141,11 +144,15 @@ export async function createScene(
     if (!width || !height) return;
     renderer.setSize(width, height, false);
     const ratio = renderer.getPixelRatio();
-    viewHeight.value = Math.floor(height * ratio);
+    const scale = tier.name === "high" ? Math.max(1, FINE / ratio) : 1;
+    viewHeight.value = Math.floor(height * ratio * scale);
+    sky.setSize(width * ratio * scale, height * ratio * scale);
     tone.setSize(
       Math.floor(width * ratio),
       Math.floor(height * ratio),
+      scale,
       tier.samples,
+      tier.miniature,
     );
     view.resize(width / height);
   };
@@ -197,11 +204,11 @@ export async function createScene(
       material.color.setScalar(strength * lift * (1 + flicker));
     }
     lampGlows.strength.value =
-      0.11 * (1 + energy * 1.8) * (1 + 0.04 * Math.sin(t * 6.1));
+      0.17 * (1 + energy * 1.8) * (1 + 0.04 * Math.sin(t * 6.1));
     pointer.easedX += (pointer.x - pointer.easedX) * 0.04;
     pointer.easedY += (pointer.y - pointer.easedY) * 0.04;
     view.aim(pointer.easedX, pointer.easedY);
-    sky.follow(view.camera);
+    sky.prepare(renderer, view.camera);
     tone.render(scene, view.camera);
     return elapsedMs;
   };
@@ -236,6 +243,7 @@ export async function createScene(
     tone.dispose();
     around.dispose();
     movers.dispose();
+    sky.dispose();
     disposeAll(scene);
     // These two sit in shader uniforms, which the walk over materials does not reach.
     textures.solid.dispose();

@@ -1,18 +1,42 @@
-/** The one pass that turns the linear picture into the stills' screen colours, with a faint vignette. */
+/**
+ * The one pass that turns the linear picture into the stills' screen colours. It also smooths edges, softens what
+ * lies far in front of or behind the cafe as the stills' lens does, and darkens the corners a little.
+ */
 import {
   BufferGeometry,
+  DepthTexture,
   Float32BufferAttribute,
   HalfFloatType,
   LinearFilter,
   Mesh,
   OrthographicCamera,
+  type PerspectiveCamera,
   type Scene,
   ShaderMaterial,
   Texture,
+  Vector2,
   type WebGLRenderer,
   WebGLRenderTarget,
 } from "three";
 import type { Manifest } from "./load-scene";
+
+/** Metres from the camera to the cafe's front, where the stills are focused. */
+const FOCUS = 17.6;
+/** Blur radius of the far distance as a share of the picture height: about 2 pixels of 1080. */
+const LENS = 0.002;
+
+function pictureTarget(samples: number): WebGLRenderTarget {
+  return new WebGLRenderTarget(1, 1, {
+    type: HalfFloatType,
+    samples,
+    depthTexture: new DepthTexture(1, 1),
+  });
+}
+
+function release(target: WebGLRenderTarget) {
+  target.depthTexture?.dispose();
+  target.dispose();
+}
 
 export function createTonePass(
   renderer: WebGLRenderer,
@@ -26,13 +50,21 @@ export function createTonePass(
   table.minFilter = LinearFilter;
   table.needsUpdate = true;
 
-  let target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples });
+  let target = pictureTarget(samples);
   const picture = { value: target.texture };
+  const depth = { value: target.depthTexture };
+  const screen = { value: new Vector2(1, 1) };
+  const lens = { value: 0 };
+  const range = { value: new Vector2(1, 2) };
   const material = new ShaderMaterial({
     depthTest: false,
     depthWrite: false,
     uniforms: {
       picture,
+      depth,
+      screen,
+      lens,
+      range,
       table: { value: table },
       size: { value: tone.size },
       low: { value: tone.log2Min },
@@ -47,6 +79,10 @@ export function createTonePass(
     // The strip is size tiles side by side: red across a tile, green down, blue picks the tile.
     fragmentShader: `
       uniform sampler2D picture;
+      uniform sampler2D depth;
+      uniform vec2 screen;
+      uniform float lens;
+      uniform vec2 range;
       uniform sampler2D table;
       uniform float size;
       uniform float low;
@@ -55,8 +91,31 @@ export function createTonePass(
       vec3 tile(float blue, vec2 rg) {
         return texture2D(table, vec2((blue * size + rg.x) / (size * size), rg.y / size)).rgb;
       }
+      float blurAt(vec2 at) {
+        float away = range.x * range.y / (range.y - texture2D(depth, at).r * (range.y - range.x));
+        return lens * abs(away - ${FOCUS.toFixed(1)}) / away;
+      }
+      // Bright spots are held back while averaging, or one lit pixel would eat the smooth edge around it.
+      vec3 held(vec3 light) {
+        return light / (1.0 + max(light.r, max(light.g, light.b)));
+      }
+      vec3 seen() {
+        if (lens == 0.0) return texture2D(picture, vUv).rgb;
+        float reach = max(blurAt(vUv), 0.45);
+        vec4 sum = vec4(held(texture2D(picture, vUv).rgb), 1.0);
+        for (int i = 0; i < 10; i++) {
+          float far = reach * sqrt((float(i) + 0.5) / 10.0);
+          float turn = float(i) * 2.39996;
+          vec2 at = vUv + far * vec2(cos(turn), sin(turn)) / screen;
+          // A sharp thing in front does not smear over the soft distance behind it.
+          float share = smoothstep(far - 1.0, far, max(blurAt(at), 0.45));
+          sum += share * vec4(held(texture2D(picture, at).rgb), 1.0);
+        }
+        vec3 mean = sum.rgb / sum.a;
+        return mean / max(1.0 - max(mean.r, max(mean.g, mean.b)), 1e-3);
+      }
       void main() {
-        vec3 light = max(texture2D(picture, vUv).rgb, vec3(1e-9));
+        vec3 light = max(seen(), vec3(1e-9));
         vec3 at = clamp((log2(light) - low) / (high - low), 0.0, 1.0) * (size - 1.0);
         float blue = floor(at.b);
         vec3 colour = mix(tile(blue, at.rg + 0.5), tile(min(blue + 1.0, size - 1.0), at.rg + 0.5), at.b - blue);
@@ -71,8 +130,8 @@ export function createTonePass(
     "position",
     new Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3),
   );
-  const screen = new Mesh(geometry, material);
-  screen.frustumCulled = false;
+  const sheet = new Mesh(geometry, material);
+  sheet.frustumCulled = false;
   const flat = new OrthographicCamera();
 
   return {
@@ -80,25 +139,33 @@ export function createTonePass(
     get target() {
       return target;
     },
-    setSize(width: number, height: number, nextSamples: number) {
+    /** The picture may be larger than the screen, for smoother edges. `soft` turns the lens blur on. */
+    setSize(
+      width: number,
+      height: number,
+      scale: number,
+      nextSamples: number,
+      soft: boolean,
+    ) {
       if (nextSamples !== target.samples) {
-        target.dispose();
-        target = new WebGLRenderTarget(1, 1, {
-          type: HalfFloatType,
-          samples: nextSamples,
-        });
+        release(target);
+        target = pictureTarget(nextSamples);
         picture.value = target.texture;
+        depth.value = target.depthTexture;
       }
-      target.setSize(width, height);
+      target.setSize(Math.floor(width * scale), Math.floor(height * scale));
+      screen.value.set(width, height);
+      lens.value = soft ? LENS * height : 0;
     },
-    render(scene: Scene, camera: Parameters<WebGLRenderer["render"]>[1]) {
+    render(scene: Scene, camera: PerspectiveCamera) {
+      range.value.set(camera.near, camera.far);
       renderer.setRenderTarget(target);
       renderer.render(scene, camera);
       renderer.setRenderTarget(null);
-      renderer.render(screen, flat);
+      renderer.render(sheet, flat);
     },
     dispose() {
-      target.dispose();
+      release(target);
       table.dispose();
       geometry.dispose();
       material.dispose();

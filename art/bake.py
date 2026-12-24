@@ -35,6 +35,8 @@ GLOWS = ("glow-lamp", "glow-string", "glow-room", "glow-headlight")
 CLUMPS = ("grass-", "flowers-")
 CROWNS = ("round-tree-crown", "bush-")
 MOVER_SIZE = 1536
+# The coral scooter throws some of the light back into its own shadow, which a bake without the movers misses.
+OWN_BOUNCE = (1.15, 1.0, 0.88)
 # The ground texture is laid out as seen from here.
 GROUND_EYE = (1.0, -23.0, 15.0)
 # Cameras the browser may use: this far round from the front, in degrees. What none of them sees is not exported.
@@ -195,7 +197,10 @@ def stage(found):
     room = bpy.data.collections["scenery"]
     solid = merged(found["solid"])
     glow, glass = solid.of_kind(*GLOWS), solid.of_kind("glass")
-    solid = solid.keep(~np.isin(solid.kinds, (*GLOWS, "glass")))
+    # A triangle without area has no direction to unwrap along, and one of them spoils the whole texture layout.
+    empty = np.linalg.norm(solid.facing(), axis=1) < 0.5
+    print(f"Dropped {empty.sum()} triangles without area")
+    solid = solid.keep(~np.isin(solid.kinds, (*GLOWS, "glass")) & ~empty)
     ground, cores = merged(found["ground"]), merged(found["cores"])
     leaves = merged(found["leaves"])
     walls = merged([solid, ground, cores])
@@ -387,7 +392,8 @@ def shadow_tint(ground, uv, spots, look):
         key.hide_render = False
     close = np.linalg.norm(spots[:, :2] - np.array(corner.RIDER), axis=1) < 1.6
     at = (uv.mean(axis=1)[close] * size).astype(int)
-    return dim[at[:, 1], at[:, 0]].sum(axis=0) / lit[at[:, 1], at[:, 0]].sum(axis=0)
+    left = dim[at[:, 1], at[:, 0]].sum(axis=0) / lit[at[:, 1], at[:, 0]].sum(axis=0)
+    return left * OWN_BOUNCE
 
 
 def lamps():

@@ -12,7 +12,7 @@ from mathutils import Vector
 from characters.cat import sitting_cat
 from characters.person import head
 from kit.palette import CHROME, CORAL, INK, LEATHER, MUSTARD, PLUM, TEAL, VINYL, WHITE, WOOD
-from kit.shaping import TAU, Shape, copy_of, mix, smoothstep, source, srgb, transform
+from kit.shaping import TAU, Shape, copy_of, curve_through, mix, smoothstep, source, srgb, transform
 from props import plants
 
 SHELL = 0xEF6450
@@ -68,7 +68,7 @@ def _wheel():
 
 def _plate(shape, outline, thickness, bow, kind, colour, at=(0, 0, 0), turn=(0, 0, 0)):
     """A curved plate from rows of (half width, height), bent back at the sides."""
-    across = 8
+    across = 16
     verts, faces = [], []
     for depth in (0.0, thickness):
         for half, z in outline:
@@ -88,6 +88,11 @@ def _plate(shape, outline, thickness, bow, kind, colour, at=(0, 0, 0), turn=(0, 
         for i in range(across):
             faces.append([k * n + i, k * n + i + 1, back + k * n + i + 1, back + k * n + i][::order])
     shape.add(verts, faces, kind, colour, at=at, turn=turn)
+
+
+def _rounded(outline):
+    """The same outline with a smooth curve through its corners."""
+    return [(p.x, p.y) for p in curve_through([(half, z, 0) for half, z in outline], 3)]
 
 
 def _scooter():
@@ -112,9 +117,9 @@ def _scooter():
     for k in range(5):
         shape.box((0.035, 0.46, 0.016), (-0.14 + k * 0.07, -0.15, 0.33), "satin", srgb(INK), bevel=0.006)
     # Leg shield: coral outside with a cream centre and rim.
-    outline = [(0.2, 0.29), (0.27, 0.36), (0.31, 0.5), (0.31, 0.68), (0.27, 0.84), (0.19, 0.94), (0.11, 0.98)]
+    outline = _rounded([(0.2, 0.29), (0.27, 0.36), (0.31, 0.5), (0.31, 0.68), (0.27, 0.84), (0.19, 0.94), (0.11, 0.98)])
     _plate(shape, outline, 0.035, 0.11, "paint", shell, at=(0, -0.5, 0), turn=(-0.12, 0, 0))
-    inner = [(0.05, 0.42), (0.085, 0.5), (0.1, 0.62), (0.095, 0.76), (0.06, 0.88)]
+    inner = _rounded([(0.05, 0.42), (0.085, 0.5), (0.1, 0.62), (0.095, 0.76), (0.06, 0.88)])
     _plate(shape, inner, 0.02, 0.012, "paint", cream, at=(0, -0.522, 0), turn=(-0.12, 0, 0))
     rim = [Vector((half, -0.5 + 0.11 + 0.12 * z, z)) for half, z in outline]
     shape.tube([*[Vector((-p.x, p.y, p.z)) for p in rim], *reversed(rim)], 0.017, "metal", chrome, detail=7)

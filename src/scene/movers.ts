@@ -113,7 +113,7 @@ export function createMovers(
   key.castShadow = true;
   key.shadow.radius = 5;
   key.shadow.bias = -0.0005;
-  key.shadow.normalBias = 0.02;
+  key.shadow.normalBias = 0.05;
   if (key instanceof DirectionalLight) {
     const camera = key.shadow.camera;
     camera.left = camera.bottom = -2.5;

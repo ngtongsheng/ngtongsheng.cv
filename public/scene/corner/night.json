@@ -1,30 +1,30 @@
 {
   "look": "night",
-  "bytes": 2750672,
+  "bytes": 2909193,
   "files": {
     "model": {
-      "file": "model.3dd22306b9.glb.gz",
-      "bytes": 1565504
+      "file": "model.e82ccacf56.glb.gz",
+      "bytes": 1611543
     },
     "solid": {
-      "file": "night-solid.349a26c988.avif",
-      "bytes": 651497
+      "file": "night-solid.ca76f0a815.avif",
+      "bytes": 658918
     },
     "ground": {
-      "file": "night-ground.e0ff87b9dc.avif",
-      "bytes": 106867
+      "file": "night-ground.4bf8de2316.avif",
+      "bytes": 213167
     },
     "tints": {
-      "file": "night-tints.ebda46ed47.bin",
-      "bytes": 183090
+      "file": "night-tints.cc651eb470.bin",
+      "bytes": 180915
     },
     "movers": {
-      "file": "movers.7f848e63c4.avif",
-      "bytes": 218413
+      "file": "movers.3e2bc21b76.avif",
+      "bytes": 219366
     },
     "surroundings": {
-      "file": "night-surroundings.172e0933f7.avif",
-      "bytes": 9742
+      "file": "night-surroundings.f0e7d9a8ae.avif",
+      "bytes": 9725
     },
     "tone": {
       "file": "night-tone.97db5f7b6c.png",
@@ -40,90 +40,90 @@
     {
       "node": "cores",
       "offset": 0,
-      "count": 1956
+      "count": 1909
     },
     {
       "node": "clouds",
-      "offset": 5868,
-      "count": 2904
+      "offset": 5727,
+      "count": 2986
     },
     {
       "node": "leaves",
-      "offset": 14580,
-      "count": 14594,
-      "slotOffset": 58362,
+      "offset": 14685,
+      "count": 14610,
+      "slotOffset": 58515,
       "slots": 6,
       "slotTop": 3.0
     },
     {
       "node": "grass-0",
-      "offset": 145926,
-      "count": 737,
-      "slotOffset": 148137,
+      "offset": 146175,
+      "count": 578,
+      "slotOffset": 147909,
       "slots": 9,
       "slotTop": 3.0
     },
     {
       "node": "grass-1",
-      "offset": 154770,
-      "count": 698,
-      "slotOffset": 156864,
+      "offset": 153111,
+      "count": 814,
+      "slotOffset": 155553,
       "slots": 9,
       "slotTop": 3.0
     },
     {
       "node": "grass-2",
-      "offset": 163146,
-      "count": 768,
-      "slotOffset": 165450,
+      "offset": 162879,
+      "count": 765,
+      "slotOffset": 165174,
       "slots": 9,
       "slotTop": 3.0
     },
     {
       "node": "grass-3",
-      "offset": 172362,
-      "count": 724,
-      "slotOffset": 174534,
+      "offset": 172059,
+      "count": 573,
+      "slotOffset": 173778,
       "slots": 9,
       "slotTop": 3.0
     },
     {
       "node": "flowers-coral",
-      "offset": 181050,
-      "count": 40,
-      "slotOffset": 181170,
+      "offset": 178935,
+      "count": 41,
+      "slotOffset": 179058,
       "slots": 9,
       "slotTop": 3.0
     },
     {
       "node": "flowers-mustard",
-      "offset": 181530,
-      "count": 47,
-      "slotOffset": 181671,
+      "offset": 179427,
+      "count": 48,
+      "slotOffset": 179571,
       "slots": 9,
       "slotTop": 3.0
     },
     {
       "node": "flowers-plum",
-      "offset": 182094,
-      "count": 10,
-      "slotOffset": 182124,
+      "offset": 180003,
+      "count": 7,
+      "slotOffset": 180024,
       "slots": 9,
       "slotTop": 3.0
     },
     {
       "node": "flowers-trailing",
-      "offset": 182214,
+      "offset": 180087,
       "count": 22,
-      "slotOffset": 182280,
+      "slotOffset": 180153,
       "slots": 9,
       "slotTop": 3.0
     },
     {
       "node": "flowers-white",
-      "offset": 182478,
-      "count": 51,
-      "slotOffset": 182631,
+      "offset": 180351,
+      "count": 47,
+      "slotOffset": 180492,
       "slots": 9,
       "slotTop": 3.0
     }
@@ -178,11 +178,11 @@
     },
     {
       "name": "street-light",
-      "color": [1.0, 0.62, 0.3],
+      "color": [1.0, 0.76, 0.54],
       "castShadow": true,
       "type": "point",
       "position": [2.8437, 2.7372, 0.0993],
-      "intensity": 33.4225,
+      "intensity": 15.0401,
       "radius": 0.07
     },
     {
@@ -196,6 +196,6 @@
   ],
   "shadow": {
     "light": "street-light",
-    "tint": [0.4369, 0.5281, 0.7857]
+    "tint": [0.5034, 0.5304, 0.6907]
   }
 }

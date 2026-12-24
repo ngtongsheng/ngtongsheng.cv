@@ -70,7 +70,8 @@ it, movers too, instead of a three.js tone mapping.
 `surroundings` with the default. There is one texture layout per node (`uv`), so no second `channel` is needed.
 
 - `solid`, `ground`: unlit, decoded texture.
-- `cores` (dark insides of crowns), `clouds`: unlit, one tint per vertex.
+- `cores` (dark insides of crowns), `clouds`: unlit, one tint per vertex. The browser draws the clouds into a picture of
+  their own and frays their edges, so they need shape and light but no fine detail.
 - `leaves`, `grass-*`, `flowers-*`: instanced, unlit: vertex colour x tint of the plant x its brightness step. Steps are
   `slots` bytes per plant at `slotOffset`, scaled by `slotTop` / 255; the vertex attribute `_slot` says which one to use.
 - `glow-lamp`, `glow-string`, `glow-room` and material `glow-headlight`: unlit colour x `glows` in the manifest. They cast no
@@ -78,8 +79,8 @@ it, movers too, instead of a three.js tone mapping.
 - `glass`: transparent, reflects `surroundings`.
 - `rider` with `rider-scooter`, `rider-body`, `rider-head`, `rider-scarf`, `rider-cat`, `rider-flowers` and three
   `rider-wheel-*`, and `cafe-cat`: lit live by `lights` and `surroundings`. They leave no baked shadow.
-- `cafe-sign`: empty node in the middle of the board, X along the text, Z toward the reader; `extras` has the free width
-  and height in metres.
+- `cafe-sign`: empty node in the middle of the board. X runs along the text, +Y faces the reader and -Z is up; `extras` has
+  the free width and height in metres.
 
 **Manifest.** `lights` are in three.js units (lux for directional, candela for point). `shadow` names the light that throws
 the movers' shadow and the colour to multiply the ground with inside it. `sky.stops` are rows of sine of elevation, red,
