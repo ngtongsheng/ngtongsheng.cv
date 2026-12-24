@@ -174,7 +174,14 @@ def _workshop(shape):
     shape.box((5.6, 3.8, 3.0), (0, 0.1, 1.5), "satin", PALE)
     for k in range(3):
         x = -1.87 + k * 1.87
-        verts = [(x - 0.95, -2.1, 3), (x + 0.95, -2.1, 3), (x + 0.95, -2.1, 4.5), (x - 0.95, 2.2, 3), (x + 0.95, 2.2, 3), (x + 0.95, 2.2, 4.5)]
+        verts = [
+            (x - 0.95, -2.1, 3),
+            (x + 0.95, -2.1, 3),
+            (x + 0.95, -2.1, 4.5),
+            (x - 0.95, 2.2, 3),
+            (x + 0.95, 2.2, 3),
+            (x + 0.95, 2.2, 4.5),
+        ]
         shape.add(verts, [[0, 1, 2], [5, 4, 3], [0, 2, 5, 3], [1, 4, 5, 2], [0, 3, 4, 1]], "satin", TEAL)
     shape.box((3.0, 0.1, 2.4), (0, -1.82, 1.2), "glow-room", 0xFFC46B)
     for side in (-1, 1):
@@ -218,7 +225,13 @@ def _windmill(shape):
 
 def _observatory(shape):
     shape.lathe([(2.75, 0), (2.5, 2.8), (0, 2.8)], (0, 0, 0), "satin", PALE, detail=28)
-    shape.lathe([(2.55 * math.cos(a), 2.8 + 2.55 * math.sin(a)) for a in (0, 0.3, 0.6, 0.9, 1.2, 1.45)], (0, 0, 0), "satin", TEAL, detail=28)
+    shape.lathe(
+        [(2.55 * math.cos(a), 2.8 + 2.55 * math.sin(a)) for a in (0, 0.3, 0.6, 0.9, 1.2, 1.45)],
+        (0, 0, 0),
+        "satin",
+        TEAL,
+        detail=28,
+    )
     shape.tube([(0, -0.6, 3.6), (0, -3.0, 5.9)], 0.3, "satin", PLAIN, detail=12)
     _door(shape, 0, -2.65, 1.0, 1.9)
 
@@ -252,7 +265,12 @@ def _camp_fire(shape):
     shape.lathe([(0.4, 0.1), (0.3, 0.5), (0, 1.0)], (0, 0, 0), "glow-lamp", 0xFF9A50, detail=7)
     for k in range(3):
         a = k * 1.05
-        shape.tube([(-math.cos(a) * 0.7, -math.sin(a) * 0.7, 0.1), (math.cos(a) * 0.7, math.sin(a) * 0.7, 0.15)], 0.1, "satin", DARK)
+        shape.tube(
+            [(-math.cos(a) * 0.7, -math.sin(a) * 0.7, 0.1), (math.cos(a) * 0.7, math.sin(a) * 0.7, 0.15)],
+            0.1,
+            "satin",
+            DARK,
+        )
     shape.tube([(-1.8, -0.9, 0.25), (-0.5, -1.3, 0.25)], 0.22, "satin", ROCK)
 
 
@@ -317,7 +335,14 @@ def _hammock(shape):
     for side in (-2.4, 2.4):
         shape.tube([(side, 0, 0), (side, 0, 2.6)], 0.14, "satin", ROCK)
         shape.ball((1.15, 1.1, 1.0), (side, 0, 3.2), "satin", PINK, detail=18)
-    shape.tube([(-2.4, 0, 1.9), (-1.2, 0, 1.15), (0, 0, 0.95), (1.2, 0, 1.15), (2.4, 0, 1.9)], [0.06, 0.4, 0.5, 0.4, 0.06], "satin", TEAL, steps=4, flat=0.4)
+    shape.tube(
+        [(-2.4, 0, 1.9), (-1.2, 0, 1.15), (0, 0, 0.95), (1.2, 0, 1.15), (2.4, 0, 1.9)],
+        [0.06, 0.4, 0.5, 0.4, 0.06],
+        "satin",
+        TEAL,
+        steps=4,
+        flat=0.4,
+    )
 
 
 def _picnic(shape):
@@ -340,7 +365,9 @@ def _cassette(shape):
         shape.box((3.6, 0.45, 2.3), (0, 0, 0), "satin", DARK, bevel=0.12)
         shape.box((3.0, 0.06, 0.7), (0, -0.24, 0.6), "satin", PALE)
         for side in (-0.85, 0.85):
-            shape.lathe([(0.38, 0), (0.38, 0.08), (0, 0.08)], (side, -0.22, -0.3), "satin", PLAIN, turn=(math.pi / 2, 0, 0))
+            shape.lathe(
+                [(0.38, 0), (0.38, 0.08), (0, 0.08)], (side, -0.22, -0.3), "satin", PLAIN, turn=(math.pi / 2, 0, 0)
+            )
 
 
 def _headphone_arch(shape):
@@ -349,7 +376,13 @@ def _headphone_arch(shape):
     shape.tube(arc, 0.26, "satin", DARK, detail=12)
     for side in (-1, 1):
         shape.tube([(side * span, 0, 0), (side * span, 0, 3.6)], 0.13, "satin", DARK)
-        shape.lathe([(0, -0.3), (0.95, -0.3), (0.95, 0.3), (0, 0.3)], (side * span, 0, 3.5), "satin", RED, turn=(0, math.pi / 2, 0))
+        shape.lathe(
+            [(0, -0.3), (0.95, -0.3), (0.95, 0.3), (0, 0.3)],
+            (side * span, 0, 3.5),
+            "satin",
+            RED,
+            turn=(0, math.pi / 2, 0),
+        )
 
 
 def _vending_machine(shape):
@@ -414,17 +447,34 @@ def stand_ins():
     return glasses
 
 
+def model():
+    """Builds everything. Returns the points that carry light.
+
+    What art/bake.py exports as the set <name> goes into the collection `set_group(name)` of art/kit/sets.py. All the
+    rest still blocks and bounces light.
+    """
+    return {**cafe_corner.model(), "road": stand_ins()}
+
+
+def light_day(points):
+    return cafe_corner.light_day(points)
+
+
+def light_night(points):
+    settings = cafe_corner.light_night(points)
+    rig = bpy.data.collections["light"]
+    for glass in points["road"]:
+        studio.lamp(rig, "street-light", glass - Vector((0, 0, 0.02)), cafe_corner.WARM, 420, 0.07)
+    return settings
+
+
 def main():
     options = arguments()
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.preferences.addons.get("cycles") or bpy.ops.preferences.addon_enable(module="cycles")
-    points = cafe_corner.model()
-    glasses = stand_ins()
-    settings = cafe_corner.light_day(points) if options.look == "day" else cafe_corner.light_night(points)
+    points = model()
+    settings = light_day(points) if options.look == "day" else light_night(points)
     if options.look == "night":
-        rig = group("road-light")
-        for glass in glasses:
-            studio.lamp(rig, "street-light", glass - Vector((0, 0, 0.02)), cafe_corner.WARM, 420, 0.07)
         studio.bloom(0.35, 2.0)
     view = layout.VIEWS[options.view]
     ahead = (Vector(view["target"]) - Vector(view["position"])).normalized()

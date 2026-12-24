@@ -1,7 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import day from "../../public/scene/corner/day.json" with { type: "json" };
 import night from "../../public/scene/corner/night.json" with { type: "json" };
-import { lookForHour, parseManifest } from "./load-scene";
+import { loadSet, lookForHour, parseManifest } from "./load-scene";
 
 describe("parseManifest", () => {
   it("accepts the exported day and night manifests", () => {
@@ -33,5 +33,31 @@ describe("lookForHour", () => {
     [3, "night"],
   ] as const)("hour %d uses the %s set", (hour, look) => {
     expect(lookForHour(hour)).toBe(look);
+  });
+});
+
+describe("loadSet", () => {
+  const answer = (response: Response) =>
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => response),
+    );
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("gives nothing for a set that has not been made", async () => {
+    answer(new Response("Not found", { status: 404 }));
+    await expect(loadSet("shops", "day")).resolves.toBeNull();
+  });
+
+  it("fails when the server cannot answer", async () => {
+    answer(new Response("Oops", { status: 500 }));
+    await expect(loadSet("shops", "day")).rejects.toThrow("500");
+  });
+
+  it("fails on a manifest that names no model", async () => {
+    answer(Response.json({ ...day, files: {} }));
+    await expect(loadSet("shops", "day")).rejects.toThrow("model");
   });
 });

@@ -1,6 +1,6 @@
 /**
  * The one pass that turns the linear picture into the stills' screen colours. It also smooths edges, softens what
- * lies far in front of or behind the cafe as the stills' lens does, and darkens the corners a little.
+ * lies far in front of or behind the main group as the stills' lens does, and darkens the corners a little.
  */
 import {
   BufferGeometry,
@@ -20,10 +20,12 @@ import {
 } from "three";
 import type { Manifest } from "./load-scene";
 
-/** Metres from the camera to the cafe's front, where the stills are focused. */
-const FOCUS = 17.6;
-/** Blur radius of the far distance as a share of the picture height: about 2 pixels of 1080. */
+/**
+ * Blur radius of the far distance as a share of the picture height: about 2 pixels of 1080 in the cafe's still. A
+ * smaller opening or a longer way to the sharp spot blurs less.
+ */
 const LENS = 0.002;
+const LENS_AT = { focus: 17.6, fstop: 2 };
 
 function pictureTarget(samples: number): WebGLRenderTarget {
   return new WebGLRenderTarget(1, 1, {
@@ -43,6 +45,7 @@ export function createTonePass(
   strip: ImageBitmap,
   tone: Manifest["tone"],
   samples: number,
+  focus: { focus: number; fstop: number },
 ) {
   const table = new Texture(strip);
   table.flipY = false;
@@ -56,6 +59,8 @@ export function createTonePass(
   const screen = { value: new Vector2(1, 1) };
   const lens = { value: 0 };
   const range = { value: new Vector2(1, 2) };
+  const openness =
+    (LENS * LENS_AT.focus * LENS_AT.fstop) / (focus.focus * focus.fstop);
   const material = new ShaderMaterial({
     depthTest: false,
     depthWrite: false,
@@ -64,6 +69,7 @@ export function createTonePass(
       depth,
       screen,
       lens,
+      sharp: { value: focus.focus },
       range,
       table: { value: table },
       size: { value: tone.size },
@@ -82,6 +88,7 @@ export function createTonePass(
       uniform sampler2D depth;
       uniform vec2 screen;
       uniform float lens;
+      uniform float sharp;
       uniform vec2 range;
       uniform sampler2D table;
       uniform float size;
@@ -93,7 +100,7 @@ export function createTonePass(
       }
       float blurAt(vec2 at) {
         float away = range.x * range.y / (range.y - texture2D(depth, at).r * (range.y - range.x));
-        return lens * abs(away - ${FOCUS.toFixed(1)}) / away;
+        return lens * abs(away - sharp) / away;
       }
       // Bright spots are held back while averaging, or one lit pixel would eat the smooth edge around it.
       vec3 held(vec3 light) {
@@ -155,7 +162,7 @@ export function createTonePass(
       }
       target.setSize(Math.floor(width * scale), Math.floor(height * scale));
       screen.value.set(width, height);
-      lens.value = soft ? LENS * height : 0;
+      lens.value = soft ? openness * height : 0;
     },
     render(scene: Scene, camera: PerspectiveCamera) {
       range.value.set(camera.near, camera.far);

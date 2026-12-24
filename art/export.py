@@ -1,8 +1,9 @@
 """Turns the arrays from art/bake.py into the files the browser loads, with one JSON manifest per look.
 
-Usage: node art/run-blender.mjs art/export.py [--quality 70]
+Usage: node art/run-blender.mjs art/export.py [--set corner] [--quality 70]
 
-Writes public/scene/corner/ from scratch. File names carry a hash of their content. art/README.md explains the format.
+Writes the files of public/scene/<set>/ anew and fails when a look is over the set's share in art/budget.json. File names
+carry a hash of their content. art/README.md explains the format.
 """
 
 import argparse
@@ -10,7 +11,7 @@ import gzip
 import hashlib
 import json
 import os
-import shutil
+import re
 import sys
 
 import bpy
@@ -19,21 +20,18 @@ import numpy as np
 ART = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ART)
 
-from kit import studio
+from kit import sets, studio
 from kit.encoding import encode, save_image, to_bytes
 from kit.gltf import Writer, y_up, y_up_matrix
 from kit.shaping import srgb
 from kit.soup import flatten, pieces
+from kit.staging import GLOWS
 from props import plants
 
-BAKE = os.path.join(ART, "out", "cafe-corner", "bake")
-OUT = os.path.join(ART, "..", "public", "scene", "corner")
-LIMIT = 3_000_000
 # Grass covers most of the streaky lawn, so it can lose more than the walls and the props.
 GROUND_QUALITY = {"day": 48, "night": 60}
 RANGE = {"day": 1.0, "night": 0.5}
 KEY = {"day": "sun", "night": "street-light"}
-GLOWS = ("glow-lamp", "glow-string", "glow-room", "glow-headlight")
 # Blades, petals and leaf tips catch light differently, so each plant carries brightness steps next to its one colour.
 SLOTS, SLOT_TOP = 9, 3.0
 LUT_SIZE, LUT_STOPS = 32, (-10.0, 6.0)
@@ -54,6 +52,7 @@ FINISHES = {
 
 def arguments():
     parser = argparse.ArgumentParser()
+    parser.add_argument("--set", default=sets.CORNER)
     parser.add_argument("--quality", type=int, default=60)
     return parser.parse_args(sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else [])
 
@@ -63,8 +62,11 @@ class Shelf:
 
     def __init__(self, folder):
         self.folder = folder
-        shutil.rmtree(folder, ignore_errors=True)
-        os.makedirs(folder)
+        os.makedirs(folder, exist_ok=True)
+        # The folder may hold other files too, such as the layout.
+        for file in os.listdir(folder):
+            if re.fullmatch(r"(day|night)\.json|.+\.[0-9a-f]{10}\.[a-z.]+", file):
+                os.remove(os.path.join(folder, file))
 
     def put(self, name, extension, content):
         file = f"{name}.{hashlib.sha256(content).hexdigest()[:10]}.{extension}"
@@ -97,8 +99,8 @@ def flip(uv):
     return np.stack([uv[..., 0], 1 - uv[..., 1]], axis=-1)
 
 
-class Corner:
-    """The geometry both looks share, and which points and plants each look has to colour."""
+class Model:
+    """The geometry both looks share, and which points, plants and copies each look has to colour."""
 
     def __init__(self, shared):
         self.shared, self.gltf = shared, Writer()
@@ -116,15 +118,18 @@ class Corner:
         )
         self.tinted = []
 
-    def soup(self, prefix):
-        return {k.split(".", 1)[1]: self.shared[k] for k in self.shared.files if k.startswith(prefix + ".")}
+    def has(self, prefix):
+        return any(name.startswith(prefix + ".") for name in self.shared.files)
 
-    def textured(self, name):
+    def soup(self, prefix):
+        return {k.removeprefix(prefix + "."): self.shared[k] for k in self.shared.files if k.startswith(prefix + ".")}
+
+    def textured(self, name, parent=None):
         s = self.soup(name)
         spots, uv = y_up(s["verts"])[s["tris"]], flip(s["uv"])
         pick, tris = joined([spots, uv], s["tris"])
         mesh, unpack = self.gltf.mesh(spots.reshape(-1, 3)[pick], [(tris, self.unlit)], uv=uv.reshape(-1, 2)[pick])
-        self.gltf.node(name, matrix=unpack, mesh=mesh)
+        self.gltf.node(name.replace(".", "-"), parent=parent, matrix=unpack, mesh=mesh)
 
     def point_coloured(self, name):
         s = self.soup(name)
@@ -138,14 +143,14 @@ class Corner:
             np.add.at(count, tris.ravel(), 1)
             return total / np.maximum(count, 1)[:, None]
 
-        self.tinted.append((name, name, colour))
+        self.tinted.append((name, name, colour, {}))
 
-    def planted(self, name, frames, mesh_and_unpack, colour, group):
+    def placed(self, name, frames, mesh_and_unpack, colour, group, fine=False, **notes):
         """Copies of one mesh. The 16-bit unpacking has to happen inside each copy's own frame."""
         mesh, unpack = mesh_and_unpack
-        placed = [y_up_matrix(frame) @ unpack for frame in frames]
-        self.gltf.node(name, mesh=mesh, extensions=self.gltf.instances(placed))
-        self.tinted.append((name, group, colour))
+        places = [y_up_matrix(frame) @ unpack for frame in frames]
+        self.gltf.node(name, mesh=mesh, extensions=self.gltf.instances(places, fine))
+        self.tinted.append((name, group, colour, {"slotTop": SLOT_TOP, **notes}))
 
     def leaves(self):
         s = self.soup("leaves")
@@ -165,7 +170,7 @@ class Corner:
             whole = points.mean(axis=1)
             return whole, points.sum(axis=2) / np.maximum(whole.sum(axis=1), 1e-6)[:, None]
 
-        self.planted("leaves", s["frames"][seen], made, colour, "leaves")
+        self.placed("leaves", s["frames"][seen], made, colour, "leaves")
 
     def clumps(self, group, kinds):
         """Grass or flowers: one mesh per kind, and per plant how much light it gets."""
@@ -188,17 +193,76 @@ class Corner:
                 overall = np.array([plant[high].sum() for plant in plants]) / own.sum()
                 return whole, steps / np.maximum(overall, 1e-6)[:, None]
 
-            self.planted(kind, s["frames"][rows], made, colour, group)
+            self.placed(kind, s["frames"][rows], made, colour, group)
 
-    def lamps_and_glass(self):
+    def repeats(self):
+        """Solid things that stand around more than once: one mesh each, and per copy how much light each side gets."""
+        s = self.soup("repeats")
+        starts = np.concatenate([[0], np.cumsum(s["sizes"])])
+        for k, name in enumerate(self.shared["bases.name"].tolist()):
+            base = self.soup(f"base{k}")
+            seen = {r: s["seen"][starts[r] : starts[r + 1]] for r in np.flatnonzero(s["kinds"] == name)}
+            rows = [r for r in seen if seen[r].any()]
+            if not rows:
+                continue
+            used = np.any([seen[r] for r in rows], axis=0)
+            corners, slots, own = base["tris"][used], sides_of(base)[used], base["own"][used].astype(np.float64)
+            edges = base["verts"][corners]
+            area = np.linalg.norm(np.cross(edges[:, 1] - edges[:, 0], edges[:, 2] - edges[:, 0]), axis=1)
+            # Corners share a point of the mesh when they follow the same step; its colour is their mean.
+            keys, tris = np.unique(corners * SLOTS + slots, return_inverse=True)
+            tris = tris.reshape(-1, 3)
+            colours = np.zeros((len(keys), 3))
+            np.add.at(colours, tris.ravel(), own.reshape(-1, 3))
+            colours /= np.bincount(tris.ravel())[:, None]
+            made = self.gltf.mesh(
+                y_up(base["verts"][keys // SLOTS]), [(tris, self.unlit)], colours=colours, slots=keys % SLOTS
+            )
+
+            def colour(light, rows=rows, seen=seen, used=used, slots=slots, area=area, shown=colours[tris]):
+                return copy_light(
+                    [light[starts[r] : starts[r + 1]][used] for r in rows],
+                    [seen[r][used] for r in rows],
+                    slots,
+                    area,
+                    shown,
+                )
+
+            frames = s["frames"][rows]
+            self.placed(name.replace(".", "-"), frames, made, colour, "repeats", fine=True, slotTop=1.0, still=True)
+
+    def turning(self):
+        """Moving scenery: nodes of their own around their pivot, with the light of their resting place."""
+        paints = {}
+        k = 0
+        while self.has(f"turning{k}"):
+            piece = f"turning{k}"
+            node = self.gltf.node(
+                str(self.shared[f"{piece}.name"]),
+                matrix=y_up_matrix(self.shared[f"{piece}.frame"]),
+                extras=json.loads(str(self.shared[f"{piece}.motion"])),
+            )
+            if self.has(f"{piece}.body"):
+                self.textured(f"{piece}.body", node)
+            s = self.soup(f"{piece}.glow")
+            for kind in sorted(set(s["kinds"].tolist())) if s else ():
+                if kind not in paints:
+                    paints[kind] = self.gltf.material(kind, doubleSided=True, extensions={"KHR_materials_unlit": {}})
+                self.glowing(s, kind, paints[kind], f"{piece}.{kind}", node)
+            k += 1
+
+    def glowing(self, s, kind, paint, name, parent=None):
+        used, tris = np.unique(s["tris"][s["kinds"] == kind], return_inverse=True)
+        mesh, unpack = self.gltf.mesh(y_up(s["verts"][used]), [(tris.reshape(-1, 3), paint)], colours=s["tint"][used])
+        self.gltf.node(name.replace(".", "-"), parent=parent, matrix=unpack, mesh=mesh)
+
+    def lamps(self):
         s = self.soup("glow")
         for kind in GLOWS[:3]:
-            tris = s["tris"][s["kinds"] == kind]
-            used, tris = np.unique(tris, return_inverse=True)
-            mesh, unpack = self.gltf.mesh(
-                y_up(s["verts"][used]), [(tris.reshape(-1, 3), self.unlit)], colours=s["tint"][used]
-            )
-            self.gltf.node(kind, matrix=unpack, mesh=mesh)
+            if (s["kinds"] == kind).any():
+                self.glowing(s, kind, self.unlit, kind)
+
+    def glass(self):
         s = self.soup("glass")
         spots, normals = y_up(s["verts"])[s["tris"]], y_up(s["normals"])
         pick, tris = joined([spots, normals], s["tris"])
@@ -304,7 +368,34 @@ def slots_of(soup):
     return slots[inverse]
 
 
-def tone_table(film):
+def sides_of(base):
+    """Which brightness step each corner of a solid thing follows: its top, or one of four sides, low or high.
+
+    It goes by the smoothed normal, so round things fade from step to step and boxes keep their edges."""
+    x, y, z = np.moveaxis(base["normals"], -1, 0)
+    side = np.where(abs(x) > abs(y), np.where(x > 0, 0, 1), np.where(y > 0, 2, 3))
+    heights = base["verts"][base["tris"]][..., 2]
+    low, high = base["verts"][:, 2].min(), base["verts"][:, 2].max()
+    return np.where(z > 0.7, 0, 1 + side * 2 + (heights > (low + high) / 2))
+
+
+def copy_light(lights, seen, slots, area, own):
+    """The colour of the light on each copy, and how bright each of its steps is next to the brightest one."""
+    colours, steps = [], []
+    for light, shown in zip(lights, seen):
+        # Faces nobody sees are often buried and black. They only count where a step has no other.
+        share = (area * np.where(shown, 1, 1e-6))[:, None, None]
+        whole = (light * share).sum(axis=(0, 1)) / np.maximum((own * share).sum(axis=(0, 1)), 1e-9)
+        got, could = ((rows * share).sum(axis=-1) for rows in (light.astype(np.float64), own))
+        step = np.array([got[slots == k].sum() / max(could[slots == k].sum(), 1e-12) for k in range(SLOTS)])
+        overall = got.sum() / max(could.sum(), 1e-12)
+        top = max(step.max(), 1e-9)
+        colours.append(whole * top / max(overall, 1e-9))
+        steps.append(step / top)
+    return np.array(colours), np.array(steps)
+
+
+def tone_table(film, folder):
     """A strip of 32 tiles that turns linear light into the screen colour Blender shows, exposure included."""
     scene = bpy.context.scene
     studio.film(float(film[0]), str(film[1]))
@@ -319,7 +410,7 @@ def tone_table(film):
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGB"
     scene.render.image_settings.compression = 100
-    path = os.path.join(BAKE, "tone.png")
+    path = os.path.join(folder, "tone.png")
     image.save_render(path, scene=scene)
     with open(path, "rb") as source:
         return source.read()
@@ -350,57 +441,93 @@ def rounded(value):
     return [rounded(inner) for inner in value] if isinstance(value, list | tuple | np.ndarray) else value
 
 
-def main():
-    options = arguments()
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    shared = np.load(os.path.join(BAKE, "shared.npz"))
-    shelf = Shelf(OUT)
-    made = Corner(shared)
-    made.textured("solid")
-    made.textured("ground")
-    made.point_coloured("cores")
-    made.point_coloured("clouds")
-    made.leaves()
-    made.clumps("grass", base_plants("grass"))
-    made.clumps("flowers", base_plants("flowers"))
-    made.lamps_and_glass()
-    made.movers()
-    model = shelf.put("model", "glb.gz", gzip.compress(made.gltf.bytes(), 9, mtime=0))
+def movers_picture(shared, shelf, quality):
     creases = 1 - 0.75 * (1 - shared["movers.creases"].astype(np.float32))
     colour = shared["movers.colour"].astype(np.float32) * creases
     # Movers have plain colours below 1, so they are stored as ordinary sRGB.
     plain = np.where(colour <= 0.0031308, colour * 12.92, 1.055 * np.maximum(colour, 1e-9) ** (1 / 2.4) - 0.055)
-    movers = shelf.image("movers", "avif", np.clip(plain, 0, 1), options.quality)
+    return shelf.image("movers", "avif", np.clip(plain, 0, 1), quality)
 
+
+def look_of_corner(baked, look):
+    """What the whole picture shares; the other sets rely on the corner for it."""
+    return {
+        "tone": {"size": LUT_SIZE, "log2Min": LUT_STOPS[0], "log2Max": LUT_STOPS[1]},
+        "glows": dict(zip(GLOWS, baked["glow"].tolist())),
+        "sky": {"stops": baked["sky"].tolist(), "stars": look == "night"},
+        "lights": light_rows(baked["lamps"], look),
+        "shadow": {"light": KEY[look], "tint": baked["shadow"].tolist()},
+    }
+
+
+def tint_bytes(tinted, baked, reach):
+    """Colours and steps of every node, one after the other, and the table that finds them."""
+    tints, blob = [], b""
+    for node, group, colour_of, notes in tinted:
+        colours, steps = colour_of(baked[group]), None
+        if isinstance(colours, tuple):
+            colours, steps = colours
+        rows = to_bytes(encode(np.maximum(colours, 0), reach))
+        tints.append({"node": node, "offset": len(blob), "count": len(rows)})
+        blob += rows.tobytes()
+        if steps is not None:
+            tints[-1] |= {"slotOffset": len(blob), "slots": steps.shape[1], **notes}
+            blob += to_bytes(steps / notes["slotTop"]).tobytes()
+    return tints, blob
+
+
+def model_of(shared, is_corner):
+    made = Model(shared)
+    for name in ("solid", "ground"):
+        if made.has(name):
+            made.textured(name)
+    for name in ("cores", "clouds"):
+        if made.has(name):
+            made.point_coloured(name)
+    if made.has("leaves"):
+        made.leaves()
+    for name in ("grass", "flowers"):
+        if made.has(name):
+            made.clumps(name, base_plants(name))
+    if made.has("repeats"):
+        made.repeats()
+    if made.has("glow"):
+        made.lamps()
+    if made.has("glass"):
+        made.glass()
+    made.turning()
+    if is_corner:
+        made.movers()
+    return made
+
+
+def main():
+    options = arguments()
+    part = sets.named(options.set)
+    is_corner = part.name == sets.CORNER
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    shared = np.load(os.path.join(part.bake, "shared.npz"))
+    shelf = Shelf(part.files)
+    made = model_of(shared, is_corner)
+    model = shelf.put("model", "glb.gz", gzip.compress(made.gltf.bytes(), 9, mtime=0))
+    movers = movers_picture(shared, shelf, options.quality) if is_corner else None
+
+    too_big = []
     for look in ("day", "night"):
-        baked, reach = np.load(os.path.join(BAKE, f"{look}.npz")), RANGE[look]
-        maps = {
-            name: shelf.image(f"{look}-{name}", "avif", encode(baked[name].astype(np.float32), reach), quality)
-            for name, quality in (("solid", options.quality), ("ground", GROUND_QUALITY[look]))
-        }
-        round_view = shelf.image(f"{look}-surroundings", "avif", encode(baked["surroundings"], reach), 85)
-        tone = shelf.put(f"{look}-tone", "png", tone_table(baked["film"]))
-        tints, blob = [], b""
-        for node, group, colour_of in made.tinted:
-            colours, steps = colour_of(baked[group]), None
-            if isinstance(colours, tuple):
-                colours, steps = colours
-            rows = to_bytes(encode(np.maximum(colours, 0), reach))
-            tints.append({"node": node, "offset": len(blob), "count": len(rows)})
-            blob += rows.tobytes()
-            if steps is not None:
-                tints[-1] |= {"slotOffset": len(blob), "slots": steps.shape[1], "slotTop": SLOT_TOP}
-                blob += to_bytes(steps / SLOT_TOP).tobytes()
-        tint_file = shelf.put(f"{look}-tints", "bin", blob)
-        files = {
-            "model": model,
-            "solid": maps["solid"],
-            "ground": maps["ground"],
-            "tints": tint_file,
-            "movers": movers,
-            "surroundings": round_view,
-            "tone": tone,
-        }
+        baked, reach = np.load(os.path.join(part.bake, f"{look}.npz")), RANGE[look]
+        files = {"model": model}
+        for name, quality in (("solid", options.quality), ("ground", GROUND_QUALITY[look])):
+            if name in baked.files:
+                light = encode(baked[name].astype(np.float32), reach)
+                files[name] = shelf.image(f"{look}-{name}", "avif", light, quality)
+        tints, blob = tint_bytes(made.tinted, baked, reach)
+        if blob:
+            files["tints"] = shelf.put(f"{look}-tints", "bin", blob)
+        if is_corner:
+            files["movers"] = movers
+            around = encode(baked["surroundings"], reach)
+            files["surroundings"] = shelf.image(f"{look}-surroundings", "avif", around, 85)
+            files["tone"] = shelf.put(f"{look}-tone", "png", tone_table(baked["film"], part.bake))
         total = sum(entry["bytes"] for entry in files.values())
         manifest = {
             "look": look,
@@ -408,20 +535,18 @@ def main():
             "files": files,
             "encoding": {"curve": "srgb", "formula": "light = range * s / (1 - s)", "range": reach},
             "tints": tints,
-            "tone": {"size": LUT_SIZE, "log2Min": LUT_STOPS[0], "log2Max": LUT_STOPS[1]},
-            "glows": dict(zip(GLOWS, baked["glow"].tolist())),
-            "sky": {"stops": baked["sky"].tolist(), "stars": look == "night"},
-            "lights": light_rows(baked["lamps"], look),
-            "shadow": {"light": KEY[look], "tint": baked["shadow"].tolist()},
+            **(look_of_corner(baked, look) if is_corner else {}),
         }
-        with open(os.path.join(OUT, f"{look}.json"), "w", encoding="utf-8", newline="\n") as out:
+        with open(os.path.join(part.files, f"{look}.json"), "w", encoding="utf-8", newline="\n") as out:
             json.dump(rounded(manifest), out, indent=2)
             out.write("\n")
-        print(f"{look}: {total / 1e6:.2f} MB of {LIMIT / 1e6:.0f} MB")
+        print(f"{part.name} by {look}: {total / 1e3:.0f} kB of {part.limit / 1e3:.0f} kB")
         for role, entry in files.items():
             print(f"  {role:13} {entry['bytes'] / 1e3:8.0f} kB  {entry['file']}")
-        if total > LIMIT:
-            sys.exit(f"{look} is over the limit")
+        if total > part.limit:
+            too_big.append(look)
+    if too_big:
+        sys.exit(f"{part.name} is over its share by {' and '.join(too_big)}")
 
 
 if __name__ == "__main__":

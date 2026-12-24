@@ -1,10 +1,20 @@
-/** Fetches one look of the corner. art/README.md, "Exported files", is the contract. */
+/** Fetches one look of the corner and of the sets around it. art/README.md, "Exported files", is the contract. */
 import type { Group } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { z } from "zod";
 import { phaseFor } from "@/island/time-of-day";
 
-const FOLDER = "/scene/corner/";
+const folderOf = (set: string) => `/scene/${set}/`;
+const CORNER = folderOf("corner");
+
+/** The rest of the island (art/budget.json), nearest to the opening view first. */
+export const SET_NAMES = [
+  "land",
+  "landmarks",
+  "shops",
+  "crafts",
+  "yards",
+] as const;
 
 export type LookName = "day" | "night";
 
@@ -27,6 +37,12 @@ const tint = z.object({
   slotOffset: count.optional(),
   slots: z.number().int().min(1).max(9).optional(),
   slotTop: z.number().positive().optional(),
+  /** Copies of something solid: the wind does not move them. */
+  still: z.boolean().optional(),
+});
+const encoding = z.object({
+  curve: z.literal("srgb"),
+  range: z.number().positive(),
 });
 const lamp = {
   name: z.string(),
@@ -46,10 +62,7 @@ const manifestSchema = z.object({
     surroundings: file,
     tone: file,
   }),
-  encoding: z.object({
-    curve: z.literal("srgb"),
-    range: z.number().positive(),
-  }),
+  encoding,
   tints: z.array(tint),
   tone: z.object({
     size: z.number().int().min(2),
@@ -84,6 +97,21 @@ const manifestSchema = z.object({
 
 export type Manifest = z.infer<typeof manifestSchema>;
 
+/** A set brings only what it has; sky, lamps and tone are the corner's. */
+const setManifestSchema = z.object({
+  look: z.enum(["day", "night"]),
+  files: z.object({
+    model: file,
+    solid: file.optional(),
+    ground: file.optional(),
+    tints: file.optional(),
+  }),
+  encoding,
+  tints: z.array(tint),
+});
+
+export type SetManifest = z.infer<typeof setManifestSchema>;
+
 export function parseManifest(json: unknown): Manifest {
   return manifestSchema.parse(json);
 }
@@ -100,11 +128,22 @@ export interface SceneFiles {
   tints: Uint8Array;
 }
 
-async function get(name: string, signal?: AbortSignal): Promise<Response> {
-  const response = await fetch(FOLDER + name, { signal: signal ?? null });
+export interface SetFiles {
+  manifest: SetManifest;
+  model: Group;
+  solid: ImageBitmap | null;
+  ground: ImageBitmap | null;
+  tints: Uint8Array;
+}
+
+function answered(response: Response): Response {
   if (!response.ok)
-    throw new Error(`Scene file ${name} answered ${response.status}`);
+    throw new Error(`Scene file ${response.url} answered ${response.status}`);
   return response;
+}
+
+async function get(path: string, signal?: AbortSignal): Promise<Response> {
+  return answered(await fetch(path, { signal: signal ?? null }));
 }
 
 /** A server that sends the file with Content-Encoding has already unpacked it. */
@@ -120,14 +159,26 @@ async function gunzipped(response: Response): Promise<ArrayBuffer> {
 
 /** The stored bytes reach the shader as they are: no colour profile, no premultiplying. */
 async function picture(
-  name: string,
+  path: string,
   signal?: AbortSignal,
 ): Promise<ImageBitmap> {
-  const blob = await (await get(name, signal)).blob();
+  const blob = await (await get(path, signal)).blob();
   return createImageBitmap(blob, {
     colorSpaceConversion: "none",
     premultiplyAlpha: "none",
   });
+}
+
+async function modelAt(path: string, signal?: AbortSignal): Promise<Group> {
+  const glb = await gunzipped(await get(path, signal));
+  return (await new GLTFLoader().parseAsync(glb, "")).scene;
+}
+
+async function bytesAt(
+  path: string,
+  signal?: AbortSignal,
+): Promise<Uint8Array> {
+  return new Uint8Array(await (await get(path, signal)).arrayBuffer());
 }
 
 export async function loadScene(
@@ -135,27 +186,23 @@ export async function loadScene(
   signal?: AbortSignal,
 ): Promise<SceneFiles> {
   const manifest = parseManifest(
-    await (await get(`${look}.json`, signal)).json(),
+    await (await get(`${CORNER}${look}.json`, signal)).json(),
   );
   const { files } = manifest;
   const [model, tints, solid, ground, movers, surroundings, tone] =
     await Promise.all([
-      get(files.model.file, signal)
-        .then(gunzipped)
-        .then((glb) => new GLTFLoader().parseAsync(glb, FOLDER)),
-      get(files.tints.file, signal)
-        .then((response) => response.arrayBuffer())
-        .then((buffer) => new Uint8Array(buffer)),
-      picture(files.solid.file, signal),
-      picture(files.ground.file, signal),
-      picture(files.movers.file, signal),
-      picture(files.surroundings.file, signal),
-      picture(files.tone.file, signal),
+      modelAt(CORNER + files.model.file, signal),
+      bytesAt(CORNER + files.tints.file, signal),
+      picture(CORNER + files.solid.file, signal),
+      picture(CORNER + files.ground.file, signal),
+      picture(CORNER + files.movers.file, signal),
+      picture(CORNER + files.surroundings.file, signal),
+      picture(CORNER + files.tone.file, signal),
     ]);
   signal?.throwIfAborted();
   return {
     manifest,
-    model: model.scene,
+    model,
     tints,
     solid,
     ground,
@@ -163,4 +210,27 @@ export async function loadScene(
     surroundings,
     tone,
   };
+}
+
+/** Null when the set has not been made yet. Anything else that goes wrong is an error. */
+export async function loadSet(
+  name: string,
+  look: LookName,
+  signal?: AbortSignal,
+): Promise<SetFiles | null> {
+  const folder = folderOf(name);
+  const response = await fetch(`${folder}${look}.json`, {
+    signal: signal ?? null,
+  });
+  if (response.status === 404) return null;
+  const manifest = setManifestSchema.parse(await answered(response).json());
+  const { files } = manifest;
+  const [model, tints, solid, ground] = await Promise.all([
+    modelAt(folder + files.model.file, signal),
+    files.tints ? bytesAt(folder + files.tints.file, signal) : new Uint8Array(),
+    files.solid ? picture(folder + files.solid.file, signal) : null,
+    files.ground ? picture(folder + files.ground.file, signal) : null,
+  ]);
+  signal?.throwIfAborted();
+  return { manifest, model, tints, solid, ground };
 }

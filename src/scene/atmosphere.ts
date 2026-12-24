@@ -6,14 +6,13 @@ import {
   Float32BufferAttribute,
   Group,
   type IUniform,
-  type Mesh,
+  Mesh,
   type Object3D,
   Points,
   ShaderMaterial,
   Vector3,
 } from "three";
 import type { Manifest } from "./load-scene";
-import { meshNamed } from "./static-parts";
 
 /** The top of the chimney pot, in the model's frame (art/buildings/cafe.py). */
 const CHIMNEY = new Vector3(-0.1, 5.6, -2.04);
@@ -103,7 +102,9 @@ export function createLampGlows(
   const alphas: number[] = [];
   for (const kind of ["glow-lamp", "glow-string", "glow-room"] as const) {
     if (glows[kind] < BLOOM_FROM) continue;
-    for (const { middle, reach } of lampSpots(meshNamed(model, kind))) {
+    const lamps = model.getObjectByName(kind);
+    if (!(lamps instanceof Mesh)) continue;
+    for (const { middle, reach } of lampSpots(lamps)) {
       places.push(middle.x, middle.y, middle.z);
       sizes.push(0.55 + reach * 5.5);
       alphas.push(Math.min(glows[kind] / 16, 1));

@@ -101,6 +101,11 @@ def moved(soup, matrix):
 
 
 def merged(soups):
+    if not soups:
+        nothing = np.zeros(0, np.float32)
+        points = {name: nothing.reshape((0, width) if width > 1 else 0) for name, width in POINT_FIELDS.items()}
+        corners = np.zeros((0, 3), np.int32)
+        return Soup(nothing.reshape(0, 3), corners, nothing.reshape(0, 3, 3), np.zeros(0, "<U1"), nothing, points)
     starts = np.cumsum([0] + [len(s.verts) for s in soups])
     return Soup(
         np.concatenate([s.verts for s in soups]),
@@ -110,6 +115,27 @@ def merged(soups):
         np.concatenate([s.wear for s in soups]),
         {name: np.concatenate([s.points[name] for s in soups]) for name in POINT_FIELDS},
     )
+
+
+def inset(soup, share=0.3, lift=0.0015):
+    """Every triangle on its own, a bit smaller and just above where it was: its corners are never buried in a neighbour."""
+
+    def pulled(rows):
+        corners = rows[soup.tris]
+        return corners + (corners.mean(axis=1, keepdims=True) - corners) * share
+
+    verts = pulled(soup.verts) + soup.facing()[:, None] * lift
+    points = {name: pulled(rows).reshape(-1, *rows.shape[1:]) for name, rows in soup.points.items()}
+    tris = np.arange(len(soup.tris) * 3, dtype=np.int32).reshape(-1, 3)
+    return Soup(verts.reshape(-1, 3).astype(np.float32), tris, soup.normals, soup.kinds, soup.wear, points)
+
+
+def light_probe(name, soup, collection):
+    """An object nobody sees, not even light, that is baked in place of the pieces it lies on."""
+    body = solid_object(name, inset(soup), collection)
+    for ray in ("camera", "diffuse", "glossy", "transmission", "volume_scatter", "shadow"):
+        setattr(body, f"visible_{ray}", False)
+    return body
 
 
 def solid_object(name, soup, collection):

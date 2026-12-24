@@ -1,0 +1,11 @@
+{
+  "sets": {
+    "corner": 3000,
+    "land": 850,
+    "landmarks": 630,
+    "shops": 660,
+    "crafts": 520,
+    "yards": 590
+  },
+  "newSets": 3400
+}

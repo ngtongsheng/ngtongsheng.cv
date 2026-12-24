@@ -82,13 +82,20 @@ export function bakedMaterial(
   });
 }
 
+/** How far the wind moves a copy, in metres: not at all, a flutter, or the tips more than the foot. */
+const SWAY = {
+  still: "0.0",
+  flutter: "0.009",
+  bend: "0.022 * clamp(position.y, 0.0, 1.0)",
+} as const;
+
 /**
- * Copies of one leaf, grass or flower mesh: vertex colour x the plant's tint x the brightness
- * step that the vertex's \`_slot\` picks. \`bend\` moves the tips more than the foot.
+ * Copies of one mesh, a plant or something solid: vertex colour x the copy's tint x the
+ * brightness step that the vertex's _slot picks.
  */
-export function plantMaterial(
+export function copiesMaterial(
   time: IUniform<number>,
-  { coloured, bend }: { coloured: boolean; bend: boolean },
+  { coloured, sway }: { coloured: boolean; sway: keyof typeof SWAY },
 ): ShaderMaterial {
   return new ShaderMaterial({
     side: DoubleSide,
@@ -109,7 +116,7 @@ export function plantMaterial(
         vec4 world = modelMatrix * instanceMatrix * vec4(position, 1.0);
         float gust = sin(time * 1.6 + world.x * 1.3 + world.z * 0.9)
           + 0.4 * sin(time * 3.1 + world.x * 2.7);
-        float reach = ${bend ? "0.022 * clamp(position.y, 0.0, 1.0)" : "0.009"};
+        float reach = ${SWAY[sway]};
         world.xz += vec2(1.0, 0.35) * gust * reach;
         gl_Position = projectionMatrix * viewMatrix * world;
       }`,

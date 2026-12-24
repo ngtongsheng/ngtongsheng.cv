@@ -9,6 +9,8 @@ interface SceneCanvasProps {
   answering?: boolean;
   /** Company name for the cafe sign; null shows the cafe's own name. */
   cafeSign?: string | null;
+  /** A camera of the layout to look through; null shows the cafe. */
+  view?: string | null;
 }
 
 function supportsWebGL2(): boolean {
@@ -40,6 +42,7 @@ function deviceHints(): DeviceHints {
 export function SceneCanvas({
   answering = false,
   cafeSign = null,
+  view = null,
 }: SceneCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [scene, setScene] = useState<CornerScene | null>(null);
@@ -58,6 +61,7 @@ export function SceneCanvas({
             .matches,
           device: deviceHints(),
           hour: visitHour(),
+          view,
           signal: abort.signal,
         }),
       )
@@ -76,7 +80,7 @@ export function SceneCanvas({
       abort.abort();
       started?.dispose();
     };
-  }, []);
+  }, [view]);
 
   useEffect(() => {
     scene?.setAnswering(answering);

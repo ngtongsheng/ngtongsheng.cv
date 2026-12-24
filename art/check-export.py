@@ -1,14 +1,15 @@
-"""Draws the corner from nothing but the files in public/scene/corner/, the way the browser does, to compare with the stills.
+"""Draws the scene from nothing but the files in public/scene/, the way the browser does, to compare with the stills.
 
-Usage: node art/run-blender.mjs art/check-export.py [--looks day,night] [--view still|<name in VIEWS>] [--samples 64]
+Usage: node art/run-blender.mjs art/check-export.py [--set corner] [--looks day,night] [--view still|<name in VIEWS>]
+       [--eye x,y,z --target x,y,z] [--samples 64]
 
-Writes art/out/cafe-corner/export-<look>[-<view>].png. No lens blur, lamp bloom, smoke or sign text: the first is not
-drawn in the browser, the others are drawn live.
+Another set than the corner is drawn together with it, through the views of the layout. `--eye` and `--target` look from
+anywhere else. Writes export-<look>[-<view>].png to art/out/<set>/, for the corner to art/out/cafe-corner/. No lens blur,
+lamp bloom, smoke or sign text: the first is not drawn in the browser, the others are drawn live.
 """
 
 import argparse
 import gzip
-import importlib
 import json
 import math
 import os
@@ -21,19 +22,25 @@ from mathutils import Matrix, Vector
 ART = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ART)
 
-from kit import studio
+from kit import sets, studio
 from kit.encoding import decode, load_image
 from kit.gltf import TURN, Reader
 
-FILES = os.path.join(ART, "..", "public", "scene", "corner")
-OUT = os.path.join(ART, "out", "cafe-corner")
 MOVERS = ("rider", "cafe-cat")
+
+
+def place(text):
+    x, y, z = map(float, text.split(","))
+    return x, y, z
 
 
 def arguments():
     parser = argparse.ArgumentParser()
+    parser.add_argument("--set", default=sets.CORNER)
     parser.add_argument("--looks", default="day,night")
-    parser.add_argument("--view", default="still")
+    parser.add_argument("--view")
+    parser.add_argument("--eye", type=place)
+    parser.add_argument("--target", type=place)
     parser.add_argument("--samples", type=int, default=64)
     return parser.parse_args(sys.argv[sys.argv.index("--") + 1 :])
 
@@ -73,17 +80,22 @@ def surface(name, kind, image=None, layer=None, strength=1.0, **settings):
 
 
 class Scene:
-    """Builds Blender objects from the GLB and one look's manifest."""
+    """Builds Blender objects from the GLB and one look's manifest of a set."""
 
-    def __init__(self, look):
-        with open(os.path.join(FILES, f"{look}.json"), encoding="utf-8") as source:
+    def __init__(self, folder, look, glows=None):
+        self.folder = folder
+        with open(os.path.join(folder, f"{look}.json"), encoding="utf-8") as source:
             self.look = json.load(source)
         with open(self.path("model"), "rb") as source:
             self.gltf = Reader(gzip.decompress(source.read()))
         self.reach = self.look["encoding"]["range"]
+        self.glows = glows or self.look["glows"]
         self.tints, self.steps = {}, {}
-        with open(self.path("tints"), "rb") as source:
-            blob = np.frombuffer(source.read(), np.uint8)
+        blob = b""
+        if "tints" in self.look["files"]:
+            with open(self.path("tints"), "rb") as source:
+                blob = source.read()
+        blob = np.frombuffer(blob, np.uint8)
         for entry in self.look["tints"]:
             rows = blob[entry["offset"] : entry["offset"] + entry["count"] * 3].reshape(-1, 3)
             self.tints[entry["node"]] = decode(rows / 255.0, self.reach)
@@ -91,14 +103,16 @@ class Scene:
                 steps = blob[entry["slotOffset"] : entry["slotOffset"] + entry["count"] * entry["slots"]]
                 self.steps[entry["node"]] = steps.reshape(entry["count"], -1) / 255.0 * entry["slotTop"]
         self.still, self.moving = [], []
-        plain = load_image(self.path("movers"))
-        plain = np.where(plain <= 0.04045, plain / 12.92, ((plain + 0.055) / 1.055) ** 2.4)
-        self.mover_picture = picture("movers", plain)
+        if "movers" in self.look["files"]:
+            plain = load_image(self.path("movers"))
+            plain = np.where(plain <= 0.04045, plain / 12.92, ((plain + 0.055) / 1.055) ** 2.4)
+            self.mover_picture = picture("movers", plain)
+        self.pictures = {role: self.light_picture(role) for role in ("solid", "ground") if role in self.look["files"]}
         for index in self.gltf.doc["scenes"][0]["nodes"]:
             self.add(index, np.eye(4), False)
 
     def path(self, role):
-        return os.path.join(FILES, self.look["files"][role]["file"])
+        return os.path.join(self.folder, self.look["files"][role]["file"])
 
     def light_picture(self, role):
         return picture(role, decode(load_image(self.path(role)), self.reach))
@@ -143,17 +157,19 @@ class Scene:
             mesh.polygons.foreach_set("use_smooth", np.ones(len(tris), bool))
             normals = self.gltf.rows(fields["NORMAL"])
             mesh.normals_split_custom_set_from_vertices(normals.tolist())
-        mesh.materials.append(self.paint(name, self.gltf.doc["materials"][part["material"]], moving))
+        mesh.materials.append(
+            self.paint(name, self.gltf.doc["materials"][part["material"]], moving, "TEXCOORD_0" in fields)
+        )
         body = bpy.data.objects.new(name, mesh)
         body.matrix_world = Matrix(TURN.T @ matrix)
         bpy.context.scene.collection.objects.link(body)
         (self.moving if moving else self.still).append(body)
 
-    def paint(self, name, made, moving):
+    def paint(self, name, made, moving, textured):
         if made["name"] == "glass":
             return surface("glass", "ShaderNodeBsdfTransparent")
         if made["name"] == "glow-headlight":
-            glow = self.look["glows"]["glow-headlight"]
+            glow = self.glows["glow-headlight"]
             return surface(
                 name, "ShaderNodeEmission", strength=glow, Color=made["pbrMetallicRoughness"]["baseColorFactor"]
             )
@@ -172,9 +188,11 @@ class Scene:
                     "Coat Roughness": coat.get("clearcoatRoughnessFactor", 0),
                 },
             )
-        if name in ("solid", "ground"):
-            return surface(name, "ShaderNodeEmission", self.light_picture(name))
-        return surface(name, "ShaderNodeEmission", None, "shown", self.look["glows"].get(name, 1.0))
+        if textured:
+            return surface(name, "ShaderNodeEmission", self.pictures["ground" if name == "ground" else "solid"])
+        # Lamps are named after their kind; those on moving scenery have it as their material.
+        glow = next((self.glows[kind] for kind in (name, made["name"]) if kind in self.glows), 1.0)
+        return surface(name, "ShaderNodeEmission", None, "shown", glow)
 
     def lamps(self, only=None):
         for row in self.look["lights"]:
@@ -231,18 +249,34 @@ def shoot(path, transparent=False):
     return pixels.reshape(height, width, 4)
 
 
-def draw(look, view, samples):
+def camera_of(options, whole):
+    """Where to look from, and the ending of the file name."""
+    if options.eye and options.target:
+        return (options.eye, options.target, 41.5), "-close"
+    if whole:
+        view = options.view or "still"
+        return sets.named(sets.CORNER).scene().VIEWS[view], "" if view == "still" else f"-{view}"
+    name = options.view or "wide"
+    view = sets.named(options.set).scene().layout.VIEWS[name]
+    return (view["position"], view["target"], view["lens"]), f"-{name}"
+
+
+def draw(look, options):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.preferences.addons.get("cycles") or bpy.ops.preferences.addon_enable(module="cycles")
-    corner = importlib.import_module("scenes.cafe-corner")
-    made = Scene(look)
+    part, whole = sets.named(options.set), options.set == sets.CORNER
+    aim, ending = camera_of(options, whole)
+    made = Scene(sets.named(sets.CORNER).files, look)
+    if not whole:
+        made.still += Scene(part.files, look, made.glows).still
     scene = bpy.context.scene
-    lens = studio.camera(*corner.VIEWS[view], (0, 0, 0), 8)
+    lens = studio.camera(*aim, (0, 0, 0), 8)
     lens.data.dof.use_dof = False
-    studio.quality(samples)
+    studio.quality(options.samples)
     scene.cycles.use_denoising = False
     scene.render.resolution_x, scene.render.resolution_y = 1920, 1080
-    draft = os.path.join(OUT, "pass.exr")
+    os.makedirs(part.work, exist_ok=True)
+    draft = os.path.join(part.work, "pass.exr")
 
     stops = [(row[0], row[1:]) for row in made.look["sky"]["stops"]]
     studio.sky(stops, stops, 1.0, stars=made.look["sky"]["stars"])
@@ -292,7 +326,7 @@ def draw(look, view, samples):
     front = shoot(draft, transparent=True)
     image = image * (1 - front[..., 3:]) + front[..., :3]
 
-    out = os.path.join(OUT, f"export-{look}{'' if view == 'still' else '-' + view}.png")
+    out = os.path.join(part.work, f"export-{look}{ending}.png")
     shown = bpy.data.images.new("shown", 1920, 1080, is_data=True)
     full = np.ones((1080, 1920, 4), np.float32)
     full[..., :3] = made.tone(image)
@@ -305,7 +339,7 @@ def draw(look, view, samples):
 def main():
     options = arguments()
     for look in options.looks.split(","):
-        draw(look, options.view, options.samples)
+        draw(look, options)
 
 
 if __name__ == "__main__":

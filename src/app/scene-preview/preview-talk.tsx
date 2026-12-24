@@ -12,7 +12,13 @@ const PRETEND_ANSWER_MS = 5000;
  * only shows the answering motion. It imports nothing from the conversation, so that the home
  * page's script files stay as they are.
  */
-export function PreviewTalk({ cafeSign }: { cafeSign: string | null }) {
+export function PreviewTalk({
+  cafeSign,
+  view,
+}: {
+  cafeSign: string | null;
+  view: string | null;
+}) {
   const [answering, setAnswering] = useState(false);
 
   useEffect(() => {
@@ -28,7 +34,7 @@ export function PreviewTalk({ cafeSign }: { cafeSign: string | null }) {
 
   return (
     <>
-      <SceneCanvas answering={answering} cafeSign={cafeSign} />
+      <SceneCanvas answering={answering} cafeSign={cafeSign} view={view} />
       <section className="talk">
         <div className="messages">
           <div className="bubble">

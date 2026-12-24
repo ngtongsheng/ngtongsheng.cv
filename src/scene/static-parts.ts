@@ -16,7 +16,7 @@ import {
   type Object3D,
   type Texture,
 } from "three";
-import { bakedMaterial, plantMaterial } from "./baked-materials";
+import { bakedMaterial, copiesMaterial } from "./baked-materials";
 import type { Manifest } from "./load-scene";
 
 export function nodeNamed(model: Object3D, name: string): Object3D {
@@ -51,10 +51,11 @@ function colourPoints(mesh: Mesh, colours: Float32Array) {
   });
 }
 
-function colourPlants(
+function colourCopies(
   mesh: InstancedMesh,
   colours: Float32Array,
   steps: Float32Array,
+  still: boolean,
   time: IUniform<number>,
 ) {
   const geometry = mesh.geometry;
@@ -62,41 +63,55 @@ function colourPlants(
   const rows = new InstancedInterleavedBuffer(steps, 9);
   for (const [i, name] of ["stepsA", "stepsB", "stepsC"].entries())
     geometry.setAttribute(name, new InterleavedBufferAttribute(rows, 3, i * 3));
-  mesh.material = plantMaterial(time, {
+  mesh.material = copiesMaterial(time, {
     coloured: geometry.hasAttribute("color"),
-    bend: mesh.name !== "leaves",
+    sway: still ? "still" : mesh.name === "leaves" ? "flutter" : "bend",
   });
+}
+
+export function glowMaterial(strength: number): MeshBasicMaterial {
+  const material = new MeshBasicMaterial({
+    vertexColors: true,
+    side: DoubleSide,
+  });
+  material.color.setScalar(strength);
+  return material;
 }
 
 export interface StaticParts {
   /** Mean colour of the lit clouds, which the chimney smoke borrows. */
   cloudLight: Color;
   /** Lamp glass of each kind, unscaled, so it can flicker. */
-  glows: { kind: string; material: MeshBasicMaterial; strength: number }[];
+  glows: { material: MeshBasicMaterial; strength: number }[];
 }
 
+/** Works on the corner and on every other set: each brings only some of these parts. */
 export function dressStaticParts(
   model: Object3D,
-  manifest: Manifest,
+  { encoding, tints: table }: Pick<Manifest, "encoding" | "tints">,
+  glowOf: Manifest["glows"],
   tints: Uint8Array,
-  textures: { solid: Texture; ground: Texture },
+  textures: { solid: Texture | null; ground: Texture | null },
   time: IUniform<number>,
 ): StaticParts {
-  const { range } = manifest.encoding;
+  const { range } = encoding;
   const originals = new Set<Material>();
   const replace = (mesh: Mesh, material: Material) => {
     if (!Array.isArray(mesh.material)) originals.add(mesh.material);
     mesh.material = material;
   };
-  const solid = meshNamed(model, "solid");
-  replace(solid, bakedMaterial(textures.solid, range, time, true));
-  replace(
-    meshNamed(model, "ground"),
-    bakedMaterial(textures.ground, range, time),
-  );
+  // The awning's sway goes by place, so the solids of no other set catch it.
+  const solid = model.getObjectByName("solid");
+  if (textures.solid && solid instanceof Mesh)
+    replace(solid, bakedMaterial(textures.solid, range, time, true));
+  if (textures.ground)
+    replace(
+      meshNamed(model, "ground"),
+      bakedMaterial(textures.ground, range, time),
+    );
 
   const cloudLight = new Color();
-  for (const entry of manifest.tints) {
+  for (const entry of table) {
     const mesh = meshNamed(model, entry.node);
     if (!Array.isArray(mesh.material)) originals.add(mesh.material);
     const colours = Float32Array.from(
@@ -121,39 +136,39 @@ export function dressStaticParts(
       continue;
     }
     if (!(mesh instanceof InstancedMesh) || mesh.count !== entry.count)
-      throw new Error(`Tints of ${entry.node} do not fit its plants`);
-    // Nine steps per plant, whatever the kind uses, so one shader reads them all.
+      throw new Error(`Tints of ${entry.node} do not fit its copies`);
+    // Nine steps per copy, whatever the kind uses, so one shader reads them all.
     const steps = new Float32Array(entry.count * 9);
-    for (let plant = 0; plant < entry.count; plant++)
+    for (let copy = 0; copy < entry.count; copy++)
       for (let slot = 0; slot < slots; slot++)
-        steps[plant * 9 + slot] =
-          ((tints[slotOffset + plant * slots + slot] ?? 0) / 255) * slotTop;
-    colourPlants(mesh, colours, steps, time);
+        steps[copy * 9 + slot] =
+          ((tints[slotOffset + copy * slots + slot] ?? 0) / 255) * slotTop;
+    colourCopies(mesh, colours, steps, entry.still === true, time);
   }
 
   const glows: StaticParts["glows"] = [];
   for (const kind of ["glow-lamp", "glow-string", "glow-room"] as const) {
-    const material = new MeshBasicMaterial({
-      vertexColors: true,
-      side: DoubleSide,
-    });
-    material.color.setScalar(manifest.glows[kind]);
-    replace(meshNamed(model, kind), material);
-    glows.push({ kind, material, strength: manifest.glows[kind] });
+    const lamps = model.getObjectByName(kind);
+    if (!(lamps instanceof Mesh)) continue;
+    const material = glowMaterial(glowOf[kind]);
+    replace(lamps, material);
+    glows.push({ material, strength: glowOf[kind] });
   }
 
   // Window panes add the reflected surroundings and nothing else.
-  replace(
-    meshNamed(model, "glass"),
-    new MeshStandardMaterial({
-      color: 0x000000,
-      roughness: 0.03,
-      transparent: true,
-      depthWrite: false,
-      blending: AdditiveBlending,
-      side: DoubleSide,
-    }),
-  );
+  const panes = model.getObjectByName("glass");
+  if (panes instanceof Mesh)
+    replace(
+      panes,
+      new MeshStandardMaterial({
+        color: 0x000000,
+        roughness: 0.03,
+        transparent: true,
+        depthWrite: false,
+        blending: AdditiveBlending,
+        side: DoubleSide,
+      }),
+    );
   for (const material of originals) material.dispose();
   return { cloudLight, glows };
 }

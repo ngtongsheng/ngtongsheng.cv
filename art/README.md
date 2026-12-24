@@ -26,26 +26,70 @@ start it, also not after a GPU job. Never stop another session's training or bak
 ## Bake and export
 
 ```sh
-pnpm scene:bake                                 # about 7 minutes; rewrites public/scene/corner/ from scratch
-node art/run-blender.mjs art/bake.py --size 1024 --samples 16      # quick look, about 2 minutes
-node art/run-blender.mjs art/export.py                             # files only, from the last bake
-node art/run-blender.mjs art/check-export.py                       # draws the exported files, to compare with the stills
+pnpm scene:bake --set land                      # bakes and exports one set; without --set it is the corner, about 7 minutes
+pnpm scene:bake --set land --samples 64         # light for a preview, files at their final size
+pnpm scene:size                                 # kB per set and look; fails when art/budget.json is exceeded
+node art/run-blender.mjs art/export.py --set land                  # files only, from the last bake
+node art/run-blender.mjs art/check-export.py --set land --view wide   # draws the exported files, to compare with the stills
+node art/run-blender.mjs art/check-export.py --set land --eye 10,-34,2 --target 11,-27,0.6   # the same from up close
 ```
 
-`bake.py` writes about 500 MB to `art/out/cafe-corner/bake/`; delete it when the export is final. `export.py` prints the
-size per look and fails above 3 MB. `check-export.py` writes `art/out/cafe-corner/export-<look>.png`.
+`bake.py` writes up to 500 MB to `art/out/<set>/bake/` (`art/out/cafe-corner/bake/` for the corner); delete it when the
+export is final. `export.py` prints the size per look and fails when the set is over its share. `check-export.py` writes
+`export-<look>-<view>.png` next to the bake.
+
+### Sets
+
+The island is exported in sets, because one texture cannot hold it. `corner` is the cafe corner, a scene of its own
+(`art/scenes/cafe-corner.py`). The others are parts of `art/scenes/island.py`: what a script links into the collection
+`set_group("land")` (`art/kit/sets.py`) is the set `land`. Everything else on the island still shades and lights the set, but
+is not exported with it. To add a set, give it a share in `art/budget.json` and its name in `SET_NAMES` of
+`src/scene/load-scene.ts`.
+
+The corner is baked alone, as it was approved. Tone, sky, lamps for the movers and `surroundings` come from the corner; the
+other sets bring only a model, `solid`, `ground` and `tints`, and each of these only when it has something to show.
+
+`art/budget.json` holds the most a visitor may download, in kB (1000 bytes) per look: a share per set, and `newSets` for all
+sets but the corner together. The heavier look counts.
+
+### Repeats
+
+Solid things of a new set that share one mesh, as `copy_of` makes them, are exported once and placed as instances. They have
+no texture. Each copy has one colour and nine brightness steps: its top, and four sides, each low and high. The steps are
+the baked light, averaged over the faces a camera can see. The mesh itself carries the colour of the material with darkened
+creases. So a copy costs about 45 bytes, but a shadow edge across it is lost. A thing that is seen from up close and stands
+there once should not be a copy. `bake.py --melt` gives every copy its own texture instead, to compare. Lamp glass and panes
+of copies are melted into the `glow-*` and `glass` nodes.
+
+### Moving scenery
+
+`keep_turning(item, "spin", axis=(0, 0, 1), speed=0.7, excited=3)` (`art/kit/turning.py`) marks an object of a set. It lands in
+the collection `turning` and becomes a node of its own that turns around the object's origin. `src/scene/turning-parts.ts`
+plays it from the node's `extras`, in browser axes: `{"motion": "spin", "axis": [0, 1, 0], "speed": 0.7, "excited": 3}`.
+
+- `spin` goes round, `sway` swings `reach` radians to each side, `blink` dims the glowing faces and moves nothing.
+- `speed` is in radians per second. While an answer streams it is `excited` times that. Reduced motion slows it to a fifth.
+- Its light is baked where it rests and turns along with it. That is right for flat, matt things that turn in their own
+  plane, such as a record or sails. Highlights would go round with it, and a dome that spins would carry its sunny side
+  around: keep the first matt and let the second sway a little.
+- It leaves no baked shadow, and all its faces are exported.
 
 Still things carry surface colour and light in one texture per look, not a shared colour texture plus a light map. A
 visitor loads one look only, so one texture is half the download at the same sharpness, and it keeps the glow through
 cloth and skin and the soft reflections. Highlights are baked for the still camera, so they do not follow the camera.
 
-Faces that no allowed camera can see are left out. Allowed: up to 52 degrees either side of the front, 4 to 32 degrees up
-(`ARC` and `RISES` in `bake.py`), and the `VIEWS` of the scene. Widen them there before adding a viewpoint.
+Faces that no allowed camera can see are left out (`art/kit/sight.py`). For the corner: up to 52 degrees either side of the
+front, 4 to 32 degrees up (`ARC` and `RISES`), and the `VIEWS` of the scene. For the other sets: the seven `VIEWS` of
+`art/land/layout.py` with their pointer lean, and five stops on the straight glide from `wide` to each. Faces within 20 m of a
+resting camera get the full texture; those only seen from afar or on a glide get a fifth of it. Change the cameras in the
+layout before the bake, not after.
 
 ## Exported files
 
 `day.json` and `night.json` list the files of one look with their sizes. Every other name carries a hash of its content,
 so it can be cached forever; the two manifests cannot.
+
+The corner has all of these; another set has `model` and what it needs of `solid`, `ground` and `tints`.
 
 | Role           | Holds                                                                                         |
 | -------------- | --------------------------------------------------------------------------------------------- |
@@ -72,8 +116,11 @@ it, movers too, instead of a three.js tone mapping.
 - `solid`, `ground`: unlit, decoded texture.
 - `cores` (dark insides of crowns), `clouds`: unlit, one tint per vertex. The browser draws the clouds into a picture of
   their own and frays their edges, so they need shape and light but no fine detail.
-- `leaves`, `grass-*`, `flowers-*`: instanced, unlit: vertex colour x tint of the plant x its brightness step. Steps are
-  `slots` bytes per plant at `slotOffset`, scaled by `slotTop` / 255; the vertex attribute `_slot` says which one to use.
+- `leaves`, `grass-*`, `flowers-*` and repeats: instanced, unlit: vertex colour x tint of the copy x its brightness step.
+  Steps are `slots` bytes per copy at `slotOffset`, scaled by `slotTop` / 255; the vertex attribute `_slot` says which one to
+  use. Repeats have `still` in the manifest, so the wind leaves them alone.
+- Nodes with `motion` in their `extras`: moving scenery. Their meshes use the picture `solid`, or a material named after a
+  kind of lamp.
 - `glow-lamp`, `glow-string`, `glow-room` and material `glow-headlight`: unlit colour x `glows` in the manifest. They cast no
   shadow: the lamps hang inside them.
 - `glass`: transparent, reflects `surroundings`.
@@ -96,6 +143,7 @@ green, blue in linear light, before tone.
 | `art/buildings/`, `art/props/`, `art/land/`, `art/characters/` | Models                              | yes    |
 | `art/downloads/`                                               | CC0 models under 5 MB each          | yes    |
 | `art/out/`                                                     | Renders and `.blend` files          | no     |
+| `art/budget.json`                                              | Largest download per set            | yes    |
 | `public/scene/`                                                | Exported web files                  | yes    |
 
 A CC0 model of 5 MB or more is not committed: keep it in `art/out/` and record its URL and checksum in `SOURCES.md`.

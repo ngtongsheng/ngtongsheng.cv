@@ -1,8 +1,9 @@
-/** Builds the corner from its exported files and runs it on a canvas. */
+/** Builds the corner from its exported files, runs it on a canvas and adds the rest of the island as it arrives. */
 import {
   type BufferGeometry,
   Material,
   Mesh,
+  type Object3D,
   PCFShadowMap,
   Points,
   Scene,
@@ -19,8 +20,9 @@ import { yieldToMain } from "@/island/yield-to-main";
 import { createLampGlows, createSmoke } from "./atmosphere";
 import { colourTexture } from "./baked-materials";
 import { createCafeSign } from "./cafe-sign";
-import { createCamera } from "./camera";
-import { loadScene, lookForHour } from "./load-scene";
+import { createCamera, viewNamed } from "./camera";
+import { buildSet, type IslandSet } from "./island-sets";
+import { loadScene, lookForHour, SET_NAMES } from "./load-scene";
 import { createMovers } from "./movers";
 import { createSky } from "./sky";
 import { dressStaticParts, meshNamed, nodeNamed } from "./static-parts";
@@ -32,6 +34,8 @@ export interface SceneOptions {
   device: DeviceHints;
   /** Local hour, fractional, that sets the look for the whole visit. */
   hour: number;
+  /** A camera of the layout; null or an unknown name shows the cafe. */
+  view: string | null;
   /** Aborting stops the load; the returned promise then rejects. */
   signal?: AbortSignal;
 }
@@ -93,7 +97,8 @@ export async function createScene(
   options: SceneOptions,
 ): Promise<CornerScene> {
   const { signal } = options;
-  const files = await loadScene(lookForHour(options.hour), signal);
+  const look = lookForHour(options.hour);
+  const files = await loadScene(look, signal);
   const { manifest, model } = files;
   const governor = createQualityGovernor(startingTierIndex(options.device));
 
@@ -104,7 +109,14 @@ export async function createScene(
   };
   const time = { value: 0 };
   const viewHeight = { value: 1 };
-  const parts = dressStaticParts(model, manifest, files.tints, textures, time);
+  const parts = dressStaticParts(
+    model,
+    manifest,
+    manifest.glows,
+    files.tints,
+    textures,
+    time,
+  );
   const movers = createMovers(model, manifest, textures.movers);
   const sign = await createCafeSign(nodeNamed(model, "cafe-sign"));
   signal?.throwIfAborted();
@@ -129,13 +141,16 @@ export async function createScene(
   );
   scene.environment = around.texture;
 
+  const from = viewNamed(options.view);
   const tone = createTonePass(
     renderer,
     files.tone,
     manifest.tone,
     governor.tier.samples,
+    from,
   );
-  const view = createCamera();
+  const view = createCamera(from);
+  const sets: IslandSet[] = [];
 
   let tier = governor.tier;
   const resize = () => {
@@ -160,7 +175,8 @@ export async function createScene(
     tier = next;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, tier.pixelRatio));
     movers.setShadowSize(tier.shadowMapSize);
-    lampGlows.points.visible = tier.bloom;
+    for (const halo of [lampGlows, ...sets.map((set) => set.halo)])
+      halo.points.visible = tier.bloom;
     resize();
   };
   applyTier(tier);
@@ -197,14 +213,20 @@ export async function createScene(
     movers.update(t, delta, energy);
     smoke.update(t);
     const lift = 1 + energy * 0.4;
-    for (const [i, { material, strength }] of parts.glows.entries()) {
-      const flicker =
-        0.035 * Math.sin(t * (5.3 + i) + i * 2) +
-        0.025 * Math.sin(t * (11.7 + i * 1.9));
-      material.color.setScalar(strength * lift * (1 + flicker));
+    const halo = 0.17 * (1 + energy * 1.8) * (1 + 0.04 * Math.sin(t * 6.1));
+    for (const { glows, strength: bloom } of [
+      { glows: parts.glows, strength: lampGlows.strength },
+      ...sets.map((set) => ({ glows: set.glows, strength: set.halo.strength })),
+    ]) {
+      bloom.value = halo;
+      for (const [i, { material, strength }] of glows.entries()) {
+        const flicker =
+          0.035 * Math.sin(t * (5.3 + i) + i * 2) +
+          0.025 * Math.sin(t * (11.7 + i * 1.9));
+        material.color.setScalar(strength * lift * (1 + flicker));
+      }
     }
-    lampGlows.strength.value =
-      0.17 * (1 + energy * 1.8) * (1 + 0.04 * Math.sin(t * 6.1));
+    for (const { turning } of sets) turning.update(delta, energy);
     pointer.easedX += (pointer.x - pointer.easedX) * 0.04;
     pointer.easedY += (pointer.y - pointer.easedY) * 0.04;
     view.aim(pointer.easedX, pointer.easedY);
@@ -244,6 +266,7 @@ export async function createScene(
     around.dispose();
     movers.dispose();
     sky.dispose();
+    for (const set of sets) set.dispose();
     disposeAll(scene);
     // These two sit in shader uniforms, which the walk over materials does not reach.
     textures.solid.dispose();
@@ -259,12 +282,47 @@ export async function createScene(
     renderer.dispose();
   };
 
-  try {
-    // Compile off the main thread where the browser can, for the target the scene is drawn into.
+  /** Off the main thread where the browser can, for the target the scene is drawn into. */
+  const compile = async (object: Object3D) => {
     renderer.setRenderTarget(tone.target);
-    const compiled = renderer.compileAsync(scene, view.camera);
+    const compiled = renderer.compileAsync(object, view.camera, scene);
     renderer.setRenderTarget(null);
     await compiled;
+  };
+  const addSet = async (name: string) => {
+    const set = await buildSet(
+      name,
+      look,
+      manifest.glows,
+      { time, viewHeight },
+      signal,
+    );
+    if (!set) return;
+    set.halo.points.visible = tier.bloom;
+    if (!disposed) await compile(set.group);
+    // Added either way, so that a scene that ended meanwhile frees it with everything else.
+    scene.add(set.group);
+    sets.push(set);
+    if (disposed) {
+      set.dispose();
+      disposeAll(scene);
+    }
+  };
+  /** One after the other, so that no frame has to take in more than one of them. */
+  const addSets = async () => {
+    for (const name of SET_NAMES) {
+      try {
+        await addSet(name);
+      } catch (error) {
+        if (disposed || signal?.aborted) return;
+        // The island stays usable without this part.
+        console.error(`The part ${name} of the island is broken`, error);
+      }
+    }
+  };
+
+  try {
+    await compile(scene);
     await yieldToMain(signal);
     draw();
     signal?.throwIfAborted();
@@ -275,6 +333,7 @@ export async function createScene(
 
   document.addEventListener("visibilitychange", onVisibility);
   if (!document.hidden) start();
+  void addSets();
 
   return {
     setAnswering(next) {

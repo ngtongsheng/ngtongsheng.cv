@@ -141,15 +141,16 @@ class Writer:
         unpack[:3, 3] = low
         return len(self.doc["meshes"]) - 1, unpack
 
-    def instances(self, frames):
-        """The instancing extension for a node, from Y-up matrices."""
+    def instances(self, frames, fine=False):
+        """The instancing extension for a node, from Y-up matrices. `fine` turns a tall copy without shifting its top."""
+        kind, steps = (SHORT, 32767) if fine else (BYTE, 127)
         rows = [split(frame) for frame in frames]
         place, turn, scale = (np.array([row[k] for row in rows]) for k in range(3))
         return {
             "EXT_mesh_gpu_instancing": {
                 "attributes": {
                     "TRANSLATION": self.accessor(np.round(place * 512) / 512, FLOAT),
-                    "ROTATION": self.accessor(np.round(turn * 127), BYTE, True),
+                    "ROTATION": self.accessor(np.round(turn * steps), kind, True),
                     "SCALE": self.accessor(np.round(scale * 512) / 512, FLOAT),
                 }
             }
