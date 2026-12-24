@@ -16,6 +16,8 @@ from kit.sight import CornerCameras, IslandCameras
 
 ART = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CORNER = "corner"
+# Texture size where the default of 2048 would put a set over its share.
+SIZES = {"landmarks": 1536}
 # The view whose highlights are baked. Every other set uses the wide one.
 MAIN_VIEWS = {"landmarks": "great-tree", "shops": "record-shop", "crafts": "workshop", "yards": "pond"}
 
@@ -79,7 +81,7 @@ def named(name):
         name=name,
         limit=limits[name] * 1000,
         work=os.path.join(ART, "out", "cafe-corner" if whole else name),
-        size=4096 if whole else 2048,
+        size=4096 if whole else SIZES.get(name, 2048),
         ground_size=4096 if whole else 3072,
         ground_eye=(1.0, -23.0, 15.0) if whole else (8.0, -58.0, 40.0),
         ground_target=(0.5, 0.0, 0.0) if whole else (8.0, -11.0, 0.0),

@@ -44,7 +44,8 @@ The island is exported in sets, because one texture cannot hold it. `corner` is 
 (`art/scenes/cafe-corner.py`). The others are parts of `art/scenes/island.py`: what a script links into the collection
 `set_group("land")` (`art/kit/sets.py`) is the set `land`. Everything else on the island still shades and lights the set, but
 is not exported with it. To add a set, give it a share in `art/budget.json` and its name in `SET_NAMES` of
-`src/scene/load-scene.ts`.
+`src/scene/load-scene.ts`. A set's texture is 2048 wide; one that does not fit its share gets a smaller one in
+`SIZES` of `art/kit/sets.py`.
 
 The corner is modelled alone, as it was approved, and baked with the rest of the island standing around it, so its edge is
 shaded by the same trees and buildings as the ground next to it. The lamps along the road light only the last metres of the

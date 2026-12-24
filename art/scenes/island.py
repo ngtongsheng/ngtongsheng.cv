@@ -19,10 +19,12 @@ sys.path.insert(0, ART)
 from kit import studio
 from kit.sets import set_group
 from kit.shaping import TAU, Shape, copy_of, group, source, transform
+from buildings import observatory, windmill
 from land import cliffs, island, layout
 from props import lamp
 
 cafe_corner = importlib.import_module("scenes.cafe-corner")
+great_tree = importlib.import_module("land.great-tree")
 
 # Greys with a hint of the colour to come: enough to judge which shape the eye finds first.
 PLAIN, PALE, DARK = 0xB9B4B2, 0xD9D3CC, 0x6F6A74
@@ -132,57 +134,6 @@ def _workshop(shape):
             a = k / 10 * TAU
             shape.box((0.36, 0.3, 0.28), (math.cos(a) * 1.12, math.sin(a) * 1.12, 0), "satin", SUN, turn=(0, 0, a))
     shape.box((1.6, 0.6, 0.8), (3.6, -1.6, 0.4), "satin", ROCK)
-
-
-def _great_tree(shape):
-    shape.lathe([(1.9, -0.3), (1.25, 0.6), (0.95, 2.2), (0.85, 5.2), (1.1, 6.2)], (0, 0, 0), "satin", ROCK, detail=18)
-    shape.box((0.95, 0.2, 1.6), (0, -1.3, 0.95), "glow-room", 0xFFC46B, turn=(-0.16, 0, 0))
-    lobes = [
-        ((0, 0, 7.6), 2.7), ((-2.8, -0.6, 6.7), 2.0), ((2.9, 0.3, 6.6), 2.05), ((0.4, 2.2, 6.9), 2.0),
-        ((0.6, -2.3, 6.5), 1.9), ((-1.4, 0.5, 8.6), 1.6), ((1.5, -0.4, 8.7), 1.5),
-    ]  # fmt: skip
-    for i, (at, r) in enumerate(lobes):
-        shape.ball((r, r, r * 0.88), at, "satin", PINK if i % 3 else 0xE0C0B0, detail=26)
-    for k in range(10):
-        a = k / 10 * TAU
-        at = Vector((math.cos(a) * 3.3, math.sin(a) * 3.3, 4.3))
-        shape.tube([at, at + Vector((0, 0, 1.4))], 0.02, "satin", DARK)
-        shape.ball(0.2, at, "glow-lamp", 0xFFC46B)
-    for side in (-0.4, 0.4):
-        shape.tube([(-2.8 + side, -1.2, 1.5), (-2.8 + side, -1.2, 5.6)], 0.03, "satin", DARK)
-    shape.box((1.1, 0.4, 0.08), (-2.8, -1.2, 1.46), "satin", PALE)
-
-
-def _windmill(shape):
-    shape.lathe([(1.6, 0), (1.5, 0.5), (0.95, 5.4)], (0, 0, 0), "satin", PALE, detail=12)
-    shape.lathe([(1.35, 5.3), (0, 7.0)], (0, 0, 0), "satin", RED, detail=20)
-    for k in range(4):
-        with shape.placed((0, -1.35, 5.2), (0, k * TAU / 4 + 0.4, 0)):
-            shape.box((0.75, 0.08, 2.6), (0.2, 0, 1.75), "satin", TEAL if k % 2 else PALE)
-            shape.box((0.12, 0.12, 3.1), (0, 0, 1.55), "satin", ROCK)
-    _door(shape, 0, -1.45, 0.7, 1.4)
-
-
-def _observatory(shape):
-    shape.lathe([(2.75, 0), (2.5, 2.8), (0, 2.8)], (0, 0, 0), "satin", PALE, detail=28)
-    shape.lathe(
-        [(2.55 * math.cos(a), 2.8 + 2.55 * math.sin(a)) for a in (0, 0.3, 0.6, 0.9, 1.2, 1.45)],
-        (0, 0, 0),
-        "satin",
-        TEAL,
-        detail=28,
-    )
-    shape.tube([(0, -0.6, 3.6), (0, -3.0, 5.9)], 0.3, "satin", PLAIN, detail=12)
-    _door(shape, 0, -2.65, 1.0, 1.9)
-
-
-def _mast(shape):
-    for side in (-0.65, 0.65):
-        shape.tube([(side, 0, 0), (0, 0, 6.4)], 0.07, "satin", DARK)
-    for z in (1.8, 3.6, 5.1):
-        shape.box((1.4 - z * 0.2, 0.07, 0.07), (0, 0, z), "satin", DARK)
-    shape.lathe([(0, 0), (0.7, 0.15), (1.05, 0.5)], (0.1, -0.1, 4.6), "satin", PALE, turn=(1.1, 0, 0))
-    shape.ball(0.22, (0, 0, 6.55), "satin", RED)
 
 
 def _cabin(shape):
@@ -331,7 +282,7 @@ def _vending_machine(shape):
 
 
 STAND_INS = {
-    "great-tree": _great_tree, "windmill": _windmill, "observatory": _observatory, "mast": _mast, "bookshop": _bookshop,
+    "bookshop": _bookshop,
     "record-shop": _record_shop, "workshop": _workshop, "vending-machine": _vending_machine, "cabin": _cabin, "tent": _tent,
     "camp-fire": _camp_fire, "greenhouse": _greenhouse, "vegetable-beds": _vegetable_beds, "scarecrow": _scarecrow,
     "beehives": _beehives, "laundry": _laundry, "dock": _dock, "boat": _boat, "easel": _easel, "hammock": _hammock,
@@ -349,6 +300,11 @@ def land(own, under=None):
     island.wood(own)
     island.undergrowth_on(own)
     island.water_plants(own)
+
+
+def landmarks(collection):
+    """The great tree and the three on the highland. Returns where their lamps shine."""
+    return [*great_tree.build(collection), *windmill.build(collection), *observatory.build(collection)]
 
 
 def stand_ins():
@@ -370,7 +326,9 @@ def stand_ins():
 
 def around_corner():
     """The island for a scene that has the cafe corner already, so the corner is shaded by its neighbours."""
-    land(group("land-around"))
+    around = group("land-around")
+    land(around)
+    landmarks(around)
     return stand_ins()
 
 
@@ -384,7 +342,8 @@ def model():
     # One piece of ground for the whole island: the corner's own would darken the edge it lies on.
     bpy.data.objects.remove(bpy.data.objects["ground"])
     land(set_group("land"), group("under-corner"))
-    return {**points, "road": stand_ins()}
+    lamps = landmarks(set_group("landmarks"))
+    return {**points, "road": stand_ins(), "landmarks": lamps}
 
 
 def light_day(points):
@@ -400,6 +359,9 @@ def light_road(glasses):
 def light_night(points):
     settings = cafe_corner.light_night(points)
     light_road(points["road"])
+    rig = bpy.data.collections["light"]
+    for spot, watts, *colour in points["landmarks"]:
+        studio.lamp(rig, "landmark-light", spot, colour[0] if colour else cafe_corner.WARM, watts, 0.08)
     return settings
 
 

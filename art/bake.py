@@ -81,9 +81,15 @@ def bake(bodies, kind="COMBINED", **options):
     print(f"Baked {bodies[0].name} {kind} in {time.time() - started:.0f} s", flush=True)
 
 
-def bake_image(bodies, width, height, kind="COMBINED", margin=None, **options):
-    """Red, green, blue and whether anything was baked there."""
+def bake_image(bodies, width, height, kind="COMBINED", margin=None, under=None, **options):
+    """Red, green, blue and alpha, which is 1 everywhere. `under` is an earlier result to bake on top of: it stays wherever
+    these bodies have no pixels."""
     image = bpy.data.images.new("bake", width, height, float_buffer=True, is_data=True)
+    if under is not None:
+        full = np.ones((height, width, 4), np.float32)
+        full[..., :3] = under
+        image.pixels.foreach_set(full.ravel())
+        options["use_clear"] = False
     aim_image(image)
     bake(bodies, kind, margin=margin or max(4, width // 256), margin_type="EXTEND", **options)
     pixels = np.empty(width * height * 4, np.float32)
@@ -382,9 +388,8 @@ def main():
         scene.cycles.samples = options.samples
         if turning_bodies:
             turning_room.hide_render = False
-            image = bake_image(turning_bodies, size, size, margin=TURNING_MARGIN)
-            own_pixels = image[..., 3:] > 0
-            baked["solid"] = np.where(own_pixels, image[..., :3], baked.get("solid", image[..., :3]))
+            under = baked.get("solid")
+            baked["solid"] = bake_image(turning_bodies, size, size, margin=TURNING_MARGIN, under=under)[..., :3]
         if is_corner:
             baked["lamps"], baked["sky"] = lamps(), sky_stops()
             with without_neighbours("land-around"):
