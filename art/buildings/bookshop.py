@@ -4,14 +4,14 @@ beside it, and a reading bench under a lamp.
 The front faces -Y.
 """
 
-import functools
 import math
 
 from mathutils import Matrix, Vector
 
 from kit.joinery import door
 from kit.palette import CORAL, CREAM, DARK_WOOD, INK, MUSTARD, TEAL, TIMBER, WARM_LIGHT, WHITE
-from kit.shaping import Shape, copy_of, source, srgb, transform
+from kit.roofs import lay_shingle, shingle
+from kit.shaping import Shape, copy_of, srgb, transform
 from kit.walls import alcove, beam, chimney, plinth, wall, wall_lantern, window
 from land import layout
 from props import books, potted, table
@@ -53,18 +53,8 @@ def _timber(shape):
         beam(shape, (0.09, 0.42, 0.11), (x, FRONT - 0.13, WALL - 0.02), colour=TIMBER)
 
 
-@functools.cache
 def _shingle(kind):
-    """One wooden shingle with a round lower lip: foot at the origin, up the slope along +Y, out along +Z."""
-    shape = Shape(f"shingle-{kind}", seed=190 + kind)
-    half, long = 0.125, 0.36
-    lip = [(-math.cos(math.pi * k / 6) * half, half * 0.8 - math.sin(math.pi * k / 6) * half * 0.8) for k in range(7)]
-    outline = [*lip, (half, long), (-half, long)]
-    n = len(outline)
-    verts = [(x, y, z) for z in (0.0, 0.04) for x, y in outline]
-    faces = [[n + k for k in range(n)], *[[k, (k + 1) % n, (k + 1) % n + n, k + n] for k in range(n)]]
-    shape.add(verts, faces, "tile", srgb(SHINGLES[kind]))
-    return source(shape)
+    return shingle(f"shingle-{kind}", 190 + kind, SHINGLES[kind])
 
 
 def _roof_height(t):
@@ -99,15 +89,10 @@ def _roof(shape, collection, frame):
                 x = -half + (i + offset) * 2 * half / count
                 if abs(x) > half - 0.07:
                     continue
-                along = Vector((0, on_roof(0, min(1, t + 0.1)).y - on_roof(0, t).y, _roof_height(min(1, t + 0.1)) - _roof_height(t))).normalized()
-                out = Vector((1, 0, 0)).cross(along)
-                # The lower lip stands off the row below.
-                tilted = (along - out * 0.13).normalized()
-                normal = Vector((1, 0, 0)).cross(tilted)
-                at = Vector((x + rng.uniform(-0.008, 0.008), on_roof(0, t).y, _roof_height(t))) + out * (0.05 + rng.uniform(0, 0.012))
-                columns = Matrix((Vector((1, 0, 0)), tilted, normal)).transposed().to_4x4()
-                size = (rng.uniform(0.94, 1.0), rng.uniform(0.92, 1.08), 1.0)
-                copy_of(_shingle(rng.randrange(4)), collection, side @ Matrix.Translation(at) @ columns @ transform(turn=(0, 0, rng.uniform(-0.03, 0.03)), scale=size))
+                higher = min(1, t + 0.1)
+                up = Vector((0, on_roof(0, higher).y - on_roof(0, t).y, _roof_height(higher) - _roof_height(t)))
+                at = Vector((x, on_roof(0, t).y, _roof_height(t)))
+                lay_shingle(lambda: _shingle(rng.randrange(4)), collection, side, at, up, rng)
     # Hip and ridge caps.
     top = WALL + 0.02
     for sx in (-1, 1):

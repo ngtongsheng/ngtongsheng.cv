@@ -20,9 +20,9 @@ sys.path.insert(0, ART)
 from kit import studio
 from kit.sets import set_group
 from kit.shaping import TAU, Shape, copy_of, group, source, transform
-from buildings import bookshop, observatory, windmill
+from buildings import bookshop, cabin, observatory, windmill, workshop
 from land import cliffs, island, layout
-from props import lamp, potted, vending
+from props import camp, lamp, potted, vending
 
 cafe_corner = importlib.import_module("scenes.cafe-corner")
 great_tree = importlib.import_module("land.great-tree")
@@ -57,76 +57,6 @@ def _water(shape):
         foot = over + along * 0.5 - Vector((0, 0, 9))
         rows = [point + side * k for point in (start, lip, over, foot) for k in (-1, 1)]
         shape.add(rows, [[0, 1, 3, 2], [2, 3, 5, 4], [4, 5, 7, 6]], "gloss", 0xA9C6D2)
-
-
-def _shingled(shape, width, depth, base, top, colour, over=0.35):
-    """A hipped roof."""
-    w, d = width / 2 + over, depth / 2 + over
-    verts = [(-w, -d, base), (w, -d, base), (w, d, base), (-w, d, base), (-w * 0.2, 0, top), (w * 0.2, 0, top)]
-    shape.add(verts, [[0, 1, 5, 4], [1, 2, 5], [2, 3, 4, 5], [3, 0, 4], [3, 2, 1, 0]], "satin", colour)
-
-
-def _door(shape, x, y, width=1.0, tall=2.0):
-    shape.box((width, 0.12, tall), (x, y, tall / 2), "satin", DARK)
-
-
-def _window(shape, x, y, z, width, tall):
-    shape.box((width + 0.2, 0.08, tall + 0.2), (x, y, z), "satin", PALE)
-    # In front of the wall, or it would light the floor inside.
-    shape.box((width, 0.06, tall), (x, y - 0.06, z), "glow-room", 0xFFC46B)
-
-
-def _workshop(shape):
-    shape.box((5.6, 3.8, 3.0), (0, 0.1, 1.5), "satin", PALE)
-    for k in range(3):
-        x = -1.87 + k * 1.87
-        verts = [
-            (x - 0.95, -2.1, 3),
-            (x + 0.95, -2.1, 3),
-            (x + 0.95, -2.1, 4.5),
-            (x - 0.95, 2.2, 3),
-            (x + 0.95, 2.2, 3),
-            (x + 0.95, 2.2, 4.5),
-        ]
-        shape.add(verts, [[0, 1, 2], [5, 4, 3], [0, 2, 5, 3], [1, 4, 5, 2], [0, 3, 4, 1]], "satin", TEAL)
-    shape.box((3.0, 0.1, 2.4), (0, -1.88, 1.2), "glow-room", 0xFFC46B)
-    for side in (-1, 1):
-        shape.box((1.5, 0.12, 2.5), (side * 2.15, -2.15, 1.25), "satin", ROCK, turn=(0, 0, side * 0.45))
-    with shape.placed((-1.2, -0.6, 5.0), (math.pi / 2, 0, 0)):
-        shape.lathe([(0.35, -0.15), (1.0, -0.15), (1.0, 0.15), (0.35, 0.15), (0.35, -0.15)], (0, 0, 0), "satin", SUN)
-        for k in range(10):
-            a = k / 10 * TAU
-            shape.box((0.36, 0.3, 0.28), (math.cos(a) * 1.12, math.sin(a) * 1.12, 0), "satin", SUN, turn=(0, 0, a))
-    shape.box((1.6, 0.6, 0.8), (3.6, -1.6, 0.4), "satin", ROCK)
-
-
-def _cabin(shape):
-    shape.box((3.4, 2.8, 2.2), (0, 0, 1.1), "satin", ROCK)
-    _shingled(shape, 3.4, 2.8, 2.2, 3.9, GREEN)
-    shape.box((0.5, 0.5, 2.4), (-1.2, 1.1, 3.2), "satin", PALE)
-    _door(shape, 0.8, -1.45, 0.85, 1.6)
-    _window(shape, -0.8, -1.42, 1.25, 0.9, 0.8)
-
-
-def _tent(shape):
-    shape.add(
-        [(-1.5, -1.4, 0), (1.5, -1.4, 0), (1.5, 1.4, 0), (-1.5, 1.4, 0), (0, -1.4, 2.4), (0, 1.4, 2.3)],
-        [[0, 1, 4], [1, 2, 5, 4], [2, 3, 5], [3, 0, 4, 5]], "satin", SUN,
-    )  # fmt: skip
-    shape.add([(-0.45, -1.45, 0), (0.45, -1.45, 0), (0, -1.45, 1.6)], [[0, 1, 2]], "glow-room", 0xFFC46B)
-
-
-def _camp_fire(shape):
-    shape.lathe([(0.4, 0.1), (0.3, 0.5), (0, 1.0)], (0, 0, 0), "glow-lamp", 0xFF9A50, detail=7)
-    for k in range(3):
-        a = k * 1.05
-        shape.tube(
-            [(-math.cos(a) * 0.7, -math.sin(a) * 0.7, 0.1), (math.cos(a) * 0.7, math.sin(a) * 0.7, 0.15)],
-            0.1,
-            "satin",
-            DARK,
-        )
-    shape.tube([(-1.8, -0.9, 0.25), (-0.5, -1.3, 0.25)], 0.22, "satin", ROCK)
 
 
 def _greenhouse(shape):
@@ -241,8 +171,7 @@ def _headphone_arch(shape):
 
 
 STAND_INS = {
-    "workshop": _workshop, "cabin": _cabin, "tent": _tent,
-    "camp-fire": _camp_fire, "greenhouse": _greenhouse, "vegetable-beds": _vegetable_beds, "scarecrow": _scarecrow,
+    "greenhouse": _greenhouse, "vegetable-beds": _vegetable_beds, "scarecrow": _scarecrow,
     "beehives": _beehives, "laundry": _laundry, "dock": _dock, "boat": _boat, "easel": _easel, "hammock": _hammock,
     "picnic": _picnic, "reading-nook": _reading_nook, "cassette": _cassette, "headphone-arch": _headphone_arch,
 }  # fmt: skip
@@ -278,6 +207,11 @@ def shops(collection):
     return [*lamps, (glow, 6, (0.45, 0.95, 0.9), 0)]
 
 
+def crafts(collection):
+    """The workshop, the cabin and the camp. Returns their lamps."""
+    return [*workshop.build(collection), *cabin.build(collection), *camp.build(collection)]
+
+
 def stand_ins():
     """Returns where the street lamps shine."""
     scenery = group("stand-ins")
@@ -301,6 +235,7 @@ def around_corner():
     land(around)
     landmarks(around)
     shops(around)
+    crafts(around)
     return stand_ins()
 
 
@@ -316,12 +251,13 @@ def model():
     land(set_group("land"), group("under-corner"))
     lamps = landmarks(set_group("landmarks"))
     shop_lamps = shops(set_group("shops"))
-    return {**points, "road": stand_ins(), "landmarks": lamps, "shops": shop_lamps}
+    craft_lamps = crafts(set_group("crafts"))
+    return {**points, "road": stand_ins(), "landmarks": lamps, "shops": shop_lamps, "crafts": craft_lamps}
 
 
 def light_shops(points, night):
     rig = bpy.data.collections["light"]
-    for spot, at_night, colour, by_day in points["shops"]:
+    for spot, at_night, colour, by_day in [*points["shops"], *points["crafts"]]:
         if watts := at_night if night else by_day:
             studio.lamp(rig, "shop-light", spot, colour, watts, 0.08)
 

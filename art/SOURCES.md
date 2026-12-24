@@ -18,6 +18,9 @@ Every model or texture in the scene has a line here (loop decision P4). Licences
 | Windmill, observatory, signal mast      | own work, `art/buildings/`, `art/kit/joinery.py`     | own output | 2026-12-25 |                                 |
 | Record shop, bookshop, records, books   | own work, `art/buildings/`, `art/props/`             | own output | 2026-12-25 |                                 |
 | Vending machine, pots, planters, walls  | own work, `art/props/`, `art/kit/walls.py`           | own output | 2026-12-25 |                                 |
+| Workshop, robot, tools, blueprint, cogs | own work, `art/buildings/workshop.py`                | own output | 2026-12-25 |                                 |
+| Cabin, tent, camp fire, log seats       | own work, `art/buildings/`, `art/props/camp.py`      | own output | 2026-12-25 |                                 |
+| Shingles                                | own work, `art/kit/roofs.py`                         | own output | 2026-12-25 |                                 |
 | All surface materials                   | own work, `art/kit/materials.py`, no image textures  | own output | 2026-12-24 |                                 |
 
 The cafe corner uses no downloaded model or texture and no AI-generated piece. The words on the sign in the stills use

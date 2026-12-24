@@ -224,10 +224,10 @@ PLACES = {
     "mast": {"at": (28.6, 4.3), "turn": -0.2, "radius": 0.9, "height": 6.6},
     "bookshop": {"at": (-2.4, -24.6), "turn": 0.18, "radius": 2.4, "clear": 4.6, "height": 6.8, "door": (0.75, -1.7, 1), "sign": (2.9, -0.9, 1.4)},
     "record-shop": {"at": (6.6, -25.6), "turn": -0.06, "radius": 2.9, "clear": 4.4, "height": 5.9, "door": (1.65, -1.8, 1), "sign": (-0.4, -0.6, 4.6)},
-    "workshop": {"at": (14.2, -22.8), "turn": 0.08, "radius": 3.2, "height": 6.3, "door": (0, -2.1, 1.2), "sign": (-1.2, -0.6, 5.2)},
+    "workshop": {"at": (14.2, -22.8), "turn": 0.08, "radius": 3.2, "clear": 4.4, "behind": 2.0, "height": 6.3, "door": (0, -2.1, 1.2), "sign": (-1.2, -0.6, 5.2)},
     "vending-machine": {"at": (2.6, -25.9), "turn": 0.0, "radius": 0.8, "height": 2.4},
     "cabin": {"at": (-9.4, -11.4), "turn": 0.25, "radius": 2.3, "height": 4.4},
-    "tent": {"at": (-10.1, -16.0), "turn": 0.35, "radius": 1.9, "height": 2.4},
+    "tent": {"at": (-10.6, -15.0), "turn": 0.35, "radius": 1.9, "height": 2.4},
     "camp-fire": {"at": (-7.4, -15.6), "turn": 0.0, "radius": 0.8, "height": 1.0},
     "greenhouse": {"at": (21.4, -12.4), "turn": -0.2, "radius": 2.8, "height": 3.0},
     "vegetable-beds": {"at": (18.0, -16.8), "turn": -0.1, "radius": 2.2, "height": 0.4},
@@ -238,7 +238,7 @@ PLACES = {
     "dock": {"at": (23.2, -24.6), "turn": 0.75, "radius": 1.0, "height": 2.4},
     "boat": {"at": (27.6, -25.0), "turn": 0.7, "radius": 1.2, "height": 0.8},
     "easel": {"at": (21.1, -28.0), "turn": 0.45, "radius": 0.9, "height": 2.2},
-    "hammock": {"at": (-6.6, -20.2), "turn": 0.2, "radius": 3.2, "height": 4.2},
+    "hammock": {"at": (-5.4, -20.2), "turn": 0.2, "radius": 3.2, "height": 4.2},
     "picnic": {"at": (1.4, -15.8), "turn": 0.3, "radius": 1.9, "height": 0.8},
     "reading-nook": {"at": (10.6, -18.8), "turn": -0.1, "radius": 2.0, "height": 3.1},
     "cassette": {"at": (6.4, -13.2), "turn": 0.0, "radius": 1.9, "height": 3.0},
@@ -282,7 +282,7 @@ SHEEP = [(-9.6, -21.6), (-3.2, -21.2), (-5.4, -16.4), (-1.6, -14.8), (4.3, -18.0
 SMOKE = {
     "cafe": ("cafe", 1.35, 0.35, 5.62),
     "bookshop": ("bookshop", -0.9, 0.85, 7.0),
-    "cabin": ("cabin", -1.2, 1.1, 4.5),
+    "cabin": ("cabin", -1.2, 1.1, 4.66),
     "camp-fire": ("camp-fire", 0, 0, 0.9),
 }
 
@@ -357,7 +357,8 @@ def _room_for_lamp(post):
         middle, _, far = on_screen(name, (*place["at"], 0))
         across, _, near = on_screen(name, (*post, 0))
         scale = 960 / (18 / view["lens"]) / far
-        if 0 < near < far and abs(across - middle) < place.get("clear", place["radius"]) * scale + 40:
+        # A place with things beside it also keeps lamps from just behind its front, where they would cover those.
+        if 0 < near < far + place.get("behind", 0) and abs(across - middle) < place.get("clear", place["radius"]) * scale + 40:
             return False
     return True
 
@@ -374,7 +375,7 @@ def _lamps():
         lengths.append(lengths[-1] + (b - a).length)
 
     def candidates(goal, side):
-        for shift in (0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8, 2.4, -2.4, 3.0, -3.0, 3.6, -3.6, 4.2, -4.2):
+        for shift in (0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8, 2.4, -2.4, 3.0, -3.0, 3.6, -3.6, 4.2, -4.2, 4.8, -4.8, 5.4, -5.4, 6.0, -6.0):
             i = min(max(1, bisect.bisect(lengths, goal + shift)), len(line) - 1)
             along = (line[i] - line[i - 1]).normalized()
             for away in (Vector((-along.y, along.x)) * side, Vector((along.y, -along.x)) * side):
