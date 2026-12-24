@@ -22,3 +22,8 @@ video/out/
 video/.cache/
 __pycache__/
 .pytest_cache/
+
+# Art renders and Blender files; the scripts in art/ regenerate them.
+art/out/
+*.blend
+*.blend[0-9]
