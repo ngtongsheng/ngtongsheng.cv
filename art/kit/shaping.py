@@ -175,6 +175,28 @@ class Shape:
                 faces.append(list(dict.fromkeys(loop)))
         self.add(verts, faces, kind, colour, at=at, turn=turn, wobble=wobble, scale=scale)
 
+    def sheet(self, rows, kind, colour, thick=0.012):
+        """A cloth seen from both sides: a grid of points, row by row, with a second face `thick` behind the first."""
+        grid = [[Vector(p) for p in row] for row in rows]
+        high, wide = len(grid), len(grid[0])
+        normals = []
+        for j in range(high):
+            for i in range(wide):
+                across = grid[j][min(i + 1, wide - 1)] - grid[j][max(i - 1, 0)]
+                down = grid[min(j + 1, high - 1)][i] - grid[max(j - 1, 0)][i]
+                normals.append(down.cross(across).normalized())
+        front = [p for row in grid for p in row]
+        back = [p - n * thick for p, n in zip(front, normals)]
+        count = len(front)
+        faces = []
+        for j in range(high - 1):
+            for i in range(wide - 1):
+                a = j * wide + i
+                loop = [a, a + wide, a + wide + 1, a + 1]
+                faces.append(loop)
+                faces.append([count + k for k in loop[::-1]])
+        self.add(front + back, faces, kind, colour)
+
     def tube(self, points, radius, kind, colour, detail=8, steps=0, flat=1.0, at=(0, 0, 0), turn=(0, 0, 0)):
         """A round bar along the points. `radius` is one number or one per input point; `steps` smooths the path."""
         path = [Vector(p) for p in points]

@@ -20,6 +20,10 @@ Every model or texture in the scene has a line here (loop decision P4). Licences
 | Vending machine, pots, planters, walls  | own work, `art/props/`, `art/kit/walls.py`           | own output | 2026-12-25 |                                 |
 | Workshop, robot, tools, blueprint, cogs | own work, `art/buildings/workshop.py`                | own output | 2026-12-25 |                                 |
 | Cabin, tent, camp fire, log seats       | own work, `art/buildings/`, `art/props/camp.py`      | own output | 2026-12-25 |                                 |
+| Greenhouse, beds, scarecrow, hives      | own work, `art/props/garden.py`                      | own output | 2026-12-25 |                                 |
+| Dock, rowing boat, easel                | own work, `art/props/lakeside.py`                    | own output | 2026-12-25 |                                 |
+| Hammock, picnic, nook, cassette         | own work, `art/props/meadow.py`                      | own output | 2026-12-25 |                                 |
+| Headphone arch, stepping stones, fence  | own work, `art/props/roadside.py`                    | own output | 2026-12-25 |                                 |
 | Shingles                                | own work, `art/kit/roofs.py`                         | own output | 2026-12-25 |                                 |
 | All surface materials                   | own work, `art/kit/materials.py`, no image textures  | own output | 2026-12-24 |                                 |
 

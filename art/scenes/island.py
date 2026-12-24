@@ -1,4 +1,4 @@
-"""The whole island as a still: the finished cafe corner and land, and grey stand-ins of the right size for the rest.
+"""The whole island as a still: the finished cafe corner and the sets around it, with a stand-in for the water.
 
 Usage: node art/run-blender.mjs art/scenes/island.py --view wide|<name in layout.VIEWS> [--look day|night] [--out file.png]
        [--samples 64] [--percent 50] [--device gpu|cpu] [--save]
@@ -6,7 +6,6 @@ Usage: node art/run-blender.mjs art/scenes/island.py --view wide|<name in layout
 
 import argparse
 import importlib
-import math
 import os
 import random
 import sys
@@ -19,18 +18,15 @@ sys.path.insert(0, ART)
 
 from kit import studio
 from kit.sets import set_group
-from kit.shaping import TAU, Shape, copy_of, group, source, transform
+from kit.shaping import Shape, group, transform
 from buildings import bookshop, cabin, observatory, windmill, workshop
 from land import cliffs, island, layout
-from props import camp, lamp, potted, vending
+from props import camp, garden, lakeside, meadow, potted, roadside, vending
 
 cafe_corner = importlib.import_module("scenes.cafe-corner")
 great_tree = importlib.import_module("land.great-tree")
 record_shop = importlib.import_module("buildings.record-shop")
 
-# Greys with a hint of the colour to come: enough to judge which shape the eye finds first.
-PLAIN, PALE, DARK = 0xB9B4B2, 0xD9D3CC, 0x6F6A74
-PINK, GREEN, TEAL, SUN, RED, ROCK = 0xD3AEB6, 0x7E9880, 0x86A5A3, 0xCDB98E, 0xC08A80, 0x9A8C96
 
 
 def arguments():
@@ -57,124 +53,6 @@ def _water(shape):
         foot = over + along * 0.5 - Vector((0, 0, 9))
         rows = [point + side * k for point in (start, lip, over, foot) for k in (-1, 1)]
         shape.add(rows, [[0, 1, 3, 2], [2, 3, 5, 4], [4, 5, 7, 6]], "gloss", 0xA9C6D2)
-
-
-def _greenhouse(shape):
-    dome = [(2.75 * math.cos(a), 0.2 + 2.75 * math.sin(a)) for a in (0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5)]
-    shape.lathe([(2.8, 0), (2.8, 0.25)], (0, 0, 0), "satin", PALE, detail=24)
-    shape.lathe(dome, (0, 0, 0), "gloss", 0xB7D0CB, detail=24)
-    for k in range(6):
-        a = k / 6 * TAU
-        shape.tube([(math.cos(a) * r * 1.01, math.sin(a) * r * 1.01, z * 1.01) for r, z in dome], 0.05, "satin", PALE)
-
-
-def _vegetable_beds(shape):
-    for row in range(4):
-        shape.box((3.6, 0.6, 0.2), (0, -1.5 + row, 0.08), "satin", ROCK)
-        for i in range(8):
-            shape.ball(0.22, (-1.55 + i * 0.44, -1.5 + row, 0.25), "satin", GREEN if row % 2 else SUN, detail=8)
-
-
-def _scarecrow(shape):
-    shape.tube([(0, 0, 0), (0, 0, 2.3)], 0.09, "satin", ROCK)
-    shape.tube([(-1.0, 0, 1.65), (1.0, 0, 1.65)], 0.07, "satin", ROCK)
-    shape.box((1.05, 0.8, 0.9), (0, 0, 2.75), "satin", PALE)
-    shape.box((0.75, 0.08, 0.6), (0, -0.42, 2.75), "glow-room", 0xA8E6E0)
-
-
-def _beehives(shape):
-    for x, y in ((-0.7, 0), (0.7, -0.1), (0.05, 0.75)):
-        shape.lathe([(0.52, 0), (0.55, 0.4), (0.45, 0.9), (0.25, 1.3), (0, 1.42)], (x, y, 0), "satin", SUN, detail=14)
-
-
-def _laundry(shape):
-    for side in (-2.3, 2.3):
-        shape.tube([(side, 0, 0), (side, 0, 2.9)], 0.07, "satin", ROCK)
-    shape.tube([(-2.3, 0, 2.8), (0, 0, 2.65), (2.3, 0, 2.8)], 0.02, "satin", DARK)
-    for i, colour in enumerate((RED, PALE, TEAL, SUN, PINK)):
-        shape.box((0.68, 0.03, 1.0), (-1.7 + i * 0.85, 0, 2.18), "satin", colour)
-
-
-def _dock(shape):
-    for i in range(9):
-        shape.box((1.3, 0.36, 0.1), (0, 0.4 - i * 0.42, 0.36), "satin", ROCK)
-    for x, y in ((-0.6, 0.3), (0.6, 0.3), (-0.6, -3.0), (0.6, -3.0)):
-        shape.tube([(x, y, -1), (x, y, 0.75)], 0.09, "satin", DARK)
-    shape.tube([(0.95, -0.4, 0), (0.95, -0.4, 2.3), (0.5, -0.4, 2.3)], 0.06, "satin", DARK)
-    shape.ball(0.16, (0.5, -0.4, 2.05), "glow-lamp", 0xFFC46B)
-    shape.ball((0.3, 0.35, 0.42), (0.15, -3.0, 0.8), "satin", SUN)
-
-
-def _boat(shape):
-    shape.ball((0.6, 1.25, 0.42), (0, 0, 0.15), "satin", RED)
-    shape.box((1.0, 0.3, 0.08), (0, 0, 0.55), "satin", PALE)
-
-
-def _easel(shape):
-    for x, y in ((-0.6, 0), (0.6, 0), (0, 0.75)):
-        shape.tube([(x, y, 0), (0, 0.05, 2.2)], 0.05, "satin", ROCK)
-    shape.box((1.4, 0.07, 1.05), (0, -0.1, 1.5), "satin", PALE, turn=(-0.12, 0, 0))
-
-
-def _hammock(shape):
-    for side in (-2.4, 2.4):
-        shape.tube([(side, 0, 0), (side, 0, 2.6)], 0.14, "satin", ROCK)
-        shape.ball((1.15, 1.1, 1.0), (side, 0, 3.2), "satin", PINK, detail=18)
-    shape.tube(
-        [(-2.4, 0, 1.9), (-1.2, 0, 1.15), (0, 0, 0.95), (1.2, 0, 1.15), (2.4, 0, 1.9)],
-        [0.06, 0.4, 0.5, 0.4, 0.06],
-        "satin",
-        TEAL,
-        steps=4,
-        flat=0.4,
-    )
-
-
-def _picnic(shape):
-    for i in range(5):
-        for j in range(5):
-            shape.box((0.62, 0.62, 0.04), ((i - 2) * 0.62, (j - 2) * 0.62, 0.06), "satin", PALE if (i + j) % 2 else RED)
-    shape.box((0.95, 0.65, 0.55), (0.6, 0.3, 0.35), "satin", ROCK)
-
-
-def _reading_nook(shape):
-    shape.box((1.7, 1.4, 0.7), (0, 0, 0.45), "satin", RED)
-    shape.box((1.7, 0.4, 1.4), (0, 0.6, 1.0), "satin", RED)
-    shape.tube([(1.5, 0.4, 0), (1.5, 0.4, 2.7)], 0.05, "satin", DARK)
-    shape.lathe([(0.5, 2.5), (0.2, 3.05), (0, 3.05)], (1.5, 0.4, 0), "satin", PALE)
-    shape.lathe([(0.6, 0), (0.7, 0.55), (0, 0.55)], (-1.6, -0.2, 0), "satin", ROCK)
-
-
-def _cassette(shape):
-    with shape.placed((0, 0, 1.55), (-0.3, 0, 0)):
-        shape.box((3.6, 0.45, 2.3), (0, 0, 0), "satin", DARK, bevel=0.12)
-        shape.box((3.0, 0.06, 0.7), (0, -0.24, 0.6), "satin", PALE)
-        for side in (-0.85, 0.85):
-            shape.lathe(
-                [(0.38, 0), (0.38, 0.08), (0, 0.08)], (side, -0.22, -0.3), "satin", PLAIN, turn=(math.pi / 2, 0, 0)
-            )
-
-
-def _headphone_arch(shape):
-    span = layout.PLACES["headphone-arch"]["span"]
-    arc = [(math.cos(a) * span, 0, 3.6 + math.sin(a) * span) for a in [k / 16 * math.pi for k in range(17)]]
-    shape.tube(arc, 0.26, "satin", DARK, detail=12)
-    for side in (-1, 1):
-        shape.tube([(side * span, 0, 0), (side * span, 0, 3.6)], 0.13, "satin", DARK)
-        shape.lathe(
-            [(0, -0.3), (0.95, -0.3), (0.95, 0.3), (0, 0.3)],
-            (side * span, 0, 3.5),
-            "satin",
-            RED,
-            turn=(0, math.pi / 2, 0),
-        )
-
-
-STAND_INS = {
-    "greenhouse": _greenhouse, "vegetable-beds": _vegetable_beds, "scarecrow": _scarecrow,
-    "beehives": _beehives, "laundry": _laundry, "dock": _dock, "boat": _boat, "easel": _easel, "hammock": _hammock,
-    "picnic": _picnic, "reading-nook": _reading_nook, "cassette": _cassette, "headphone-arch": _headphone_arch,
-}  # fmt: skip
 
 
 def land(own, under=None):
@@ -212,21 +90,11 @@ def crafts(collection):
     return [*workshop.build(collection), *cabin.build(collection), *camp.build(collection)]
 
 
-def stand_ins():
-    """Returns where the street lamps shine."""
-    scenery = group("stand-ins")
-    for i, (name, build) in enumerate(STAND_INS.items()):
-        shape = Shape(name, seed=210 + i)
-        build(shape)
-        shape.finish(scenery, at=layout.placed(name), turn=(0, 0, layout.PLACES[name]["turn"]))
-    post = source(lamp.street_lamp())
-    glasses = []
-    # The first lamp is the cafe corner's own.
-    for x, y, turn in layout.LAMPS[1:]:
-        at = transform((x, y, layout.height(x, y)), (0, 0, turn))
-        copy_of(post, scenery, at)
-        glasses.append(at @ Vector(lamp.GLASS))
-    return glasses
+def yards(collection):
+    """The garden, the pond side, the meadow and the roadside. Returns where the street lamps shine and the other lamps."""
+    road, strings = roadside.build(collection)
+    lamps = [*garden.build(collection), *lakeside.build(collection), *meadow.build(collection), *strings]
+    return road, lamps
 
 
 def around_corner():
@@ -236,7 +104,7 @@ def around_corner():
     landmarks(around)
     shops(around)
     crafts(around)
-    return stand_ins()
+    return yards(around)[0]
 
 
 def model():
@@ -252,12 +120,13 @@ def model():
     lamps = landmarks(set_group("landmarks"))
     shop_lamps = shops(set_group("shops"))
     craft_lamps = crafts(set_group("crafts"))
-    return {**points, "road": stand_ins(), "landmarks": lamps, "shops": shop_lamps, "crafts": craft_lamps}
+    road, yard_lamps = yards(set_group("yards"))
+    return {**points, "road": road, "landmarks": lamps, "shops": shop_lamps, "crafts": craft_lamps, "yards": yard_lamps}
 
 
 def light_shops(points, night):
     rig = bpy.data.collections["light"]
-    for spot, at_night, colour, by_day in [*points["shops"], *points["crafts"]]:
+    for spot, at_night, colour, by_day in [*points["shops"], *points["crafts"], *points["yards"]]:
         if watts := at_night if night else by_day:
             studio.lamp(rig, "shop-light", spot, colour, watts, 0.08)
 
@@ -292,7 +161,7 @@ def main():
     # The browser draws the water (loop 20), and a bake must not lie under it, so only the stills have some.
     water = Shape("water", seed=203)
     _water(water)
-    water.finish(bpy.data.collections["stand-ins"])
+    water.finish(group("stand-ins"))
     settings = light_day(points) if options.look == "day" else light_night(points)
     if options.look == "night":
         studio.bloom(0.35, 2.0)

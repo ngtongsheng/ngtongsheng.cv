@@ -1,0 +1,285 @@
+{
+  "look": "day",
+  "bytes": 578331,
+  "files": {
+    "model": {
+      "file": "model.f18b94bcfc.glb.gz",
+      "bytes": 396492
+    },
+    "solid": {
+      "file": "day-solid.bb6fc89c18.avif",
+      "bytes": 170712
+    },
+    "tints": {
+      "file": "day-tints.99195ac997.bin",
+      "bytes": 11127
+    }
+  },
+  "encoding": {
+    "curve": "srgb",
+    "formula": "light = range * s / (1 - s)",
+    "range": 1.0
+  },
+  "tints": [
+    {
+      "node": "cores",
+      "offset": 0,
+      "count": 235
+    },
+    {
+      "node": "leaves",
+      "offset": 705,
+      "count": 818,
+      "slotOffset": 3159,
+      "slots": 6,
+      "slotTop": 3.0
+    },
+    {
+      "node": "flowers-coral",
+      "offset": 8067,
+      "count": 10,
+      "slotOffset": 8097,
+      "slots": 9,
+      "slotTop": 3.0
+    },
+    {
+      "node": "flowers-mustard",
+      "offset": 8187,
+      "count": 4,
+      "slotOffset": 8199,
+      "slots": 9,
+      "slotTop": 3.0
+    },
+    {
+      "node": "flowers-plum",
+      "offset": 8235,
+      "count": 1,
+      "slotOffset": 8238,
+      "slots": 9,
+      "slotTop": 3.0
+    },
+    {
+      "node": "flowers-trailing",
+      "offset": 8247,
+      "count": 4,
+      "slotOffset": 8259,
+      "slots": 9,
+      "slotTop": 3.0
+    },
+    {
+      "node": "flowers-white",
+      "offset": 8295,
+      "count": 2,
+      "slotOffset": 8301,
+      "slots": 9,
+      "slotTop": 3.0
+    },
+    {
+      "node": "flagstone-0",
+      "offset": 8319,
+      "count": 20,
+      "slotOffset": 8379,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "flagstone-1",
+      "offset": 8559,
+      "count": 14,
+      "slotOffset": 8601,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "step-slab",
+      "offset": 8727,
+      "count": 13,
+      "slotOffset": 8766,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "flagstone-2",
+      "offset": 8883,
+      "count": 14,
+      "slotOffset": 8925,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "fence-post",
+      "offset": 9051,
+      "count": 8,
+      "slotOffset": 9075,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "fence-rail",
+      "offset": 9147,
+      "count": 12,
+      "slotOffset": 9183,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "flower-pot",
+      "offset": 9291,
+      "count": 9,
+      "slotOffset": 9318,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "street-lamp-001",
+      "offset": 9399,
+      "count": 17,
+      "slotOffset": 9450,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "string-post",
+      "offset": 9603,
+      "count": 6,
+      "slotOffset": 9621,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "verge-bulb",
+      "offset": 9675,
+      "count": 29,
+      "slotOffset": 9762,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "greenhouse-block",
+      "offset": 10023,
+      "count": 14,
+      "slotOffset": 10065,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "greenhouse-rib-74",
+      "offset": 10191,
+      "count": 2,
+      "slotOffset": 10197,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "greenhouse-rib-0",
+      "offset": 10215,
+      "count": 10,
+      "slotOffset": 10245,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "greenhouse-bush-400",
+      "offset": 10335,
+      "count": 6,
+      "slotOffset": 10353,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "greenhouse-bush-401",
+      "offset": 10407,
+      "count": 2,
+      "slotOffset": 10413,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "greenhouse-bush-402",
+      "offset": 10431,
+      "count": 2,
+      "slotOffset": 10437,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "veg-carrot",
+      "offset": 10455,
+      "count": 9,
+      "slotOffset": 10482,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "veg-cabbage",
+      "offset": 10563,
+      "count": 9,
+      "slotOffset": 10590,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "veg-pumpkin",
+      "offset": 10671,
+      "count": 6,
+      "slotOffset": 10689,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "veg-tomato",
+      "offset": 10743,
+      "count": 9,
+      "slotOffset": 10770,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "foot-pebble",
+      "offset": 10851,
+      "count": 14,
+      "slotOffset": 10893,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "skep",
+      "offset": 11019,
+      "count": 3,
+      "slotOffset": 11028,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "rope-wraps",
+      "offset": 11055,
+      "count": 6,
+      "slotOffset": 11073,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    }
+  ]
+}

@@ -238,10 +238,10 @@ PLACES = {
     "dock": {"at": (23.2, -24.6), "turn": 0.75, "radius": 1.0, "height": 2.4},
     "boat": {"at": (27.6, -25.0), "turn": 0.7, "radius": 1.2, "height": 0.8},
     "easel": {"at": (21.1, -28.0), "turn": 0.45, "radius": 0.9, "height": 2.2},
-    "hammock": {"at": (-5.4, -20.2), "turn": 0.2, "radius": 3.2, "height": 4.2},
-    "picnic": {"at": (1.4, -15.8), "turn": 0.3, "radius": 1.9, "height": 0.8},
+    "hammock": {"at": (2.5, -18.5), "turn": 0.5, "radius": 3.2, "height": 4.2},
+    "picnic": {"at": (0.5, -12.5), "turn": 0.3, "radius": 1.9, "height": 0.8},
     "reading-nook": {"at": (10.6, -18.8), "turn": -0.1, "radius": 2.0, "height": 3.1},
-    "cassette": {"at": (6.4, -13.2), "turn": 0.0, "radius": 1.9, "height": 3.0},
+    "cassette": {"at": (7.3, -11.8), "turn": 0.0, "radius": 1.9, "height": 3.0},
     "headphone-arch": {"at": _ARCH_AT, "turn": _ARCH_TURN, "span": 2.95, "height": 6.6},
 }  # fmt: skip
 
@@ -251,6 +251,17 @@ def placed(name, x=0.0, y=0.0, z=0.0):
     place = PLACES[name]
     ground = WATER if name in ("pond", "boat", "dock") else height(*place["at"])
     return Matrix.Translation((*place["at"], ground)) @ Matrix.Rotation(place["turn"], 4, "Z") @ Vector((x, y, z))
+
+
+def frame(name):
+    """The place's own frame on the island, for what is built around its origin."""
+    return Matrix.Translation(placed(name)) @ Matrix.Rotation(PLACES[name]["turn"], 4, "Z")
+
+
+def rise(name, x, y):
+    """How far the ground at a point of the place's frame lies above the frame's origin."""
+    spot = placed(name, x, y)
+    return height(spot.x, spot.y) - placed(name).z
 
 
 # Who sits where: (place, x, y, z in the place's frame, turn against the place, who, pose).
@@ -264,19 +275,21 @@ SEATS = {
     "bench-reader": ("bookshop", -2.9, -1.3, 0.75, 0.0, "person", "sit"),
     "vending-cat": ("vending-machine", 1.0, -0.45, 0.0, -0.5, "cat", "sit"),
     "hammock-cat": ("hammock", 0.0, 0.0, 1.2, 1.57, "cat", "nap"),
-    "hammock-friend": ("hammock", 2.6, -1.5, 0.0, -0.9, "person", "sit"),
+    # On a stool: 0.46 above the ground it stands on, like the camper.
+    "hammock-friend": ("hammock", 2.6, -1.5, 0.46, -0.9, "person", "sit"),
     "picnic-cat": ("picnic", -0.75, 0.45, 0.05, 1.0, "cat", "sit"),
     "nook-cat": ("reading-nook", 0.0, 0.0, 0.85, 0.0, "cat", "nap"),
     "camp-cat": ("camp-fire", 1.4, 0.5, 0.0, -1.1, "cat", "sit"),
     "camper": ("camp-fire", -1.1, -0.9, 0.45, 0.7, "person", "sit"),
     "observatory-cat": ("observatory", -3.0, -1.9, 0.0, -0.3, "cat", "sit"),
     "fishing-cat": ("dock", 0.15, -3.2, 0.4, 0.0, "cat", "sit"),
-    "painter": ("easel", 0.0, 1.2, 0.0, 0.0, "person", "stand"),
+    # Beside the canvas, looking at its painted side.
+    "painter": ("easel", -1.05, -0.45, -0.06, 2.1, "person", "stand"),
     "scarecrow-cat": ("scarecrow", 1.1, -0.6, 0.0, -0.8, "cat", "sit"),
     "gardener": ("vegetable-beds", -2.7, -0.4, 0.0, 1.2, "person", "stand"),
     "swing-cat": ("great-tree", -2.8, -1.2, 1.5, 0.0, "cat", "sit"),
 }  # fmt: skip
-SHEEP = [(-9.6, -21.6), (-3.2, -21.2), (-5.4, -16.4), (-1.6, -14.8), (4.3, -18.0), (4.6, -21.2)]
+SHEEP = [(-9.6, -21.6), (-3.2, -21.2), (-5.4, -16.4), (-1.6, -14.8), (-6.4, -19.8), (4.6, -21.6)]
 
 # Smoke leaves the chimneys here, in the place's frame.
 SMOKE = {
