@@ -96,4 +96,12 @@ def barrel():
             srgb(IRON),
             detail=28,
         )
+    # A dark lining, so no light from the far side shows through the gaps between the staves.
+    shape.lathe(
+        [(r * radius - 0.016, (0.05 + z * 0.88) * height) for r, z in profile],
+        (0, 0, 0),
+        "wood",
+        srgb(0x2A1A12),
+        detail=staves,
+    )
     return source(shape)

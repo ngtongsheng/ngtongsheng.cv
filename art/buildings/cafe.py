@@ -36,7 +36,7 @@ REVEAL = 0.2
 CHROME_WARM = 0xE6D9C8
 
 
-def _wall(shape, width, height, openings, colour):
+def _wall(shape, width, height, openings, colour, reveal=REVEAL):
     """A hand-trowelled wall in the X-Z plane facing -Y, with deep openings."""
 
     def cuts(low, high, marks):
@@ -69,6 +69,8 @@ def _wall(shape, width, height, openings, colour):
             if not is_open(x, z):
                 faces.append([corner(i, k), corner(i + 1, k), corner(i + 1, k + 1), corner(i, k + 1)])
                 continue
+            if not reveal:
+                continue
             for di, dk, a, b in (
                 (-1, 0, (0, 0), (0, 1)),
                 (1, 0, (1, 1), (1, 0)),
@@ -80,7 +82,7 @@ def _wall(shape, width, height, openings, colour):
                     if is_open((xs[n] + xs[n + 1]) / 2, (zs[m] + zs[m + 1]) / 2):
                         continue
                 p, q = (i + a[0], k + a[1]), (i + b[0], k + b[1])
-                faces.append([corner(*p), corner(*q), corner(*q, REVEAL), corner(*p, REVEAL)])
+                faces.append([corner(*p), corner(*q), corner(*q, reveal), corner(*p, reveal)])
 
     base = srgb(colour)
     damp = srgb(0xC9A27C)
@@ -93,14 +95,15 @@ def _wall(shape, width, height, openings, colour):
     shape.add(verts, faces, "plaster", weathered)
 
 
-def _walls(shape):
-    with shape.placed((0, -DEPTH / 2, 0)):
-        _wall(shape, WIDTH, WALL, [DOOR, *WINDOWS], CREAM)
-    with shape.placed((0, DEPTH / 2, 0), (0, 0, math.pi)):
-        _wall(shape, WIDTH, WALL, [], CREAM)
+def _walls(shape, inset=0.0, reveal=REVEAL):
+    wide, deep = WIDTH / 2 - inset, DEPTH / 2 - inset
+    with shape.placed((0, -deep, 0)):
+        _wall(shape, wide * 2, WALL, [DOOR, *WINDOWS], CREAM, reveal)
+    with shape.placed((0, deep, 0), (0, 0, math.pi)):
+        _wall(shape, wide * 2, WALL, [], CREAM, reveal)
     for side in (-1, 1):
-        with shape.placed((side * WIDTH / 2, 0, 0), (0, 0, side * math.pi / 2)):
-            _wall(shape, DEPTH, WALL, [SIDE_WINDOW], CREAM)
+        with shape.placed((side * wide, 0, 0), (0, 0, side * math.pi / 2)):
+            _wall(shape, deep * 2, WALL, [SIDE_WINDOW], CREAM, reveal)
 
 
 def _plinth(shape):
@@ -636,6 +639,12 @@ def build(collection, movers, sign="The Corner Cafe"):
     _awning(awning)
     awning_body = awning.finish(collection, weighted=False)
 
+    # An inner skin, so the lamps in the room do not light the stones and sills that sit in the wall. It meets the
+    # reveals of the outer wall and has none of its own: two faces in one plane bake as black patches.
+    lining = Shape("cafe-lining", seed=14)
+    _walls(lining, 0.16, reveal=0.0)
+    lining_body = lining.finish(collection)
+
     text = _sign_text(movers, sign)
 
     boxes = []
@@ -654,4 +663,8 @@ def build(collection, movers, sign="The Corner Cafe"):
                 rng.uniform(0.6, 0.85),
             )
             boxes.append(copy_of(kind, collection, frame @ local))
-    return {"objects": [body, roof_body, awning_body, text, *boxes], "smoke": smoke, "sign_bulbs": sign_bulbs}
+    return {
+        "objects": [body, roof_body, awning_body, lining_body, text, *boxes],
+        "smoke": smoke,
+        "sign_bulbs": sign_bulbs,
+    }

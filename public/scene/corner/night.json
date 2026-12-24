@@ -1,0 +1,201 @@
+{
+  "look": "night",
+  "bytes": 2750672,
+  "files": {
+    "model": {
+      "file": "model.3dd22306b9.glb.gz",
+      "bytes": 1565504
+    },
+    "solid": {
+      "file": "night-solid.349a26c988.avif",
+      "bytes": 651497
+    },
+    "ground": {
+      "file": "night-ground.e0ff87b9dc.avif",
+      "bytes": 106867
+    },
+    "tints": {
+      "file": "night-tints.ebda46ed47.bin",
+      "bytes": 183090
+    },
+    "movers": {
+      "file": "movers.7f848e63c4.avif",
+      "bytes": 218413
+    },
+    "surroundings": {
+      "file": "night-surroundings.172e0933f7.avif",
+      "bytes": 9742
+    },
+    "tone": {
+      "file": "night-tone.97db5f7b6c.png",
+      "bytes": 15559
+    }
+  },
+  "encoding": {
+    "curve": "srgb",
+    "formula": "light = range * s / (1 - s)",
+    "range": 0.5
+  },
+  "tints": [
+    {
+      "node": "cores",
+      "offset": 0,
+      "count": 1956
+    },
+    {
+      "node": "clouds",
+      "offset": 5868,
+      "count": 2904
+    },
+    {
+      "node": "leaves",
+      "offset": 14580,
+      "count": 14594,
+      "slotOffset": 58362,
+      "slots": 6,
+      "slotTop": 3.0
+    },
+    {
+      "node": "grass-0",
+      "offset": 145926,
+      "count": 737,
+      "slotOffset": 148137,
+      "slots": 9,
+      "slotTop": 3.0
+    },
+    {
+      "node": "grass-1",
+      "offset": 154770,
+      "count": 698,
+      "slotOffset": 156864,
+      "slots": 9,
+      "slotTop": 3.0
+    },
+    {
+      "node": "grass-2",
+      "offset": 163146,
+      "count": 768,
+      "slotOffset": 165450,
+      "slots": 9,
+      "slotTop": 3.0
+    },
+    {
+      "node": "grass-3",
+      "offset": 172362,
+      "count": 724,
+      "slotOffset": 174534,
+      "slots": 9,
+      "slotTop": 3.0
+    },
+    {
+      "node": "flowers-coral",
+      "offset": 181050,
+      "count": 40,
+      "slotOffset": 181170,
+      "slots": 9,
+      "slotTop": 3.0
+    },
+    {
+      "node": "flowers-mustard",
+      "offset": 181530,
+      "count": 47,
+      "slotOffset": 181671,
+      "slots": 9,
+      "slotTop": 3.0
+    },
+    {
+      "node": "flowers-plum",
+      "offset": 182094,
+      "count": 10,
+      "slotOffset": 182124,
+      "slots": 9,
+      "slotTop": 3.0
+    },
+    {
+      "node": "flowers-trailing",
+      "offset": 182214,
+      "count": 22,
+      "slotOffset": 182280,
+      "slots": 9,
+      "slotTop": 3.0
+    },
+    {
+      "node": "flowers-white",
+      "offset": 182478,
+      "count": 51,
+      "slotOffset": 182631,
+      "slots": 9,
+      "slotTop": 3.0
+    }
+  ],
+  "tone": {
+    "size": 32,
+    "log2Min": -10.0,
+    "log2Max": 6.0
+  },
+  "glows": {
+    "glow-lamp": 14.0,
+    "glow-string": 16.0,
+    "glow-room": 6.0,
+    "glow-headlight": 2.0
+  },
+  "sky": {
+    "stops": [
+      [-0.35, 0.05, 0.035, 0.11],
+      [-0.14, 0.03, 0.03, 0.105],
+      [0.05, 0.009, 0.014, 0.062],
+      [0.4, 0.004, 0.006, 0.03]
+    ],
+    "stars": true
+  },
+  "lights": [
+    {
+      "name": "door-light",
+      "color": [1.0, 0.62, 0.3],
+      "castShadow": false,
+      "type": "point",
+      "position": [-1.4305, 1.55, 0.0778],
+      "intensity": 3.581,
+      "radius": 0.05
+    },
+    {
+      "name": "room-light",
+      "color": [1.0, 0.62, 0.3],
+      "castShadow": false,
+      "type": "point",
+      "position": [-2.9887, 1.7, -2.1941],
+      "intensity": 3.8197,
+      "radius": 0.1
+    },
+    {
+      "name": "room-light",
+      "color": [1.0, 0.62, 0.3],
+      "castShadow": false,
+      "type": "point",
+      "position": [-0.2182, 1.7, -1.3371],
+      "intensity": 3.8197,
+      "radius": 0.1
+    },
+    {
+      "name": "street-light",
+      "color": [1.0, 0.62, 0.3],
+      "castShadow": true,
+      "type": "point",
+      "position": [2.8437, 2.7372, 0.0993],
+      "intensity": 33.4225,
+      "radius": 0.07
+    },
+    {
+      "name": "sun",
+      "color": [0.5, 0.66, 1.0],
+      "castShadow": false,
+      "type": "directional",
+      "direction": [0.4149, -0.6638, -0.6223],
+      "intensity": 0.24
+    }
+  ],
+  "shadow": {
+    "light": "street-light",
+    "tint": [0.4369, 0.5281, 0.7857]
+  }
+}

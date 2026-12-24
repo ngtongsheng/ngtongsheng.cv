@@ -9,6 +9,7 @@
     "start": "next start",
     "check": "biome check && node scripts/check-public-clean.ts",
     "format": "biome format --write",
+    "scene:bake": "node art/run-blender.mjs art/bake.py && node art/run-blender.mjs art/export.py && biome format --write public/scene",
     "scene:shot": "node scripts/scene-shot.mjs",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",

@@ -146,7 +146,8 @@ def triangles():
     return seen, stored
 
 
-def render(out, samples, percent=100, device="gpu", exposure=0.0, look="AgX - Medium High Contrast"):
+def quality(samples, device="gpu"):
+    """The light settings stills and bakes share, so both see the same light."""
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     _use_device(scene, device)
@@ -158,9 +159,20 @@ def render(out, samples, percent=100, device="gpu", exposure=0.0, look="AgX - Me
     scene.cycles.sample_clamp_indirect = 6
     scene.cycles.max_bounces = 8
     scene.cycles.transparent_max_bounces = 12
-    scene.view_settings.view_transform = "AgX"
-    scene.view_settings.look = look
-    scene.view_settings.exposure = exposure
+
+
+def film(exposure=0.0, look="AgX - Medium High Contrast"):
+    """How linear light becomes screen colour."""
+    settings = bpy.context.scene.view_settings
+    settings.view_transform = "AgX"
+    settings.look = look
+    settings.exposure = exposure
+
+
+def render(out, samples, percent=100, device="gpu", exposure=0.0, look="AgX - Medium High Contrast"):
+    scene = bpy.context.scene
+    quality(samples, device)
+    film(exposure, look)
     scene.render.resolution_x, scene.render.resolution_y = 1920, 1080
     scene.render.resolution_percentage = percent
     scene.render.image_settings.file_format = "PNG"

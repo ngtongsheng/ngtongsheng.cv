@@ -20,8 +20,70 @@ node art/run-blender.mjs art/smoke.py
 
 The smoke script renders a cube with Cycles on OptiX to `art/out/smoke.png`.
 
-The GPU is shared with the local AI server: check `nvidia-smi` before a render or bake, stop the server if the job
-needs its memory and start it again afterwards. Never stop another session's training or bake. One bake at a time.
+Check `nvidia-smi` before a render or bake. The local AI server is off by the owner's decision and stays off: do not
+start it, also not after a GPU job. Never stop another session's training or bake; wait for it. One bake at a time.
+
+## Bake and export
+
+```sh
+pnpm scene:bake                                 # about 7 minutes; rewrites public/scene/corner/ from scratch
+node art/run-blender.mjs art/bake.py --size 1024 --samples 16      # quick look, about 2 minutes
+node art/run-blender.mjs art/export.py                             # files only, from the last bake
+node art/run-blender.mjs art/check-export.py                       # draws the exported files, to compare with the stills
+```
+
+`bake.py` writes about 500 MB to `art/out/cafe-corner/bake/`; delete it when the export is final. `export.py` prints the
+size per look and fails above 3 MB. `check-export.py` writes `art/out/cafe-corner/export-<look>.png`.
+
+Still things carry surface colour and light in one texture per look, not a shared colour texture plus a light map. A
+visitor loads one look only, so one texture is half the download at the same sharpness, and it keeps the glow through
+cloth and skin and the soft reflections. Highlights are baked for the still camera, so they do not follow the camera.
+
+Faces that no allowed camera can see are left out. Allowed: up to 52 degrees either side of the front, 4 to 32 degrees up
+(`ARC` and `RISES` in `bake.py`), and the `VIEWS` of the scene. Widen them there before adding a viewpoint.
+
+## Exported files
+
+`day.json` and `night.json` list the files of one look with their sizes. Every other name carries a hash of its content,
+so it can be cached forever; the two manifests cannot.
+
+| Role           | Holds                                                                                         |
+| -------------- | --------------------------------------------------------------------------------------------- |
+| `model`        | All geometry, shared by the looks: a GLB, gzipped. Unpack with `DecompressionStream("gzip")`  |
+| `solid`        | Baked colour of buildings, props and people, for node `solid`                                 |
+| `ground`       | Baked colour of node `ground`                                                                 |
+| `tints`        | Bytes: baked colour per point or per plant, see below                                         |
+| `movers`       | Plain colour of the rider and the cats, with creases darkened. Ordinary sRGB, shared by looks |
+| `surroundings` | Round view from the rider's place, for reflections on movers and glass                        |
+| `tone`         | Strip of 32 tiles that turns linear light into the stills' screen colour, exposure included   |
+
+**Light encoding.** `solid`, `ground`, `surroundings` and the colours in `tints` store `s = light / (light + range)` per
+channel, with the sRGB curve on top. Decode: `light = range * s / (1 - s)`, where `s` is the linear value, which an
+sRGB texture gives by itself. Cap `s` at 254.5/255. `range` is in the manifest: 1.0 by day, 0.5 by night. Light is scene
+linear with Rec. 709 primaries. Nothing clips: the lamp-lit right wall of the cafe keeps its detail at night.
+
+**Tone.** Input per channel: `(log2(light) - log2Min) / (log2Max - log2Min)`, clamped. Red runs across a tile, green
+down, blue picks the tile. The values are screen colours; do not apply the sRGB curve again. Everything drawn goes through
+it, movers too, instead of a three.js tone mapping.
+
+**Nodes.** Y is up. Texture rows start at the top, so load `solid`, `ground` and `movers` with `flipY = false` and
+`surroundings` with the default. There is one texture layout per node (`uv`), so no second `channel` is needed.
+
+- `solid`, `ground`: unlit, decoded texture.
+- `cores` (dark insides of crowns), `clouds`: unlit, one tint per vertex.
+- `leaves`, `grass-*`, `flowers-*`: instanced, unlit: vertex colour x tint of the plant x its brightness step. Steps are
+  `slots` bytes per plant at `slotOffset`, scaled by `slotTop` / 255; the vertex attribute `_slot` says which one to use.
+- `glow-lamp`, `glow-string`, `glow-room` and material `glow-headlight`: unlit colour x `glows` in the manifest. They cast no
+  shadow: the lamps hang inside them.
+- `glass`: transparent, reflects `surroundings`.
+- `rider` with `rider-scooter`, `rider-body`, `rider-head`, `rider-scarf`, `rider-cat`, `rider-flowers` and three
+  `rider-wheel-*`, and `cafe-cat`: lit live by `lights` and `surroundings`. They leave no baked shadow.
+- `cafe-sign`: empty node in the middle of the board, X along the text, Z toward the reader; `extras` has the free width
+  and height in metres.
+
+**Manifest.** `lights` are in three.js units (lux for directional, candela for point). `shadow` names the light that throws
+the movers' shadow and the colour to multiply the ground with inside it. `sky.stops` are rows of sine of elevation, red,
+green, blue in linear light, before tone.
 
 ## Layout
 

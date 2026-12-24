@@ -80,7 +80,7 @@ $PY art/trials/generate-meshes.py $O/raw rider-head=$O/inputs/rider-head-1-cut.p
 node art/run-blender.mjs art/trials/clean-mesh.py $O/raw/sitting-cat.ply $O/sitting-cat sitting-cat
 ```
 
-Stop the local AI server before the two Python steps and start it again afterwards.
+The two Python steps need the whole GPU. The local AI server is off by the owner's decision; do not start it afterwards.
 
 ## Source for each element of the corner (D1)
 
