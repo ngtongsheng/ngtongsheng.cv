@@ -28,17 +28,21 @@ start it, also not after a GPU job. Never stop another session's training or bak
 ```sh
 node art/run-blender.mjs art/scenes/characters.py --look night     # line-up still, next to the corner's baked villager
 node art/run-blender.mjs art/scenes/characters.py --look day --view animals   # also cats, sheep
+node art/run-blender.mjs art/scenes/characters.py --look day --view flyers    # also ducks, drone, butterflies
 node art/run-blender.mjs art/characters/export-characters.py       # rewrites public/scene/characters/, no bake, no GPU
 ```
 
-People and animals outside the corner are lit live and carry no texture. `export-characters.py` writes one packed model per
+People, animals and the drone outside the corner are lit live and carry no texture. `export-characters.py` writes one packed model per
 group and `characters.json` with files and sizes. It prints kB per group and exits 1 when a group passes its share
 (`SHARES`) or the sum passes 600 kB; `--share people=1` tries another share. A new group is a function in `GROUPS`.
 
 - **Parts.** Each node is one part, drawn as copies. Material names say how: `cloth` and `glaze` are light grey and take a
   colour per copy, `plain` and `gloss` keep their vertex colours. Creases are darkened into the vertex colours.
 - **Coat.** A cat's fur (material `coat`) stores (stripe, open, pale) in place of a colour; `src/scene/characters/coat.ts`
-  mixes it with the copy's coat.
+  mixes it with the copy's coat. A butterfly's wing (`wing`, one sheet seen from both sides) stores (edge, open, pale) the
+  same way. The browser makes `glow` (the drone's light) shine.
+- **Flights and the pond.** `birds` and `drone` in the cast have a closed `path` and the heights to `clear`; butterflies
+  have `haunts`; ducks and fish are placed from the middle of the layout's pond, which `pond.at` overrides.
 - **Same file every run.** Blender returns faces in another order each time and `noise_vector` another noise, so
   `export-characters.py` sorts points and faces, and characters use no `wobble`.
 - **Places.** Empty nodes such as `seated-head` or `standing-right-hand` are frames on a body. Heads, hair and hats have

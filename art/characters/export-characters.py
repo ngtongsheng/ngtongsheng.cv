@@ -20,7 +20,7 @@ from mathutils.bvhtree import BVHTree
 ART = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ART)
 
-from characters import cat, sheep, villagers
+from characters import bird, butterfly, cat, drone, duck, fish, sheep, villagers
 from export import Shelf, joined
 from kit.gltf import Writer, y_up, y_up_matrix
 from kit.soup import flatten, merged, moved
@@ -29,8 +29,13 @@ OUT = os.path.join(ART, "..", "public", "scene", "characters")
 # In kB, compressed.
 SHARES = {"people": 200, "animals": 170, "air-and-water": 130}
 LIMIT = 600
-# Surfaces by name: (roughness, clear coat). "cloth" and "glaze" take a colour per copy, "coat" is a cat's fur.
+# Surfaces by name: (roughness, clear coat). "cloth" and "glaze" take a colour per copy, "coat" is a cat's fur, "wing" a
+# butterfly's and "glow" a lamp.
 FINISHES = {"cloth": (0.85, 0), "glaze": (0.35, 0.6), "coat": (0.85, 0), "plain": (0.8, 0), "gloss": (0.12, 1)}
+# Only the files that use these carry them.
+RARE_FINISHES = {"wing": (0.8, 0), "glow": (0.5, 0)}
+# These keep a pattern in place of a colour: (stripe or edge, open, pale).
+PATTERNED = ("coat", "wing")
 RAYS, REACH, DEPTH = 64, 0.45, 0.72
 
 
@@ -96,29 +101,36 @@ class Group:
         self.gltf, self.triangles = Writer(), 0
         self.gltf.doc["extensionsUsed"] = ["KHR_mesh_quantization", "KHR_materials_clearcoat"]
         self.paints = {}
-        for name, (rough, coat) in FINISHES.items():
-            more = {}
+        for name in FINISHES:
+            self.paint(name)
+
+    def paint(self, name):
+        """The material of a finish, made once."""
+        if name not in self.paints:
+            rough, coat = (FINISHES | RARE_FINISHES)[name]
+            more = {"doubleSided": True} if name == "wing" else {}
             if coat:
                 shine = {"clearcoatFactor": coat, "clearcoatRoughnessFactor": 0.06}
                 more["extensions"] = {"KHR_materials_clearcoat": shine}
             self.paints[name] = self.gltf.material(
                 name, pbrMetallicRoughness={"metallicFactor": 0, "roughnessFactor": rough}, **more
             )
+        return self.paints[name]
 
     def part(self, name, soup, finish=None, around=()):
-        """`finish` paints the whole part; without it shiny pieces get "gloss" and the rest "plain". With "coat", the
-        fur takes it and its vertex colour stays a pattern: (stripe, open, pale). The other pieces are as without."""
+        """`finish` paints the whole part; without it shiny pieces get "gloss" and the rest "plain". With one of
+        `PATTERNED`, only the fur takes it and keeps a pattern as its vertex colour. The other pieces are as without."""
         spots, normals = y_up(soup.verts)[soup.tris], y_up(soup.normals)
         shade = creases(soup, around)
         tint = soup.points["tint"][:, :3]
         colour = tint * shade[:, None]
         names = np.where(soup.kinds == "gloss", "gloss", "plain")
-        if finish == "coat":
+        if finish in PATTERNED:
             fur = soup.kinds == "fur"
             verts = np.unique(soup.tris[fur])
             colour[verts, 1] = shade[verts]
             colour[verts, 0], colour[verts, 2] = tint[verts, 0], tint[verts, 2]
-            names[fur] = "coat"
+            names[fur] = finish
         elif finish is not None:
             names = np.full(len(soup.tris), finish)
         # Whole 8-bit steps: finer ones cannot be seen here and would not compress.
@@ -126,7 +138,7 @@ class Group:
         pick, tris = joined([spots, normals, colour], soup.tris)
         mesh, unpack = self.gltf.mesh(
             spots.reshape(-1, 3)[pick],
-            [(tris[names == kind], self.paints[str(kind)]) for kind in np.unique(names)],
+            [(tris[names == kind], self.paint(str(kind))) for kind in np.unique(names)],
             normals=normals.reshape(-1, 3)[pick],
             colours=colour.reshape(-1, 3)[pick],
         )
@@ -219,7 +231,20 @@ def animals():
     return group
 
 
-GROUPS = {"people": people, "animals": animals}
+def air_and_water():
+    models = (duck, fish, bird, butterfly, drone)
+    made = soups({name: shape for model in models for name, shape in model.parts().items()})
+    group = Group()
+    finishes = {"butterfly-wing": "wing", "drone-shell": "glaze", "drone-light": "glow"}
+    around = {"drone-shell": [made["drone-frame"]]}
+    for name, soup in made.items():
+        group.part(name, soup, finishes.get(name), around.get(name, ()))
+    for name, matrix in (bird.PLACES | butterfly.PLACES | drone.PLACES).items():
+        group.place(name, matrix)
+    return group
+
+
+GROUPS = {"people": people, "animals": animals, "air-and-water": air_and_water}
 
 
 def main():

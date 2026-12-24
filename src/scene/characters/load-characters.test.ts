@@ -1,16 +1,20 @@
 import { readFile } from "node:fs/promises";
+import { InstancedMesh } from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import characters from "../../../public/scene/characters/characters.json" with {
   type: "json",
 };
 import day from "../../../public/scene/corner/day.json" with { type: "json" };
+import night from "../../../public/scene/corner/night.json" with {
+  type: "json",
+};
 import { parseManifest } from "../load-scene";
 import castList from "./cast.json" with { type: "json" };
 import {
   loadCast,
   parseCast,
   parseCharacters,
-  parseSeats,
+  parseLayout,
 } from "./load-characters";
 
 const look = parseManifest(day);
@@ -20,10 +24,12 @@ const everySeat = Object.fromEntries(
   ),
 );
 
+const water = { pond: { at: [25, 0, 26], radius: 4 } };
+
 /** Serves the real exported files, apart from the layout and anything `broken` replaces. */
 function serve(seats: object, broken: Record<string, Response> = {}) {
   vi.stubGlobal("fetch", async (path: string) => {
-    if (path.endsWith("layout.json")) return Response.json({ seats });
+    if (path.endsWith("layout.json")) return Response.json({ seats, water });
     const name = path.slice(path.lastIndexOf("/") + 1);
     return broken[name] ?? new Response(await readFile(`public${path}`));
   });
@@ -54,7 +60,7 @@ describe("parsing", () => {
     expect(() =>
       parseCast({ people: [{ ...first, pose: "flying" }] }),
     ).toThrow();
-    expect(() => parseSeats({ seats: { easel: { turn: 0 } } })).toThrow();
+    expect(() => parseLayout({ seats: { easel: { turn: 0 } } })).toThrow();
   });
 });
 
@@ -68,12 +74,46 @@ describe("the island's animals", () => {
   });
 
   it("finds every one of them a place in the island's layout", async () => {
-    const seats = parseSeats(
+    const { seats, pond } = parseLayout(
       JSON.parse(await readFile("public/scene/land/layout.json", "utf8")),
     );
+    expect(pond?.radius).toBeGreaterThan(0);
     const { cats, sheep } = parseCast(castList);
     for (const { seat } of [...cats, ...sheep])
       expect(seats.has(seat), seat).toBe(true);
+  });
+});
+
+describe("what flies and swims", () => {
+  const drawn = async (name: "day" | "night") => {
+    serve(everySeat);
+    const cast = await loadCast(parseManifest(name === "day" ? day : night));
+    cast?.update(3);
+    return new Map(
+      cast?.group.children.map((child) => [
+        child.name,
+        child instanceof InstancedMesh ? child.count : 1,
+      ]),
+    );
+  };
+
+  it("has three ducks, one fish, nine birds, twenty butterflies and one drone", async () => {
+    const counts = await drawn("day");
+    expect(counts.get("duck")).toBe(3);
+    expect(counts.get("fish")).toBe(1);
+    expect(counts.get("bird-body")).toBe(9);
+    expect(counts.get("bird-wing")).toBe(18);
+    expect(counts.get("butterfly-body")).toBe(20);
+    expect(counts.get("butterfly-wing")).toBe(40);
+    expect(counts.get("drone-shell")).toBe(1);
+    expect(counts.get("drone-rotor")).toBe(4);
+  });
+
+  it("lets the butterflies rest at night and lights the drone", async () => {
+    const counts = await drawn("night");
+    expect(counts.has("butterfly-wing")).toBe(false);
+    expect(counts.has("drone-halo")).toBe(true);
+    expect(counts.get("bird-body")).toBe(9);
   });
 });
 

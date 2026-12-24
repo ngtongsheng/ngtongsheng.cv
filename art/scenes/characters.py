@@ -3,7 +3,8 @@
 Usage: node art/run-blender.mjs art/scenes/characters.py --look day|night [--out file.png] [--samples 128]
        [--percent 100] [--device gpu|cpu] [--view <name in VIEWS>]
 
-The views "cats", "sheep" and "animals" show the animals, next to the rider's cat from the corner.
+The views "cats", "sheep" and "animals" show the animals, next to the rider's cat from the corner. "flyers", "ducks",
+"drone" and "butterflies" show what flies and swims.
 """
 
 import argparse
@@ -19,10 +20,12 @@ from mathutils import Vector
 ART = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ART)
 
-from characters import cat, sheep, villagers
+from characters import bird, butterfly, cat, drone, duck, fish, sheep, villagers
 from characters.cat import napping_cat, sitting_cat
 from characters.person import seated_villager
 from kit import studio
+from kit.materials import material
+from kit.palette import INK
 from kit.shaping import Shape, group, srgb, transform
 
 corner = importlib.import_module("scenes.cafe-corner")
@@ -36,8 +39,14 @@ VIEWS = {
     "animals": ((0.0, -8.6, 3.1), (0.0, 0.25, 0.36), 62),
     "cats": ((-0.2, -4.6, 1.45), (-0.2, -0.3, 0.28), 58),
     "sheep": ((0.0, -4.9, 1.8), (0.0, 0.9, 0.42), 50),
+    "flyers": ((0.0, -5.6, 2.2), (0.0, 0.0, 0.72), 52),
+    "ducks": ((0.15, -2.7, 1.05), (0.15, 0.0, 0.2), 55),
+    "drone": ((-1.0, -2.9, 1.95), (0.0, 0.0, 0.93), 60),
+    "butterflies": ((0.0, -0.95, 2.05), (0.0, 0.03, 0.62), 55),
 }
 ANIMALS = ("animals", "cats", "sheep")
+AIR_AND_WATER = ("flyers", "ducks", "drone", "butterflies")
+BUTTERFLIES = (0xFF9AC2, 0xFFD76A, 0x9BDCFF, 0xD2A9FF)
 ORANGE, CREAM, WHITE, GREY, DARK = 0xF0A04A, 0xF6D7B0, 0xFFF6EC, 0x8F8499, 0x4B4458
 STRIPE = (0.58, 0.4, 0.38)
 
@@ -165,6 +174,68 @@ def flock(room, meshes):
         shared_sheep(room, meshes, transform((x, y, 0), (0, 0, turn), size), graze)
 
 
+def winged(mesh, colour):
+    """A butterfly's wing in its colour, mixed as the browser does it (src/scene/characters/coat.ts)."""
+    made = mesh.copy()
+    # Smooth, as in the browser: the fur material washes a sheet out when seen at a slant.
+    made.materials[0] = material("satin")
+    ink, cream = srgb(INK), srgb(0xFFF0DA)
+    for point in made.attributes["tint"].data:
+        edge, open_, pale, _ = point.color
+        base = [c + (i - c) * edge * 0.9 for c, i in zip(colour, ink)]
+        point.color = (*((b + (c - b) * pale) * open_ for b, c in zip(base, cream)), 1)
+    return made
+
+
+def shared_butterfly(collection, meshes, colour, matrix, raised):
+    wing = winged(meshes["butterfly-wing"], srgb(colour))
+    add(collection, "butterfly-body", meshes["butterfly-body"], matrix)
+    root = butterfly.PLACES["butterfly-root"].translation
+    for side in (1, -1):
+        turn = -raised if side > 0 else raised - math.pi
+        add(collection, "butterfly-wing", wing, matrix @ transform((side * root.x, root.y, root.z), (0, turn, 0)))
+
+
+def shared_bird(collection, meshes, matrix, raised):
+    add(collection, "bird-body", meshes["bird-body"], matrix)
+    root = bird.PLACES["bird-shoulder"].translation
+    for side in (1, -1):
+        turn = -raised if side > 0 else raised - math.pi
+        add(collection, "bird-wing", meshes["bird-wing"], matrix @ transform((side * root.x, root.y, root.z), (0, turn, 0)))
+
+
+def shared_drone(collection, meshes, matrix):
+    for name in ("drone-shell", "drone-frame", "drone-parcel"):
+        add(collection, name, meshes[name], matrix)
+    glowing = meshes["drone-light"].copy()
+    glowing.materials[0] = material("glow-headlight")
+    add(collection, "drone-light", glowing, matrix)
+    for k in range(4):
+        add(collection, "drone-rotor", meshes["drone-rotor"], matrix @ drone.PLACES[f"drone-rotor-{k}"] @ transform(turn=(0, 0, k * 1.9)))
+
+
+def air_and_water(room, view):
+    models = (duck, fish, bird, butterfly, drone)
+    meshes = {name: shape.mesh() for model_ in models for name, shape in model_.parts().items()}
+    if view in ("flyers", "ducks"):
+        for x, y, turn in [(-0.42, -0.1, 0.55), (0.12, 0.12, -0.15), (0.66, -0.15, -0.75)]:
+            add(room, "duck", meshes["duck"], transform((x, y, 0.035), (0, 0, turn)))
+        add(room, "fish", meshes["fish"], transform((-0.95, 0.15, 0.4), (-0.35, 0, 1.15)))
+    if view in ("flyers", "drone"):
+        shared_drone(room, meshes, transform((0.0 if view == "drone" else 1.15, 0.1, 0.98), (0.06, -0.1, 0.4)))
+    if view == "flyers":
+        for x, y, z, turn, raised in [(-1.35, 0.2, 1.25, 0.9, 0.55), (-0.55, 0.45, 1.6, 0.3, 0.05), (0.2, 0.6, 1.8, -0.5, -0.45)]:
+            shared_bird(room, meshes, transform((x, y, z), (0.12, 0, turn)), raised)
+        shared_cat(room, {n: s.mesh() for n, s in cat.parts().items()}, "sit", ORANGE, transform((1.75, -0.25, 0), (0, 0, -0.35), 1.1))
+        for k, colour in enumerate(BUTTERFLIES):
+            shared_butterfly(room, meshes, colour, transform((-1.5 + k * 0.34, -0.6, 0.62 + 0.12 * (k % 2)), (-0.5, 0, 0.5 - k * 0.3)), 0.35 + 0.25 * k)
+    if view == "butterflies":
+        for k, colour in enumerate(BUTTERFLIES):
+            shared_butterfly(room, meshes, colour, transform((-0.54 + k * 0.36, 0.1 * (k % 2), 0.6 + 0.07 * (k % 2)), (-0.3, 0, 0.35 - k * 0.25)), 0.2 + 0.3 * (k % 3))
+    counts = {name: sum(len(p.vertices) - 2 for p in mesh.polygons) for name, mesh in meshes.items()}
+    print(f"Triangles in shared parts: {sum(counts.values())}", counts)
+
+
 def stool(collection, x, y):
     shape = Shape("log", seed=int(x * 10) + 400)
     tall = villagers.SEAT
@@ -182,6 +253,9 @@ def model(view):
     floor.finish(room)
     if view in ANIMALS:
         animals(room, view)
+        return
+    if view in AIR_AND_WATER:
+        air_and_water(room, view)
         return
     meshes = {name: shape.mesh() for name, shape in villagers.parts().items()}
     with open(CAST, encoding="utf-8") as source:

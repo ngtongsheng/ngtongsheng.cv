@@ -9,7 +9,7 @@ import {
   type Object3D,
 } from "three";
 import { nodeNamed } from "../static-parts";
-import { coated } from "./coat";
+import { coated, isMarking } from "./coat";
 
 /** One copy of one part. */
 export interface Copy {
@@ -20,7 +20,7 @@ export interface Copy {
 
 export interface Flock {
   group: Group;
-  /** `colour` is the coat of a "coat" surface and the paint of a "cloth" one; the others keep their own. */
+  /** `colour` is that of a "coat" or "wing" surface and the paint of a "cloth" one; the others keep their own. */
   copy(part: string, colour?: string): Copy;
   /** Makes the meshes, once every copy has been asked for. */
   build(): void;
@@ -28,7 +28,7 @@ export interface Flock {
   commit(): void;
 }
 
-const TINTED = new Set(["coat", "cloth"]);
+const TINTED = new Set(["coat", "wing", "cloth"]);
 const GONE = new Matrix4().makeScale(0, 0, 0);
 
 export function createFlock(model: Object3D): Flock {
@@ -66,8 +66,8 @@ export function createFlock(model: Object3D): Flock {
           const { geometry, material } = object;
           if (!(material instanceof MeshStandardMaterial))
             throw new Error(`${part} has a material that takes no light`);
-          if (material.name === "coat" && !coats.has(material)) {
-            coated(material);
+          if (isMarking(material.name) && !coats.has(material)) {
+            coated(material, material.name);
             coats.add(material);
           }
           const mesh = new InstancedMesh(geometry, material, colours.length);
