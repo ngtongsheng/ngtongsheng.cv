@@ -24,7 +24,8 @@ export function lookForHour(hour: number): LookName {
   return phase === "day" || phase === "dawn" ? "day" : "night";
 }
 
-const file = z.object({
+/** One exported file as every manifest lists it. */
+export const fileSchema = z.object({
   file: z.string().regex(/^[\w-]+(\.[\w-]+)+$/),
   bytes: z.number().int().positive(),
 });
@@ -54,13 +55,13 @@ const lamp = {
 const manifestSchema = z.object({
   look: z.enum(["day", "night"]),
   files: z.object({
-    model: file,
-    solid: file,
-    ground: file,
-    tints: file,
-    movers: file,
-    surroundings: file,
-    tone: file,
+    model: fileSchema,
+    solid: fileSchema,
+    ground: fileSchema,
+    tints: fileSchema,
+    movers: fileSchema,
+    surroundings: fileSchema,
+    tone: fileSchema,
   }),
   encoding,
   tints: z.array(tint),
@@ -101,10 +102,10 @@ export type Manifest = z.infer<typeof manifestSchema>;
 const setManifestSchema = z.object({
   look: z.enum(["day", "night"]),
   files: z.object({
-    model: file,
-    solid: file.optional(),
-    ground: file.optional(),
-    tints: file.optional(),
+    model: fileSchema,
+    solid: fileSchema.optional(),
+    ground: fileSchema.optional(),
+    tints: fileSchema.optional(),
   }),
   encoding,
   tints: z.array(tint),
@@ -147,7 +148,7 @@ async function get(path: string, signal?: AbortSignal): Promise<Response> {
 }
 
 /** A server that sends the file with Content-Encoding has already unpacked it. */
-async function gunzipped(response: Response): Promise<ArrayBuffer> {
+export async function gunzipped(response: Response): Promise<ArrayBuffer> {
   const raw = await response.arrayBuffer();
   const [first, second] = new Uint8Array(raw, 0, 2);
   if (first !== 0x1f || second !== 0x8b) return raw;

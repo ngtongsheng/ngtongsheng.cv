@@ -23,6 +23,55 @@ The smoke script renders a cube with Cycles on OptiX to `art/out/smoke.png`.
 Check `nvidia-smi` before a render or bake. The local AI server is off by the owner's decision and stays off: do not
 start it, also not after a GPU job. Never stop another session's training or bake; wait for it. One bake at a time.
 
+## Characters
+
+```sh
+node art/run-blender.mjs art/scenes/characters.py --look night     # line-up still, next to the corner's baked villager
+node art/run-blender.mjs art/scenes/characters.py --look day --view animals   # also cats, sheep
+node art/run-blender.mjs art/scenes/characters.py --look day --view flyers    # also ducks, drone, butterflies
+node art/run-blender.mjs art/characters/export-characters.py       # rewrites public/scene/characters/, no bake, no GPU
+```
+
+People, animals and the drone outside the corner are lit live and carry no texture. `export-characters.py` writes one packed model per
+group and `characters.json` with files and sizes. It prints kB per group and exits 1 when a group passes its share
+(`SHARES`) or the sum passes 600 kB (people 200, animals 170, air-and-water 130; 455 kB in all); `--share people=1` tries another share. A new group is a function in `GROUPS`.
+
+- **Parts.** Each node is one part, drawn as copies. Material names say how: `cloth` and `glaze` are light grey and take a
+  colour per copy, `plain` and `gloss` keep their vertex colours. Creases are darkened into the vertex colours.
+- **Coat.** A cat's fur (material `coat`) stores (stripe, open, pale) in place of a colour; `src/scene/characters/coat.ts`
+  mixes it with the copy's coat. A butterfly's wing (`wing`, one sheet seen from both sides) stores (edge, open, pale) the
+  same way. The browser makes `glow` (the drone's light) shine.
+- **Flights and the pond.** `birds` and `drone` in the cast have a closed `path` and the heights to `clear`; butterflies
+  have `haunts`; ducks and fish are placed from the middle of the layout's pond, which `pond.at` overrides.
+- **Same file every run.** Blender returns faces in another order each time and `noise_vector` another noise, so
+  `export-characters.py` sorts points and faces, and characters use no `wobble`.
+- **Places.** Empty nodes such as `seated-head` or `standing-right-hand` are frames on a body. Heads, hair and hats have
+  their origin at the neck, where the head turns.
+- **Cast.** `src/scene/characters/cast.json` says who sits where: seat name, pose, colours, extras. A seat that
+  `public/scene/land/layout.json` does not have is skipped. There, `at` is the floor between the feet or the top of a seat
+  0.46 high, in browser axes, and a `turn` of 0 faces +Z. A cat on a slope (the cafe roof) also has `slope`, and may have
+  `turn` and `look`; the two walks are the only coordinates in the cast.
+- **Shelter.** Live light passes through roofs. `shelter` in the cast says from which height a roof shades someone, how much
+  sky they see and how much window light reaches them.
+- **Night.** `moonlight.ts` takes some red and a little blue out of every character, or white coats read pink.
+- **Sheep.** Each shuffles round a circle through its seat. `turn` lays the circle away from neighbours, the road and
+  dips in the ground; `sheep.test.ts` keeps it half a metre from every other seat.
+- **Road and lamps.** The rider follows `road.line` of the layout. By night the lamps in its `lamps` list stand in the
+  pool of live lights with the corner's own. A set's baked `ground` and `solid` show the rider's shadow once
+  `movers.shade` has the set.
+
+### Seats
+
+| Where                  | Seats in the layout                                                                         |
+| ---------------------- | ------------------------------------------------------------------------------------------- |
+| Cafe                   | `cafe-keeper` (barista), `cafe-roof-cat`; the villager and teal-table cat are in the corner |
+| Record shop, bookshop  | `speaker-cat`, `book-stack-cat`, `bench-reader`, `vending-cat`                              |
+| Meadow                 | `hammock-cat`, `hammock-friend`, `picnic-cat`, `nook-cat`                                   |
+| Forest camp            | `camper`, `camp-cat`                                                                        |
+| Highland, great tree   | `observatory-cat`, `swing-cat`                                                              |
+| Pond, garden, roadside | `fishing-cat`, `painter`, `gardener`, `scarecrow-cat`                                       |
+| Open ground            | `sheep-1` to `sheep-6`                                                                      |
+
 ## Bake and export
 
 ```sh

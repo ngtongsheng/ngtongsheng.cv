@@ -21,6 +21,9 @@ import { createLampGlows, createSmoke } from "./atmosphere";
 import { colourTexture } from "./baked-materials";
 import { createCafeSign } from "./cafe-sign";
 import { createCamera, viewNamed } from "./camera";
+import type { Cast } from "./characters/cast";
+import { loadCast } from "./characters/load-characters";
+import { loadRoad } from "./characters/ride";
 import { buildSet, type IslandSet } from "./island-sets";
 import { loadScene, lookForHour, SET_NAMES } from "./load-scene";
 import { createMovers } from "./movers";
@@ -98,7 +101,10 @@ export async function createScene(
 ): Promise<CornerScene> {
   const { signal } = options;
   const look = lookForHour(options.hour);
-  const files = await loadScene(look, signal);
+  const [files, { road, streetLamps }] = await Promise.all([
+    loadScene(look, signal),
+    loadRoad(signal),
+  ]);
   const { manifest, model } = files;
   const governor = createQualityGovernor(startingTierIndex(options.device));
 
@@ -117,7 +123,14 @@ export async function createScene(
     textures,
     time,
   );
-  const movers = createMovers(model, manifest, textures.movers);
+  const movers = createMovers({
+    model,
+    manifest,
+    colours: textures.movers,
+    road,
+    streetLamps,
+  });
+  movers.shade(model);
   const sign = await createCafeSign(nodeNamed(model, "cafe-sign"));
   signal?.throwIfAborted();
 
@@ -191,6 +204,7 @@ export async function createScene(
     window.addEventListener("pointermove", onPointerMove);
   window.addEventListener("resize", resize);
 
+  let cast: Cast | null = null;
   let answering = false;
   let energy = 0;
   let last = performance.now();
@@ -210,7 +224,8 @@ export async function createScene(
     time.value += delta;
     const t = time.value;
 
-    movers.update(t, delta, energy);
+    movers.update(t, delta, energy, view.target);
+    cast?.update(t);
     smoke.update(t);
     const lift = 1 + energy * 0.4;
     const halo = 0.17 * (1 + energy * 1.8) * (1 + 0.04 * Math.sin(t * 6.1));
@@ -299,6 +314,7 @@ export async function createScene(
     );
     if (!set) return;
     set.halo.points.visible = tier.bloom;
+    movers.shade(set.group);
     if (!disposed) await compile(set.group);
     // Added either way, so that a scene that ended meanwhile frees it with everything else.
     scene.add(set.group);
@@ -334,6 +350,17 @@ export async function createScene(
   document.addEventListener("visibilitychange", onVisibility);
   if (!document.hidden) start();
   void addSets();
+
+  /** The corner is on screen by now; the characters join when their files and shaders are ready. */
+  const admitCast = async () => {
+    const loaded = await loadCast(manifest, signal);
+    if (!loaded || disposed) return;
+    await compile(loaded.group);
+    if (disposed) return;
+    scene.add(loaded.group);
+    cast = loaded;
+  };
+  void admitCast();
 
   return {
     setAnswering(next) {

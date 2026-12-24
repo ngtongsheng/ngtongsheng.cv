@@ -1,4 +1,4 @@
-"""Heads, faces and a seated villager in the island's round, big-headed proportions. People face -Y."""
+"""Heads, hair and the seated villager of the cafe corner, round and big-headed. People face -Y."""
 
 import math
 
@@ -8,7 +8,7 @@ from kit.shaping import Shape, mix, smoothstep, srgb
 BLUSH = srgb(0xE88A78)
 
 
-def head(shape, skin=SKIN):
+def head(shape, skin=SKIN, triangles=3000):
     """A face around the origin, about 0.54 tall. Returns the function that finds points on its front."""
     base = srgb(skin)
 
@@ -25,7 +25,7 @@ def head(shape, skin=SKIN):
             ("ball", (-0.262, 0.01, -0.02), (0.035, 0.05, 0.062)),
             ("ball", (0, -0.262, -0.04), (0.034, 0.034, 0.03)),
         ],
-        "skin", flush, voxel=0.013, smooth=5, triangles=3000,
+        "skin", flush, voxel=0.013, smooth=5, triangles=triangles,
     )  # fmt: skip
     for side in (-1, 1):
         shape.ball(
@@ -46,28 +46,55 @@ def head(shape, skin=SKIN):
     return front
 
 
-def _hair(shape, colour):
-    dark, light = srgb(colour), srgb(0xE08A50)
+HAIR = {
+    "bun": [
+        ("ball", (0, 0.055, 0.075), (0.298, 0.275, 0.262)),
+        ("ball", (0, 0.1, -0.06), (0.275, 0.2, 0.2)),
+        ("limb", (0.02, -0.165, 0.235), (-0.17, -0.19, 0.125), 0.075, 0.045),
+        ("limb", (0.05, -0.165, 0.235), (0.2, -0.15, 0.115), 0.075, 0.042),
+        ("limb", (-0.255, -0.06, 0.1), (-0.262, -0.075, -0.1), 0.055, 0.03),
+        ("limb", (0.255, -0.06, 0.1), (0.262, -0.075, -0.1), 0.055, 0.03),
+        ("ball", (0.02, 0.16, 0.36), (0.125, 0.12, 0.115)),
+    ],
+    # Cropped at the neck, swept to one side with a tuft that never lies flat.
+    "short": [
+        ("ball", (0, 0.055, 0.085), (0.292, 0.268, 0.25)),
+        ("ball", (0, 0.11, -0.02), (0.262, 0.18, 0.175)),
+        ("limb", (0.13, -0.15, 0.25), (-0.06, -0.215, 0.185), 0.085, 0.06),
+        ("limb", (0.02, -0.17, 0.25), (-0.19, -0.165, 0.15), 0.085, 0.045),
+        ("limb", (0.15, -0.14, 0.24), (0.235, -0.13, 0.125), 0.075, 0.035),
+        ("limb", (-0.255, -0.03, 0.08), (-0.262, -0.055, -0.03), 0.045, 0.026),
+        ("limb", (0.255, -0.03, 0.08), (0.262, -0.055, -0.03), 0.045, 0.026),
+        ("limb", (0.03, 0.02, 0.28), (-0.055, -0.03, 0.375), 0.08, 0.022),
+        ("limb", (0.07, 0.07, 0.28), (0.07, 0.035, 0.362), 0.075, 0.022),
+    ],
+    # Down to the chin, with a straight fringe.
+    "bob": [
+        ("ball", (0, 0.055, 0.075), (0.3, 0.272, 0.26)),
+        ("ball", (0, 0.1, -0.09), (0.295, 0.2, 0.18)),
+        ("limb", (0.24, 0.01, 0.08), (0.272, -0.03, -0.17), 0.085, 0.062),
+        ("limb", (-0.24, 0.01, 0.08), (-0.272, -0.03, -0.17), 0.085, 0.062),
+        ("limb", (0.2, 0.1, -0.2), (-0.2, 0.1, -0.2), 0.09, 0.09),
+        ("limb", (0.0, -0.15, 0.25), (0.0, -0.225, 0.16), 0.075, 0.05),
+        ("limb", (0.08, -0.15, 0.24), (0.105, -0.205, 0.155), 0.075, 0.05),
+        ("limb", (-0.08, -0.15, 0.24), (-0.105, -0.205, 0.155), 0.075, 0.05),
+        ("limb", (0.15, -0.12, 0.22), (0.2, -0.155, 0.14), 0.075, 0.048),
+        ("limb", (-0.15, -0.12, 0.22), (-0.2, -0.155, 0.14), 0.075, 0.048),
+    ],
+}
+
+
+def hair(shape, style, dark, light, triangles):
+    """Hair for the head at the same origin, streaked between two linear colours."""
 
     def strands(v):
         a = math.atan2(v.x, -v.y + 0.02)
         return mix(dark, light, 0.35 * (0.5 + 0.5 * math.sin(a * 16 + v.z * 9)) * smoothstep(-0.2, 0.25, v.z))
 
-    shape.sculpt(
-        [
-            ("ball", (0, 0.055, 0.075), (0.298, 0.275, 0.262)),
-            ("ball", (0, 0.1, -0.06), (0.275, 0.2, 0.2)),
-            ("limb", (0.02, -0.165, 0.235), (-0.17, -0.19, 0.125), 0.075, 0.045),
-            ("limb", (0.05, -0.165, 0.235), (0.2, -0.15, 0.115), 0.075, 0.042),
-            ("limb", (-0.255, -0.06, 0.1), (-0.262, -0.075, -0.1), 0.055, 0.03),
-            ("limb", (0.255, -0.06, 0.1), (0.262, -0.075, -0.1), 0.055, 0.03),
-            ("ball", (0.02, 0.16, 0.36), (0.125, 0.12, 0.115)),
-        ],
-        "fur", strands, voxel=0.016, smooth=5, triangles=2600,
-    )  # fmt: skip
+    shape.sculpt(HAIR[style], "fur", strands, voxel=0.016, smooth=5, triangles=triangles)
 
 
-def seated_villager(name, seed, shirt, hair, seat):
+def seated_villager(name, seed, shirt, hair_colour, seat):
     """Sits on a stool of height `seat` at the origin, both hands around a cup in front."""
     shape = Shape(name, seed)
     with shape.placed((0, 0, seat - 0.46)):
@@ -112,5 +139,5 @@ def seated_villager(name, seed, shirt, hair, seat):
         shape.ring(0.095, 0.032, (0, -0.012, 0.975), "fabric", srgb(0xFFF5E6), detail=20, sides=8)
         with shape.placed((0, -0.03, 1.22), (0.1, 0.05, 0.12)):
             head(shape)
-            _hair(shape, hair)
+            hair(shape, "bun", srgb(hair_colour), srgb(0xE08A50), 2600)
     return shape

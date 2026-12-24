@@ -1,0 +1,17 @@
+{
+  "bytes": 455241,
+  "files": {
+    "people": {
+      "file": "people.d832ed9e85.glb.gz",
+      "bytes": 179125
+    },
+    "animals": {
+      "file": "animals.c5547d8db8.glb.gz",
+      "bytes": 153310
+    },
+    "air-and-water": {
+      "file": "air-and-water.186fb699c7.glb.gz",
+      "bytes": 122806
+    }
+  }
+}

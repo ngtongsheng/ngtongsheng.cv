@@ -70,6 +70,20 @@ describe("scene:size", () => {
     expect(stderr).toContain("together");
   });
 
+  it("counts the characters' one manifest for both looks, outside the new sets", () => {
+    const folder = join(root, "scene", "characters");
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(join(folder, "people.bin"), Buffer.alloc(20_000));
+    writeFileSync(
+      join(folder, "characters.json"),
+      JSON.stringify({ files: { people: { file: "people.bin" } } }),
+    );
+    const { status, stdout } = check({ corner: 30, characters: 25 }, 1);
+    expect(status).toBe(0);
+    expect(stdout).toMatch(/characters +20 kB +20 kB/);
+    expect(stdout).toMatch(/new sets +0 kB +0 kB/);
+  });
+
   it("fails on a set without a share or without one of its looks", () => {
     exported("extra", { day: 1, night: 1 });
     exported("land", { day: 1 });
