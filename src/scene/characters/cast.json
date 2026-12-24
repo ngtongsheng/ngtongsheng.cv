@@ -140,7 +140,7 @@
     {
       "seat": "hammock-cat",
       "pose": "nap",
-      "coat": "#f6d7b0"
+      "coat": "#efd08f"
     },
     {
       "seat": "picnic-cat",
@@ -176,14 +176,14 @@
     {
       "seat": "swing-cat",
       "pose": "sit",
-      "coat": "#f6d7b0",
+      "coat": "#efd08f",
       "size": 1.05
     }
   ],
   "strolls": [
     {
       "name": "meadow-walker",
-      "coat": "#f6d7b0",
+      "coat": "#efd08f",
       "speed": 0.32,
       "walk": 2.4,
       "rest": 5,
@@ -221,23 +221,20 @@
     }
   ],
   "sheep": [
-    {
-      "seat": "sheep-1",
-      "size": 1,
-      "roam": 0.6,
-      "start": 0
-    },
+    { "seat": "sheep-1", "size": 1, "roam": 0.45, "start": 0, "turn": 2.0 },
     {
       "seat": "sheep-2",
       "size": 0.9,
-      "roam": -1.2,
-      "start": 1.2
+      "roam": 0.6,
+      "start": 1.9,
+      "turn": -2.19
     },
     {
       "seat": "sheep-3",
       "size": 1.12,
-      "roam": -0.6,
-      "start": 0
+      "roam": 0.6,
+      "start": 0,
+      "turn": 0.94
     },
     {
       "seat": "sheep-4",
@@ -245,30 +242,20 @@
       "roam": 0.55,
       "start": 0
     },
-    {
-      "seat": "sheep-5",
-      "size": 1,
-      "roam": -0.55,
-      "start": 0
-    },
-    {
-      "seat": "sheep-6",
-      "size": 1.12,
-      "roam": 0.65,
-      "start": 0
-    }
+    { "seat": "sheep-5", "size": 1, "roam": 0.45, "start": 0, "turn": 0 },
+    { "seat": "sheep-6", "size": 1.12, "roam": 0.45, "start": 0, "turn": 0.8 }
   ],
   "pond": {
     "ducks": {
       "count": 3,
       "speed": 0.2,
       "loop": [
-        [-2.0, 1.3],
-        [-0.8, 2.4],
-        [0.8, 1.9],
-        [2.1, 1.5],
-        [1.3, 0.8],
-        [-0.4, 1.1]
+        [-1.3, 0.3],
+        [-0.8, -0.35],
+        [0.3, -0.55],
+        [1.1, 0.05],
+        [0.8, 0.85],
+        [-0.7, 0.95]
       ]
     },
     "fish": { "from": [-2.6, 0.7], "to": [-1.7, -0.3], "height": 0.85 }
@@ -331,7 +318,7 @@
       { "at": [18, 0.1, 16.8], "count": 2 },
       { "at": [21.4, 0.1, 12.4], "count": 1 },
       { "at": [-6.6, 0, 20.2], "count": 1 },
-      { "at": [21.1, 0.1, 28], "count": 1 },
+      { "at": [22.2, 0.1, 28.9], "count": 1 },
       { "at": [15.6, 0, 13], "count": 1 }
     ]
   }

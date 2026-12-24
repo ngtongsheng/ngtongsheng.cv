@@ -96,7 +96,7 @@ export async function createScene(
   options: SceneOptions,
 ): Promise<CornerScene> {
   const { signal } = options;
-  const [files, road] = await Promise.all([
+  const [files, { road, streetLamps }] = await Promise.all([
     loadScene(lookForHour(options.hour), signal),
     loadRoad(signal),
   ]);
@@ -116,8 +116,9 @@ export async function createScene(
     manifest,
     colours: textures.movers,
     road,
-    grounds: [meshNamed(model, "ground"), meshNamed(model, "solid")],
+    streetLamps,
   });
+  movers.shade(model);
   const sign = await createCafeSign(nodeNamed(model, "cafe-sign"));
   signal?.throwIfAborted();
 

@@ -1,4 +1,4 @@
-/** The rider and the cats: lit live from the manifest, with a soft shadow on what is baked. */
+/** The rider and the cafe cat: lit live from the manifest and the street lamps, with a soft shadow on what is baked. */
 import {
   Color,
   DirectionalLight,
@@ -45,6 +45,9 @@ const PATCHES: Patch[] = [
   strength,
 }));
 
+/** Node names of the baked surfaces in every exported model (art/export.py). */
+const GROUNDS = ["ground", "solid"];
+
 function paint(
   mover: Object3D,
   colours: Texture,
@@ -74,7 +77,10 @@ function paint(
   });
 }
 
-function lampsOf(manifest: Manifest) {
+/** A glass this near the shadow lamp is that lamp's own. */
+const SAME_LAMP = 0.5;
+
+function lampsOf(manifest: Manifest, streetLamps: readonly Vector3[]) {
   const group = new Group();
   const lamps: Lamp[] = [];
   let key: DirectionalLight | PointLight | null = null;
@@ -101,6 +107,11 @@ function lampsOf(manifest: Manifest) {
       });
   }
   if (!key) throw new Error("The manifest names no light for the shadows");
+  // By night the shadow lamp is a street lamp, and the others along the road burn like it.
+  if (key instanceof PointLight)
+    for (const position of streetLamps)
+      if (position.distanceTo(key.position) > SAME_LAMP)
+        lamps.push({ position, colour: key.color, strength: key.intensity });
   return { group, lamps, key };
 }
 
@@ -151,6 +162,8 @@ function fadeWithLamp(
 export interface Movers {
   /** The lights go into the scene beside the model. */
   lights: Group;
+  /** The baked meshes under `model` that are called ground or solid show the rider's shadow from now on. */
+  shade(model: Object3D): void;
   setShadowSize(size: number): void;
   /** Frees the shadow map; geometry and materials go with the rest of the scene. */
   dispose(): void;
@@ -163,8 +176,8 @@ export interface MoversOptions {
   manifest: Manifest;
   colours: Texture;
   road: ClosedPath;
-  /** Baked meshes that show the rider's shadow. */
-  grounds: Mesh[];
+  /** Where the glasses of the lamps along the road hang. */
+  streetLamps: readonly Vector3[];
 }
 
 export function createMovers({
@@ -172,7 +185,7 @@ export function createMovers({
   manifest,
   colours,
   road,
-  grounds,
+  streetLamps,
 }: MoversOptions): Movers {
   const rider = nodeNamed(model, "rider");
   const cafeCat = nodeNamed(model, "cafe-cat");
@@ -182,7 +195,7 @@ export function createMovers({
   // cat's shadow would land on the ground beneath.
   paint(cafeCat, colours, headlight, false);
 
-  const { group, lamps, key } = lampsOf(manifest);
+  const { group, lamps, key } = lampsOf(manifest, streetLamps);
   const pool = createLampPool(lamps);
   group.add(pool.lights);
 
@@ -201,7 +214,7 @@ export function createMovers({
     key.shadow.camera.far = 20;
   }
 
-  // The same surfaces drawn once more, multiplying in the shadow colour where a mover blocks
+  // A shaded surface is drawn once more, multiplying in the shadow colour where a mover blocks
   // the key light. Only movers cast, because everything still already has its shadows baked.
   const shade = new ShadowMaterial({
     ...multiplied,
@@ -211,13 +224,6 @@ export function createMovers({
     polygonOffsetFactor: -1,
     polygonOffsetUnits: -2,
   });
-  for (const surface of grounds) {
-    const overlay = new Mesh(surface.geometry, shade);
-    overlay.receiveShadow = true;
-    overlay.renderOrder = 1;
-    surface.add(overlay);
-  }
-
   const lampStrength = key.intensity;
   const ride = createRide(rider, road);
   const catRest = cafeCat.scale.y;
@@ -228,6 +234,16 @@ export function createMovers({
 
   return {
     lights: group,
+    shade(model) {
+      for (const name of GROUNDS) {
+        const surface = model.getObjectByName(name);
+        if (!(surface instanceof Mesh)) continue;
+        const overlay = new Mesh(surface.geometry, shade);
+        overlay.receiveShadow = true;
+        overlay.renderOrder = 1;
+        surface.add(overlay);
+      }
+    },
     setShadowSize(size) {
       if (key.shadow.mapSize.x === size) return;
       key.shadow.mapSize.set(size, size);

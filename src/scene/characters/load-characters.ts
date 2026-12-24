@@ -7,6 +7,7 @@ import { createAnimals } from "./animals";
 import { type Cast, createCast } from "./cast";
 import castList from "./cast.json" with { type: "json" };
 import { createFlyers } from "./flyers";
+import { moonlit } from "./moonlight";
 import { createPondLife } from "./pond-life";
 
 const FOLDER = "/scene/characters/";
@@ -74,6 +75,8 @@ const sheepSchema = z.object({
   /** Radius of the circle it shuffles round, positive to the left, and metres round it where it starts. */
   roam: z.number().refine((radius) => radius !== 0),
   start: z.number().nonnegative(),
+  /** Extra spin on top of the seat's own, to lay the circle away from a neighbour. */
+  turn: z.number().optional(),
 });
 /** Metres right of the pond's middle and toward the front of the island. */
 const offset = z.tuple([z.number(), z.number()]);
@@ -184,7 +187,7 @@ export async function loadCast(
       model(manifest.files["air-and-water"]),
     ]);
     const { at } = list.pond;
-    return together(
+    const joined = together(
       createCast(people, list.people, seats, look),
       createAnimals(animals, list, seats, look),
       createFlyers(airAndWater, list, look),
@@ -198,6 +201,8 @@ export async function loadCast(
           )
         : null,
     );
+    if (joined && look.look === "night") moonlit(joined.group);
+    return joined;
   } catch (error) {
     if (!signal?.aborted)
       console.error("The characters could not join the scene", error);

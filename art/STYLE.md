@@ -76,4 +76,6 @@ Two neighbouring surfaces should differ in roughness, not only in colour.
 - Lamps get a small bright halo and a wide faint one. No full-screen bloom: it washes out the sign.
 - A mover sees lamps without their housings. If it looks too warm at night, lower that lamp's share or pale its colour in `SHADED`
   (`art/export.py`), not the lamp in the scene.
+- Small white things fade into the day sky: flying ones need a mid-tone underside and dark wing tips.
+- Characters are lit live, so at night their colours lean pink. Check cream and white coats in the night look.
 - Text over grass or sand needs a backing; a text shadow is not enough by day.

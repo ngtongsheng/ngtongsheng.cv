@@ -34,7 +34,7 @@ node art/run-blender.mjs art/characters/export-characters.py       # rewrites pu
 
 People, animals and the drone outside the corner are lit live and carry no texture. `export-characters.py` writes one packed model per
 group and `characters.json` with files and sizes. It prints kB per group and exits 1 when a group passes its share
-(`SHARES`) or the sum passes 600 kB; `--share people=1` tries another share. A new group is a function in `GROUPS`.
+(`SHARES`) or the sum passes 600 kB (people 200, animals 170, air-and-water 130; 455 kB in all); `--share people=1` tries another share. A new group is a function in `GROUPS`.
 
 - **Parts.** Each node is one part, drawn as copies. Material names say how: `cloth` and `glaze` are light grey and take a
   colour per copy, `plain` and `gloss` keep their vertex colours. Creases are darkened into the vertex colours.
@@ -53,6 +53,24 @@ group and `characters.json` with files and sizes. It prints kB per group and exi
   `turn` and `look`; the two walks are the only coordinates in the cast.
 - **Shelter.** Live light passes through roofs. `shelter` in the cast says from which height a roof shades someone, how much
   sky they see and how much window light reaches them.
+- **Night.** `moonlight.ts` takes some red and a little blue out of every character, or white coats read pink.
+- **Sheep.** Each shuffles round a circle through its seat. `turn` lays the circle away from neighbours, the road and
+  dips in the ground; `sheep.test.ts` keeps it half a metre from every other seat.
+- **Road and lamps.** The rider follows `road.line` of the layout. By night the lamps in its `lamps` list stand in the
+  pool of live lights with the corner's own. A set's baked `ground` and `solid` show the rider's shadow once
+  `movers.shade` has the set.
+
+### Seats
+
+| Where                  | Seats in the layout                                                                         |
+| ---------------------- | ------------------------------------------------------------------------------------------- |
+| Cafe                   | `cafe-keeper` (barista), `cafe-roof-cat`; the villager and teal-table cat are in the corner |
+| Record shop, bookshop  | `speaker-cat`, `book-stack-cat`, `bench-reader`, `vending-cat`                              |
+| Meadow                 | `hammock-cat`, `hammock-friend`, `picnic-cat`, `nook-cat`                                   |
+| Forest camp            | `camper`, `camp-cat`                                                                        |
+| Highland, great tree   | `observatory-cat`, `swing-cat`                                                              |
+| Pond, garden, roadside | `fishing-cat`, `painter`, `gardener`, `scarecrow-cat`                                       |
+| Open ground            | `sheep-1` to `sheep-6`                                                                      |
 
 ## Bake and export
 

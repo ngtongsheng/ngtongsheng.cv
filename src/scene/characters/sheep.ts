@@ -29,7 +29,7 @@ export function grazeAt(time: number, index: number) {
   };
 }
 
-/** A step along a circle of radius `roam` through the seat; positive turns left. */
+/** A step along a circle of radius `roam` through the seat; positive turns left. The seat's turn gives the heading there. */
 export function roamingPlace(
   seat: Seat,
   roam: number,
@@ -65,7 +65,7 @@ export function createSheep(
     return [
       {
         ...spot,
-        seat,
+        seat: { ...seat, turn: seat.turn + (spot.turn ?? 0) },
         index,
         body: flock.copy("sheep-body"),
         head: flock.copy("sheep-head"),

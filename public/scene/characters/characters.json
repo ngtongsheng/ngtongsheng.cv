@@ -1,5 +1,5 @@
 {
-  "bytes": 455027,
+  "bytes": 455241,
   "files": {
     "people": {
       "file": "people.d832ed9e85.glb.gz",
@@ -10,8 +10,8 @@
       "bytes": 153310
     },
     "air-and-water": {
-      "file": "air-and-water.c99f5698b5.glb.gz",
-      "bytes": 122592
+      "file": "air-and-water.186fb699c7.glb.gz",
+      "bytes": 122806
     }
   }
 }

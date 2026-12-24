@@ -39,15 +39,33 @@ const point = z.tuple([z.number(), z.number(), z.number()]);
 const layoutSchema = z.object({
   road: z.object({ line: z.array(point).min(4) }),
 });
+/** The street lamps beside the road: where each post stands and which way it is turned. */
+const lampsSchema = z.object({
+  lamps: z.array(z.object({ at: point, turn: z.number() })),
+});
+
+/** Where a post's lantern hangs: GLASS in art/props/lamp.py, in browser axes. */
+const GLASS = new Vector3(-0.52, 2.72, 0);
+const UP = new Vector3(0, 1, 0);
 
 export function parseRoad(json: unknown): ClosedPath {
   return createClosedPath(layoutSchema.parse(json).road.line);
 }
 
-export async function loadRoad(signal?: AbortSignal): Promise<ClosedPath> {
+export function parseStreetLamps(json: unknown): Vector3[] {
+  return lampsSchema.parse(json).lamps.map(({ at, turn }) =>
+    GLASS.clone()
+      .applyAxisAngle(UP, turn)
+      .add(new Vector3(...at)),
+  );
+}
+
+/** The road loop and the glasses of the lamps along it. */
+export async function loadRoad(signal?: AbortSignal) {
   const response = await fetch(LAYOUT, { signal: signal ?? null });
   if (!response.ok) throw new Error(`${LAYOUT} answered ${response.status}`);
-  return parseRoad(await response.json());
+  const json: unknown = await response.json();
+  return { road: parseRoad(json), streetLamps: parseStreetLamps(json) };
 }
 
 /** Share of the gap closed in `delta` seconds, the same at any frame rate. */
