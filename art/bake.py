@@ -9,6 +9,7 @@ art/out/<set>/bake/, those of the corner to art/out/cafe-corner/bake/.
 """
 
 import argparse
+import importlib
 import math
 import os
 import sys
@@ -23,6 +24,7 @@ ART = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ART)
 
 from kit import sets, studio
+from kit.shaping import smoothstep
 from kit.soup import flatten
 from kit.staging import (
     GLOWS,
@@ -37,12 +39,16 @@ from kit.staging import (
 )
 from kit.turning import turning_objects
 from kit.unwrap import atlas, projected
+from land.corner import seam
 
 # The lamp or sun whose shadow a mover throws on the ground.
 KEY = {"day": "sun", "night": "street-light"}
 MOVER_SIZE = 1536
 # The coral scooter throws some of the light back into its own shadow, which a bake without the movers misses.
 OWN_BOUNCE = (1.15, 1.0, 0.88)
+# Ground under a building is black, which would show wherever the building ends up a little smaller. It gets at least this
+# share of the light it has without the building.
+DEEPEST_SHADE = 0.25
 # Smaller than the gap between two pieces of the texture layout.
 TURNING_MARGIN = 3
 
@@ -184,6 +190,60 @@ def plain_surroundings(room):
         other.hide_render = False
 
 
+@contextmanager
+def without_neighbours(*more):
+    """The set without the buildings of the other sets, and without the collections named in `more`."""
+    around = [
+        room
+        for room in bpy.context.scene.collection.children
+        if room.name.startswith(("set-", "stand-ins", *more)) and not room.hide_render
+    ]
+    for room in around:
+        room.hide_render = True
+    yield
+    for room in around:
+        room.hide_render = False
+
+
+def with_least_light(make):
+    """What `make` bakes, but nowhere darker than a share of what it is without neighbours."""
+    full = make()
+    with without_neighbours():
+        bare = make()
+    return np.maximum(full, bare * DEEPEST_SHADE)
+
+
+def ground_light(body, wide):
+    return bake_image([body], wide, wide // 2)[..., :3]
+
+
+def near_seam(points):
+    """1 where the corner's ground ends, 0 a few metres inside. The lamps along the road light only this strip of it: the
+    picture of the cafe by night was approved without them."""
+    return np.array([smoothstep(0.75, 1.0, seam(x, y)) for x, y, _ in points.tolist()], np.float32)
+
+
+def seam_picture(body, wide):
+    """`near_seam` for every pixel of the ground's texture."""
+    mesh = body.data
+    spots = np.empty(len(mesh.vertices) * 3, np.float32)
+    mesh.vertices.foreach_get("co", spots)
+    mesh.attributes.new("near-seam", "FLOAT", "POINT").data.foreach_set("value", near_seam(spots.reshape(-1, 3)))
+    plain = bpy.data.materials.new("near-seam")
+    plain.use_nodes = True
+    tree = plain.node_tree
+    tree.nodes.clear()
+    share = tree.nodes.new("ShaderNodeAttribute")
+    share.attribute_name = "near-seam"
+    shine = tree.nodes.new("ShaderNodeEmission")
+    tree.links.new(share.outputs["Fac"], shine.inputs["Color"])
+    tree.links.new(shine.outputs[0], tree.nodes.new("ShaderNodeOutputMaterial").inputs[0])
+    own, mesh.materials[0] = mesh.materials[0], plain
+    picture = bake_image([body], wide, wide // 2, "EMIT")[..., :1]
+    mesh.materials[0] = own
+    return picture
+
+
 def movers_of_corner(shared):
     """The rider and the cats: their own colour and creases, with no scenery around them."""
     bodies, parts, bouquet, room, rig = stage_movers()
@@ -226,12 +286,15 @@ def main():
     started = time.time()
     part = sets.named(options.set)
     is_corner = part.name == sets.CORNER
-    size = options.size or part.size
+    size, ground_size = options.size or part.size, options.size or part.ground_size
     os.makedirs(part.bake, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.preferences.addons.get("cycles") or bpy.ops.preferences.addon_enable(module="cycles")
     model, cameras = part.scene(), part.cameras()
     points = model.model()
+    # The neighbours shade the corner and are lit with it, or the light would jump where its ground ends.
+    island = importlib.import_module("scenes.island") if is_corner else None
+    road = island.around_corner() if is_corner else None
     bpy.context.view_layer.update()
     studio.camera(*cameras.main, cameras.focus, cameras.fstop)
     studio.quality(options.samples, options.device)
@@ -276,7 +339,7 @@ def main():
         ground_uv, lay = projected(bodies["ground"], part.ground_eye, part.ground_target)
         ground_spots = flatten(bodies["ground"]).centres()
         # The bake needs the fine mesh for its road mask; the browser does not.
-        thin(bodies["ground"], 0.6)
+        thin(bodies["ground"], part.ground_detail)
         bpy.context.view_layer.update()
         lawn = flatten(bodies["ground"])
         bodies["ground"].modifiers.clear()
@@ -296,13 +359,26 @@ def main():
         if "solid" in bodies:
             baked["solid"] = bake_image([bodies["solid"]], size, size)[..., :3]
         if "ground" in bodies:
-            baked["ground"] = bake_image([bodies["ground"]], size, size // 2)[..., :3]
+            baked["ground"] = with_least_light(lambda: ground_light(bodies["ground"], ground_size))
         if is_corner:
             baked["shadow"] = shadow_tint(bodies["ground"], ground_uv, ground_spots, look, model.RIDER)
         scene.cycles.samples = options.samples * 4
-        for name in ("leaves", "cores", "clouds", "grass", "flowers", "repeats"):
+        for name in ("leaves", "cores", "clouds"):
             if name in bodies:
                 (baked[name],) = bake_points([bodies[name]])
+        for name in ("grass", "flowers", "repeats"):
+            if name in bodies:
+                baked[name] = with_least_light(lambda name=name: bake_points([bodies[name]])[0])
+        if is_corner and look == "night":
+            island.light_road(road)
+            for name in ("grass", "flowers"):
+                near = near_seam(flatten(bodies[name]).centres())[:, None, None]
+                baked[name] += (bake_points([bodies[name]])[0] - baked[name]) * near
+            scene.cycles.samples = options.samples
+            near = seam_picture(bodies["ground"], ground_size)
+            baked["ground"] += (ground_light(bodies["ground"], ground_size) - baked["ground"]) * near
+            for item in [item for item in bpy.data.objects if item.name.startswith("road-light")]:
+                bpy.data.objects.remove(item)
         scene.cycles.samples = options.samples
         if turning_bodies:
             turning_room.hide_render = False
@@ -311,7 +387,8 @@ def main():
             baked["solid"] = np.where(own_pixels, image[..., :3], baked.get("solid", image[..., :3]))
         if is_corner:
             baked["lamps"], baked["sky"] = lamps(), sky_stops()
-            baked["surroundings"] = surroundings(options.samples, model.RIDER, part.bake)
+            with without_neighbours("land-around"):
+                baked["surroundings"] = surroundings(options.samples, model.RIDER, part.bake)
             baked["film"] = np.array(
                 [film.get("exposure", 0.0), film.get("look", "AgX - Medium High Contrast")], dtype=str
             )

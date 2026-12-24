@@ -149,7 +149,11 @@ def stage(found, around, cameras, ground_eye):
     kept = solid.keep(seen >= 0)
     share = cameras.shares(kept.centres(), seen[seen >= 0])
     print(f"Solid: {len(solid.tris)} triangles, {len(kept.tris)} can be seen")
-    seen_ground, _ = first_view(samples_on(ground), ground.facing(), wall, spots)
+    # The buildings around it may still change, so they hide no ground, no plants and no copies: that would leave holes, or
+    # the dark footprint of a stone that is not there.
+    own = merged([solid, ground, cores, copies])
+    own_wall = BVHTree.FromPolygons(own.verts.tolist(), own.tris.tolist()) if around else wall
+    seen_ground, _ = first_view(samples_on(ground), ground.facing(), own_wall, spots)
     # A gap in the crest of a hill would show the road behind it, so the neighbours of seen ground stay too.
     for _ in range(2):
         near_seen = np.zeros(len(ground.verts), bool)
@@ -170,11 +174,11 @@ def stage(found, around, cameras, ground_eye):
     clouds = clouds.keep(((eye - clouds.centres()) * clouds.facing()).sum(axis=1) > -8)
     clumps = found["clumps"]
     tops = np.array([[m[:3, 3] + (0, 0, 0.12), m[:3, 3] + (0, 0, 0.25)] for _, m, _ in clumps]).reshape(-1, 2, 3)
-    seen_clumps, _ = first_view(tops, np.zeros((len(tops), 3)), wall, spots)
+    seen_clumps, _ = first_view(tops, np.zeros((len(tops), 3)), own_wall, spots)
     print(
         f"Leaves: {len(cards)}, {(seen_cards >= 0).sum()} can be seen. Clumps: {len(clumps)}, {(seen_clumps >= 0).sum()}"
     )
-    seen_copies, _ = first_view(samples_on(copies), copies.facing(), wall, spots)
+    seen_copies, _ = first_view(samples_on(copies), copies.facing(), own_wall, spots)
 
     bodies, shared = {}, {}
 

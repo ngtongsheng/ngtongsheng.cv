@@ -10,6 +10,9 @@ Every model or texture in the scene has a line here (loop decision P4). Licences
 | Crates, barrels                         | own work, `art/props/storage.py`                     | own output | 2026-12-24 |                                 |
 | Tree, bushes, grass, flowers, pots      | own work, `art/props/plants.py`                      | own output | 2026-12-24 |                                 |
 | Ground, road, stones, clouds, smoke     | own work, `art/land/`                                | own output | 2026-12-24 |                                 |
+| Island rock, boulders, hanging plants   | own work, `art/land/cliffs.py`, `art/land/island.py` | own output | 2026-12-25 |                                 |
+| Round trees, pines, shrubs              | own work, `art/props/trees.py`                       | own output | 2026-12-25 |                                 |
+| Mushrooms, reeds, lily pads, vines      | own work, `art/props/undergrowth.py`                 | own output | 2026-12-25 |                                 |
 | Rider, scooter, sidecar, cats, villager | own work, `art/characters/`                          | own output | 2026-12-24 |                                 |
 | All surface materials                   | own work, `art/kit/materials.py`, no image textures  | own output | 2026-12-24 |                                 |
 

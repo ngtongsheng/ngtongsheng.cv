@@ -1,4 +1,4 @@
-"""The whole island as a still: the finished cafe corner, and grey stand-ins of the right size for everything else.
+"""The whole island as a still: the finished cafe corner and land, and grey stand-ins of the right size for the rest.
 
 Usage: node art/run-blender.mjs art/scenes/island.py --view wide|<name in layout.VIEWS> [--look day|night] [--out file.png]
        [--samples 64] [--percent 50] [--device gpu|cpu] [--save]
@@ -11,19 +11,19 @@ import os
 import sys
 
 import bpy
-from mathutils import Vector, noise
+from mathutils import Vector
 
 ART = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ART)
 
 from kit import studio
-from kit.shaping import TAU, Shape, copy_of, group, mix, source, srgb, transform
-from land import corner, layout
+from kit.sets import set_group
+from kit.shaping import TAU, Shape, copy_of, group, source, transform
+from land import cliffs, island, layout
 from props import lamp
 
 cafe_corner = importlib.import_module("scenes.cafe-corner")
 
-SPOKES, RINGS = 360, 70
 # Greys with a hint of the colour to come: enough to judge which shape the eye finds first.
 PLAIN, PALE, DARK = 0xB9B4B2, 0xD9D3CC, 0x6F6A74
 PINK, GREEN, TEAL, SUN, RED, ROCK = 0xD3AEB6, 0x7E9880, 0x86A5A3, 0xCDB98E, 0xC08A80, 0x9A8C96
@@ -39,67 +39,6 @@ def arguments():
     parser.add_argument("--device", choices=("gpu", "cpu"), default="gpu")
     parser.add_argument("--save", action="store_true", help="also write the .blend next to the still")
     return parser.parse_args(sys.argv[sys.argv.index("--") + 1 :])
-
-
-def _in_corner(x, y, edge):
-    """Whether the corner brings its own ground here. Its patch is cut off straight in the south."""
-    return corner.own_patch(x, y) < edge and y > -9.7
-
-
-def ground(collection):
-    """Everything outside the corner's patch, spun around the island's centre so the outer ring is the edge."""
-    shape = Shape("island-ground", seed=201)
-    verts, faces = [], []
-    for ring in range(1, RINGS + 1):
-        for k in range(SPOKES):
-            a = k / SPOKES * TAU
-            r = layout.rim_radius(a) * (ring / RINGS) ** 0.8
-            x, y = layout.CENTRE[0] + math.cos(a) * r, layout.CENTRE[1] + math.sin(a) * r
-            verts.append((x, y, layout.height(x, y) - (0.06 if _in_corner(x, y, 1.08) else 0)))
-    for ring in range(RINGS - 1):
-        for k in range(SPOKES):
-            n = (k + 1) % SPOKES
-            loop = [ring * SPOKES + k, (ring + 1) * SPOKES + k, (ring + 1) * SPOKES + n, ring * SPOKES + n]
-            if not all(_in_corner(*verts[i][:2], 1.0) for i in loop):
-                faces.append(loop)
-    faces.append(list(range(SPOKES)))
-    lawn, dry, deep = srgb(0x6E9A3E), srgb(0x93A848), srgb(0x5A8A36)
-
-    def turf(v):
-        patch = noise.noise(Vector((v.x * 0.35, v.y * 0.35, 1.7)))
-        return mix(mix(lawn, dry, max(0, patch) * 0.9), deep, max(0, -patch) * 0.9)
-
-    shape.add(verts, faces, "ground", turf)
-    body = shape.finish(collection, weighted=False, crease=math.pi)
-    for name, value in (("road", layout.sandiness), ("track", _rut)):
-        layer = body.data.attributes.new(name, "FLOAT", "POINT")
-        layer.data.foreach_set("value", [value(v[0], v[1]) for v in verts])
-
-
-def _rut(x, y):
-    return max(0.0, 1 - abs(abs(layout.road_offset(x, y)) - 0.62) / 0.24)
-
-
-def cliffs(collection):
-    """The underside: a steep band of rock, then a cone to a point."""
-    shape = Shape("island-cliffs", seed=202)
-    levels = [(1.0, 0), (1.0, -0.7), (0.97, -2.4), (0.93, -4.6), (0.82, -7), (0.62, -11), (0.36, -16), (0.1, -21)]
-    verts, faces = [], []
-    for step, (share, drop) in enumerate(levels):
-        for k in range(SPOKES):
-            a = k / SPOKES * TAU
-            out = Vector((math.cos(a), math.sin(a)))
-            edge = layout.rim_radius(a)
-            rough = noise.noise(Vector((out.x * 5, out.y * 5, drop * 0.3))) * 1.3 if step > 1 else 0
-            spot = Vector(layout.CENTRE) + out * (edge * share + rough)
-            top = layout.height(*(Vector(layout.CENTRE) + out * edge))
-            verts.append((spot.x, spot.y, top * max(0, 1 + drop / 7) + drop + rough * 0.4))
-    for step in range(len(levels) - 1):
-        for k in range(SPOKES):
-            n = (k + 1) % SPOKES
-            faces.append([(step + 1) * SPOKES + k, (step + 1) * SPOKES + n, step * SPOKES + n, step * SPOKES + k])
-    shape.add(verts, faces, "stone", lambda v: mix(srgb(0xC2A78C), srgb(0x7A6590), min(1, max(0, -v.z / 11))))
-    shape.finish(collection, weighted=False)
 
 
 def _water(shape):
@@ -129,7 +68,8 @@ def _door(shape, x, y, width=1.0, tall=2.0):
 
 def _window(shape, x, y, z, width, tall):
     shape.box((width + 0.2, 0.08, tall + 0.2), (x, y, z), "satin", PALE)
-    shape.box((width, 0.12, tall), (x, y - 0.02, z), "glow-room", 0xFFC46B)
+    # In front of the wall, or it would light the floor inside.
+    shape.box((width, 0.06, tall), (x, y - 0.06, z), "glow-room", 0xFFC46B)
 
 
 def _bookshop(shape):
@@ -183,7 +123,7 @@ def _workshop(shape):
             (x + 0.95, 2.2, 4.5),
         ]
         shape.add(verts, [[0, 1, 2], [5, 4, 3], [0, 2, 5, 3], [1, 4, 5, 2], [0, 3, 4, 1]], "satin", TEAL)
-    shape.box((3.0, 0.1, 2.4), (0, -1.82, 1.2), "glow-room", 0xFFC46B)
+    shape.box((3.0, 0.1, 2.4), (0, -1.88, 1.2), "glow-room", 0xFFC46B)
     for side in (-1, 1):
         shape.box((1.5, 0.12, 2.5), (side * 2.15, -2.15, 1.25), "satin", ROCK, turn=(0, 0, side * 0.45))
     with shape.placed((-1.2, -0.6, 5.0), (math.pi / 2, 0, 0)):
@@ -196,7 +136,7 @@ def _workshop(shape):
 
 def _great_tree(shape):
     shape.lathe([(1.9, -0.3), (1.25, 0.6), (0.95, 2.2), (0.85, 5.2), (1.1, 6.2)], (0, 0, 0), "satin", ROCK, detail=18)
-    shape.box((0.95, 0.2, 1.6), (0, -1.12, 0.95), "glow-room", 0xFFC46B, turn=(-0.16, 0, 0))
+    shape.box((0.95, 0.2, 1.6), (0, -1.3, 0.95), "glow-room", 0xFFC46B, turn=(-0.16, 0, 0))
     lobes = [
         ((0, 0, 7.6), 2.7), ((-2.8, -0.6, 6.7), 2.0), ((2.9, 0.3, 6.6), 2.05), ((0.4, 2.2, 6.9), 2.0),
         ((0.6, -2.3, 6.5), 1.9), ((-1.4, 0.5, 8.6), 1.6), ((1.5, -0.4, 8.7), 1.5),
@@ -397,46 +337,27 @@ STAND_INS = {
     "beehives": _beehives, "laundry": _laundry, "dock": _dock, "boat": _boat, "easel": _easel, "hammock": _hammock,
     "picnic": _picnic, "reading-nook": _reading_nook, "cassette": _cassette, "headphone-arch": _headphone_arch,
 }  # fmt: skip
-PINES = [
-    (-12.8, -10.0, 0.65), (-17.4, -7.4, 1.0), (-17.6, -11.2, 1.25), (-12.4, -12.6, 1.05), (-7.0, -12.6, 0.95),
-    (-5.6, -13.4, 0.75), (-12.6, -9.0, 0.6), (33.0, -9.6, 0.8), (32.0, -13.0, 1.0),
-    (18.6, 10.6, 0.8),
-]  # fmt: skip
-ROUND_TREES = [
-    (9.6, -9.4, 1.1), (18.4, -9.8, 0.8), (22.8, -7.2, 0.9), (31.0, -18.2, 1.0), (-8.6, -30.6, 0.85), (29.6, -21.4, 0.8),
-    (-4.4, -17.4, 0.75),
-]  # fmt: skip
 
 
-def planting(collection):
-    pine = Shape("pine", seed=204)
-    pine.tube([(0, 0, -0.2), (0, 0, 1.2)], 0.2, "satin", ROCK)
-    for k in range(4):
-        pine.lathe([(1.7 - k * 0.36, 0.8 + k * 1.15), (0, 3.0 + k * 1.1)], (0, 0, 0), "satin", GREEN, detail=14)
-    tree = Shape("small-round-tree", seed=205)
-    tree.tube([(0, 0, -0.2), (0, 0, 2.0)], 0.2, "satin", ROCK)
-    for at, r in (((0, 0, 3.0), 1.3), ((-0.9, -0.2, 2.6), 0.85), ((0.9, 0.1, 2.7), 0.9)):
-        tree.ball(r, at, "satin", SUN, detail=18)
-    for kind, spots, tall in ((source(pine), PINES, 6.3), (source(tree), ROUND_TREES, 4.3)):
-        for i, (x, y, size) in enumerate(spots):
-            if layout.in_cafe_picture((x, y), 1.75 * size, tall * size):
-                raise ValueError(f"{kind.name} {i} shows in the cafe picture")
-            copy_of(kind, collection, transform((x, y, layout.height(x, y)), (0, 0, i * 1.7), size))
+def land(own, under=None):
+    """The finished land. Everything goes into `own`, except the ground below the corner."""
+    island.ground(own, under)
+    cliffs.rock(own)
+    cliffs.hanging(own)
+    island.road_stones(own)
+    island.rocks(own)
+    island.wood(own)
+    island.undergrowth_on(own)
+    island.water_plants(own)
 
 
 def stand_ins():
     """Returns where the street lamps shine."""
     scenery = group("stand-ins")
-    ground(scenery)
-    cliffs(scenery)
-    water = Shape("water", seed=203)
-    _water(water)
-    water.finish(scenery)
     for i, (name, build) in enumerate(STAND_INS.items()):
         shape = Shape(name, seed=210 + i)
         build(shape)
         shape.finish(scenery, at=layout.placed(name), turn=(0, 0, layout.PLACES[name]["turn"]))
-    planting(scenery)
     post = source(lamp.street_lamp())
     glasses = []
     # The first lamp is the cafe corner's own.
@@ -447,24 +368,38 @@ def stand_ins():
     return glasses
 
 
+def around_corner():
+    """The island for a scene that has the cafe corner already, so the corner is shaded by its neighbours."""
+    land(group("land-around"))
+    return stand_ins()
+
+
 def model():
     """Builds everything. Returns the points that carry light.
 
     What art/bake.py exports as the set <name> goes into the collection `set_group(name)` of art/kit/sets.py. All the
     rest still blocks and bounces light.
     """
-    return {**cafe_corner.model(), "road": stand_ins()}
+    points = cafe_corner.model()
+    # One piece of ground for the whole island: the corner's own would darken the edge it lies on.
+    bpy.data.objects.remove(bpy.data.objects["ground"])
+    land(set_group("land"), group("under-corner"))
+    return {**points, "road": stand_ins()}
 
 
 def light_day(points):
     return cafe_corner.light_day(points)
 
 
+def light_road(glasses):
+    rig = bpy.data.collections["light"]
+    for glass in glasses:
+        studio.lamp(rig, "road-light", glass - Vector((0, 0, 0.02)), cafe_corner.WARM, 420, 0.07)
+
+
 def light_night(points):
     settings = cafe_corner.light_night(points)
-    rig = bpy.data.collections["light"]
-    for glass in points["road"]:
-        studio.lamp(rig, "street-light", glass - Vector((0, 0, 0.02)), cafe_corner.WARM, 420, 0.07)
+    light_road(points["road"])
     return settings
 
 
@@ -473,6 +408,10 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.preferences.addons.get("cycles") or bpy.ops.preferences.addon_enable(module="cycles")
     points = model()
+    # The browser draws the water (loop 20), and a bake must not lie under it, so only the stills have some.
+    water = Shape("water", seed=203)
+    _water(water)
+    water.finish(bpy.data.collections["stand-ins"])
     settings = light_day(points) if options.look == "day" else light_night(points)
     if options.look == "night":
         studio.bloom(0.35, 2.0)

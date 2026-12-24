@@ -46,11 +46,24 @@ The island is exported in sets, because one texture cannot hold it. `corner` is 
 is not exported with it. To add a set, give it a share in `art/budget.json` and its name in `SET_NAMES` of
 `src/scene/load-scene.ts`.
 
-The corner is baked alone, as it was approved. Tone, sky, lamps for the movers and `surroundings` come from the corner; the
+The corner is modelled alone, as it was approved, and baked with the rest of the island standing around it, so its edge is
+shaded by the same trees and buildings as the ground next to it. The lamps along the road light only the last metres of the
+corner's ground and grass (`near_seam` in `art/bake.py`): the approved picture by night has no other lamps. Tone, sky, lamps for the movers and `surroundings` come from the corner; the
 other sets bring only a model, `solid`, `ground` and `tints`, and each of these only when it has something to show.
 
 `art/budget.json` holds the most a visitor may download, in kB (1000 bytes) per look: a share per set, and `newSets` for all
 sets but the corner together. The heavier look counts.
+
+### Ground
+
+One height function (`art/land/layout.py`) and one soil colour (`turf` in `art/land/corner.py`) serve both pieces of ground, the
+corner's and the island's. They meet on the line `corner.seam(x, y) == 1`. Around it each dips 15 cm under the other, with
+the shading of the level ground, so there is neither a gap nor a crease.
+
+Ground under a building would be baked black. It gets at least a quarter of the light it has without the building, so a
+building that ends up smaller than the one in the bake shows shade around it and no black hole.
+
+The bake has no water in it: the pond's bed is lit as if it lay open. Only the stills show a stand-in for the water.
 
 ### Repeats
 

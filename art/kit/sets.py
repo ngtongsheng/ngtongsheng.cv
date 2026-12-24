@@ -34,9 +34,13 @@ class IslandSet:
     """Renders of this set; the bake goes in a folder inside."""
     size: int
     """Texture size when none is asked for."""
+    ground_size: int
+    """Width of the ground's own texture, which is half as high."""
     ground_eye: tuple
     ground_target: tuple
     """The ground texture is laid out as seen from here."""
+    ground_detail: float
+    """The share of the ground's triangles that the browser gets."""
 
     @property
     def bake(self):
@@ -76,8 +80,10 @@ def named(name):
         limit=limits[name] * 1000,
         work=os.path.join(ART, "out", "cafe-corner" if whole else name),
         size=4096 if whole else 2048,
-        ground_eye=(1.0, -23.0, 15.0) if whole else (8.0, -70.0, 45.0),
+        ground_size=4096 if whole else 3072,
+        ground_eye=(1.0, -23.0, 15.0) if whole else (8.0, -58.0, 40.0),
         ground_target=(0.5, 0.0, 0.0) if whole else (8.0, -11.0, 0.0),
+        ground_detail=0.6 if whole else 0.2,
     )
 
 

@@ -1,3 +1,4 @@
+import { Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import layout from "../../public/scene/land/layout.json" with { type: "json" };
 import { createCamera, viewNamed } from "./camera";
@@ -25,5 +26,14 @@ describe("createCamera", () => {
     aim(0, 0);
     for (const [i, value] of layout.views.wide.position.entries())
       expect(camera.position.getComponent(i)).toBeCloseTo(value, 5);
+  });
+
+  it("keeps the forest and the pond in the wide view of a phone", () => {
+    const { camera, aim, resize } = createCamera(viewNamed("wide"));
+    resize(400 / 850);
+    aim(0, 0);
+    // The west and east rim, in three.js axes.
+    for (const rim of [new Vector3(-18.4, 0, 13), new Vector3(35.3, 0, 5)])
+      expect(Math.abs(rim.project(camera).x)).toBeLessThan(1);
   });
 });

@@ -8,6 +8,7 @@ spin around the up axis, with the same sign.
 """
 
 import bisect
+import functools
 import json
 import math
 import os
@@ -38,6 +39,11 @@ _BEFORE_JOINT = Vector((6.6, 8.6, 0))
 _STEPS = 10
 # Sandy yard in front of the cafe: (x, y, radius).
 YARD = [(-2.2, -1.5, 1.5), (-0.4, -2.0, 1.5), (0.6, -1.2, 1.2), (-3.8, -1.6, 1.1)]
+# Trodden sand between the shops' doors and the road, the same way.
+FORECOURTS = [
+    (-1.5, -26.8, 1.2), (-1.1, -28.0, 1.3), (2.7, -27.4, 1.1), (4.9, -28.1, 1.3), (6.9, -28.2, 1.4), (8.5, -27.8, 1.2),
+    (14.2, -26.2, 1.9), (14.4, -27.8, 1.7),
+]  # fmt: skip
 
 
 def _road():
@@ -68,8 +74,18 @@ _CENTRE = [point for point, _, _ in _ROAD]
 ROAD_LINE = [*_CENTRE, _CENTRE[0]]
 
 
+@functools.lru_cache(maxsize=200_000)
+def _on_loop(x, y):
+    """The same for the island's road, which nearly every question about a place on the ground needs."""
+    return _on_line_of(x, y, ROAD_LINE)
+
+
 def _on_road(x, y, line):
     """Signed distance from the line, the stretch it falls on, and how far along that stretch."""
+    return _on_loop(x, y) if line is ROAD_LINE else _on_line_of(x, y, line)
+
+
+def _on_line_of(x, y, line):
     here = Vector((x, y))
     best = (1e9, 1, 0, 0.0)
     for i, (a, b) in enumerate(zip(line, line[1:])):
@@ -87,7 +103,7 @@ def road_offset(x, y, line=ROAD_LINE):
 
 def _sand(x, y, offset):
     road = 1 - smoothstep(ROAD_HALF - 0.35, ROAD_HALF + 0.35, abs(offset))
-    yard = max(1 - smoothstep(r - 0.35, r + 0.35, math.hypot(x - cx, y - cy)) for cx, cy, r in YARD)
+    yard = max(1 - smoothstep(r - 0.35, r + 0.35, math.hypot(x - cx, y - cy)) for cx, cy, r in (*YARD, *FORECOURTS))
     return max(road, yard)
 
 

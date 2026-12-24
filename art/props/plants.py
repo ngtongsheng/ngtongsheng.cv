@@ -16,7 +16,7 @@ def _direction(rng):
     return Vector((math.cos(a) * r, math.sin(a) * r, z))
 
 
-def _leaf_card(size, wide, rng):
+def leaf_card(size, wide, rng):
     """A cupped leaf with a round outline: four triangles, base at the origin, tip along +X."""
     droop = rng.uniform(0.0, 0.2) * size
     half = size * wide / 2
@@ -27,7 +27,7 @@ def _leaf_card(size, wide, rng):
     return [Vector(v) for v in verts], [[0, 5, 1], [1, 5, 4], [1, 4, 2], [2, 4, 3]]
 
 
-def _crown(shape, lobes, count, size, wide, shades, core):
+def leafy_crown(shape, lobes, count, size, wide, shades, core, core_detail=12):
     """Leaves over a hidden hull of lobes [(centre, radius)]. `shades` run from the underside to the sunny top."""
     rng = shape.random
     centre = sum((Vector(c) * r for c, r in lobes), Vector()) / sum(r for _, r in lobes)
@@ -42,7 +42,7 @@ def _crown(shape, lobes, count, size, wide, shades, core):
         return mix(shades[i], shades[i + 1], k - i)
 
     for c, r in lobes:
-        shape.ball(r * 0.86, c, "leaf", srgb(core), detail=12, wobble=0.05)
+        shape.ball(r * 0.86, c, "leaf", srgb(core), detail=core_detail, wobble=0.05)
     weights = [r * r for _, r in lobes]
     made = 0
     while made < count:
@@ -54,7 +54,7 @@ def _crown(shape, lobes, count, size, wide, shades, core):
             continue
         made += 1
         soft = (out * 0.75 + (point - centre).normalized() * 0.45).normalized()
-        verts, faces = _leaf_card(size * rng.uniform(0.7, 1.25), wide, rng)
+        verts, faces = leaf_card(size * rng.uniform(0.7, 1.25), wide, rng)
         lean = (out + _direction(rng) * 0.6).normalized()
         along = lean.cross(_direction(rng)).normalized()
         along = (along + Vector((0, 0, -0.25)) + out * 0.2).normalized()
@@ -113,7 +113,7 @@ def round_tree(collection, at):
         ((0.0, 0.0, 3.75), 1.3), ((-1.15, -0.25, 3.25), 0.95), ((1.2, -0.2, 3.35), 0.98), ((0.15, 0.95, 3.5), 1.0),
         ((-0.35, -0.95, 3.3), 0.85), ((0.6, -0.75, 4.25), 0.8), ((-0.7, 0.2, 4.45), 0.85), ((0.75, -0.9, 3.05), 0.62),
     ]  # fmt: skip
-    _crown(crown, lobes, 11000, 0.165, 0.85, [0xB9547C, 0xE0789A, BLOSSOM, 0xFBC3CC, 0xFFE0DC], 0xA84A70)
+    leafy_crown(crown, lobes, 11000, 0.165, 0.85, [0xB9547C, 0xE0789A, BLOSSOM, 0xFBC3CC, 0xFFE0DC], 0xA84A70)
     crown.finish(collection, at=at, weighted=False)
 
 
@@ -127,7 +127,7 @@ def bush_kinds():
         ]
     ):
         bush = Shape(f"bush-{seed}", seed=40 + seed)
-        _crown(bush, lobes, 950, 0.13, 0.7, [0x2F5F36, 0x4A8A42, LEAF, 0x8CC25C, 0xB5D96E], 0x2B5232)
+        leafy_crown(bush, lobes, 950, 0.13, 0.7, [0x2F5F36, 0x4A8A42, LEAF, 0x8CC25C, 0xB5D96E], 0x2B5232)
         kinds.append(source(bush))
     return kinds
 
@@ -231,7 +231,7 @@ def _foliage(shape, count, size):
     for _ in range(count):
         a = rng.uniform(0, TAU)
         out = Vector((math.cos(a), math.sin(a), 0))
-        verts, faces = _leaf_card(size * rng.uniform(0.7, 1.1), 0.42, rng)
+        verts, faces = leaf_card(size * rng.uniform(0.7, 1.1), 0.42, rng)
         rise = rng.uniform(0.3, 1.1)
         along = (out + Vector((0, 0, rise))).normalized()
         side = Vector((-out.y, out.x, 0))

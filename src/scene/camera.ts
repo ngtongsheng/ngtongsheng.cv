@@ -9,6 +9,8 @@ const HALF_WIDTH = 18 / 41.5;
 const DESIGN_ASPECT = 16 / 9;
 /** Narrower than this, the sides are cropped instead of the picture shrinking further. */
 const NARROWEST = 1.2;
+/** The wide view exists to show the whole island, so there only the empty sky beside it is cropped. */
+const NARROWEST_WIDE = 0.6;
 /** On a portrait screen the cafe's view slides from the whole corner toward the cafe and its sign. */
 const PORTRAIT = { aspect: 0.5, pan: -1.6 };
 /** From edge to edge of the window. What this can bring into sight is baked (art/kit/sight.py). */
@@ -24,6 +26,8 @@ export interface View {
   fstop: number;
   /** How far the target slides sideways on a portrait screen. */
   pan: number;
+  /** The aspect ratio below which the sides are cropped. */
+  narrowest: number;
 }
 
 export function viewNamed(name: string | null): View {
@@ -36,17 +40,23 @@ export function viewNamed(name: string | null): View {
     focus,
     fstop,
     pan: known === CAFE ? PORTRAIT.pan : 0,
+    narrowest: known === "wide" ? NARROWEST_WIDE : NARROWEST,
   };
 }
 
 /** Vertical field of view in degrees: wide windows see more at the sides, tall ones more above and below. */
-export function fieldOfView(aspect: number): number {
-  const held = Math.min(Math.max(aspect, NARROWEST), DESIGN_ASPECT);
+function fieldOfView(aspect: number, narrowest: number): number {
+  const held = Math.min(Math.max(aspect, narrowest), DESIGN_ASPECT);
   return MathUtils.radToDeg(2 * Math.atan(HALF_WIDTH / held));
 }
 
 export function createCamera(view: View) {
-  const camera = new PerspectiveCamera(fieldOfView(DESIGN_ASPECT), 1, 0.5, 400);
+  const camera = new PerspectiveCamera(
+    fieldOfView(DESIGN_ASPECT, view.narrowest),
+    1,
+    0.5,
+    400,
+  );
   const rest = new Spherical().setFromVector3(
     view.eye.clone().sub(view.target),
   );
@@ -56,7 +66,7 @@ export function createCamera(view: View) {
     camera,
     resize(aspect: number) {
       camera.aspect = aspect;
-      camera.fov = fieldOfView(aspect);
+      camera.fov = fieldOfView(aspect, view.narrowest);
       camera.updateProjectionMatrix();
       const narrow = MathUtils.clamp(
         (NARROWEST - aspect) / (NARROWEST - PORTRAIT.aspect),

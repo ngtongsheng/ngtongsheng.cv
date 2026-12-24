@@ -1,11 +1,13 @@
 """Ground of the cafe corner: lawn, the sandy road, the forecourt and the rim of the floating island."""
 
+import functools
 import math
 
+import bpy
 from mathutils import Matrix, Vector, noise
 
 from kit.palette import STONE
-from kit.shaping import TAU, Shape, copy_of, curve_through, mix, source, srgb, transform
+from kit.shaping import TAU, Shape, copy_of, curve_through, mix, smoothstep, source, srgb, transform
 from land.layout import ROAD_HALF, YARD, height, inland, road_offset, sandiness
 from props import plants
 
@@ -22,8 +24,52 @@ def own_patch(x, y):
     return math.hypot((x - 0.8) / 13.5, (y + 1) / 11.8) / wave
 
 
+def seam(x, y):
+    """1 on the line where the corner's ground hands over to the island's, less inside. Straight across in the south."""
+    return max(own_patch(x, y), 1 + (-9.0 + 0.3 * math.sin(x * 1.3) - y) / 12)
+
+
 def _dressed_sand(x, y):
     return sandiness(x, y, _CENTRE)
+
+
+def turf(v):
+    """Colour of the lawn's soil. Darker than the blades on top of it, so the gaps between them read as depth."""
+    lawn, dry, deep = srgb(0x6E9A3E), srgb(0x93A848), srgb(0x5A8A36)
+    patch = noise.noise(Vector((v.x * 0.35, v.y * 0.35, 1.7)))
+    return mix(mix(lawn, dry, max(0, patch) * 0.9), deep, max(0, -patch) * 0.9)
+
+
+def rut(x, y):
+    """1 in the middle of a wheel track of the road, 0 beside it."""
+    return max(0.0, 1 - abs(abs(road_offset(x, y)) - 0.62) / 0.24)
+
+
+def ground_body(name, seed, collection, verts, faces, sunk, colour=turf):
+    """A piece of the island's ground. `sunk` says how far each point lies below the true ground, where two pieces
+    overlap; the light still falls on it as if it were not, so the overlap does not show."""
+    truth = bpy.data.meshes.new("true-ground")
+    truth.from_pydata(verts, [], faces)
+    normals = [tuple(n.vector) for n in truth.vertex_normals]
+    bpy.data.meshes.remove(truth)
+    shape = Shape(name, seed=seed)
+    shape.add([(x, y, z - low) for (x, y, z), low in zip(verts, sunk)], faces, "ground", colour)
+    body = shape.finish(collection, weighted=False, crease=math.pi)
+    for field, value in (("road", sandiness), ("track", rut)):
+        layer = body.data.attributes.new(field, "FLOAT", "POINT")
+        layer.data.foreach_set("value", [value(v[0], v[1]) for v in verts])
+    body.data.normals_split_custom_set_from_vertices(normals)
+    return body
+
+
+def dressed_here(x, y):
+    """Whether `dress` puts the road's stones here; the island does it everywhere else."""
+    return own_patch(x, y) <= 0.95 and y >= -7.5 and _still_fits(x, y)
+
+
+def dashed_here(x, y):
+    """Whether a dash of the road's centre line that `dress` lays covers this stretch."""
+    return own_patch(x, y) <= 0.95 and inland(x, y) > 0.1 and abs(road_offset(x, y, _CENTRE)) < 0.12
 
 
 def _still_fits(x, y):
@@ -34,11 +80,10 @@ def build(collection):
     step = 0.22
     xs = [-15 + i * step for i in range(int(30 / step) + 1)]
     ys = [-10 + i * step for i in range(int(21.4 / step) + 1)]
-    shape = Shape("ground", seed=101)
     verts, faces, ids = [], [], {}
     for j, y in enumerate(ys):
         for i, x in enumerate(xs):
-            if own_patch(x, y) < 1.12 and inland(x, y) > -0.5:
+            if seam(x, y) < 1.07 and inland(x, y) > -0.5:
                 ids[i, j] = len(verts)
                 verts.append((x, y, height(x, y)))
     for j in range(len(ys) - 1):
@@ -46,28 +91,13 @@ def build(collection):
             loop = [ids.get(k) for k in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))]
             if None not in loop:
                 faces.append(loop)
-    # Darker than the blades on top of it, so the gaps between them read as depth.
-    lawn, dry, deep = srgb(0x6E9A3E), srgb(0x93A848), srgb(0x5A8A36)
-
-    def turf(v):
-        patch = noise.noise(Vector((v.x * 0.35, v.y * 0.35, 1.7)))
-        return mix(mix(lawn, dry, max(0, patch) * 0.9), deep, max(0, -patch) * 0.9)
-
-    shape.add(verts, faces, "ground", turf)
-    body = shape.finish(collection, weighted=False, crease=math.pi)
-    road = body.data.attributes.new("road", "FLOAT", "POINT")
-    road.data.foreach_set("value", [sandiness(v[0], v[1]) for v in verts])
-
-    def rut(x, y):
-        off = abs(road_offset(x, y))
-        return max(0.0, 1 - abs(off - 0.62) / 0.24)
-
-    track = body.data.attributes.new("track", "FLOAT", "POINT")
-    track.data.foreach_set("value", [rut(v[0], v[1]) for v in verts])
-    return body
+    # The edge dips under the island's ground.
+    sunk = [0.15 * smoothstep(1.0, 1.045, seam(x, y)) for x, y, _ in verts]
+    return ground_body("ground", 101, collection, verts, faces, sunk)
 
 
-def _pebbles():
+@functools.cache
+def pebble_kinds():
     kinds = []
     for seed in range(4):
         stone = Shape(f"pebble-{seed}", seed=110 + seed)
@@ -85,7 +115,8 @@ def _pebbles():
     return kinds
 
 
-def _road_dash():
+@functools.cache
+def road_dash():
     """The road's worn centre line, laid as pale flat stones."""
     slab = Shape("road-dash", seed=115)
     slab.box((0.6, 0.13, 0.07), (0, 0, -0.018), "stone", srgb(0xF6E6C8), bevel=0.02, cuts=2, wobble=0.02)
@@ -98,7 +129,7 @@ def dress(collection, keep_clear, trodden=(), seed=2026):
     `keep_clear` and `trodden` hold (x, y, radius) circles. Only short grass grows in the trodden ones.
     """
     rng = Shape("scatter", seed).random
-    pebbles, tufts, flowers = _pebbles(), plants.grass_kinds(), plants.flower_kinds()
+    pebbles, tufts, flowers = pebble_kinds(), plants.grass_kinds(), plants.flower_kinds()
 
     def outside(circles, x, y, margin=0.0):
         return all(math.hypot(x - cx, y - cy) > r + margin for cx, cy, r in circles)
@@ -176,14 +207,14 @@ def dress(collection, keep_clear, trodden=(), seed=2026):
     ]:
         put(rng.choice(bushes), x, y, scale, 0.05, 0.05)
 
-    dash = _road_dash()
+    dash = road_dash()
     since = 0.0
     for a, b in zip(_CENTRE, _CENTRE[1:]):
         since += (b - a).length
         if since < 1.3 or own_patch(a.x, a.y) > 0.95 or not is_clear(a.x, a.y, 0.35):
             continue
         since = 0.0
-        if not _still_fits(a.x, a.y):
+        if not _still_fits(a.x, a.y) or abs(road_offset(a.x, a.y)) > 0.12:
             continue
         turn = math.atan2(b.y - a.y, b.x - a.x)
         copy_of(dash, collection, transform((a.x, a.y, height(a.x, a.y)), (0, 0, turn)))
