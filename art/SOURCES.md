@@ -2,8 +2,19 @@
 
 Every model or texture in the scene has a line here (loop decision P4). Licences: CC0 or own output only.
 
-| Name | Source URL | Licence | Date | SHA-256 (only if not committed) |
-| ---- | ---------- | ------- | ---- | ------------------------------- |
+| Name                                    | Source URL                                           | Licence    | Date       | SHA-256 (only if not committed) |
+| --------------------------------------- | ---------------------------------------------------- | ---------- | ---------- | ------------------------------- |
+| Cafe, sign, mug, chimney, awning        | own work, `art/buildings/cafe.py`                    | own output | 2026-12-24 |                                 |
+| Tables, stools, cups                    | own work, `art/props/table.py`                       | own output | 2026-12-24 |                                 |
+| Street lamp, string lights              | own work, `art/props/lamp.py`, `art/props/lights.py` | own output | 2026-12-24 |                                 |
+| Crates, barrels                         | own work, `art/props/storage.py`                     | own output | 2026-12-24 |                                 |
+| Tree, bushes, grass, flowers, pots      | own work, `art/props/plants.py`                      | own output | 2026-12-24 |                                 |
+| Ground, road, stones, clouds, smoke     | own work, `art/land/`                                | own output | 2026-12-24 |                                 |
+| Rider, scooter, sidecar, cats, villager | own work, `art/characters/`                          | own output | 2026-12-24 |                                 |
+| All surface materials                   | own work, `art/kit/materials.py`, no image textures  | own output | 2026-12-24 |                                 |
+
+The cafe corner uses no downloaded model or texture and no AI-generated piece. The words on the sign in the stills use
+the site's own font file, Bricolage Grotesque, as a placeholder. Do not export that text: the browser writes the sign.
 
 ## Generators
 

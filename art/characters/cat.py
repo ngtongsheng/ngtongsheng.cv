@@ -1,0 +1,144 @@
+"""The island's cats. They face -Y and share one round build; the pose and coat change."""
+
+import math
+
+from kit.palette import INK
+from kit.shaping import Shape, mix, smoothstep, srgb
+
+CREAM_FUR = srgb(0xFFF0DA)
+
+
+def _coat(base, pale_spots):
+    """Orange tabby: darker bars over the back, cream where `pale_spots` (centre, radius) say."""
+    fur, dark = srgb(base), mix(srgb(base), srgb(0xA8501C), 0.75)
+
+    def colour(v):
+        bars = smoothstep(0.35, 0.75, math.sin(v.y * 34 + abs(v.x) * 9 + v.z * 7))
+        out = mix(fur, dark, bars * 0.6)
+        for centre, radius in pale_spots:
+            out = mix(CREAM_FUR, out, smoothstep(radius * 0.75, radius, math.dist(v, centre)))
+        return out
+
+    return colour
+
+
+def _head(shape, base, asleep=False):
+    def colour(v):
+        mask = 1 - smoothstep(0.075, 0.115, math.dist(v, (0, -0.15, -0.055)))
+        bars = (
+            smoothstep(0.3, 0.7, math.cos(v.x * 62))
+            * smoothstep(0.06, 0.11, v.z)
+            * (1 - smoothstep(0.0, 0.09, abs(v.x) - 0.03))
+        )
+        return mix(mix(srgb(base), srgb(0xA8501C), bars * 0.6), CREAM_FUR, mask)
+
+    front = shape.sculpt(
+        [
+            ("ball", (0, 0, 0), (0.17, 0.145, 0.14)),
+            ("ball", (0.075, -0.05, -0.045), (0.09, 0.085, 0.075)),
+            ("ball", (-0.075, -0.05, -0.045), (0.09, 0.085, 0.075)),
+            ("ball", (0.026, -0.135, -0.048), (0.038, 0.034, 0.032)),
+            ("ball", (-0.026, -0.135, -0.048), (0.038, 0.034, 0.032)),
+            ("limb", (0.095, 0.005, 0.085), (0.13, 0.01, 0.205), 0.062, 0.012),
+            ("limb", (-0.095, 0.005, 0.085), (-0.13, 0.01, 0.205), 0.062, 0.012),
+        ],
+        "fur", colour, voxel=0.01, smooth=4, triangles=4200,
+    )  # fmt: skip
+    for side in (-1, 1):
+        shape.ball(
+            (0.028, 0.008, 0.048),
+            (side * 0.113, -0.037, 0.128),
+            "satin",
+            srgb(0xF4A4B8),
+            turn=(0.12, side * 0.28, side * 0.15),
+            detail=10,
+        )
+        if asleep:
+            lid = [front(side * x, z, 0.002) for x, z in ((0.045, 0.012), (0.07, -0.002), (0.098, 0.012))]
+            shape.tube(lid, 0.0055, "satin", srgb(INK), detail=5, steps=4)
+        else:
+            shape.ball(
+                (0.024, 0.011, 0.031),
+                front(side * 0.068, 0.014, -0.003),
+                "gloss",
+                srgb(INK),
+                turn=(0, 0, side * 0.4),
+                detail=12,
+            )
+            shape.ball(0.0075, front(side * 0.068 + 0.008, 0.027, 0.009), "gloss", (1, 1, 1), detail=6)
+        for k in (-1, 0, 1):
+            start = front(side * 0.045, -0.05 + k * 0.012, 0.0)
+            shape.tube(
+                [start, (side * 0.2, start.y - 0.01, -0.052 + k * 0.032)],
+                [0.0018, 0.0008],
+                "satin",
+                CREAM_FUR,
+                detail=3,
+            )
+    shape.ball((0.014, 0.01, 0.01), front(0, -0.026, 0.0), "satin", srgb(0xE8788A), detail=8)
+    for side in (-1, 1):
+        lip = [front(side * x, z, 0.001) for x, z in ((0.0, -0.05), (0.014, -0.066), (0.034, -0.06))]
+        shape.tube(lip, 0.0032, "satin", srgb(0x7A3B34), detail=5, steps=3)
+    return front
+
+
+def sitting_cat(name, seed, base, goggles=False):
+    shape = Shape(name, seed)
+    pale = [((0, -0.14, 0.28), 0.1), ((0.055, -0.16, 0.0), 0.085), ((-0.055, -0.16, 0.0), 0.085)]
+    shape.sculpt(
+        [
+            ("ball", (0, 0.06, 0.17), (0.155, 0.17, 0.17)),
+            ("ball", (0, -0.02, 0.29), (0.115, 0.11, 0.15)),
+            ("ball", (0.115, 0.03, 0.1), (0.075, 0.13, 0.1)),
+            ("ball", (-0.115, 0.03, 0.1), (0.075, 0.13, 0.1)),
+            ("limb", (0.055, -0.09, 0.26), (0.055, -0.13, 0.03), 0.045, 0.04),
+            ("limb", (-0.055, -0.09, 0.26), (-0.055, -0.13, 0.03), 0.045, 0.04),
+            ("ball", (0.055, -0.155, 0.027), (0.043, 0.055, 0.03)),
+            ("ball", (-0.055, -0.155, 0.027), (0.043, 0.055, 0.03)),
+            ("limb", (0, 0.2, 0.06), (0.17, 0.2, 0.045), 0.05, 0.045),
+            ("limb", (0.17, 0.2, 0.045), (0.23, 0.03, 0.04), 0.045, 0.04),
+            ("limb", (0.23, 0.03, 0.04), (0.17, -0.11, 0.04), 0.04, 0.032),
+        ],
+        "fur", _coat(base, pale), voxel=0.013, smooth=5, triangles=5000,
+    )  # fmt: skip
+    with shape.placed((0, -0.055, 0.49), (0.05, 0, 0)):
+        _head(shape, base)
+        if goggles:
+            _goggles(shape)
+    return shape
+
+
+def _goggles(shape):
+    """Rider's goggles, pushed up on the forehead."""
+    for side in (-1, 1):
+        at = (side * 0.06, -0.128, 0.092)
+        aim = (math.pi / 2 - 0.5, 0, side * 0.3)
+        shape.ring(0.045, 0.012, at, "satin", srgb(INK), turn=aim, detail=20, sides=8)
+        shape.lathe([(0.042, 0), (0.03, 0.012), (0, 0.017)], at, "gloss", srgb(0x7FD8E8), turn=aim, detail=16)
+    band = [
+        (math.cos(a) * 0.168, math.sin(a) * 0.146, 0.078 - 0.02 * math.sin(a))
+        for a in [k / 24 * math.tau for k in range(25)]
+    ]
+    shape.tube(band, 0.011, "fabric", srgb(INK), detail=6)
+
+
+def napping_cat(name, seed, base):
+    """Curled into a loaf with the tail wrapped round and the chin on its paws."""
+    shape = Shape(name, seed)
+    shape.sculpt(
+        [
+            ("ball", (0, 0.06, 0.12), (0.165, 0.25, 0.125)),
+            ("ball", (0, -0.1, 0.13), (0.13, 0.13, 0.115)),
+            ("ball", (0.08, 0.17, 0.08), (0.12, 0.13, 0.085)),
+            ("ball", (-0.08, 0.17, 0.08), (0.12, 0.13, 0.085)),
+            ("ball", (0.06, -0.24, 0.032), (0.045, 0.075, 0.033)),
+            ("ball", (-0.05, -0.25, 0.032), (0.045, 0.075, 0.033)),
+            ("limb", (0.05, 0.3, 0.05), (0.2, 0.2, 0.045), 0.05, 0.045),
+            ("limb", (0.2, 0.2, 0.045), (0.22, -0.02, 0.04), 0.045, 0.04),
+            ("limb", (0.22, -0.02, 0.04), (0.14, -0.17, 0.036), 0.04, 0.03),
+        ],
+        "fur", _coat(base, [((0, -0.22, 0.1), 0.08), ((0.06, -0.3, 0.02), 0.07), ((-0.05, -0.31, 0.02), 0.07)]), voxel=0.012, smooth=5, triangles=5000,
+    )  # fmt: skip
+    with shape.placed((0, -0.2, 0.235), (0.12, 0.1, -0.1)):
+        _head(shape, base, asleep=True)
+    return shape

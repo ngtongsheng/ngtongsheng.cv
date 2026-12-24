@@ -25,12 +25,15 @@ needs its memory and start it again afterwards. Never stop another session's tra
 
 ## Layout
 
-| Path             | Holds                               | In git |
-| ---------------- | ----------------------------------- | ------ |
-| `art/*.py`       | Scripts that model, bake and export | yes    |
-| `art/downloads/` | CC0 models under 5 MB each          | yes    |
-| `art/out/`       | Renders and `.blend` files          | no     |
-| `public/scene/`  | Exported web files                  | yes    |
+| Path                                                           | Holds                               | In git |
+| -------------------------------------------------------------- | ----------------------------------- | ------ |
+| `art/*.py`                                                     | Scripts that bake and export        | yes    |
+| `art/kit/`                                                     | Shapes, materials, camera and light | yes    |
+| `art/scenes/`                                                  | One script per scene still          | yes    |
+| `art/buildings/`, `art/props/`, `art/land/`, `art/characters/` | Models                              | yes    |
+| `art/downloads/`                                               | CC0 models under 5 MB each          | yes    |
+| `art/out/`                                                     | Renders and `.blend` files          | no     |
+| `public/scene/`                                                | Exported web files                  | yes    |
 
 A CC0 model of 5 MB or more is not committed: keep it in `art/out/` and record its URL and checksum in `SOURCES.md`.
 No folder is named `build` or `dist`; agents cannot read those.
