@@ -5,52 +5,29 @@ import math
 from mathutils import Matrix, Vector, noise
 
 from kit.palette import STONE
-from kit.shaping import TAU, Shape, copy_of, curve_through, mix, smoothstep, source, srgb, transform
+from kit.shaping import TAU, Shape, copy_of, curve_through, mix, source, srgb, transform
+from land.layout import ROAD_HALF, YARD, height, inland, road_offset, sandiness
 from props import plants
 
-ROAD = [(2.0, 11.5), (6.6, 8.6), (8.3, 4.6), (6.9, 0.6), (3.4, -2.5), (-1.6, -4.3), (-7, -5.2), (-14, -5.4)]
-ROAD_HALF = 1.55
-_CENTRE = [Vector((p.x, p.y)) for p in curve_through([(*p, 0) for p in ROAD], 10)]
-# Sandy yard in front of the cafe: (x, y, radius).
-YARD = [(-2.2, -1.5, 1.5), (-0.4, -2.0, 1.5), (0.6, -1.2, 1.2), (-3.8, -1.6, 1.1)]
+# The road as it lay when the still was approved. Stones, grass and flowers are still drawn along it, so every one keeps
+# its place; those the island's own road and edge left no room for are dropped.
+_DRESSED_ROAD = [(2.0, 11.5), (6.6, 8.6), (8.3, 4.6), (6.9, 0.6), (3.4, -2.5), (-1.6, -4.3), (-7, -5.2), (-14, -5.4)]
+_CENTRE = [Vector((p.x, p.y)) for p in curve_through([(*p, 0) for p in _DRESSED_ROAD], 10)]
 
 
-def road_offset(x, y):
-    """Signed distance from the road's centre line."""
-    here = Vector((x, y))
-    best = (1e9, 1)
-    for a, b in zip(_CENTRE, _CENTRE[1:]):
-        along = b - a
-        t = min(1, max(0, (here - a).dot(along) / along.length_squared))
-        gap = here - (a + along * t)
-        best = min(best, (gap.length, 1 if along.cross(gap) > 0 else -1))
-    return best[0] * best[1]
-
-
-def sandiness(x, y):
-    road = 1 - smoothstep(ROAD_HALF - 0.35, ROAD_HALF + 0.35, abs(road_offset(x, y)))
-    yard = max(1 - smoothstep(r - 0.35, r + 0.35, math.hypot(x - cx, y - cy)) for cx, cy, r in YARD)
-    return max(road, yard)
-
-
-def rim(x, y):
-    """1 on the island's edge, less inside."""
+def own_patch(x, y):
+    """1 on the edge of the corner's own patch of the island, less inside."""
     a = math.atan2(y, x)
     wave = 1 + 0.05 * math.sin(a * 5 + 1) + 0.035 * math.sin(a * 9)
     return math.hypot((x - 0.8) / 13.5, (y + 1) / 11.8) / wave
 
 
-def height(x, y):
-    rolling = noise.noise(Vector((x * 0.16, y * 0.16, 3.1))) * 0.35 + noise.noise(Vector((x * 0.5, y * 0.5, 7))) * 0.08
-    calm = min(1.0, math.hypot(x + 1.4, y - 1.0) / 9) ** 1.5
-    knoll = 0.75 * math.exp(-(((x + 7.2) / 2.9) ** 2 + ((y - 4.2) / 2.9) ** 2))
-    back = 0.55 * smoothstep(5.0, 9.5, y)
-    sand = sandiness(x, y)
-    ground = (rolling * calm + knoll + back) * (1 - 0.75 * sand) - 0.05 * sand
-    edge = rim(x, y)
-    if edge > 0.93 and y > -4:
-        ground -= 5.5 * (edge - 0.93) ** 1.6 * 6
-    return ground
+def _dressed_sand(x, y):
+    return sandiness(x, y, _CENTRE)
+
+
+def _still_fits(x, y):
+    return inland(x, y) > 0.1 and abs(sandiness(x, y) - _dressed_sand(x, y)) < 0.1
 
 
 def build(collection):
@@ -61,7 +38,7 @@ def build(collection):
     verts, faces, ids = [], [], {}
     for j, y in enumerate(ys):
         for i, x in enumerate(xs):
-            if rim(x, y) < 1.12:
+            if own_patch(x, y) < 1.12 and inland(x, y) > -0.5:
                 ids[i, j] = len(verts)
                 verts.append((x, y, height(x, y)))
     for j in range(len(ys) - 1):
@@ -132,7 +109,8 @@ def dress(collection, keep_clear, trodden=(), seed=2026):
     def put(kind, x, y, scale, lean=0.0, sink=0.0):
         spin = Matrix.Rotation(rng.uniform(0, TAU), 4, "Z")
         tilt = transform((x, y, height(x, y) - sink), (rng.uniform(-lean, lean), rng.uniform(-lean, lean), 0), scale)
-        copy_of(kind, collection, tilt @ spin)
+        if _still_fits(x, y):
+            copy_of(kind, collection, tilt @ spin)
 
     # Kerb stones: loose runs with gaps, never a full border.
     for a, b in zip(_CENTRE, _CENTRE[1:]):
@@ -144,22 +122,22 @@ def dress(collection, keep_clear, trodden=(), seed=2026):
                 t += rng.uniform(0.24, 0.42)
                 spot = a + along * t + side * edge * (ROAD_HALF + rng.uniform(-0.1, 0.14))
                 run = noise.noise(Vector((spot.x * 0.45, spot.y * 0.45, 20 + edge)))
-                if run < -0.08 or not is_clear(spot.x, spot.y, 0.1) or spot.y < -7.5 or rim(spot.x, spot.y) > 0.95:
+                if run < -0.08 or not is_clear(spot.x, spot.y, 0.1) or spot.y < -7.5 or own_patch(spot.x, spot.y) > 0.95:
                     continue
                 if any(math.hypot(spot.x - cx, spot.y - cy) < r + 0.1 for cx, cy, r in YARD):
                     continue
                 put(rng.choice(pebbles), spot.x, spot.y, rng.uniform(0.6, 1.15), 0.15, 0.02)
     for _ in range(70):
         x, y = rng.uniform(-9, 9), rng.uniform(-6.5, 6)
-        if is_clear(x, y, 0.05) and 0.2 < sandiness(x, y) < 0.9:
+        if is_clear(x, y, 0.05) and 0.2 < _dressed_sand(x, y) < 0.9:
             put(rng.choice(pebbles), x, y, rng.uniform(0.18, 0.42), 0.3, 0.0)
 
     # Lawn: thick where the camera looks, thin far away, always spilling a little over the sand's edge.
     placed = 0
     while placed < 2820:
         x, y = rng.uniform(-10.5, 10.5), rng.uniform(-7.4, 9.6)
-        sand = sandiness(x, y)
-        if sand > 0.5 or rim(x, y) > 0.99 or not outside(keep_clear, x, y):
+        sand = _dressed_sand(x, y)
+        if sand > 0.5 or own_patch(x, y) > 0.99 or not outside(keep_clear, x, y):
             continue
         clumps = noise.noise(Vector((x * 0.9, y * 0.9, 5))) * 0.25 + 0.75
         if rng.random() > clumps * (1.0 if y < 1.5 else 0.5 if y < 4 else 0.22) + (0.4 if sand > 0.05 else 0):
@@ -179,7 +157,7 @@ def dress(collection, keep_clear, trodden=(), seed=2026):
     for cx, cy, spread, main, count in drifts:
         for _ in range(count):
             x, y = cx + rng.gauss(0, spread * 0.55), cy + rng.gauss(0, spread * 0.45)
-            if sandiness(x, y) > 0.3 or not is_clear(x, y, 0.05):
+            if _dressed_sand(x, y) > 0.3 or not is_clear(x, y, 0.05):
                 continue
             kind = main if rng.random() < 0.8 else rng.choice(["white", "coral", "mustard"])
             put(flowers[kind], x, y, rng.uniform(0.75, 1.25), 0.12)
@@ -202,8 +180,10 @@ def dress(collection, keep_clear, trodden=(), seed=2026):
     since = 0.0
     for a, b in zip(_CENTRE, _CENTRE[1:]):
         since += (b - a).length
-        if since < 1.3 or rim(a.x, a.y) > 0.95 or not is_clear(a.x, a.y, 0.35):
+        if since < 1.3 or own_patch(a.x, a.y) > 0.95 or not is_clear(a.x, a.y, 0.35):
             continue
         since = 0.0
+        if not _still_fits(a.x, a.y):
+            continue
         turn = math.atan2(b.y - a.y, b.x - a.x)
         copy_of(dash, collection, transform((a.x, a.y, height(a.x, a.y)), (0, 0, turn)))
