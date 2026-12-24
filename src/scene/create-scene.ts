@@ -20,6 +20,8 @@ import { createLampGlows, createSmoke } from "./atmosphere";
 import { colourTexture } from "./baked-materials";
 import { createCafeSign } from "./cafe-sign";
 import { createCamera } from "./camera";
+import type { Cast } from "./characters/cast";
+import { loadCast } from "./characters/load-characters";
 import { loadScene, lookForHour } from "./load-scene";
 import { createMovers } from "./movers";
 import { createSky } from "./sky";
@@ -175,6 +177,7 @@ export async function createScene(
     window.addEventListener("pointermove", onPointerMove);
   window.addEventListener("resize", resize);
 
+  let cast: Cast | null = null;
   let answering = false;
   let energy = 0;
   let last = performance.now();
@@ -195,6 +198,7 @@ export async function createScene(
     const t = time.value;
 
     movers.update(t, delta, energy);
+    cast?.update(t);
     smoke.update(t);
     const lift = 1 + energy * 0.4;
     for (const [i, { material, strength }] of parts.glows.entries()) {
@@ -275,6 +279,20 @@ export async function createScene(
 
   document.addEventListener("visibilitychange", onVisibility);
   if (!document.hidden) start();
+
+  /** The corner is on screen by now; the characters join when their files and shaders are ready. */
+  const admitCast = async () => {
+    const loaded = await loadCast(manifest, signal);
+    if (!loaded || disposed) return;
+    renderer.setRenderTarget(tone.target);
+    const compiled = renderer.compileAsync(loaded.group, view.camera, scene);
+    renderer.setRenderTarget(null);
+    await compiled;
+    if (disposed) return;
+    scene.add(loaded.group);
+    cast = loaded;
+  };
+  void admitCast();
 
   return {
     setAnswering(next) {

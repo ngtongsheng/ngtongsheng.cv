@@ -23,6 +23,27 @@ The smoke script renders a cube with Cycles on OptiX to `art/out/smoke.png`.
 Check `nvidia-smi` before a render or bake. The local AI server is off by the owner's decision and stays off: do not
 start it, also not after a GPU job. Never stop another session's training or bake; wait for it. One bake at a time.
 
+## Characters
+
+```sh
+node art/run-blender.mjs art/scenes/characters.py --look night     # line-up still, next to the corner's baked villager
+node art/run-blender.mjs art/characters/export-characters.py       # rewrites public/scene/characters/, no bake, no GPU
+```
+
+People and animals outside the corner are lit live and carry no texture. `export-characters.py` writes one packed model per
+group and `characters.json` with files and sizes. It prints kB per group and exits 1 when a group passes its share
+(`SHARES`) or the sum passes 600 kB; `--share people=1` tries another share. A new group is a function in `GROUPS`.
+
+- **Parts.** Each node is one part, drawn as copies. Material names say how: `cloth` and `glaze` are light grey and take a
+  colour per copy, `plain` and `gloss` keep their vertex colours. Creases are darkened into the vertex colours.
+- **Places.** Empty nodes such as `seated-head` or `standing-right-hand` are frames on a body. Heads, hair and hats have
+  their origin at the neck, where the head turns.
+- **Cast.** `src/scene/characters/cast.json` says who sits where: seat name, pose, colours, extras. A seat that
+  `public/scene/land/layout.json` does not have is skipped. There, `at` is the floor between the feet or the top of a seat
+  0.46 high, in browser axes, and a `turn` of 0 faces +Z.
+- **Shelter.** Live light passes through roofs. `shelter` in the cast says from which height a roof shades someone, how much
+  sky they see and how much window light reaches them.
+
 ## Bake and export
 
 ```sh

@@ -1,0 +1,112 @@
+{
+  "people": [
+    {
+      "name": "barista",
+      "seat": "cafe-keeper",
+      "pose": "standing",
+      "shirt": "#fff5e6",
+      "hair": {
+        "shape": "short",
+        "colour": "#2f2a3a"
+      },
+      "extras": [
+        {
+          "part": "apron"
+        },
+        {
+          "part": "mug",
+          "at": "right-hand",
+          "colour": "#ee6a55"
+        }
+      ],
+      "shelter": {
+        "shadeFrom": 1.05,
+        "sky": 0.9,
+        "glow": 0.07
+      }
+    },
+    {
+      "name": "reader",
+      "seat": "bench-reader",
+      "pose": "seated",
+      "shirt": "#eec36a",
+      "hair": {
+        "shape": "bob",
+        "colour": "#4a3430"
+      },
+      "extras": [
+        {
+          "part": "book",
+          "at": "hands"
+        }
+      ]
+    },
+    {
+      "name": "friend",
+      "seat": "hammock-friend",
+      "pose": "seated",
+      "shirt": "#9d8ae0",
+      "hair": {
+        "shape": "bun",
+        "colour": "#f0d39c"
+      },
+      "extras": []
+    },
+    {
+      "name": "camper",
+      "seat": "camper",
+      "pose": "seated",
+      "shirt": "#c66a8a",
+      "hair": {
+        "shape": "short",
+        "colour": "#6b4a32"
+      },
+      "extras": [
+        {
+          "part": "mug",
+          "at": "hands",
+          "colour": "#3fbfb2"
+        }
+      ]
+    },
+    {
+      "name": "painter",
+      "seat": "painter",
+      "pose": "standing",
+      "shirt": "#63d2bd",
+      "hair": {
+        "shape": "bob",
+        "colour": "#5a3a2a"
+      },
+      "extras": [
+        {
+          "part": "beret",
+          "at": "head",
+          "colour": "#6a4a8a"
+        },
+        {
+          "part": "paints"
+        }
+      ]
+    },
+    {
+      "name": "gardener",
+      "seat": "gardener",
+      "pose": "standing",
+      "shirt": "#e7a14a",
+      "hair": {
+        "shape": "short",
+        "colour": "#7a4a2a"
+      },
+      "extras": [
+        {
+          "part": "straw-hat",
+          "at": "head"
+        },
+        {
+          "part": "seedling"
+        }
+      ]
+    }
+  ]
+}

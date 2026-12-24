@@ -11,6 +11,7 @@ Every model or texture in the scene has a line here (loop decision P4). Licences
 | Tree, bushes, grass, flowers, pots      | own work, `art/props/plants.py`                      | own output | 2026-12-24 |                                 |
 | Ground, road, stones, clouds, smoke     | own work, `art/land/`                                | own output | 2026-12-24 |                                 |
 | Rider, scooter, sidecar, cats, villager | own work, `art/characters/`                          | own output | 2026-12-24 |                                 |
+| Villagers' shared parts and belongings  | own work, `art/characters/`                          | own output | 2026-12-24 |                                 |
 | All surface materials                   | own work, `art/kit/materials.py`, no image textures  | own output | 2026-12-24 |                                 |
 
 The cafe corner uses no downloaded model or texture and no AI-generated piece. The words on the sign in the stills use
