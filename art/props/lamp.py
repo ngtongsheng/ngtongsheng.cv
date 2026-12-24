@@ -1,8 +1,8 @@
 """The street lamp beside the road: iron post, curled arm and a hanging lantern."""
 
-from buildings.cafe import lantern
 from kit.palette import INK, STONE
 from kit.shaping import Shape, srgb
+from kit.walls import lantern
 
 HEIGHT = 3.35
 GLASS = (-0.52, 0.0, 2.72)

@@ -81,6 +81,7 @@ of copies are melted into the `glow-*` and `glass` nodes.
 the collection `turning` and becomes a node of its own that turns around the object's origin. `src/scene/turning-parts.ts`
 plays it from the node's `extras`, in browser axes: `{"motion": "spin", "axis": [0, 1, 0], "speed": 0.7, "excited": 3}`.
 
+- What spins is lit without the shade of the still things of its set, which would otherwise travel round with it.
 - `spin` goes round, `sway` swings `reach` radians to each side, `blink` dims the glowing faces and moves nothing.
 - `speed` is in radians per second. While an answer streams it is `excited` times that. Reduced motion slows it to a fifth.
 - Its light is baked where it rests and turns along with it. That is right for flat, matt things that turn in their own

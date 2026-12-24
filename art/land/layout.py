@@ -214,15 +214,16 @@ def _on_line(near):
 _ARCH_AT, _ARCH_TURN = _on_line((-14.2, -17))
 
 # `radius` is the footprint the road and the plants keep clear, `height` the top above the ground. `door` and `sign` are
-# points in the place's own frame that a camera must see.
+# points in the place's own frame that a camera must see. `clear` is the half width that no street lamp may stand in
+# front of, for a place whose things reach beyond its footprint.
 PLACES = {
     "cafe": {"at": (-1.5, 2.1), "turn": -0.3, "radius": 3.2, "height": 6.4, "door": (0, -1.9, 1), "sign": (0, -2.3, 3.2)},
     "great-tree": {"at": HILL["at"], "turn": -0.22, "radius": 1.9, "height": 10.2, "crown": 4.9, "door": (0, -1.5, 1.0)},
     "windmill": {"at": (31.2, -3.4), "turn": -0.26, "radius": 1.7, "height": 8.4},
     "observatory": {"at": (25.2, 6.4), "turn": -0.17, "radius": 2.8, "height": 5.4},
     "mast": {"at": (28.6, 4.3), "turn": -0.2, "radius": 0.9, "height": 6.6},
-    "bookshop": {"at": (-2.4, -24.6), "turn": 0.18, "radius": 2.4, "height": 6.8, "door": (0.75, -1.7, 1), "sign": (2.9, -0.9, 1.4)},
-    "record-shop": {"at": (6.6, -25.6), "turn": -0.06, "radius": 2.9, "height": 5.5, "door": (1.65, -1.8, 1), "sign": (-0.4, -0.6, 4.6)},
+    "bookshop": {"at": (-2.4, -24.6), "turn": 0.18, "radius": 2.4, "clear": 4.6, "height": 6.8, "door": (0.75, -1.7, 1), "sign": (2.9, -0.9, 1.4)},
+    "record-shop": {"at": (6.6, -25.6), "turn": -0.06, "radius": 2.9, "clear": 4.4, "height": 5.9, "door": (1.65, -1.8, 1), "sign": (-0.4, -0.6, 4.6)},
     "workshop": {"at": (14.2, -22.8), "turn": 0.08, "radius": 3.2, "height": 6.3, "door": (0, -2.1, 1.2), "sign": (-1.2, -0.6, 5.2)},
     "vending-machine": {"at": (2.6, -25.9), "turn": 0.0, "radius": 0.8, "height": 2.4},
     "cabin": {"at": (-9.4, -11.4), "turn": 0.25, "radius": 2.3, "height": 4.4},
@@ -356,7 +357,7 @@ def _room_for_lamp(post):
         middle, _, far = on_screen(name, (*place["at"], 0))
         across, _, near = on_screen(name, (*post, 0))
         scale = 960 / (18 / view["lens"]) / far
-        if 0 < near < far and abs(across - middle) < place["radius"] * scale + 40:
+        if 0 < near < far and abs(across - middle) < place.get("clear", place["radius"]) * scale + 40:
             return False
     return True
 
@@ -373,7 +374,7 @@ def _lamps():
         lengths.append(lengths[-1] + (b - a).length)
 
     def candidates(goal, side):
-        for shift in (0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8, 2.4, -2.4, 3.0, -3.0):
+        for shift in (0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8, 2.4, -2.4, 3.0, -3.0, 3.6, -3.6, 4.2, -4.2):
             i = min(max(1, bisect.bisect(lengths, goal + shift)), len(line) - 1)
             along = (line[i] - line[i - 1]).normalized()
             for away in (Vector((-along.y, along.x)) * side, Vector((along.y, -along.x)) * side):

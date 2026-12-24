@@ -10,6 +10,7 @@ art/out/<set>/bake/, those of the corner to art/out/cafe-corner/bake/.
 
 import argparse
 import importlib
+import json
 import math
 import os
 import sys
@@ -174,6 +175,29 @@ def sky_stops():
     """The painted gradient as rows of (sine of elevation, red, green, blue)."""
     ramps = [n for n in bpy.context.scene.world.node_tree.nodes if n.type == "VALTORGB"]
     return np.array([(e.position * 2 - 1, *e.color[:3]) for e in ramps[1].color_ramp.elements])
+
+
+@contextmanager
+def no_still_shade(room):
+    """What spins would carry a still shadow round with it, so nothing in `room`, the still parts of the set, casts one."""
+    items = list(room.objects)
+    for item in items:
+        item.visible_shadow, item.visible_diffuse = False, False
+    yield
+    for item in items:
+        item.visible_shadow, item.visible_diffuse = True, True
+
+
+def turning_light(parts, size, under):
+    """The set's picture with the moving pieces painted into it: those that spin without the shade of the still ones."""
+    spun = [p["body"] for p in parts if p["body"] and json.loads(p["motion"])["motion"] == "spin"]
+    held = [p["body"] for p in parts if p["body"] and p["body"] not in spun]
+    if held:
+        under = bake_image(held, size, size, margin=TURNING_MARGIN, under=under)[..., :3]
+    if spun:
+        with no_still_shade(bpy.data.collections["scenery"]):
+            under = bake_image(spun, size, size, margin=TURNING_MARGIN, under=under)[..., :3]
+    return under
 
 
 @contextmanager
@@ -388,8 +412,7 @@ def main():
         scene.cycles.samples = options.samples
         if turning_bodies:
             turning_room.hide_render = False
-            under = baked.get("solid")
-            baked["solid"] = bake_image(turning_bodies, size, size, margin=TURNING_MARGIN, under=under)[..., :3]
+            baked["solid"] = turning_light(turning_parts, size, baked.get("solid"))
         if is_corner:
             baked["lamps"], baked["sky"] = lamps(), sky_stops()
             with without_neighbours("land-around"):

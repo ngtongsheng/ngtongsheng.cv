@@ -8,10 +8,10 @@ import math
 
 from mathutils import Matrix, Vector, noise
 
-from buildings.cafe import lantern
 from kit.joinery import arch
 from kit.palette import BLOSSOM, CORAL, CREAM, IRON, STONE, TEAL, TIMBER, WARM_LIGHT, WHITE
 from kit.shaping import TAU, Shape, copy_of, mix, smoothstep, source, srgb, transform
+from kit.walls import lantern
 from land import layout
 from props import plants, undergrowth
 from props.trees import BLOOMS

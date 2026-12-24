@@ -8,6 +8,7 @@ import argparse
 import importlib
 import math
 import os
+import random
 import sys
 
 import bpy
@@ -19,12 +20,13 @@ sys.path.insert(0, ART)
 from kit import studio
 from kit.sets import set_group
 from kit.shaping import TAU, Shape, copy_of, group, source, transform
-from buildings import observatory, windmill
+from buildings import bookshop, observatory, windmill
 from land import cliffs, island, layout
-from props import lamp
+from props import lamp, potted, vending
 
 cafe_corner = importlib.import_module("scenes.cafe-corner")
 great_tree = importlib.import_module("land.great-tree")
+record_shop = importlib.import_module("buildings.record-shop")
 
 # Greys with a hint of the colour to come: enough to judge which shape the eye finds first.
 PLAIN, PALE, DARK = 0xB9B4B2, 0xD9D3CC, 0x6F6A74
@@ -72,44 +74,6 @@ def _window(shape, x, y, z, width, tall):
     shape.box((width + 0.2, 0.08, tall + 0.2), (x, y, z), "satin", PALE)
     # In front of the wall, or it would light the floor inside.
     shape.box((width, 0.06, tall), (x, y - 0.06, z), "glow-room", 0xFFC46B)
-
-
-def _bookshop(shape):
-    shape.box((3.3, 3.1, 4.4), (0, 0, 2.2), "satin", PLAIN)
-    _shingled(shape, 3.3, 3.1, 4.4, 6.5, SUN)
-    shape.box((0.6, 0.6, 2.2), (-0.9, 0.85, 5.8), "satin", PALE)
-    _door(shape, 0.75, -1.58, 0.95)
-    _window(shape, -0.65, -1.57, 1.5, 1.1, 1.1)
-    _window(shape, 0, -1.57, 3.4, 2.1, 1.0)
-    for i in range(7):
-        shape.box(
-            (1.7 - i * 0.07, 1.25, 0.32), (2.9, -0.7, 0.17 + i * 0.33), "satin", (RED, TEAL, PALE, SUN)[i % 4],
-            turn=(0, 0, i * 0.22),
-        )  # fmt: skip
-    shape.box((1.9, 0.7, 0.15), (-2.9, -1.1, 0.68), "satin", ROCK)
-    shape.tube([(-3.9, -0.9, 0), (-3.9, -0.9, 2.5)], 0.06, "satin", DARK)
-    shape.lathe([(0.45, 2.4), (0, 2.9)], (-3.9, -0.9, 0), "satin", SUN)
-
-
-def _disc(shape, radius, at, turn=(0, 0, 0)):
-    with shape.placed(at, turn):
-        shape.lathe([(0, 0), (radius, 0), (radius, 0.12), (0, 0.12)], (0, 0, 0), "satin", DARK, detail=40)
-        shape.lathe([(radius * 0.33, 0.12), (radius * 0.33, 0.16), (0, 0.16)], (0, 0, 0), "satin", RED)
-
-
-def _record_shop(shape):
-    shape.box((4.7, 3.4, 3.2), (0, 0, 1.6), "satin", TEAL)
-    shape.box((5.2, 3.9, 0.42), (0, 0, 3.4), "satin", DARK)
-    # Leans to the south on its stand, so it reads as the sign from the front as well as from above.
-    _disc(shape, 1.65, (-0.4, -0.2, 4.4), (0.62, 0, 0))
-    shape.box((0.9, 0.9, 0.9), (-0.4, 0.1, 3.95), "satin", PLAIN)
-    shape.tube([(1.9, 0.6, 3.6), (1.9, 0.6, 4.5), (0.7, -0.5, 4.5)], 0.08, "satin", PALE)
-    _door(shape, 1.65, -1.72)
-    _window(shape, -0.5, -1.72, 1.75, 2.9, 1.4)
-    shape.box((1.3, 1.2, 2.2), (-3.1, -0.9, 1.1), "satin", DARK)
-    for z, r in ((0.65, 0.42), (1.6, 0.42)):
-        shape.lathe([(r, 0), (0, 0.06)], (-3.1, -1.5, z), "satin", SUN, turn=(math.pi / 2, 0, 0))
-    _disc(shape, 0.62, (2.85, -1.6, 0.6), (1.25, 0, 0.2))
 
 
 def _workshop(shape):
@@ -276,14 +240,8 @@ def _headphone_arch(shape):
         )
 
 
-def _vending_machine(shape):
-    shape.box((1.35, 1.0, 2.4), (0, 0, 1.2), "satin", RED, bevel=0.1)
-    shape.box((1.0, 0.08, 1.2), (0, -0.5, 1.55), "glow-room", 0xA8E6E0)
-
-
 STAND_INS = {
-    "bookshop": _bookshop,
-    "record-shop": _record_shop, "workshop": _workshop, "vending-machine": _vending_machine, "cabin": _cabin, "tent": _tent,
+    "workshop": _workshop, "cabin": _cabin, "tent": _tent,
     "camp-fire": _camp_fire, "greenhouse": _greenhouse, "vegetable-beds": _vegetable_beds, "scarecrow": _scarecrow,
     "beehives": _beehives, "laundry": _laundry, "dock": _dock, "boat": _boat, "easel": _easel, "hammock": _hammock,
     "picnic": _picnic, "reading-nook": _reading_nook, "cassette": _cassette, "headphone-arch": _headphone_arch,
@@ -305,6 +263,19 @@ def land(own, under=None):
 def landmarks(collection):
     """The great tree and the three on the highland. Returns where their lamps shine."""
     return [*great_tree.build(collection), *windmill.build(collection), *observatory.build(collection)]
+
+
+def shops(collection):
+    """The record shop, the bookshop, the vending machine and the pots along the road. Returns their lamps."""
+    lamps = [*record_shop.build(collection), *bookshop.build(collection)]
+    at = layout.placed("vending-machine")
+    frame = transform(at, (0, 0, layout.PLACES["vending-machine"]["turn"]))
+    machine = Shape("vending-machine", seed=168)
+    glow = vending.vending_machine(machine, collection, frame, x=-0.2)
+    machine.finish(collection, at=at, turn=(0, 0, layout.PLACES["vending-machine"]["turn"]))
+    doors = [layout.placed(name, *layout.PLACES[name]["door"]).x for name in ("bookshop", "record-shop")]
+    potted.road_pots(collection, random.Random(169), doors)
+    return [*lamps, (glow, 6, (0.45, 0.95, 0.9), 0)]
 
 
 def stand_ins():
@@ -329,6 +300,7 @@ def around_corner():
     around = group("land-around")
     land(around)
     landmarks(around)
+    shops(around)
     return stand_ins()
 
 
@@ -343,11 +315,21 @@ def model():
     bpy.data.objects.remove(bpy.data.objects["ground"])
     land(set_group("land"), group("under-corner"))
     lamps = landmarks(set_group("landmarks"))
-    return {**points, "road": stand_ins(), "landmarks": lamps}
+    shop_lamps = shops(set_group("shops"))
+    return {**points, "road": stand_ins(), "landmarks": lamps, "shops": shop_lamps}
+
+
+def light_shops(points, night):
+    rig = bpy.data.collections["light"]
+    for spot, at_night, colour, by_day in points["shops"]:
+        if watts := at_night if night else by_day:
+            studio.lamp(rig, "shop-light", spot, colour, watts, 0.08)
 
 
 def light_day(points):
-    return cafe_corner.light_day(points)
+    settings = cafe_corner.light_day(points)
+    light_shops(points, night=False)
+    return settings
 
 
 def light_road(glasses):
@@ -359,6 +341,7 @@ def light_road(glasses):
 def light_night(points):
     settings = cafe_corner.light_night(points)
     light_road(points["road"])
+    light_shops(points, night=True)
     rig = bpy.data.collections["light"]
     for spot, watts, *colour in points["landmarks"]:
         studio.lamp(rig, "landmark-light", spot, colour[0] if colour else cafe_corner.WARM, watts, 0.08)
