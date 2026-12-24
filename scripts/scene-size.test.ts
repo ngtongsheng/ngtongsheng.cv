@@ -84,6 +84,21 @@ describe("scene:size", () => {
     expect(stdout).toMatch(/new sets +0 kB +0 kB/);
   });
 
+  it("counts the sky's one manifest, outside the new sets, and holds it to its share", () => {
+    const folder = join(root, "scene", "sky");
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(join(folder, "clouds.bin"), Buffer.alloc(301_000));
+    writeFileSync(
+      join(folder, "sky.json"),
+      JSON.stringify({ files: { clouds: { file: "clouds.bin" } } }),
+    );
+    const { status, stdout, stderr } = check({ corner: 30, sky: 300 }, 1);
+    expect(status).toBe(1);
+    expect(stdout).toMatch(/sky +301 kB +301 kB/);
+    expect(stdout).toMatch(/new sets +0 kB +0 kB/);
+    expect(stderr).toContain("sky is over its share");
+  });
+
   it("fails on a set without a share or without one of its looks", () => {
     exported("extra", { day: 1, night: 1 });
     exported("land", { day: 1 });

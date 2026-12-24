@@ -1,6 +1,7 @@
 // Usage: pnpm scene:shot <url> <out.jpg|out.png> [--hour 13] [--width 1920] [--height 1080]
-//        [--wait 14000] [--hide-chat]
-// Screenshots a page in headless Chrome on the real GPU and reports fps, draw calls and console errors.
+//        [--wait 14000] [--hide-chat] [--uncapped]
+// Screenshots a page in headless Chrome on the real GPU and reports fps, draw calls, the quality tier and console
+// errors. --uncapped lifts the 60 Hz limit, so the milliseconds per frame show what a frame really costs.
 import { spawn } from "node:child_process";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -18,12 +19,13 @@ const { values, positionals } = parseArgs({
     height: { type: "string", default: "1080" },
     wait: { type: "string", default: "14000" },
     "hide-chat": { type: "boolean", default: false },
+    uncapped: { type: "boolean", default: false },
   },
 });
 const [url, out] = positionals;
 if (url === undefined || out === undefined) {
   console.error(
-    "Usage: pnpm scene:shot <url> <out> [--hour h] [--width px] [--height px] [--wait ms] [--hide-chat]",
+    "Usage: pnpm scene:shot <url> <out> [--hour h] [--width px] [--height px] [--wait ms] [--hide-chat] [--uncapped]",
   );
   process.exit(2);
 }
@@ -70,6 +72,8 @@ const MEASURE = `new Promise((resolve) => {
     const info = gl?.getExtension("WEBGL_debug_renderer_info");
     resolve({
       fps: Math.round((frames * 1000) / elapsed),
+      msPerFrame: Number((elapsed / frames).toFixed(2)),
+      tier: document.querySelector("canvas[data-tier]")?.dataset.tier ?? null,
       drawCalls: draws[draws.length >> 1] ?? null,
       canvases: [...document.querySelectorAll("canvas")].map((c) => c.width + "x" + c.height),
       gpu: info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : null,
@@ -152,6 +156,9 @@ const chrome = spawn(
     "--enable-gpu",
     "--ignore-gpu-blocklist",
     "--hide-scrollbars",
+    ...(values.uncapped
+      ? ["--disable-gpu-vsync", "--disable-frame-rate-limit"]
+      : []),
     "about:blank",
   ],
   { stdio: "ignore" },

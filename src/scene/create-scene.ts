@@ -27,7 +27,8 @@ import { loadRoad } from "./characters/ride";
 import { buildSet, type IslandSet } from "./island-sets";
 import { loadScene, lookForHour, SET_NAMES } from "./load-scene";
 import { createMovers } from "./movers";
-import { createSky } from "./sky";
+import { createSky } from "./sky/sky";
+import { skyLooks } from "./sky/sky-looks";
 import { dressStaticParts, meshNamed, nodeNamed } from "./static-parts";
 import { reflections } from "./surroundings";
 import { createTonePass } from "./tone-pass";
@@ -134,7 +135,7 @@ export async function createScene(
   const sign = await createCafeSign(nodeNamed(model, "cafe-sign"));
   signal?.throwIfAborted();
 
-  const sky = createSky(manifest.sky, meshNamed(model, "clouds"));
+  const sky = createSky(skyLooks[look], meshNamed(model, "clouds"), time);
   const lampGlows = createLampGlows(model, manifest.glows, viewHeight);
   const smoke = createSmoke(parts.cloudLight, viewHeight);
   const scene = new Scene();
@@ -186,6 +187,8 @@ export async function createScene(
   };
   const applyTier = (next: QualityTier) => {
     tier = next;
+    // Read by scripts/scene-shot.mjs: the governor steps down without a sound.
+    canvas.dataset.tier = tier.name;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, tier.pixelRatio));
     movers.setShadowSize(tier.shadowMapSize);
     for (const halo of [lampGlows, ...sets.map((set) => set.halo)])

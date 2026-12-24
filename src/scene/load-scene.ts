@@ -76,13 +76,6 @@ const manifestSchema = z.object({
     "glow-room": z.number(),
     "glow-headlight": z.number(),
   }),
-  sky: z.object({
-    stops: z
-      .array(z.tuple([z.number(), z.number(), z.number(), z.number()]))
-      .min(2)
-      .max(8),
-    stars: z.boolean(),
-  }),
   lights: z.array(
     z.discriminatedUnion("type", [
       z.object({

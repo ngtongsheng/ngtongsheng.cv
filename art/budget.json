@@ -6,7 +6,8 @@
     "shops": 660,
     "crafts": 520,
     "yards": 590,
-    "characters": 600
+    "characters": 600,
+    "sky": 300
   },
   "newSets": 3400
 }

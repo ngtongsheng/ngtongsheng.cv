@@ -3,6 +3,7 @@ import {
   BufferGeometry,
   Float32BufferAttribute,
   HalfFloatType,
+  type IUniform,
   Matrix4,
   Mesh,
   type PerspectiveCamera,
@@ -12,16 +13,35 @@ import {
   type WebGLRenderer,
   WebGLRenderTarget,
 } from "three";
-import type { Manifest } from "./load-scene";
+import type { SkyLook } from "./sky-looks";
 
 /** The clouds are soft, so half the picture size is enough for them. */
 const CLOUD_SCALE = 0.5;
 
-export function createSky(sky: Manifest["sky"], clouds: Mesh) {
-  const stops = Array.from({ length: 8 }, (_, i) => {
-    const row = sky.stops[Math.min(i, sky.stops.length - 1)] ?? [0, 0, 0, 0];
+/**
+ * `skyColour(aim)`, the colour of the sky in the unit direction `aim`, for any shader that shows or reflects it.
+ * Its uniform `stops` comes from `skyStops`.
+ */
+export const SKY_GRADIENT = `
+  uniform vec4 stops[8];
+  vec3 skyColour(vec3 aim) {
+    vec3 colour = stops[0].yzw;
+    for (int i = 1; i < 8; i++) {
+      float gap = max(stops[i].x - stops[i - 1].x, 1e-4);
+      colour = mix(colour, stops[i].yzw, clamp((aim.y - stops[i - 1].x) / gap, 0.0, 1.0));
+    }
+    return colour;
+  }`;
+
+/** The shader reads eight rows, so the last stop fills what a look leaves free. */
+export function skyStops({ stops }: SkyLook): Vector4[] {
+  return Array.from({ length: 8 }, (_, i) => {
+    const row = stops[Math.min(i, stops.length - 1)] ?? [0, 0, 0, 0];
     return new Vector4(...row);
   });
+}
+
+export function createSky(look: SkyLook, clouds: Mesh, time: IUniform<number>) {
   const cloudScene = new Scene();
   cloudScene.attach(clouds);
   const layer = new WebGLRenderTarget(1, 1, { type: HalfFloatType });
@@ -31,8 +51,9 @@ export function createSky(sky: Manifest["sky"], clouds: Mesh) {
     new Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3),
   );
   const uniforms = {
-    stops: { value: stops },
-    stars: { value: sky.stars ? 1 : 0 },
+    stops: { value: skyStops(look) },
+    stars: { value: look.stars },
+    time,
     clouds: { value: layer.texture },
     aspect: { value: 1 },
     unproject: { value: new Matrix4() },
@@ -53,8 +74,9 @@ export function createSky(sky: Manifest["sky"], clouds: Mesh) {
         gl_Position = vec4(position.xy, 0.0, 1.0);
       }`,
     fragmentShader: `
-      uniform vec4 stops[8];
+      ${SKY_GRADIENT}
       uniform float stars;
+      uniform float time;
       uniform sampler2D clouds;
       uniform float aspect;
       varying vec3 vAim;
@@ -95,16 +117,40 @@ export function createSky(sky: Manifest["sky"], clouds: Mesh) {
         cover *= mix(0.45, 1.0, smoothstep(-0.2, -0.04, aim.y));
         return vec4(sum.rgb / sum.a * (0.96 + 0.24 * wisp.x), cover);
       }
+      // At most one star in each cell of a grid on a cube round the viewer, so that none is ever cut at a border.
+      // pixel is the angle one drawn pixel covers: a star is never smaller, or it would shimmer as the view leans.
+      vec3 starLight(vec3 aim, float pixel, float haze) {
+        vec3 size = abs(aim);
+        int axis = size.x > max(size.y, size.z) ? 0 : size.y > size.z ? 1 : 2;
+        vec3 face = aim / size[axis];
+        vec2 at = axis == 0 ? face.yz : axis == 1 ? face.xz : face.xy;
+        vec2 cell = floor(at * 90.0);
+        vec3 which = vec3(cell, float(axis) * 2.0 + step(0.0, aim[axis]));
+        vec3 place = hash(which);
+        // Few show through a pale haze.
+        if (place.z > 0.3 * mix(1.0, 0.15, smoothstep(0.02, 0.12, haze))) return vec3(0.0);
+        vec3 kind = hash(which + 41.0);
+        vec2 spot = (cell + 0.25 + 0.5 * place.xy) / 90.0;
+        vec3 star = face;
+        if (axis == 0) star.yz = spot;
+        else if (axis == 1) star.xz = spot;
+        else star.xy = spot;
+        // Most are small and faint.
+        float big = kind.x * kind.x * kind.x;
+        float radius = mix(0.00045, 0.0013, big);
+        float reach = max(radius, 1.2 * pixel);
+        float disc = 1.0 - smoothstep(0.3 * reach, reach, distance(aim, normalize(star)));
+        float bright = mix(0.06, 1.0, big) * radius * radius / (reach * reach);
+        // One in five twinkles, a turn every four to nine seconds.
+        if (kind.z < 0.2) bright *= 1.0 + 0.6 * sin(time * (0.7 + 4.0 * kind.z) + 6.28 * place.x);
+        vec3 tint = kind.y < 0.09 ? vec3(1.35, 0.85, 0.45) : kind.y > 0.91 ? vec3(0.5, 0.8, 1.6) : vec3(0.95, 1.0, 1.1);
+        return tint * bright * disc;
+      }
       void main() {
         vec3 aim = normalize(vAim);
-        vec3 colour = stops[0].yzw;
-        for (int i = 1; i < 8; i++) {
-          float gap = max(stops[i].x - stops[i - 1].x, 1e-4);
-          colour = mix(colour, stops[i].yzw, clamp((aim.y - stops[i - 1].x) / gap, 0.0, 1.0));
-        }
-        vec3 cell = aim * 130.0;
-        float far = distance(fract(cell), 0.15 + 0.7 * hash(floor(cell)));
-        colour += stars * 0.6 * clamp(1.0 - far / 0.085, 0.0, 1.0);
+        vec3 colour = skyColour(aim);
+        float pixel = length(dFdx(aim));
+        if (stars > 0.0) colour += stars * starLight(aim, pixel, dot(colour, vec3(0.2126, 0.7152, 0.0722)));
         vec4 over = cloud(aim);
         gl_FragColor = vec4(mix(colour, over.rgb, over.a), 1.0);
       }`,

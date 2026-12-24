@@ -5,10 +5,11 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 
 const LOOKS = ["day", "night"];
-/** The corner and the characters have shares of their own; all other sets together stay under `newSets`. */
 const CORNER = "corner";
-/** One set of files for both looks, listed in characters.json (art/characters/export-characters.py). */
-const CHARACTERS = "characters";
+/** One set of files for both looks each, listed in a manifest named after the folder (art/characters, art/sky). */
+const BOTH_LOOKS = ["characters", "sky"];
+/** These have shares of their own; all other sets together stay under `newSets`. */
+const OWN_SHARE = [CORNER, ...BOTH_LOOKS];
 
 const { values } = parseArgs({
   options: {
@@ -20,7 +21,7 @@ const { values } = parseArgs({
 const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
 
 const manifestOf = (name, look) =>
-  join(values.scenes, name, `${name === CHARACTERS ? CHARACTERS : look}.json`);
+  join(values.scenes, name, `${BOTH_LOOKS.includes(name) ? name : look}.json`);
 
 /** Bytes on disk, not the numbers in the manifest: those could be stale. */
 function sizeOf(folder, manifest) {
@@ -33,11 +34,9 @@ function sizeOf(folder, manifest) {
 
 const budget = readJson(values.budget);
 const problems = [];
-const sums = {
-  corner: { day: 0, night: 0 },
-  characters: { day: 0, night: 0 },
-  rest: { day: 0, night: 0 },
-};
+const sums = Object.fromEntries(
+  [...OWN_SHARE, "rest"].map((name) => [name, { day: 0, night: 0 }]),
+);
 const kB = (bytes) => `${(bytes / 1000).toFixed(0).padStart(6)} kB`;
 const row = (name, sizes, limit) =>
   console.log(
@@ -61,7 +60,7 @@ for (const name of readdirSync(values.scenes).sort()) {
     LOOKS.map((look) => [look, sizeOf(folder, manifestOf(name, look))]),
   );
   row(name, sizes, limit ?? 0);
-  const sum = name === CORNER || name === CHARACTERS ? sums[name] : sums.rest;
+  const sum = OWN_SHARE.includes(name) ? sums[name] : sums.rest;
   for (const look of LOOKS) {
     sum[look] += sizes[look];
     if (sizes[look] > limit * 1000)
@@ -74,10 +73,13 @@ row(
   Object.fromEntries(
     LOOKS.map((look) => [
       look,
-      sums.corner[look] + sums.characters[look] + sums.rest[look],
+      Object.values(sums).reduce((total, sum) => total + sum[look], 0),
     ]),
   ),
-  budget.sets[CORNER] + (budget.sets[CHARACTERS] ?? 0) + budget.newSets,
+  OWN_SHARE.reduce(
+    (total, name) => total + (budget.sets[name] ?? 0),
+    budget.newSets,
+  ),
 );
 for (const look of LOOKS)
   if (sums.rest[look] > budget.newSets * 1000)
