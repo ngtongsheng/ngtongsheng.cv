@@ -27,6 +27,18 @@ import type { Manifest } from "./load-scene";
 const LENS = 0.002;
 const LENS_AT = { focus: 17.6, fstop: 2 };
 
+/** The most samples that a picture of light can have on this device, which may be fewer than for screen colours. */
+function mostSamples(renderer: WebGLRenderer): number {
+  const gl = renderer.getContext();
+  if (!(gl instanceof WebGL2RenderingContext)) return 0;
+  const counts: unknown = gl.getInternalformatParameter(
+    gl.RENDERBUFFER,
+    gl.RGBA16F,
+    gl.SAMPLES,
+  );
+  return counts instanceof Int32Array ? Math.max(0, ...counts) : 0;
+}
+
 function pictureTarget(samples: number): WebGLRenderTarget {
   return new WebGLRenderTarget(1, 1, {
     type: HalfFloatType,
@@ -52,7 +64,8 @@ export function createTonePass(
   table.minFilter = LinearFilter;
   table.needsUpdate = true;
 
-  let target = pictureTarget(samples);
+  const most = mostSamples(renderer);
+  let target = pictureTarget(Math.min(samples, most));
   const picture = { value: target.texture };
   const depth = { value: target.depthTexture };
   const screen = { value: new Vector2(1, 1) };
@@ -154,9 +167,10 @@ export function createTonePass(
       nextSamples: number,
       soft: boolean,
     ) {
-      if (nextSamples !== target.samples) {
+      const allowed = Math.min(nextSamples, most);
+      if (allowed !== target.samples) {
         release(target);
-        target = pictureTarget(nextSamples);
+        target = pictureTarget(allowed);
         picture.value = target.texture;
         depth.value = target.depthTexture;
       }

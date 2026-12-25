@@ -15,8 +15,25 @@ interface SceneCanvasProps {
   view?: string | null;
 }
 
-function supportsWebGL2(): boolean {
-  return document.createElement("canvas").getContext("webgl2") !== null;
+/** The scene is drawn in light, not in screen colours, so WebGL 2 alone is not enough: some devices show only black. */
+function canDrawLight(): boolean {
+  const gl = document.createElement("canvas").getContext("webgl2");
+  if (!gl) return false;
+  // Either one allows it, but only once it has been asked for.
+  gl.getExtension("EXT_color_buffer_float");
+  gl.getExtension("EXT_color_buffer_half_float");
+  const picture = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, picture);
+  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA16F, 4, 4);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, gl.createFramebuffer());
+  gl.framebufferTexture2D(
+    gl.FRAMEBUFFER,
+    gl.COLOR_ATTACHMENT0,
+    gl.TEXTURE_2D,
+    picture,
+    0,
+  );
+  return gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
 }
 
 /** The hour the pre-paint script in the root layout chose, so the scene matches the backdrop. */
@@ -60,9 +77,22 @@ export function SceneCanvas({
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas || !supportsWebGL2()) return;
+    if (!canvas || !canDrawLight()) return;
     const abort = new AbortController();
     let started: CornerScene | null = null;
+    const end = () => {
+      canvas.removeEventListener("webglcontextlost", onLost);
+      abort.abort();
+      started?.dispose();
+      started = null;
+    };
+    // The graphics card gave up on the page. The plain backdrop takes over for the rest of the visit.
+    const onLost = () => {
+      console.warn("The scene lost its graphics context and ended");
+      end();
+      setScene(null);
+    };
+    canvas.addEventListener("webglcontextlost", onLost);
     // Loaded after hydration, in its own chunk, so the page and conversation never wait on 3D.
     // The canvas fades in only once the first frame is drawn.
     import("./create-scene")
@@ -87,10 +117,7 @@ export function SceneCanvas({
         // The plain backdrop stays in place; the conversation works without the scene.
         console.error("The scene could not start", error);
       });
-    return () => {
-      abort.abort();
-      started?.dispose();
-    };
+    return end;
   }, [start]);
 
   useEffect(() => {

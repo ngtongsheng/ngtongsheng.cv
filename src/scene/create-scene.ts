@@ -29,8 +29,9 @@ import {
   type DeviceHints,
   fileKindFor,
   type QualityTier,
-  startingTierIndex,
+  qualityPlan,
 } from "./quality";
+import { createKeyboardGuard } from "./screen-keyboard";
 import { createClouds } from "./sky/clouds";
 import { loadSky } from "./sky/load-sky";
 import { createSky } from "./sky/sky";
@@ -146,7 +147,7 @@ export async function createScene(
     loadRoad(signal),
   ]);
   const { manifest, model } = files;
-  const governor = createQualityGovernor(startingTierIndex(options.device));
+  const governor = createQualityGovernor(qualityPlan(options.device));
 
   const textures = {
     solid: colourTexture(files.solid),
@@ -220,9 +221,24 @@ export async function createScene(
   const sets: IslandSet[] = [];
 
   let tier = governor.tier;
+  const keyboard = createKeyboardGuard(options.device.coarsePointer);
+  let width = 0;
+  let height = 0;
+  /** Reads the size of the page. True when the picture has to change with it. */
+  const measure = () => {
+    const before = { width, height };
+    canvas.style.height = "";
+    const room = canvas.clientHeight;
+    width = canvas.clientWidth;
+    height = keyboard.heightFor(
+      width,
+      room,
+      document.activeElement instanceof HTMLInputElement,
+    );
+    if (height > room) canvas.style.height = `${height}px`;
+    return width !== before.width || height !== before.height;
+  };
   const resize = () => {
-    const width = canvas.clientWidth;
-    const height = canvas.clientHeight;
     if (!width || !height) return;
     renderer.setSize(width, height, false);
     const ratio = renderer.getPixelRatio();
@@ -248,7 +264,11 @@ export async function createScene(
     specks.setFoliage(tier.foliage);
     resize();
   };
+  measure();
   applyTier(tier);
+  const onResize = () => {
+    if (measure()) resize();
+  };
 
   const motion = reducedMotion ? CALM : 1;
   const pointer = { x: 0, y: 0, easedX: 0, easedY: 0 };
@@ -257,7 +277,7 @@ export async function createScene(
     pointer.y = event.clientY / window.innerHeight - 0.5;
   };
   if (!reducedMotion) window.addEventListener("pointermove", onPointerMove);
-  window.addEventListener("resize", resize);
+  window.addEventListener("resize", onResize);
 
   let cast: Cast | null = null;
   let clouds: ReturnType<typeof createClouds> | null = null;
@@ -332,7 +352,10 @@ export async function createScene(
     if (!document.hidden) run();
   };
   const frame = () => {
-    const stepped = governor.record(draw());
+    const elapsedMs = draw();
+    // Taking in the rest of the island slows any device down for a while and says nothing about the time after it.
+    if (arriving) return governor.reset();
+    const stepped = governor.record(elapsedMs);
     if (stepped) void stepTo(stepped);
   };
   const run = () => {
@@ -350,7 +373,7 @@ export async function createScene(
     fade?.cancel();
     document.removeEventListener("visibilitychange", onVisibility);
     window.removeEventListener("pointermove", onPointerMove);
-    window.removeEventListener("resize", resize);
+    window.removeEventListener("resize", onResize);
     tone.dispose();
     around.dispose();
     movers.dispose();

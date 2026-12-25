@@ -5,13 +5,15 @@ export interface QualityTier {
   readonly shadowMapSize: number;
   /** MSAA samples on the post-processing target. */
   readonly samples: number;
-  /** Share of grass, flowers, vines and pollen that stays visible. */
+  /** Share of the pollen and the fireflies that stays. */
   readonly foliage: number;
+  /** The soft light round lamps. */
   readonly bloom: boolean;
+  /** The lens blur. It reads the picture and its depth about ten times for every pixel. */
   readonly miniature: boolean;
 }
 
-export const qualityTiers: readonly QualityTier[] = [
+export const desktopTiers: readonly QualityTier[] = [
   {
     name: "high",
     pixelRatio: 2,
@@ -50,7 +52,13 @@ export const qualityTiers: readonly QualityTier[] = [
   },
 ];
 
-const lowestTier = qualityTiers.length - 1;
+/**
+ * Phones never blur, the dearest thing for them. They always smooth edges: that costs their chips little, and the thin
+ * baked geometry crawls without it.
+ */
+export const phoneTiers: readonly QualityTier[] = desktopTiers
+  .slice(1)
+  .map((tier) => ({ ...tier, miniature: false, samples: 2 }));
 
 export interface DeviceHints {
   coarsePointer: boolean;
@@ -77,20 +85,27 @@ function isModest(hints: DeviceHints): boolean {
   );
 }
 
-export function startingTierIndex(hints: DeviceHints): number {
-  if (hints.coarsePointer) return isModest(hints) ? 2 : 1;
-  return isModest(hints) ? 1 : 0;
+/** What a device starts with and may fall back to. */
+export interface QualityPlan {
+  /** The best first. */
+  tiers: readonly QualityTier[];
+  start: number;
+  /** Median frame time above this steps quality down. */
+  budgetMs: number;
 }
 
-export function tierAt(index: number): QualityTier {
-  const tier = qualityTiers[Math.min(Math.max(index, 0), lowestTier)];
-  if (!tier) throw new Error("No quality tiers defined");
-  return tier;
+/**
+ * A desktop has to hold about 45 fps. A phone may draw 30, which is all that iOS allows in low-power mode: a lighter
+ * tier would not make it any faster there.
+ */
+export function qualityPlan(hints: DeviceHints): QualityPlan {
+  const start = isModest(hints) ? 1 : 0;
+  return hints.coarsePointer
+    ? { tiers: phoneTiers, start, budgetMs: 36 }
+    : { tiers: desktopTiers, start, budgetMs: 22 };
 }
 
 export interface GovernorOptions {
-  /** Median frame time above this steps quality down. 22 ms is about 45 fps. */
-  budgetMs: number;
   /** Frames measured before each decision. */
   sampleSize: number;
   /** Frames ignored after a start, resume or step, while shaders compile and buffers resize. */
@@ -98,7 +113,6 @@ export interface GovernorOptions {
 }
 
 const defaultOptions: GovernorOptions = {
-  budgetMs: 22,
   sampleSize: 60,
   settleFrames: 30,
 };
@@ -120,14 +134,17 @@ function median(values: number[]): number {
 }
 
 export function createQualityGovernor(
-  startIndex: number,
+  { tiers, start, budgetMs }: QualityPlan,
   options: Partial<GovernorOptions> = {},
 ): QualityGovernor {
-  const { budgetMs, sampleSize, settleFrames } = {
-    ...defaultOptions,
-    ...options,
+  const { sampleSize, settleFrames } = { ...defaultOptions, ...options };
+  const lowest = tiers.length - 1;
+  const tierAt = (at: number) => {
+    const tier = tiers[at];
+    if (!tier) throw new Error(`No quality tier ${at}`);
+    return tier;
   };
-  let index = Math.min(Math.max(startIndex, 0), lowestTier);
+  let index = start;
   let settling = settleFrames;
   let samples: number[] = [];
 
@@ -142,7 +159,7 @@ export function createQualityGovernor(
     },
     reset,
     record(frameMs) {
-      if (index === lowestTier) return null;
+      if (index === lowest) return null;
       if (settling > 0) {
         settling -= 1;
         return null;
