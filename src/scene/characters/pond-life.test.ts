@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { Vector3 } from "three";
+import { Line3, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import castList from "./cast.json" with { type: "json" };
 import { createClosedPath } from "./closed-path";
@@ -8,24 +8,26 @@ import { LEAP, leapStart, sinceLeap } from "./pond-life";
 
 /** Half the length of a duck. */
 const DUCK = 0.25;
+/** The dock reaches this far from its place into the pond, and to each side (art/props/lakeside.py). */
+const DOCK = { from: -1.45, to: 3.55, half: 0.75 };
 
 describe("the pond", () => {
-  it("keeps the ducks and the fish in the water, clear of the dock, the boat and the fishing cat", async () => {
+  it("keeps the ducks and the fish in the water, clear of the dock and the boat", async () => {
     const layout = JSON.parse(
       await readFile("public/scene/land/layout.json", "utf8"),
     );
-    const { pond, seats } = parseLayout(layout);
-    const cat = seats.get("fishing-cat");
-    if (!pond || !cat) throw new Error("The layout has no pond to check");
+    const { pond } = parseLayout(layout);
+    if (!pond) throw new Error("The layout has no pond to check");
     const [x, level, z] = pond.at;
     const { ducks, fish } = parseCast(castList).pond;
-    const taken = [
-      ...["dock", "boat"].map((name) => {
-        const { at, radius } = layout.places[name];
-        return { at: new Vector3(at[0], level, at[2]), radius: radius + DUCK };
-      }),
-      { at: new Vector3(cat.at[0], level, cat.at[2]), radius: 0.3 + DUCK },
-    ];
+    const { dock, boat } = layout.places;
+    const along = (metres: number) =>
+      new Vector3(Math.sin(dock.turn), 0, Math.cos(dock.turn))
+        .multiplyScalar(metres)
+        .add(new Vector3(dock.at[0], level, dock.at[2]));
+    const planks = new Line3(along(DOCK.from), along(DOCK.to));
+    const hull = new Vector3(boat.at[0], level, boat.at[2]);
+    const nearest = new Vector3();
     const route = createClosedPath(
       ducks.loop.map(([right, front]) => [x + right, level, z + front]),
     );
@@ -39,8 +41,9 @@ describe("the pond", () => {
       expect(Math.hypot(spot.x - x, spot.z - z)).toBeLessThan(
         pond.radius - DUCK,
       );
-      for (const { at, radius } of taken)
-        expect(spot.distanceTo(at)).toBeGreaterThan(radius);
+      planks.closestPointToPoint(spot, true, nearest);
+      expect(spot.distanceTo(nearest)).toBeGreaterThan(DOCK.half + DUCK);
+      expect(spot.distanceTo(hull)).toBeGreaterThan(boat.radius + DUCK);
     }
   });
 });

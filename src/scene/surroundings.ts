@@ -26,7 +26,7 @@ function lightTable(range: number): Float32Array {
 }
 
 /** Lamp light all round turns white things pink by moonlight, so there this much of its colour is swapped for a cool grey. */
-const PALED = 0.8;
+const PALED = 0.35;
 const COOL_GREY = [0.86, 0.97, 1.42] as const;
 
 export function reflections(

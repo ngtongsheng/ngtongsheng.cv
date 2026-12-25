@@ -89,7 +89,10 @@ Two neighbouring surfaces should differ in roughness, not only in colour.
 - A mover sees lamps without their housings. If it looks too warm at night, lower that lamp's share in `SHADED` or make `PALE_LAMP` paler
   (`art/export.py`), not the lamp in the scene.
 - Small white things fade into the day sky: flying ones need a mid-tone underside and dark wing tips.
-- Characters are lit live, so at night their colours lean pink. Check cream and white coats in the night look.
+- Characters are lit live, so at night their colours lean pink. Check cream and white coats in the night look, and skin and an
+  orange cat next to them: what cools a coat must not grey a face.
+- By dawn and dusk a white coat takes the sun's gold or orange on one side and lavender on the other. That is right; only at night
+  are whites cooled.
 - Text over grass or sand needs a backing; a text shadow is not enough by day.
 
 ## Lessons from the whole island

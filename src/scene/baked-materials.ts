@@ -26,6 +26,12 @@ export const multiplied = {
   blendDst: OneMinusSrcAlphaFactor,
 } as const;
 
+/**
+ * Before a varying in both shaders. Without it the edge of a sliver of a triangle reads colours from far outside it,
+ * which show as single black pixels.
+ */
+export const EDGE_SAFE = "centroid";
+
 /** A decoded image as a colour texture, rows in file order as the model's texture layout expects. */
 export function colourTexture(image: ImageBitmap): Texture {
   const texture = new Texture(image);
@@ -65,7 +71,7 @@ export function bakedMaterial(
     uniforms: { map: { value: map }, range: { value: range }, time },
     vertexShader: `
       uniform float time;
-      varying vec2 vUv;
+      ${EDGE_SAFE} varying vec2 vUv;
       void main() {
         vUv = uv;
         vec4 world = modelMatrix * vec4(position, 1.0);
@@ -75,7 +81,7 @@ export function bakedMaterial(
     fragmentShader: `
       uniform sampler2D map;
       uniform float range;
-      varying vec2 vUv;
+      ${EDGE_SAFE} varying vec2 vUv;
       void main() {
         vec3 s = min(texture2D(map, vUv).rgb, vec3(254.5 / 255.0));
         gl_FragColor = vec4(range * s / (1.0 - s), 1.0);
@@ -111,7 +117,7 @@ export function copiesMaterial(
       attribute vec3 stepsB;
       attribute vec3 stepsC;
       ${coloured ? "attribute vec3 color;" : ""}
-      varying vec3 vColour;
+      ${EDGE_SAFE} varying vec3 vColour;
       ${WIND_GLSL}
       void main() {
         int slot = int(_slot + 0.5);
@@ -122,7 +128,7 @@ export function copiesMaterial(
         gl_Position = projectionMatrix * viewMatrix * world;
       }`,
     fragmentShader: `
-      varying vec3 vColour;
+      ${EDGE_SAFE} varying vec3 vColour;
       void main() {
         gl_FragColor = vec4(vColour, 1.0);
       }`,

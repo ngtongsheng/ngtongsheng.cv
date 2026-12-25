@@ -90,10 +90,12 @@ group and `characters.json` with files and sizes. It prints kB per group and exi
   0.46 high, in browser axes, and a `turn` of 0 faces +Z. A cat on a slope (the cafe roof) also has `slope`, and may have
   `turn` and `look`; the two walks are the only coordinates in the cast.
 - **Shelter.** Live light passes through roofs. `shelter` in the cast says from which height a roof shades someone, how much
-  sky they see and how much window light reaches them.
-- **Night.** White coats read pink between warm lamps and a blue sky. So `surroundings.ts` takes most of the colour out of the
-  light from all round, `moonlight.ts` takes some red out of everything that moves, the rider included, and `PALE_LAMP` in
-  `art/export.py` makes the live lamps paler than the baked ones.
+  sky they see and how much window light (`glow`) reaches them. The live lamps only follow the rider and the camera, so someone
+  sitting under a street lamp or by a fire needs a little `glow` too (0.04 to 0.08), or they are a dark shape by night.
+- **Night.** White coats read pink between warm lamps and a blue sky. So `surroundings.ts` takes a third of the colour out of the
+  light from all round, `moonlight.ts` takes some red out of the white and cream things that move, the rider's included, and
+  `PALE_LAMP` in `art/export.py` makes the live lamps paler than the baked ones. Skin and orange fur keep their colour: cooled
+  like the whites they turned grey.
 - **Sheep.** Each shuffles round a circle through its seat. `turn` lays the circle away from neighbours, the road and
   dips in the ground; `sheep.test.ts` keeps it half a metre from every other seat.
 - **Road and lamps.** The rider follows `road.line` of the layout. While the lamps burn, those in its `lamps` list stand in the
@@ -162,6 +164,9 @@ other sets bring only a model, `solid`, `ground` and `tints`, and each of these 
 
 `art/budget.json` holds the most a visitor may download, in kB (1000 bytes) per look: a share per set, and `newSets` for all
 sets but the corner together, and `total` for a whole visit. The heaviest look counts.
+
+A whole visit after loop 21, from `pnpm scene:size`: dawn 6865 kB, day 6938, dusk 7032, night 6823, of 8000. A visitor loads one
+look. Models, characters and sky are the same files in all four.
 
 ### Ground
 
@@ -251,7 +256,9 @@ it, movers too, instead of a three.js tone mapping.
 **Nodes.** Y is up. Texture rows start at the top, so load `solid`, `ground` and `movers` with `flipY = false` and
 `surroundings` with the default. There is one texture layout per node (`uv`), so no second `channel` is needed.
 
-- `solid`, `ground`: unlit, decoded texture.
+- `solid`, `ground`: unlit, decoded texture. The browser reads it with `centroid` varyings (`EDGE_SAFE` in
+  `src/scene/baked-materials.ts`): at the edge of a thin triangle the plain ones reach past its patch in the texture, which shows
+  as single black pixels.
 - `cores` (dark insides of crowns): unlit, one tint per vertex.
 - `leaves`, `grass-*`, `flowers-*` and repeats: instanced, unlit: vertex colour x tint of the copy x its brightness step.
   Steps are `slots` bytes per copy at `slotOffset`, scaled by `slotTop` / 255; the vertex attribute `_slot` says which one to
