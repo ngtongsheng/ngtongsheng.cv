@@ -1,0 +1,800 @@
+<!--
+NOTES FOR READERS WHO VIEW SOURCE
+Every number about sstem and Stem is in a file of the sstem repo at v0.2.0, and the text links the file.
+The engine diagrams follow docs/architecture.md, docs/upscale-spike.md and the crates of the same version.
+What the page says about Singray is in its public repo, apart from the mixer loopback, which is my own setup.
+The app pictures use invented songs, paths and sizes.
+-->
+
+<div class="page">
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Side projects, all from one hobby</p>
+    <h1>From singing online to my own suite of Rust apps</h1>
+    <p class="lede">I sing online in a party app on my Mac, and I needed karaoke tracks for it. That led to my first vibe-coded app, and then to three projects in Rust: a mixer controller, a stem splitter and a new sing app. This is how each one led to the next, and how they fit together.</p>
+    <section class="legend-card" aria-label="Colour legend">
+      <h2>What the colours mean</h2>
+      <p>Every diagram on this page uses the same colours.</p>
+      <ul class="legend">
+        <li><span class="sw co"></span><span><b>My apps and commands:</b> what I open or type</span></li>
+        <li><span class="sw me"></span><span><b>Shared Rust code:</b> the engine under sstem and Stem</span></li>
+        <li><span class="sw learn"></span><span><b>Kept on disk:</b> downloads, stems and records</span></li>
+        <li><span class="sw alone"></span><span><b>Good end:</b> solved, finished, or passed a check</span></li>
+        <li><span class="sw warn"></span><span><b>Slower or weaker path:</b> a retry, or the CPU</span></li>
+        <li><span class="sw deny"></span><span><b>Stop:</b> an error, or a failed check</span></li>
+        <li><span class="sw human"></span><span><b>A person:</b> me, or someone at the keyboard</span></li>
+        <li><span class="sw"></span><span><b>Plain:</b> a neutral part; a diamond is a decision, and dashed means made by others or never measured</span></li>
+      </ul>
+    </section>
+    <ul class="tiles">
+      <li class="tile"><div class="tile-n">5</div><div class="tile-l">Programs in the chain</div><div class="tile-s">Three are public, two are private</div></li>
+      <li class="tile"><div class="tile-n">10 Jun</div><div class="tile-l">Singray starts on GitHub</div><div class="tile-s">2026. My first vibe-coded app</div></li>
+      <li class="tile"><div class="tile-n">13 Dec</div><div class="tile-l">First commit of sstem</div><div class="tile-s">2026. The splitter in Rust</div></li>
+      <li class="tile"><div class="tile-n">56</div><div class="tile-l">UVR models sstem can run</div><div class="tile-s">Each matches the Python reference to at least 40 dB</div></li>
+    </ul>
+  </div>
+</header>
+
+<nav class="snav" aria-label="Sections">
+  <div class="wrap">
+    <span class="snav-title">Singing to Rust apps</span>
+    <a href="#overview"><i>00</i>The chain</a>
+    <a href="#sing"><i>01</i>Karaoke tracks</a>
+    <a href="#suite"><i>02</i>My own suite</a>
+    <a href="#splitter"><i>03</i>The splitter</a>
+    <a href="#app"><i>04</i>The window</a>
+    <a href="#dropped"><i>05</i>What I dropped</a>
+    <a href="#circle"><i>06</i>The circle closes</a>
+    <a href="#fit"><i>07</i>How it fits</a>
+    <a href="#limits"><i>08</i>Unfinished</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<section class="sec" id="overview">
+  <div class="sec-head"><span class="sec-n">00</span><h2>One hobby started a chain of tools</h2></div>
+  <p class="prose">All of these tools grew out of singing online. I wanted my own karaoke tracks. Each tool solved one part of that and showed me the next part.</p>
+  <figure class="fig">
+    <div class="fig-scroll">
+<svg class="dg lg" viewBox="0 0 1200 946" role="img" aria-label="The chain of tools in seven rows. Each row shows a tool, what it solved and what it made me want next, and that want leads to the next row. I sing online in a party app on my Mac through a Yamaha AG06 mixer, and wanted karaoke tracks of my own. UVR splits a song, and I wanted to build the track and play it from my own app. Singray does that, and the mixer loops the track into the party app; then I wanted control of the mixer. The mixer controller, private and in Rust, replaces AG Controller for me; next was a stem tool that my sing app can use. sstem splits a song with one command, and I wanted a window on the same engine. Stem is that window. Last, the new sing app, private and in Rust, uses sstem as its backend on Windows, which leads back to singing.">
+  <defs>
+    <marker id="ch-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="ch-ok" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk ok" d="M1 1L11 6L1 11z"/></marker>
+  </defs>
+  <text class="h" x="16" y="26">The step</text>
+  <text class="h" x="312" y="26">What it gave me</text>
+  <text class="h" x="778" y="26">What I wanted next</text>
+  <path class="a" d="M264 86 H308" marker-end="url(#ch-ar)"/>
+  <path class="a" d="M730 86 H774" marker-end="url(#ch-ar)"/>
+  <path class="a" d="M981 128 V153 H139 V176" marker-end="url(#ch-ar)"/>
+  <path class="a" d="M264 220 H308" marker-end="url(#ch-ar)"/>
+  <path class="a" d="M730 220 H774" marker-end="url(#ch-ar)"/>
+  <path class="a" d="M981 262 V287 H139 V310" marker-end="url(#ch-ar)"/>
+  <path class="a" d="M264 354 H308" marker-end="url(#ch-ar)"/>
+  <path class="a" d="M730 354 H774" marker-end="url(#ch-ar)"/>
+  <path class="a" d="M981 396 V421 H139 V444" marker-end="url(#ch-ar)"/>
+  <path class="a" d="M264 488 H308" marker-end="url(#ch-ar)"/>
+  <path class="a" d="M730 488 H774" marker-end="url(#ch-ar)"/>
+  <path class="a" d="M981 530 V555 H139 V578" marker-end="url(#ch-ar)"/>
+  <path class="a" d="M264 622 H308" marker-end="url(#ch-ar)"/>
+  <path class="a" d="M730 622 H774" marker-end="url(#ch-ar)"/>
+  <path class="a" d="M981 664 V689 H139 V712" marker-end="url(#ch-ar)"/>
+  <path class="a" d="M264 756 H308" marker-end="url(#ch-ar)"/>
+  <path class="a" d="M730 756 H774" marker-end="url(#ch-ar)"/>
+  <path class="a" d="M981 798 V823 H139 V846" marker-end="url(#ch-ar)"/>
+  <path class="a" d="M264 890 H308" marker-end="url(#ch-ar)"/>
+  <path class="a ok" d="M730 890 H774" marker-end="url(#ch-ok)"/>
+  <rect class="d-box human" x="14" y="44" width="250" height="84" rx="10"/>
+  <text class="t c on-ink" x="139" y="81">I sing online</text>
+  <text class="s c on-ink" x="139" y="104">in a party app on my Mac</text>
+  <rect class="d-box" x="310" y="44" width="420" height="84" rx="10"/>
+  <text class="t c" x="520" y="81">A Yamaha AG06 mixer</text>
+  <text class="s c" x="520" y="104">my microphone goes through it</text>
+  <rect class="d-box" x="776" y="44" width="410" height="84" rx="10"/>
+  <text class="t c" x="981" y="81">Karaoke tracks of my own</text>
+  <text class="s c" x="981" y="104">to upload into the party app</text>
+  <rect class="d-box ext" x="14" y="178" width="250" height="84" rx="10"/>
+  <text class="t c" x="139" y="215">UVR</text>
+  <text class="s c" x="139" y="238">not mine</text>
+  <rect class="d-box" x="310" y="178" width="420" height="84" rx="10"/>
+  <text class="t c" x="520" y="215">Splits a song</text>
+  <text class="s c" x="520" y="238">what is left without the vocals is my track</text>
+  <rect class="d-box" x="776" y="178" width="410" height="84" rx="10"/>
+  <text class="t c" x="981" y="215">Build the track and play it myself</text>
+  <text class="s c" x="981" y="238">from an app of my own</text>
+  <rect class="d-box co" x="14" y="312" width="250" height="84" rx="10"/>
+  <text class="t c" x="139" y="349">Singray</text>
+  <text class="s c" x="139" y="372">public, my first app</text>
+  <rect class="d-box alone" x="310" y="312" width="420" height="84" rx="10"/>
+  <text class="t c" x="520" y="349">Builds the karaoke track and plays it</text>
+  <text class="s c" x="520" y="372">the mixer loops it into the party app</text>
+  <rect class="d-box" x="776" y="312" width="410" height="84" rx="10"/>
+  <text class="t c" x="981" y="349">Control of the mixer</text>
+  <text class="s c" x="981" y="372">it is part of the setup now</text>
+  <rect class="d-box co" x="14" y="446" width="250" height="84" rx="10"/>
+  <text class="t c" x="139" y="483">Mixer controller</text>
+  <text class="s c" x="139" y="506">private, in Rust</text>
+  <rect class="d-box alone" x="310" y="446" width="420" height="84" rx="10"/>
+  <text class="t c" x="520" y="483">Replaces AG Controller for me</text>
+  <text class="s c" x="520" y="506">my own app for the AG06MK2, unofficial</text>
+  <rect class="d-box" x="776" y="446" width="410" height="84" rx="10"/>
+  <text class="t c" x="981" y="483">A stem tool of my own</text>
+  <text class="s c" x="981" y="506">that my sing app can use as its backend</text>
+  <rect class="d-box co" x="14" y="580" width="250" height="84" rx="10"/>
+  <text class="t c" x="139" y="617">sstem</text>
+  <text class="s c" x="139" y="640">public, in Rust</text>
+  <rect class="d-box alone" x="310" y="580" width="420" height="84" rx="10"/>
+  <text class="t c" x="520" y="617">Splits a song with one command</text>
+  <text class="s c" x="520" y="640">a person or a program can call it</text>
+  <rect class="d-box" x="776" y="580" width="410" height="84" rx="10"/>
+  <text class="t c" x="981" y="617">A window on the same engine</text>
+  <text class="s c" x="981" y="640">to hear the stems and set their levels</text>
+  <rect class="d-box co" x="14" y="714" width="250" height="84" rx="10"/>
+  <text class="t c" x="139" y="751">Stem</text>
+  <text class="s c" x="139" y="774">public, in Rust</text>
+  <rect class="d-box alone" x="310" y="714" width="420" height="84" rx="10"/>
+  <text class="t c" x="520" y="751">Splits, plays and exports</text>
+  <text class="s c" x="520" y="774">on the same code as sstem</text>
+  <rect class="d-box" x="776" y="714" width="410" height="84" rx="10"/>
+  <text class="t c" x="981" y="751">The sing app on that engine too</text>
+  <text class="s c" x="981" y="774">so the chain ends where it began</text>
+  <rect class="d-box co" x="14" y="848" width="250" height="84" rx="10"/>
+  <text class="t c" x="139" y="885">The new sing app</text>
+  <text class="s c" x="139" y="908">private, in Rust</text>
+  <rect class="d-box alone" x="310" y="848" width="420" height="84" rx="10"/>
+  <text class="t c" x="520" y="885">Uses sstem as its backend</text>
+  <text class="s c" x="520" y="908">on Windows</text>
+  <rect class="d-box alone" x="776" y="848" width="410" height="84" rx="10"/>
+  <text class="t c" x="981" y="885">Back to singing</text>
+  <text class="s c" x="981" y="908">with tracks from my own tools</text>
+</svg>
+    </div>
+    <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
+    <figcaption><b>Read each row from left to right, then follow the arrow down.</b> Chapter 1 covers the first three rows and chapter 2 the mixer controller. Chapters 3 to 5 are about sstem and Stem, and chapter 6 is the last row. Chapter 7 shows how all of it fits together.</figcaption>
+  </figure>
+  <p class="prose">Two of these are private: the new sing app and the mixer controller. <a href="https://github.com/ngtongsheng/Singray">Singray</a> and <a href="https://github.com/ngtongsheng/sstem">sstem</a> are open source, and Stem is in the sstem repo. So most of the detail here is about the splitter, where you can check it.</p>
+</section>
+
+<section class="chap" id="sing">
+  <div class="chap-head"><div class="chap-n">1</div><div class="chap-t"><h2>It started with karaoke tracks for a party app</h2><p class="chap-job">I sing in a party app on my Mac, through a Yamaha AG06 mixer. The app lets me upload my own karaoke tracks, so I needed a way to make them.</p></div></div>
+  <div class="sub-head"><span class="sub-n">1.1</span><h3>UVR made the first tracks</h3></div>
+  <p class="prose">A karaoke track is a song without its singer. <a href="https://github.com/Anjok07/ultimatevocalremovergui">Ultimate Vocal Remover</a> (UVR) takes a song apart into vocals and instrumental, which are called stems. I split songs with it and uploaded the instrumental into the party app.</p>
+  <p class="prose">UVR is a window where you pick a file, a model and the settings. The split is only one step, though. The song has to come from somewhere, and the track has to be played while I sing.</p>
+  <div class="sub-head"><span class="sub-n">1.2</span><h3>Singray took the splitting out of the UVR window</h3></div>
+  <p class="prose">Singray was my first ever vibe-coded app, and it works. It is a desktop karaoke app: add a song, get the stems, time the lyrics by tapping along, then sing with the words lighting up.</p>
+  <p class="prose">The part that mattered later is how it splits. Singray does not open UVR. It starts a small Python script for each song, and the script runs one of UVR's karaoke models through <a href="https://pypi.org/project/audio-separator/">audio-separator</a>. The script reports its progress as lines of JSON, and the app reads them. The splitting logic no longer depended on the UVR window.</p>
+  <div class="sub-head"><span class="sub-n">1.3</span><h3>The mixer sends the track into the party app</h3></div>
+  <p class="prose">Singray builds the karaoke track and plays it. The mixer takes that sound and my microphone, and its loopback passes both on to the party app.</p>
+  <figure class="fig">
+    <div class="fig-scroll">
+<svg class="dg lg" viewBox="0 0 1200 300" role="img" aria-label="The signal path when I sing. My microphone and the karaoke track from Singray both go into the AG06 mixer. The mixer's loopback sends the two together into the party app.">
+  <defs>
+    <marker id="sg-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="sg-co" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk co" d="M1 1L11 6L1 11z"/></marker>
+  </defs>
+  <path class="a" d="M314 74 H390 V128 H458" marker-end="url(#sg-ar)"/>
+  <path class="a co" d="M314 226 H390 V172 H458" marker-end="url(#sg-co)"/>
+  <path class="a" d="M740 150 H884" marker-end="url(#sg-ar)"/>
+  <text class="lbl c" x="812" y="136">loopback</text>
+  <rect class="d-box human" x="14" y="28" width="300" height="92" rx="10"/>
+  <text class="t c on-ink" x="164" y="69">I sing</text>
+  <text class="s c on-ink" x="164" y="92">into the microphone</text>
+  <rect class="d-box co" x="14" y="180" width="300" height="92" rx="10"/>
+  <text class="t c" x="164" y="221">Singray</text>
+  <text class="s c" x="164" y="244">plays the karaoke track</text>
+  <rect class="d-box" x="460" y="100" width="280" height="100" rx="10"/>
+  <text class="t c" x="600" y="134.5">Yamaha AG06 mixer</text>
+  <text class="s c" x="600" y="157.5">puts the voice and</text>
+  <text class="s c" x="600" y="178.5">the track together</text>
+  <rect class="d-box ext" x="886" y="100" width="300" height="100" rx="10"/>
+  <text class="t c" x="1036" y="134.5">The party app</text>
+  <text class="s c" x="1036" y="157.5">hears both</text>
+  <text class="s c" x="1036" y="178.5">as one input</text>
+</svg>
+    </div>
+    <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
+    <figcaption><b>Loopback turns the mixer's own sound into an input.</b> What Singray plays arrives in the party app together with my voice.</figcaption>
+  </figure>
+  <p class="prose">With that, the mixer was part of the setup, and I wanted to control it from an app of my own.</p>
+</section>
+
+<section class="chap" id="suite">
+  <div class="chap-head"><div class="chap-n">2</div><div class="chap-t"><h2>Then I wanted a suite of my own, in Rust</h2><p class="chap-job">Singray works. I still decided to start over, to learn, and to build more.</p></div></div>
+  <div class="sub-head"><span class="sub-n">2.1</span><h3>Some apps are for me, and some are for everyone</h3></div>
+  <p class="prose">The plan is a set of small apps, all in Rust. Some are for personal use and some are open source. The new sing app is a rewrite of Singray and stays private for now. So does the mixer controller. The splitter and its window are public.</p>
+  <p class="prose">Starting over also let me cut the work differently. In Singray, the splitting is a script inside one app. In the suite it is a tool of its own, and the sing app is one of the programs that call it.</p>
+  <div class="sub-head"><span class="sub-n">2.2</span><h3>The mixer got its own controller</h3></div>
+  <p class="prose">Yamaha has an app for its AG mixers, called AG Controller. The mixer had become part of my setup, so I built my own replacement. It is my own controller for the AG06MK2, unofficial and not made by Yamaha.</p>
+  <p class="prose">It has nothing to do with splitting songs. It is in this story because the mixer is where my voice and the track meet.</p>
+</section>
+
+<section class="chap" id="splitter">
+  <div class="chap-head"><div class="chap-n">3</div><div class="chap-t"><h2>The splitter had to match Python before anything else</h2><p class="chap-job">sstem is one command that splits a song on your own computer. A port can sound fine and still be wrong, so the first question was whether Rust gives the same stems as Python.</p></div></div>
+  <p class="prose"><code>sstem separate song.mp3 --out stems</code> writes a vocals file and an instrumental file. The model works on a spectrum, not on the sound itself, and it predicts one stem. The other stem is what remains of the mix.</p>
+  <figure class="fig">
+    <div class="fig-scroll">
+<svg class="dg lg" viewBox="0 0 1200 450" role="img" aria-label="One song in nine steps. 1 read the input, a file, a link or stdin. 2 look for a finished run with the same audio and options. 3 decode to 44.1 kHz stereo. 4 load the model. 5 cut the song into chunks and turn sound into a spectrum. 6 run the model, which predicts the vocals. 7 turn the spectrum back into sound and join the chunks. 8 subtract the vocals from the mix to get the instrumental. 9 write the files under a temporary name and rename them. The output is song.vocals.wav, song.instrumental.wav and song.sstem.json.">
+  <defs>
+    <marker id="st-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="st-ln" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk learn" d="M1 1L11 6L1 11z"/></marker>
+  </defs>
+  <rect class="d-layer learn" x="322" y="318" width="866" height="116" rx="10"/>
+  <text class="h" x="342" y="345">In the output folder</text>
+  <path class="a" d="M282 76 H320" marker-end="url(#st-ar)"/>
+  <path class="a" d="M584 76 H622" marker-end="url(#st-ar)"/>
+  <path class="a" d="M886 76 H924" marker-end="url(#st-ar)"/>
+  <path class="a" d="M1057 122 V178" marker-end="url(#st-ar)"/>
+  <path class="a" d="M926 226 H888" marker-end="url(#st-ar)"/>
+  <path class="a" d="M624 226 H586" marker-end="url(#st-ar)"/>
+  <path class="a" d="M322 226 H284" marker-end="url(#st-ar)"/>
+  <path class="a" d="M151 272 V328" marker-end="url(#st-ar)"/>
+  <path class="a learn" d="M282 376 H320" marker-end="url(#st-ln)"/>
+  <rect class="d-box me" x="20" y="30" width="262" height="92" rx="10"/>
+  <text class="t c" x="151" y="71">Read the input</text>
+  <text class="s c" x="151" y="94">a file, a link or stdin</text>
+  <circle class="d-badge" cx="20" cy="30" r="11"/><text class="d-badge-n" x="20" y="34.5">1</text>
+  <rect class="d-box me" x="322" y="30" width="262" height="92" rx="10"/>
+  <text class="t c" x="453" y="60.5">Look for a finished run</text>
+  <text class="s c" x="453" y="83.5">same audio and options:</text>
+  <text class="s c" x="453" y="104.5">hand back those stems</text>
+  <circle class="d-badge" cx="322" cy="30" r="11"/><text class="d-badge-n" x="322" y="34.5">2</text>
+  <rect class="d-box me" x="624" y="30" width="262" height="92" rx="10"/>
+  <text class="t c" x="755" y="60.5">Decode</text>
+  <text class="s c" x="755" y="83.5">to 44.1 kHz stereo;</text>
+  <text class="s c" x="755" y="104.5">an unreadable file stops here</text>
+  <circle class="d-badge" cx="624" cy="30" r="11"/><text class="d-badge-n" x="624" y="34.5">3</text>
+  <rect class="d-box me" x="926" y="30" width="262" height="92" rx="10"/>
+  <text class="t c" x="1057" y="60.5">Load the model</text>
+  <text class="s c" x="1057" y="83.5">downloaded the first time;</text>
+  <text class="s c" x="1057" y="104.5">waits if the card is busy</text>
+  <circle class="d-badge" cx="926" cy="30" r="11"/><text class="d-badge-n" x="926" y="34.5">4</text>
+  <rect class="d-box me" x="926" y="180" width="262" height="92" rx="10"/>
+  <text class="t c" x="1057" y="210.5">Cut into chunks</text>
+  <text class="s c" x="1057" y="233.5">11 s each for best;</text>
+  <text class="s c" x="1057" y="254.5">sound becomes a spectrum</text>
+  <circle class="d-badge" cx="926" cy="180" r="11"/><text class="d-badge-n" x="926" y="184.5">5</text>
+  <rect class="d-box me" x="624" y="180" width="262" height="92" rx="10"/>
+  <text class="t c" x="755" y="210.5">Run the model</text>
+  <text class="s c" x="755" y="233.5">it predicts one stem,</text>
+  <text class="s c" x="755" y="254.5">here the vocals</text>
+  <circle class="d-badge" cx="624" cy="180" r="11"/><text class="d-badge-n" x="624" y="184.5">6</text>
+  <rect class="d-box me" x="322" y="180" width="262" height="92" rx="10"/>
+  <text class="t c" x="453" y="210.5">Back to sound</text>
+  <text class="s c" x="453" y="233.5">spectrum to samples,</text>
+  <text class="s c" x="453" y="254.5">chunks joined again</text>
+  <circle class="d-badge" cx="322" cy="180" r="11"/><text class="d-badge-n" x="322" y="184.5">7</text>
+  <rect class="d-box me" x="20" y="180" width="262" height="92" rx="10"/>
+  <text class="t c" x="151" y="210.5">Subtract</text>
+  <text class="s c" x="151" y="233.5">the mix minus the vocals</text>
+  <text class="s c" x="151" y="254.5">is the instrumental</text>
+  <circle class="d-badge" cx="20" cy="180" r="11"/><text class="d-badge-n" x="20" y="184.5">8</text>
+  <rect class="d-box me" x="20" y="330" width="262" height="92" rx="10"/>
+  <text class="t c" x="151" y="360.5">Write the files</text>
+  <text class="s c" x="151" y="383.5">under a temporary name,</text>
+  <text class="s c" x="151" y="404.5">then renamed</text>
+  <circle class="d-badge" cx="20" cy="330" r="11"/><text class="d-badge-n" x="20" y="334.5">9</text>
+  <rect class="d-box" x="338" y="356" width="270" height="64" rx="10"/>
+  <text class="t c" x="473" y="383">song.vocals.wav</text>
+  <text class="s c" x="473" y="406">the stem from the model</text>
+  <rect class="d-box" x="620" y="356" width="270" height="64" rx="10"/>
+  <text class="t c" x="755" y="383">song.instrumental.wav</text>
+  <text class="s c" x="755" y="406">the rest of the mix</text>
+  <rect class="d-box" x="902" y="356" width="270" height="64" rx="10"/>
+  <text class="t c" x="1037" y="383">song.sstem.json</text>
+  <text class="s c" x="1037" y="406">the record, written last</text>
+</svg>
+    </div>
+    <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
+    <figcaption><b>Decoding comes before the model on purpose.</b> A broken file then never costs a download of several hundred megabytes. Steps 5 to 7 overlap: while the model runs one batch, the next is prepared and the previous one is turned back into sound. Both presets work this way. UVR's VR models take a different path through steps 5 to 8.</figcaption>
+  </figure>
+  <p class="prose">I built it with coding agents. An agent will happily report that something works, so each risky step got a limit in numbers before it started. This chapter and chapter 5 are about those limits, including one that stopped a feature.</p>
+  <div class="sub-head"><span class="sub-n">3.1</span><h3>The first speed run failed, and the model was not the reason</h3></div>
+  <p class="prose">The first test had two limits: at least 40 dB signal-to-noise ratio against PyTorch on each stem, and at most 1.5 times PyTorch's time. The output passed, with 47.88 dB for vocals and 52.48 dB for instrumental. The speed did not. Splitting the 68 s test clip took 16.42 s, and PyTorch took 7.89 s.</p>
+  <p class="prose">The cause was how ONNX Runtime, the library that runs the model, reserves GPU memory. By default its pool grows in powers of two, which took 14.7 GB on a 16 GB card, and the Windows driver started to page. One setting brought the time down to 6.57 s. Half precision then took it to 3.28 s with about half the memory, and changed the separation score by less than 0.01 dB. These times leave out loading the model. The full record is in <a href="https://github.com/ngtongsheng/sstem/blob/v0.2.0/docs/spike.md">the spike report</a>.</p>
+  <div class="sub-head"><span class="sub-n">3.2</span><h3>A batch that does not fit no longer ends the run</h3></div>
+  <p class="prose">Memory came back as a problem. Songs are split in batches of chunks, and a batch can be too big for the card. The answer is to halve it and try again. In the diagram, a diamond is a decision, and an arrow that turns back is a loop.</p>
+  <figure class="fig">
+    <div class="fig-scroll">
+<svg class="dg lg" viewBox="0 0 1200 1830" role="img" aria-label="The same run with its decisions and loops, on Windows or Linux. The song is read and hashed. If a finished run with the same audio and options exists, its stems are returned without loading a model. Otherwise the song is decoded, and an unreadable file stops with exit code 2. If there is no usable NVIDIA card, or the model does not load on it, the run switches to the CPU. On the card, sstem fetches what is missing, waits for other runs, loads the model and plans a batch from the free memory with 1 GB kept spare. It runs a batch. If the batch does not fit in memory and has more than one chunk, it is halved and run again. If a single chunk does not fit, the run stops with exit code 5. The loop repeats until no chunk is left, then the stems are written and the record goes last.">
+  <defs>
+    <marker id="lp-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="lp-ok" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk ok" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="lp-bad" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk bad" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="lp-wn" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk warn" d="M1 1L11 6L1 11z"/></marker>
+  </defs>
+  <rect class="d-band a" x="0" y="0" width="1200" height="470"/>
+  <rect class="d-band b" x="0" y="470" width="1200" height="540"/>
+  <rect class="d-band a" x="0" y="1010" width="1200" height="820"/>
+  <line class="d-sep" x1="0" y1="470" x2="1200" y2="470"/>
+  <line class="d-sep" x1="0" y1="1010" x2="1200" y2="1010"/>
+  <text class="h e" x="1176" y="34">Before any model</text>
+  <text class="h e" x="1176" y="504">Choose the device</text>
+  <text class="h e" x="1176" y="1044">Run the chunks</text>
+  <path class="a" d="M500 124 V146" marker-end="url(#lp-ar)"/>
+  <path class="a ok" d="M650 210 H858" marker-end="url(#lp-ok)"/>
+  <text class="ok-t c" x="754" y="198">yes</text>
+  <path class="a" d="M500 272 V330" marker-end="url(#lp-ar)"/>
+  <text class="lbl" x="514" y="306">no</text>
+  <path class="a bad" d="M640 374 H858" marker-end="url(#lp-bad)"/>
+  <text class="bad-t c" x="749" y="362">cannot be read</text>
+  <path class="a" d="M500 416 V512" marker-end="url(#lp-ar)"/>
+  <path class="a warn" d="M345 580 H256" marker-end="url(#lp-wn)"/>
+  <text class="warn-t c" x="300" y="568">no</text>
+  <path class="a" d="M500 646 V702" marker-end="url(#lp-ar)"/>
+  <text class="lbl" x="514" y="679">yes</text>
+  <path class="a" d="M500 788 V840" marker-end="url(#lp-ar)"/>
+  <path class="a warn" d="M345 908 H300 V612 H256" marker-end="url(#lp-wn)"/>
+  <text class="warn-t c" x="322" y="896">no</text>
+  <path class="a" d="M500 974 V1060" marker-end="url(#lp-ar)"/>
+  <text class="lbl" x="514" y="1000">yes</text>
+  <path class="a" d="M500 1146 V1198" marker-end="url(#lp-ar)"/>
+  <path class="a warn" d="M139 630 V1225 H358" marker-end="url(#lp-wn)"/>
+  <text class="warn-t" x="152" y="1213">one at a time</text>
+  <path class="a" d="M500 1284 V1332" marker-end="url(#lp-ar)"/>
+  <path class="a warn" d="M650 1400 H763" marker-end="url(#lp-wn)"/>
+  <text class="warn-t c" x="706" y="1388">no</text>
+  <path class="a warn" d="M905 1334 V1286" marker-end="url(#lp-wn)"/>
+  <text class="warn-t" x="919" y="1316">yes</text>
+  <path class="a warn" d="M765 1242 H642" marker-end="url(#lp-wn)"/>
+  <text class="warn-t c" x="703" y="1230">again</text>
+  <path class="a bad" d="M905 1466 V1520" marker-end="url(#lp-bad)"/>
+  <text class="bad-t" x="919" y="1499">no</text>
+  <path class="a" d="M500 1466 V1518" marker-end="url(#lp-ar)"/>
+  <text class="lbl" x="514" y="1498">yes</text>
+  <path class="a" d="M350 1586 H250 V1262 H358" marker-end="url(#lp-ar)"/>
+  <text class="lbl c" x="300" y="1574">yes</text>
+  <path class="a ok" d="M500 1652 V1708" marker-end="url(#lp-ok)"/>
+  <text class="ok-t" x="514" y="1686">no</text>
+  <rect class="d-box me" x="360" y="40" width="280" height="84" rx="10"/>
+  <text class="t c" x="500" y="77">One song</text>
+  <text class="s c" x="500" y="100">read it and hash it</text>
+  <polygon class="d-gate" points="350,210 500,148 650,210 500,272"/>
+  <text class="lbl c" x="500" y="205">Finished before?</text>
+  <text class="lbl c" x="500" y="225">same audio and options</text>
+  <rect class="d-box alone" x="860" y="168" width="290" height="84" rx="10"/>
+  <text class="t c" x="1005" y="205">Hand back those stems</text>
+  <text class="s c" x="1005" y="228">no model is loaded</text>
+  <rect class="d-box me" x="360" y="332" width="280" height="84" rx="10"/>
+  <text class="t c" x="500" y="369">Decode</text>
+  <text class="s c" x="500" y="392">to 44.1 kHz stereo</text>
+  <rect class="d-box deny" x="860" y="332" width="290" height="84" rx="10"/>
+  <text class="t c" x="1005" y="369">Stop, exit code 2</text>
+  <text class="s c" x="1005" y="392">no model was downloaded</text>
+  <polygon class="d-gate" points="345,580 500,514 655,580 500,646"/>
+  <text class="lbl c" x="500" y="575">Usable NVIDIA card?</text>
+  <text class="lbl c" x="500" y="595">CUDA 13.2 or newer</text>
+  <rect class="d-box warn" x="24" y="530" width="230" height="100" rx="10"/>
+  <text class="t c" x="139" y="564.5">Use the CPU</text>
+  <text class="s c" x="139" y="587.5">much slower;</text>
+  <text class="s c" x="139" y="608.5">the model stays the same</text>
+  <rect class="d-box me" x="360" y="704" width="280" height="84" rx="10"/>
+  <text class="t c" x="500" y="730.5">Fetch what is missing</text>
+  <text class="s c" x="500" y="753.5">libraries and the model, then</text>
+  <text class="s c" x="500" y="774.5">wait while another run works</text>
+  <polygon class="d-gate" points="345,908 500,842 655,908 500,974"/>
+  <text class="lbl c" x="500" y="903">Does the model</text>
+  <text class="lbl c" x="500" y="923">load on the card?</text>
+  <rect class="d-box me" x="360" y="1062" width="280" height="84" rx="10"/>
+  <text class="t c" x="500" y="1088.5">Plan the batch</text>
+  <text class="s c" x="500" y="1111.5">as many chunks as fit,</text>
+  <text class="s c" x="500" y="1132.5">with 1 GB kept spare</text>
+  <rect class="d-box me" x="360" y="1200" width="280" height="84" rx="10"/>
+  <text class="t c" x="500" y="1237">Run the next batch</text>
+  <text class="s c" x="500" y="1260">on the card or the CPU</text>
+  <polygon class="d-gate" points="350,1400 500,1334 650,1400 500,1466"/>
+  <text class="lbl c" x="500" y="1395">Did it fit</text>
+  <text class="lbl c" x="500" y="1415">in memory?</text>
+  <polygon class="d-gate" points="765,1400 905,1334 1045,1400 905,1466"/>
+  <text class="lbl c" x="905" y="1395">More than one</text>
+  <text class="lbl c" x="905" y="1415">chunk in it?</text>
+  <rect class="d-box warn" x="765" y="1200" width="280" height="84" rx="10"/>
+  <text class="t c" x="905" y="1237">Halve the batch</text>
+  <text class="s c" x="905" y="1260">later batches stay smaller</text>
+  <rect class="d-box deny" x="765" y="1522" width="280" height="84" rx="10"/>
+  <text class="t c" x="905" y="1559">Stop, exit code 5</text>
+  <text class="s c" x="905" y="1582">one chunk is still too much</text>
+  <polygon class="d-gate" points="350,1586 500,1520 650,1586 500,1652"/>
+  <text class="lbl c" x="500" y="1591">More chunks?</text>
+  <rect class="d-box alone" x="360" y="1710" width="280" height="84" rx="10"/>
+  <text class="t c" x="500" y="1736.5">Write the stems</text>
+  <text class="s c" x="500" y="1759.5">the record goes last, so a cut</text>
+  <text class="s c" x="500" y="1780.5">run never looks finished</text>
+</svg>
+    </div>
+    <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
+    <figcaption><b>Three things can go wrong with the card, and two of them end on the CPU.</b> No usable card and a model that will not load both switch the run to the CPU, and sstem reports the reason. Running out of memory in the middle halves the batch instead, and if one chunk is still too much, the run stops. If you force the card with <code>--device cuda</code>, the run fails and does not switch.</figcaption>
+  </figure>
+  <p class="prose">At first the retry could not work. Without a cap, running out of memory broke the CUDA context, and every later load in the same process failed too. Now the pool is capped 1 GB below what is free. In the test a batch of four dropped to two and then to one, and the output was bit for bit the same as a run with one chunk at a time.</p>
+  <div class="sub-head"><span class="sub-n">3.3</span><h3>56 UVR models had to match as well</h3></div>
+  <p class="prose">I came from UVR, and two presets are not much next to its list. But every model I add is another chance to be wrong without noticing. So each one is compared with audio-separator, the same library Singray uses.</p>
+  <figure class="fig">
+    <div class="fig-scroll">
+<svg class="dg lg" viewBox="0 0 1200 295" role="img" aria-label="How a model is checked. The same 68 second clip goes through audio-separator, the Python reference, and through sstem. If every stem matches to at least 40 dB, the model is marked as checked: 56 of 56 models. Otherwise it would still run, but be reported as not verified: no model.">
+  <defs>
+    <marker id="pa-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="pa-ok" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk ok" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="pa-wn" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk warn" d="M1 1L11 6L1 11z"/></marker>
+  </defs>
+  <path class="a" d="M214 147 H252 V52 H288" marker-end="url(#pa-ar)"/>
+  <path class="a" d="M214 147 H252 V242 H288" marker-end="url(#pa-ar)"/>
+  <path class="a" d="M560 52 H730 V79" marker-end="url(#pa-ar)"/>
+  <path class="a" d="M560 242 H730 V215" marker-end="url(#pa-ar)"/>
+  <path class="a ok" d="M860 147 H892 V102 H928" marker-end="url(#pa-ok)"/>
+  <text class="ok-t c" x="908" y="92">yes</text>
+  <path class="a warn" d="M860 147 H892 V207 H928" marker-end="url(#pa-wn)"/>
+  <text class="warn-t c" x="908" y="230">no</text>
+  <rect class="d-box" x="14" y="105" width="200" height="84" rx="10"/>
+  <text class="t c" x="114" y="131.5">One test clip</text>
+  <text class="s c" x="114" y="154.5">68 s, the same</text>
+  <text class="s c" x="114" y="175.5">for both</text>
+  <rect class="d-box ext" x="290" y="10" width="270" height="84" rx="10"/>
+  <text class="t c" x="425" y="47">audio-separator</text>
+  <text class="s c" x="425" y="70">Python, the reference</text>
+  <rect class="d-box me" x="290" y="200" width="270" height="84" rx="10"/>
+  <text class="t c" x="425" y="237">sstem</text>
+  <text class="s c" x="425" y="260">Rust</text>
+  <polygon class="d-gate" points="600,147 730,81 860,147 730,213"/>
+  <text class="lbl c" x="730" y="142">At least 40 dB</text>
+  <text class="lbl c" x="730" y="162">on every stem?</text>
+  <rect class="d-box alone" x="930" y="60" width="256" height="84" rx="10"/>
+  <text class="t c" x="1058" y="97">Checked</text>
+  <text class="s c" x="1058" y="120">56 of 56 models</text>
+  <rect class="d-box warn" x="930" y="165" width="256" height="84" rx="10"/>
+  <text class="t c" x="1058" y="191.5">Not verified</text>
+  <text class="s c" x="1058" y="214.5">would run and say so;</text>
+  <text class="s c" x="1058" y="235.5">no model is here</text>
+</svg>
+    </div>
+    <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
+    <figcaption><b>The check shows that sstem runs a model correctly.</b> It does not show how well the model separates, because I did not measure that for these 56.</figcaption>
+  </figure>
+  <p class="prose">The karaoke model that Singray uses by default is one of the 56. UVR publishes 26 of them as PyTorch files, and sstem runs only ONNX files, so it converts each of those once on your machine with its own copy of Python. One more model, <code>MGM_HIGHEND_v4</code>, is refused by PyTorch's safe loading mode. I left it out and kept the check. These choices are in <a href="https://github.com/ngtongsheng/sstem/blob/v0.2.0/docs/decisions.md">docs/decisions.md</a>.</p>
+  <p class="prose">Quality was measured only for the two presets. On the 50 test tracks of MUSDB18-HQ, <code>best</code> reaches a median of 11.60 dB for vocals and <code>fast</code> 8.88 dB. The method and its caveats are in <a href="https://github.com/ngtongsheng/sstem/blob/v0.2.0/docs/models.md">docs/models.md</a>.</p>
+  <div class="sub-head"><span class="sub-n">3.4</span><h3>The first run sets itself up</h3></div>
+  <p class="prose">sstem downloads the model and the GPU libraries on first use, checks them against a pinned SHA-256 and keeps them in one cache folder. On a Windows PC with an NVIDIA card that is 1.36 GB of libraries and 458 MB for <code>best</code>. You do not install the CUDA toolkit. A driver that reports CUDA 13.2 or newer is still yours to install, and so is the Visual C++ redistributable on Windows.</p>
+</section>
+
+<section class="chap" id="app">
+  <div class="chap-head"><div class="chap-n">4</div><div class="chap-t"><h2>Stem is the same engine with a window</h2><p class="chap-job">A command is fine for a program. For listening to two stems and setting their levels, a window is better.</p></div></div>
+  <div class="sub-head"><span class="sub-n">4.1</span><h3>You add songs and press one button</h3></div>
+  <p class="prose">Stem is a Windows app built with Tauri and React. It calls the same Rust code as the command and shares its downloads unless you move the folder. You add songs, pick a model and split.</p>
+  <figure class="fig">
+    <img src="/blog/from-singing-to-rust-apps/main-splitting.png" width="1600" height="1040" loading="lazy" alt="The main screen of Stem while it splits three songs. One is done, one is splitting and one is downloading. The model and its options are on the right.">
+    <figcaption><b>The queue on the left, the settings of the split on the right.</b> A running split keeps the settings it started with, and songs added meanwhile join it. The pictures in this post use made-up data.</figcaption>
+  </figure>
+  <figure class="fig">
+    <img src="/blog/from-singing-to-rust-apps/choose-model.png" width="1600" height="1040" loading="lazy" alt="The Choose a model window in Stem, with model cards in three columns: presets, MDX-Net and VR. Each card shows its stems and download size.">
+    <figcaption><b>UVR models next to the two presets.</b> Each card shows the stems a model makes and its download size.</figcaption>
+  </figure>
+  <div class="sub-head"><span class="sub-n">4.2</span><h3>What you hear is what you export</h3></div>
+  <p class="prose">When a song is done, the player gives each stem its own lane with volume, mute and solo. Export saves the separate stems, or one mixed file that sounds like what you just heard. The <a href="https://github.com/ngtongsheng/sstem/blob/v0.2.0/docs/app.md">app guide</a> covers installing and using it.</p>
+  <figure class="fig">
+    <img src="/blog/from-singing-to-rust-apps/player.png" width="1600" height="1040" loading="lazy" alt="The player in Stem with a vocals lane and a backing lane. Each lane has mute and solo buttons, a waveform and a volume slider.">
+    <figcaption><b>One lane per stem.</b> The mixed export uses the volume, mute and solo set here.</figcaption>
+  </figure>
+</section>
+
+<section class="chap" id="dropped">
+  <div class="chap-head"><div class="chap-n">5</div><div class="chap-t"><h2>I dropped the feature that failed its own limit</h2><p class="chap-job">A 128 kbps MP3 or AAC file has lost some of its treble. A model called Apollo estimates what could have been there. I tested it as a step for sstem, and it is not in there.</p></div></div>
+  <p class="prose">The encoder removed that sound, and no model brings it back. Apollo fills in plausible treble. The question was whether that is worth having.</p>
+  <div class="sub-head"><span class="sub-n">5.1</span><h3>Five limits, and the second one failed</h3></div>
+  <p class="prose">I set five limits before the test, and all of them had to pass.</p>
+  <figure class="fig">
+    <div class="fig-scroll">
+<svg class="dg lg" viewBox="0 0 1200 340" role="img" aria-label="The five limits for the upscaling test, in order. 1 treble at least 20 percent closer to the original: passed, plus 28.9 percent for AAC and plus 40.7 percent for MP3, but only plus 1.6 and plus 9.3 percent with the floor at 60 dB. 2 largest error against PyTorch at most 1e-3: failed with 1.44e-02, so the test stopped there and nothing was built. 3 speed of at least 5 times real time, 4 at most 6144 MiB of GPU memory and 5 a blind listening test with at least 7 of 10 right: never measured.">
+  <defs>
+    <marker id="gt-ok" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk ok" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="gt-bad" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk bad" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="gt-wn" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk warn" d="M1 1L11 6L1 11z"/></marker>
+  </defs>
+  <path class="a ok" d="M226 107 H252" marker-end="url(#gt-ok)"/>
+  <path class="a warn async" d="M120 190 V238" marker-end="url(#gt-wn)"/>
+  <path class="a bad" d="M360 190 V238" marker-end="url(#gt-bad)"/>
+  <rect class="d-box alone" x="14" y="24" width="212" height="166" rx="10"/>
+  <text class="t c" x="120" y="62">Closer treble</text>
+  <text class="s c" x="120" y="92">at least 20% closer</text>
+  <text class="s c" x="120" y="113">to the original</text>
+  <text class="ok-t c" x="120" y="146">AAC +28.9%</text>
+  <text class="ok-t c" x="120" y="168">MP3 +40.7%</text>
+  <circle class="d-badge" cx="14" cy="24" r="11"/><text class="d-badge-n" x="14" y="28.5">1</text>
+  <rect class="d-box deny" x="254" y="24" width="212" height="166" rx="10"/>
+  <text class="t c" x="360" y="62">Same as PyTorch</text>
+  <text class="s c" x="360" y="92">largest error</text>
+  <text class="s c" x="360" y="113">at most 1e-3</text>
+  <text class="bad-t c" x="360" y="146">1.44e-02</text>
+  <text class="bad-t c" x="360" y="168">failed</text>
+  <circle class="d-badge" cx="254" cy="24" r="11"/><text class="d-badge-n" x="254" y="28.5">2</text>
+  <rect class="d-box ext" x="494" y="24" width="212" height="166" rx="10"/>
+  <text class="t c" x="600" y="62">Speed</text>
+  <text class="s c" x="600" y="92">at least 5 times</text>
+  <text class="s c" x="600" y="113">real time</text>
+  <text class="lbl c" x="600" y="146">not measured</text>
+  <circle class="d-badge" cx="494" cy="24" r="11"/><text class="d-badge-n" x="494" y="28.5">3</text>
+  <rect class="d-box ext" x="734" y="24" width="212" height="166" rx="10"/>
+  <text class="t c" x="840" y="62">GPU memory</text>
+  <text class="s c" x="840" y="92">at most</text>
+  <text class="s c" x="840" y="113">6144 MiB</text>
+  <text class="lbl c" x="840" y="146">not measured</text>
+  <circle class="d-badge" cx="734" cy="24" r="11"/><text class="d-badge-n" x="734" y="28.5">4</text>
+  <rect class="d-box ext" x="974" y="24" width="212" height="166" rx="10"/>
+  <text class="t c" x="1080" y="62">Blind listening</text>
+  <text class="s c" x="1080" y="92">at least 7 of 10</text>
+  <text class="s c" x="1080" y="113">picked right</text>
+  <text class="lbl c" x="1080" y="146">not measured</text>
+  <circle class="d-badge" cx="974" cy="24" r="11"/><text class="d-badge-n" x="974" y="28.5">5</text>
+  <rect class="d-box warn" x="14" y="240" width="212" height="88" rx="10"/>
+  <text class="t c" x="120" y="268.5">Weak pass</text>
+  <text class="s c" x="120" y="291.5">with a 60 dB floor only</text>
+  <text class="s c" x="120" y="312.5">+1.6% and +9.3%</text>
+  <rect class="d-box deny" x="254" y="240" width="212" height="88" rx="10"/>
+  <text class="t c" x="360" y="268.5">The test stops</text>
+  <text class="s c" x="360" y="291.5">nothing was built into</text>
+  <text class="s c" x="360" y="312.5">the command or the app</text>
+  <rect class="d-box ext" x="494" y="240" width="692" height="88" rx="10"/>
+  <text class="t c" x="840" y="279">Never reached</text>
+  <text class="s c" x="840" y="302">all five had to pass, so there was no reason to go on</text>
+</svg>
+    </div>
+    <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
+    <figcaption><b>One limit passed, one failed and three were never measured.</b> The first was tested on 20 clips. The second compared the converted ONNX model with the PyTorch original.</figcaption>
+  </figure>
+  <p class="prose">No sample could differ by more than 1e-3, and the largest difference was 1.44e-02. So I stopped there. I do not know how fast it would run in sstem, how much memory it would take or whether anyone would like the result.</p>
+  <div class="sub-head"><span class="sub-n">5.2</span><h3>Neither result means quite what it says</h3></div>
+  <p class="prose">The pass is weaker than it looks. The treble score ignores everything below a floor, set at 80 dB under the loudest part of the spectrum. Move the floor up to 60 dB under it and the gain drops to +1.6% for AAC and +9.3% for MP3. Most of the improvement sits in very quiet treble, and I have no evidence that anyone hears it.</p>
+  <p class="prose">The failure is not what I expected either. I took apart 5 of the 40 clip and codec pairs, including the worst ones. Given the same spectrum as input, the ONNX model and PyTorch differ by at most 3.36e-06. On those five, most of the error came from the step before the network, where the two sides computed the spectrum separately and rounded differently.</p>
+  <p class="prose">I kept the result anyway. If I move a limit after seeing the number, the next limit means nothing. The weak gain with the higher floor is the better reason to wait. The <a href="https://github.com/ngtongsheng/sstem/blob/v0.2.0/docs/upscale-spike.md">full report</a> has every table.</p>
+</section>
+
+<section class="chap" id="circle">
+  <div class="chap-head"><div class="chap-n">6</div><div class="chap-t"><h2>The sing app calls sstem, and the circle closes</h2><p class="chap-job">The new sing app does not know how to split a song on Windows. It starts sstem, follows along and picks up the stems.</p></div></div>
+  <div class="sub-head"><span class="sub-n">6.1</span><h3>One command, and an answer made for a program</h3></div>
+  <p class="prose">This is the shape Singray already had: start a separate program for each song and read its progress as JSON. The difference is that the program is now a tool of my own, and anything else can call it the same way. A coding agent gets exactly what the sing app gets.</p>
+  <figure class="fig fig-lanes">
+    <div class="fig-scroll">
+      <div class="lane-head lane-head-3col"><span>The caller</span><span>sstem</span><span>GPU and disk</span></div>
+<svg class="dg lg" viewBox="0 0 1200 900" role="img" aria-label="A program calling sstem, in three lanes: the caller, which is the sing app or an agent, sstem, and the GPU and disk. The caller starts one command with --json. sstem looks for the record of a finished run and returns at once on a match. If another run holds the card it waits, and the caller sees a queued event on stderr. While the song is split, the caller sees download, fallback and progress events on stderr. Then sstem prints one JSON object on stdout with the paths of the stems, and exits with a fixed code. 0 means done, 2 bad input or flags, 3 a failed download, 5 out of memory, 7 some songs failed, 8 the output cannot be written.">
+  <defs>
+    <marker id="ag-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="ag-ok" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk ok" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="ag-ln" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk learn" d="M1 1L11 6L1 11z"/></marker>
+  </defs>
+  <rect class="d-melane" x="0" y="0" width="250" height="900"/>
+  <rect class="d-band a" x="250" y="0" width="400" height="900"/>
+  <rect class="d-band b" x="650" y="0" width="550" height="900"/>
+  <line class="d-sep" x1="250" y1="0" x2="250" y2="900"/>
+  <line class="d-sep" x1="650" y1="0" x2="650" y2="900"/>
+  <path class="a" d="M230 76 H338" marker-end="url(#ag-ar)"/>
+  <path class="a learn" d="M600 76 H738" marker-start="url(#ag-ln)" marker-end="url(#ag-ln)"/>
+  <path class="a" d="M470 122 V188" marker-end="url(#ag-ar)"/>
+  <path class="a" d="M470 282 V348" marker-end="url(#ag-ar)"/>
+  <path class="a" d="M470 442 V508" marker-end="url(#ag-ar)"/>
+  <path class="a" d="M470 602 V668" marker-end="url(#ag-ar)"/>
+  <path class="a" d="M738 236 H602" marker-end="url(#ag-ar)"/>
+  <path class="a async" d="M340 236 H232" marker-end="url(#ag-ar)"/>
+  <text class="lbl" x="262" y="224">stderr</text>
+  <path class="a" d="M600 396 H738" marker-start="url(#ag-ar)" marker-end="url(#ag-ar)"/>
+  <path class="a async" d="M340 396 H232" marker-end="url(#ag-ar)"/>
+  <text class="lbl" x="262" y="384">stderr</text>
+  <path class="a learn" d="M600 420 H670 V556 H738" marker-end="url(#ag-ln)"/>
+  <path class="a ok" d="M340 556 H232" marker-end="url(#ag-ok)"/>
+  <text class="ok-t" x="262" y="544">stdout</text>
+  <path class="a ok" d="M340 716 H232" marker-end="url(#ag-ok)"/>
+  <text class="ok-t" x="262" y="704">exit code</text>
+  <path class="a" d="M600 716 H688" marker-end="url(#ag-ar)"/>
+  <rect class="d-box" x="20" y="30" width="210" height="92" rx="10"/>
+  <text class="t c" x="125" y="60.5">Starts a split</text>
+  <text class="s c" x="125" y="83.5">one command</text>
+  <text class="s c" x="125" y="104.5">with --json</text>
+  <rect class="d-box" x="20" y="190" width="210" height="92" rx="10"/>
+  <text class="t c" x="125" y="220.5">Knows why it waits</text>
+  <text class="s c" x="125" y="243.5">queued, with its</text>
+  <text class="s c" x="125" y="264.5">place in the line</text>
+  <rect class="d-box" x="20" y="350" width="210" height="92" rx="10"/>
+  <text class="t c" x="125" y="380.5">Follows along</text>
+  <text class="s c" x="125" y="403.5">download, fallback</text>
+  <text class="s c" x="125" y="424.5">and progress events</text>
+  <rect class="d-box" x="20" y="510" width="210" height="92" rx="10"/>
+  <text class="t c" x="125" y="540.5">Reads the paths</text>
+  <text class="s c" x="125" y="563.5">a status, and a path</text>
+  <text class="s c" x="125" y="584.5">for each stem</text>
+  <rect class="d-box" x="20" y="670" width="210" height="92" rx="10"/>
+  <text class="t c" x="125" y="711">Decides what is next</text>
+  <text class="s c" x="125" y="734">from a number</text>
+  <rect class="d-box me" x="340" y="30" width="260" height="92" rx="10"/>
+  <text class="t c" x="470" y="71">Looks for a finished run</text>
+  <text class="s c" x="470" y="94">same audio, same options</text>
+  <rect class="d-box me" x="340" y="190" width="260" height="92" rx="10"/>
+  <text class="t c" x="470" y="231">Waits for its turn</text>
+  <text class="s c" x="470" y="254">one run at a time per device</text>
+  <rect class="d-box me" x="340" y="350" width="260" height="92" rx="10"/>
+  <text class="t c" x="470" y="391">Splits the song</text>
+  <text class="s c" x="470" y="414">and writes the stems</text>
+  <rect class="d-box me" x="340" y="510" width="260" height="92" rx="10"/>
+  <text class="t c" x="470" y="551">Prints one JSON object</text>
+  <text class="s c" x="470" y="574">after the last song</text>
+  <rect class="d-box me" x="340" y="670" width="260" height="92" rx="10"/>
+  <text class="t c" x="470" y="711">Exits with a fixed code</text>
+  <text class="s c" x="470" y="734">one meaning per number</text>
+  <rect class="d-box learn" x="740" y="30" width="370" height="92" rx="10"/>
+  <text class="t c" x="925" y="60.5">The record beside the stems</text>
+  <text class="s c" x="925" y="83.5">a match ends the run here,</text>
+  <text class="s c" x="925" y="104.5">with cached: true</text>
+  <rect class="d-box" x="740" y="190" width="370" height="92" rx="10"/>
+  <text class="t c" x="925" y="220.5">Another run of sstem</text>
+  <text class="s c" x="925" y="243.5">holds the lock of the card; the lock</text>
+  <text class="s c" x="925" y="264.5">is freed if that run dies</text>
+  <rect class="d-box" x="740" y="350" width="370" height="92" rx="10"/>
+  <text class="t c" x="925" y="391">The NVIDIA card or the CPU</text>
+  <text class="s c" x="925" y="414">runs the model</text>
+  <rect class="d-box learn" x="740" y="510" width="370" height="92" rx="10"/>
+  <text class="t c" x="925" y="551">The stems</text>
+  <text class="s c" x="925" y="574">in the folder the command named</text>
+  <rect class="d-layer" x="690" y="670" width="480" height="214" rx="10"/>
+  <text class="h" x="710" y="697">What the codes say</text>
+  <text class="m" x="712" y="727">0</text>
+  <text x="748" y="727">done: read the stems</text>
+  <text class="m" x="712" y="755">2</text>
+  <text x="748" y="755">bad input or flags: fix the call</text>
+  <text class="m" x="712" y="783">3</text>
+  <text x="748" y="783">a download failed: try once more</text>
+  <text class="m" x="712" y="811">5</text>
+  <text x="748" y="811">out of memory: allow less GPU memory</text>
+  <text class="m" x="712" y="839">7</text>
+  <text x="748" y="839">some songs failed: keep the others</text>
+  <text class="m" x="712" y="867">8</text>
+  <text x="748" y="867">cannot write: change the folder</text>
+</svg>
+    </div>
+    <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
+    <figcaption><b>The caller reads three things: events, one JSON object and the exit code.</b> The diagram shows six of the ten codes.</figcaption>
+  </figure>
+  <p class="prose">The sing app runs sstem as a child process and reads the events from stderr. If I cancel, it stops sstem and everything sstem has started. If sstem gives up with code 5, out of memory, the sing app runs the song again on the CPU. That decision belongs to the caller. sstem itself only halves the batch and then stops.</p>
+  <p class="prose">An agent can do the same without the sing app. <code>sstem describe</code> prints all the codes and the schema of every output, and the repo has <a href="https://github.com/ngtongsheng/sstem/blob/v0.2.0/skills/sstem/SKILL.md">a ready-made agent skill</a>. sstem asks questions only when you type it alone in a terminal, so a script never waits on a prompt.</p>
+  <div class="sub-head"><span class="sub-n">6.2</span><h3>Running it again is safe</h3></div>
+  <p class="prose">Programs retry. Beside the stems, sstem keeps a small record of the audio and the options. The same command again finds that record and returns the finished stems. If ten songs were asked for and two failed, a rerun works on those two.</p>
+  <p class="prose">So the karaoke track I started out looking for can now come from my own tools, from the app down to the splitter. For now that holds on Windows.</p>
+</section>
+
+<section class="chap" id="fit">
+  <div class="chap-head"><div class="chap-n">7</div><div class="chap-t"><h2>How the suite fits together: small apps around one engine</h2><p class="chap-job">On Windows, splitting lives in one place. A person, an agent, Stem and the sing app all end up in the same Rust code.</p></div></div>
+  <figure class="fig">
+    <div class="fig-scroll">
+<svg class="dg lg" viewBox="0 0 1200 1076" role="img" aria-label="The suite in layers. A person opens the sing app or Stem, types the sstem command, or opens the mixer controller. A coding agent or a script calls the sstem command. The sing app runs the sstem command as a child process. The mixer controller stands beside this and talks only to the AG06 mixer. The command and Stem call the same Rust code: sstem-batch takes the songs, sstem-core turns audio into stems, sstem-runtime handles downloads, cache, device and queue, sstem-dsp holds the audio maths, and sstem-engine is the only part that talks to ONNX Runtime. ONNX Runtime runs the model on an NVIDIA card, on Apple silicon or on the CPU. The cache folder keeps models, ONNX Runtime, NVIDIA libraries, tools and locks. Outside are the model hosts, the library publishers, yt-dlp for links and ffmpeg for Opus and M4A. Stems and a record of the run go to the output folder.">
+  <defs>
+    <marker id="su-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk" d="M1 1L11 6L1 11z"/></marker>
+    <marker id="su-ln" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk learn" d="M1 1L11 6L1 11z"/></marker>
+  </defs>
+  <rect class="d-layer co" x="12" y="130" width="826" height="236" rx="10"/>
+  <text class="h" x="32" y="157">What you start</text>
+  <path class="a" d="M215 80 V280" marker-end="url(#su-ar)"/>
+  <path class="a" d="M375 80 V166" marker-end="url(#su-ar)"/>
+  <path class="a" d="M515 80 V314 H502" marker-end="url(#su-ar)"/>
+  <path class="a" d="M665 80 V166" marker-end="url(#su-ar)"/>
+  <path class="a" d="M800 48 H904" marker-end="url(#su-ar)"/>
+  <path class="a" d="M1039 80 V128" marker-start="url(#su-ar)" marker-end="url(#su-ar)"/>
+  <path class="a" d="M375 232 V280" marker-end="url(#su-ar)"/>
+  <text class="lbl e" x="363" y="262">child process</text>
+  <rect class="d-box" x="60" y="16" width="250" height="64" rx="10"/>
+  <text class="t c" x="185" y="43">A coding agent or a script</text>
+  <text class="s c" x="185" y="66">reads JSON and exit codes</text>
+  <rect class="d-box human" x="340" y="16" width="460" height="64" rx="10"/>
+  <text class="t c on-ink" x="570" y="43">A person</text>
+  <text class="s c on-ink" x="570" y="66">opens an app or types a command</text>
+  <rect class="d-box co" x="906" y="16" width="266" height="64" rx="10"/>
+  <text class="t c" x="1039" y="43">Mixer controller</text>
+  <text class="s c" x="1039" y="66">private</text>
+  <rect class="d-box ext" x="906" y="130" width="266" height="64" rx="10"/>
+  <text class="t c" x="1039" y="157">AG06MK2 mixer</text>
+  <text class="s c" x="1039" y="180">made by Yamaha</text>
+  <rect class="d-box" x="250" y="168" width="250" height="64" rx="10"/>
+  <text class="t c" x="375" y="195">The new sing app</text>
+  <text class="s c" x="375" y="218">private, on Windows</text>
+  <rect class="d-box" x="530" y="168" width="270" height="64" rx="10"/>
+  <text class="t c" x="665" y="195">Stem, the Windows app</text>
+  <text class="s c" x="665" y="218">queue, player and export</text>
+  <rect class="d-box" x="60" y="282" width="440" height="64" rx="10"/>
+  <text class="t c" x="280" y="309">sstem, the command</text>
+  <text class="s c" x="280" y="332">text for people, JSON for programs</text>
+  <rect class="d-layer me" x="12" y="426" width="826" height="388" rx="10"/>
+  <text class="h" x="32" y="453">Shared Rust code</text>
+  <rect class="d-layer" x="890" y="246" width="298" height="332" rx="10"/>
+  <text class="h" x="910" y="273">Outside</text>
+  <rect class="d-layer learn" x="890" y="656" width="298" height="266" rx="10"/>
+  <text class="h" x="910" y="683">Cache folder</text>
+  <path class="a" d="M425 366 V424" marker-end="url(#su-ar)"/>
+  <text class="lbl" x="441" y="401">the command and Stem share this code</text>
+  <path class="a" d="M225 530 V576" marker-end="url(#su-ar)"/>
+  <path class="a" d="M635 530 V576" marker-end="url(#su-ar)"/>
+  <path class="a" d="M390 620 H468" marker-end="url(#su-ar)"/>
+  <path class="a" d="M225 662 V708" marker-end="url(#su-ar)"/>
+  <path class="a" d="M635 662 V708" marker-end="url(#su-ar)"/>
+  <path class="a" d="M635 794 V872" marker-end="url(#su-ar)"/>
+  <path class="a" d="M560 938 V966 H465 V996" marker-end="url(#su-ar)"/>
+  <path class="a" d="M635 938 V996" marker-end="url(#su-ar)"/>
+  <path class="a" d="M710 938 V966 H805 V996" marker-end="url(#su-ar)"/>
+  <path class="a learn" d="M60 498 H34 V906 H58" marker-end="url(#su-ln)"/>
+  <path class="a learn" d="M800 636 H862 V716 H888" marker-start="url(#su-ln)" marker-end="url(#su-ln)"/>
+  <path class="a learn" d="M1039 578 V654" marker-end="url(#su-ln)"/>
+  <text class="learn-t e" x="1027" y="612">downloaded,</text>
+  <text class="learn-t e" x="1027" y="633">then checked</text>
+  <rect class="d-box" x="60" y="466" width="740" height="64" rx="10"/>
+  <text class="t c" x="430" y="493">sstem-batch</text>
+  <text class="s c" x="430" y="516">takes one song at a time and keeps the model loaded between them</text>
+  <rect class="d-box" x="60" y="578" width="330" height="84" rx="10"/>
+  <text class="t c" x="225" y="604.5">sstem-core</text>
+  <text class="s c" x="225" y="627.5">reads audio, runs the chunks,</text>
+  <text class="s c" x="225" y="648.5">writes the stems</text>
+  <rect class="d-box" x="470" y="578" width="330" height="84" rx="10"/>
+  <text class="t c" x="635" y="604.5">sstem-runtime</text>
+  <text class="s c" x="635" y="627.5">downloads, cache folder,</text>
+  <text class="s c" x="635" y="648.5">choice of device, queue</text>
+  <rect class="d-box" x="60" y="710" width="330" height="84" rx="10"/>
+  <text class="t c" x="225" y="736.5">sstem-dsp</text>
+  <text class="s c" x="225" y="759.5">the audio maths (STFT),</text>
+  <text class="s c" x="225" y="780.5">no files and no network</text>
+  <rect class="d-box" x="470" y="710" width="330" height="84" rx="10"/>
+  <text class="t c" x="635" y="736.5">sstem-engine</text>
+  <text class="s c" x="635" y="759.5">the only part that talks</text>
+  <text class="s c" x="635" y="780.5">to ONNX Runtime</text>
+  <rect class="d-box learn" x="60" y="874" width="300" height="64" rx="10"/>
+  <text class="t c" x="210" y="901">Your output folder</text>
+  <text class="s c" x="210" y="924">stems and a record of the run</text>
+  <rect class="d-box" x="470" y="874" width="330" height="64" rx="10"/>
+  <text class="t c" x="635" y="901">ONNX Runtime</text>
+  <text class="s c" x="635" y="924">loaded from the cache folder</text>
+  <rect class="d-box" x="390" y="998" width="150" height="64" rx="10"/>
+  <text class="t c" x="465" y="1025">NVIDIA card</text>
+  <text class="s c" x="465" y="1048">CUDA</text>
+  <rect class="d-box" x="560" y="998" width="150" height="64" rx="10"/>
+  <text class="t c" x="635" y="1025">Apple silicon</text>
+  <text class="s c" x="635" y="1048">CoreML</text>
+  <rect class="d-box" x="730" y="998" width="150" height="64" rx="10"/>
+  <text class="t c" x="805" y="1025">CPU</text>
+  <text class="s c" x="805" y="1048">the last resort</text>
+  <rect class="d-box ext" x="906" y="284" width="266" height="62" rx="10"/>
+  <text class="t c" x="1039" y="310">Model hosts</text>
+  <text class="s c" x="1039" y="333">Hugging Face, UVR's releases</text>
+  <rect class="d-box ext" x="906" y="356" width="266" height="62" rx="10"/>
+  <text class="t c" x="1039" y="382">Library publishers</text>
+  <text class="s c" x="1039" y="405">Microsoft and NVIDIA</text>
+  <rect class="d-box ext" x="906" y="428" width="266" height="62" rx="10"/>
+  <text class="t c" x="1039" y="454">yt-dlp</text>
+  <text class="s c" x="1039" y="477">fetches the audio of a link</text>
+  <rect class="d-box ext" x="906" y="500" width="266" height="62" rx="10"/>
+  <text class="t c" x="1039" y="526">ffmpeg</text>
+  <text class="s c" x="1039" y="549">reads Opus, writes M4A</text>
+  <rect class="d-chip" x="906" y="696" width="266" height="34" rx="6"/>
+  <text class="c" x="1039" y="718.5">Models</text>
+  <rect class="d-chip" x="906" y="739" width="266" height="34" rx="6"/>
+  <text class="c" x="1039" y="761.5">ONNX Runtime</text>
+  <rect class="d-chip" x="906" y="782" width="266" height="34" rx="6"/>
+  <text class="c" x="1039" y="804.5">NVIDIA libraries</text>
+  <rect class="d-chip" x="906" y="825" width="266" height="34" rx="6"/>
+  <text class="c" x="1039" y="847.5">Tools, such as yt-dlp</text>
+  <rect class="d-chip" x="906" y="868" width="266" height="34" rx="6"/>
+  <text class="c" x="1039" y="890.5">Locks, one per device</text>
+</svg>
+    </div>
+    <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
+    <figcaption><b>There are two ways into the engine.</b> The sing app and agents go through the command. Stem calls the Rust code directly. The mixer controller shares no code with the engine and talks only to the mixer.</figcaption>
+  </figure>
+  <p class="prose">The sing app uses the command and not the code. A child process can be stopped from outside, and a crash in it does not take the app down. Stem lives in the same repo as the engine, so it can call the code directly.</p>
+  <p class="prose">Four rules hold the parts together. A program gets exactly one JSON object as its answer. No model or library is used before its checksum matches. Runs that share a cache folder take turns on the graphics card. And a record is written beside the stems only after they are complete, so a run that was cut off never looks finished. The <a href="https://github.com/ngtongsheng/sstem/blob/v0.2.0/docs/architecture.md">architecture page</a> has the details.</p>
+  <p class="prose">Inside the shared code, only one part talks to ONNX Runtime, and the audio maths touches no files and no network. So the maths can be checked against Python without a model.</p>
+</section>
+
+<section class="chap" id="limits">
+  <div class="chap-head"><div class="chap-n">8</div><div class="chap-t"><h2>The circle is closed, but the suite is not finished</h2><p class="chap-job">The parts are connected. These are the gaps I know about.</p></div></div>
+  <p class="prose"><strong>The private apps are still being built.</strong> The sing app uses sstem on Windows only. The mixer controller is not finished either.</p>
+  <p class="prose"><strong>Only NVIDIA cards are fast on Windows.</strong> PCs with AMD and Intel cards run on the CPU. There <code>best</code> needs about 21 GB of memory, and <code>fast</code> stayed under 3 GB of RAM on a song of about 4 minutes. Stem starts on <code>best</code>, so change the model first on such a PC.</p>
+  <p class="prose"><strong><code>best</code> is slow on an M1.</strong> A song of 245 s took between 668 and 820 s, which is longer than listening to it. This is in <a href="https://github.com/ngtongsheng/sstem/blob/v0.2.0/docs/debt.md">the debt list</a>, with the cause not yet investigated.</p>
+  <p class="prose"><strong>Some platforms are not tested.</strong> The macOS command line was last run on a Mac at v0.1.0. The Linux build has never been run on a Linux machine. Stem exists only for Windows, and its installer is not signed, so Windows warns when you start it.</p>
+  <p class="prose"><strong>Most models have no declared licence.</strong> The two presets are MIT. The 56 UVR models come from UVR's own release, and whether your use is allowed is for you to check with each author.</p>
+  <p class="prose">Singray is on <a href="https://github.com/ngtongsheng/Singray">GitHub</a> under MIT, and <a href="https://github.com/ngtongsheng/sstem">sstem and Stem</a> are there under MIT or Apache-2.0. <a href="https://github.com/ngtongsheng/sstem/blob/v0.2.0/README.md">The README</a> has the install commands.</p>
+</section>
+
+</main>
+</div>
+
+<footer class="foot"><div class="wrap">sstem and Stem 0.2.0. Numbers from the linked files; pictures with invented songs.</div></footer>

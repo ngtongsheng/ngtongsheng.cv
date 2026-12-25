@@ -17,6 +17,8 @@ cp .env.example .env.local   # test Turnstile keys are prefilled; replace the ot
 pnpm dev
 ```
 
+A blog post with `draft: true` in `src/app/blog/page.tsx` shows under `pnpm dev` only; delete the flag to publish it.
+
 ## Company pages
 
 `pnpm company:add <file.json>` adds a tailored page and prints its link, `{SITE_URL}/{company}/{role}-{code}`.
