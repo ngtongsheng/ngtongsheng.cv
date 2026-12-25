@@ -23,6 +23,19 @@ export interface SkyLook {
   };
   /** Linear colour of the chimney smoke. */
   smoke: Rgb;
+  water: {
+    /** Linear colours of the water itself, over a hand of depth and over the deepest bed. */
+    shallow: Rgb;
+    deep: Rgb;
+    /** Metres of depth that hide two thirds of the bed. */
+    clear: number;
+    /** The thin line where it touches the shore, posts and the boat. */
+    line: Rgb;
+    /** Light of the sun or moon on the ripples. */
+    glint: Rgb;
+    /** Light of the lamps on the ripples; black while they are off. */
+    lamps: Rgb;
+  };
 }
 
 export const skyLooks: Record<LookName, SkyLook> = {
@@ -47,6 +60,14 @@ export const skyLooks: Record<LookName, SkyLook> = {
       reach: 170,
     },
     smoke: [1.34, 1.27, 1.32],
+    water: {
+      shallow: [0.05, 0.36, 0.34],
+      deep: [0.012, 0.185, 0.225],
+      clear: 0.21,
+      line: [0.95, 1.05, 1.0],
+      glint: [5, 4.4, 3.2],
+      lamps: [0, 0, 0],
+    },
   },
   night: {
     stops: [
@@ -66,5 +87,13 @@ export const skyLooks: Record<LookName, SkyLook> = {
       reach: 170,
     },
     smoke: [0.054, 0.066, 0.159],
+    water: {
+      shallow: [0.02, 0.05, 0.065],
+      deep: [0.004, 0.016, 0.04],
+      clear: 0.21,
+      line: [0.07, 0.09, 0.13],
+      glint: [0.16, 0.21, 0.32],
+      lamps: [2.4, 0.95, 0.22],
+    },
   },
 };

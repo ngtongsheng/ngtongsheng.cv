@@ -170,6 +170,14 @@ def _channel(x, y, start, lip):
 
 def height(x, y):
     """Height of the ground. Water beds are cut in; the water itself lies at WATER and at the levels in FALLS."""
+    ground, lip = before_rim(x, y), 0.84 - inland(x, y)
+    if lip > 0:
+        ground -= 33 * (lip / 12) ** 1.6
+    return ground
+
+
+def before_rim(x, y):
+    """Height of the ground as if it did not bend down at the edge of the island."""
     offset, i, t = _on_road(x, y, ROAD_LINE)
     rolling = noise.noise(Vector((x * 0.16, y * 0.16, 3.1))) * 0.35 + noise.noise(Vector((x * 0.5, y * 0.5, 7))) * 0.08
     calm = min(1.0, math.hypot(x + 1.4, y - 1.0) / 9) ** 1.5
@@ -192,10 +200,6 @@ def height(x, y):
     for fall in FALLS.values():
         cut = 1 - smoothstep(fall["half"] - 0.2, fall["half"] + 0.5, _channel(x, y, fall["start"], fall["lip"]))
         ground += min(0.0, fall["level"] - 0.3 - ground) * cut
-
-    lip = 0.84 - inland(x, y)
-    if lip > 0:
-        ground -= 33 * (lip / 12) ** 1.6
     return ground
 
 

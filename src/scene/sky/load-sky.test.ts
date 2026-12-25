@@ -9,17 +9,27 @@ afterEach(() => {
 
 describe("parseSky", () => {
   it("accepts the exported manifest", () => {
-    expect(parseSky(sky).files.clouds.bytes).toBeGreaterThan(0);
+    const { files } = parseSky(sky);
+    for (const { bytes } of [files.clouds, files.water, files.ripples])
+      expect(bytes).toBeGreaterThan(0);
   });
 
   it.each([
-    ["no clouds file", { ...sky, files: {} }],
+    ["no clouds file", { ...sky, files: { ...sky.files, clouds: undefined } }],
     [
       "a file outside the folder",
-      { ...sky, files: { clouds: { file: "../corner/a.avif", bytes: 1 } } },
+      {
+        ...sky,
+        files: { ...sky.files, clouds: { file: "../corner/a.avif", bytes: 1 } },
+      },
     ],
-    ["no rows", { files: sky.files }],
+    ["no rows", { ...sky, clouds: undefined }],
     ["a shape without a row", { ...sky, clouds: { rows: { heap: 0 } } }],
+    ["no water file", { ...sky, files: { ...sky.files, water: undefined } }],
+    [
+      "water without its depth",
+      { ...sky, water: { lantern: sky.water.lantern } },
+    ],
   ])("refuses %s", (_, broken) => {
     expect(() => parseSky(broken)).toThrow();
   });
@@ -29,10 +39,13 @@ describe("loadSky", () => {
   it.each([
     ["missing", () => new Response(null, { status: 404 })],
     ["broken", () => Response.json({ files: {} })],
-  ])("logs a %s manifest and goes on without clouds", async (_, answer) => {
-    vi.stubGlobal("fetch", async () => answer());
-    const error = vi.spyOn(console, "error").mockReturnValue();
-    expect(await loadSky()).toBeNull();
-    expect(error).toHaveBeenCalledOnce();
-  });
+  ])(
+    "logs a %s manifest and goes on without clouds and water",
+    async (_, answer) => {
+      vi.stubGlobal("fetch", async () => answer());
+      const error = vi.spyOn(console, "error").mockReturnValue();
+      expect(await loadSky()).toBeNull();
+      expect(error).toHaveBeenCalledOnce();
+    },
+  );
 });

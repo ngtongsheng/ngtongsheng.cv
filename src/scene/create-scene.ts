@@ -2,6 +2,7 @@
 import {
   type BufferGeometry,
   Color,
+  Group,
   Material,
   Mesh,
   type Object3D,
@@ -36,6 +37,7 @@ import { skyLooks } from "./sky/sky-looks";
 import { dressStaticParts, nodeNamed } from "./static-parts";
 import { reflections } from "./surroundings";
 import { createTonePass } from "./tone-pass";
+import { createWater } from "./water/pond";
 
 export interface SceneOptions {
   reducedMotion: boolean;
@@ -212,7 +214,8 @@ export async function createScene(
   window.addEventListener("resize", resize);
 
   let cast: Cast | null = null;
-  let clouds: ReturnType<typeof createClouds> | null = null;
+  /** The clouds and the water. */
+  const outdoors: { dispose(): void }[] = [];
   let answering = false;
   let energy = 0;
   let last = performance.now();
@@ -288,7 +291,7 @@ export async function createScene(
     tone.dispose();
     around.dispose();
     movers.dispose();
-    clouds?.dispose();
+    for (const part of outdoors) part.dispose();
     for (const set of sets) set.dispose();
     disposeAll(scene);
     // These two sit in shader uniforms, which the walk over materials does not reach.
@@ -370,26 +373,41 @@ export async function createScene(
   };
   void admitCast();
 
-  const admitClouds = async () => {
+  const admitOutdoors = async () => {
     const loaded = await loadSky(signal);
     if (!loaded) return;
-    if (disposed) return loaded.clouds.sheet.close();
+    if (disposed) {
+      loaded.clouds.sheet.close();
+      loaded.water.ripples.close();
+      return;
+    }
     // The moon goes by the same name.
     const sun = manifest.lights.find(({ name }) => name === "sun");
-    const direction = sun?.type === "directional" ? sun.direction : [0, -1, 0];
-    clouds = createClouds(
+    const direction = new Vector3().fromArray(
+      sun?.type === "directional" ? sun.direction : [0, -1, 0],
+    );
+    const clouds = createClouds(
       loaded.clouds,
       skyLook,
-      new Vector3().fromArray(direction),
+      direction,
       from.eye,
       time,
     );
-    await compile(clouds.mesh);
+    const water = createWater(
+      loaded.water,
+      skyLook,
+      direction,
+      streetLamps,
+      time,
+    );
+    outdoors.push(clouds, water);
+    const group = new Group().add(clouds.mesh, water.group);
+    await compile(group);
     // Added either way, so that a scene that ended meanwhile frees it with everything else.
-    scene.add(clouds.mesh);
+    scene.add(group);
     if (disposed) disposeAll(scene);
   };
-  void admitClouds();
+  void admitOutdoors();
 
   return {
     setAnswering(next) {

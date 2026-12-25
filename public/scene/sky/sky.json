@@ -1,9 +1,17 @@
 {
-  "bytes": 46531,
+  "bytes": 86675,
   "files": {
     "clouds": {
       "file": "clouds.231480a0ad.avif",
       "bytes": 46531
+    },
+    "water": {
+      "file": "water.ceb07d268c.glb.gz",
+      "bytes": 35401
+    },
+    "ripples": {
+      "file": "ripples.d03b71d1d7.avif",
+      "bytes": 4743
     }
   },
   "clouds": {
@@ -14,6 +22,17 @@
       "saddle": 3,
       "slope": 4,
       "puff": 5
+    }
+  },
+  "water": {
+    "depth": {
+      "low": -0.1434,
+      "span": 0.9434
+    },
+    "lantern": {
+      "x": 25.075,
+      "y": 1.64,
+      "z": 24.9989
     }
   }
 }

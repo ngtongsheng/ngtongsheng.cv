@@ -28,7 +28,13 @@ start it, also not after a GPU job. Never stop another session's training or bak
 `node art/run-blender.mjs art/sky/export-sky.py` renders the clouds of `art/sky/clouds.py` on the GPU in about a minute and
 writes `public/scene/sky/`: `sky.json` and one file per kind, shared by all looks. Shares and `--share` work as for the
 characters. The picture `clouds` has a row per shape with three grey tiles: light from the left, light from the right (both as
-square roots) and cover. Two runs differ in the last bits, so the file gets a new name each time.
+square roots) and cover. Two runs differ in the last bits, so the file gets a new name each time; `--only water` leaves it alone
+and needs no GPU.
+
+`art/sky/water.py` cuts the surface of the pond and both channels from `height()` and from the posts and the hull at the
+water line, so run it again when one of them moves. The mesh `water` stores depth and flow in place of a colour and the
+closeness of wood in its `uv`; `ripples` is a tiling picture of slopes and height. `src/scene/water/water-shader.ts` draws
+them. The surface ends in a straight edge at each fall's `lip`, as wide as the channel.
 
 ## Characters
 
