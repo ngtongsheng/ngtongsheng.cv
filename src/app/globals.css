@@ -155,7 +155,8 @@ body:has(.talk input:focus:not(:placeholder-shown)) .island {
 .blog-link,
 .linkedin,
 .music,
-.cv-download {
+.cv-download,
+.zoom button {
   background: var(--panel);
   color: var(--ink);
   border: 1px solid var(--line);
@@ -271,7 +272,8 @@ body:has(.talk input:focus:not(:placeholder-shown)) .island {
 .blog-link:focus-visible,
 .linkedin:focus-visible,
 .music:focus-visible,
-.cv-download:focus-visible {
+.cv-download:focus-visible,
+.zoom button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -346,6 +348,43 @@ body:has(.talk input:focus:not(:placeholder-shown)) .island {
   cursor: progress;
 }
 
+/* Below the row of marks, at the same edge: a column, or a row where the chat reaches that far out. */
+.zoom {
+  position: fixed;
+  z-index: 2;
+  right: max(24px, env(safe-area-inset-right, 0px));
+  top: calc(76px + env(safe-area-inset-top, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.zoom button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+}
+
+.zoom button[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.zoom svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
 /* Small print pinned to the bottom edge. It has a surface because a light road and dark woods both pass behind it. */
 .notice {
   position: fixed;
@@ -369,7 +408,8 @@ body:has(.talk input:focus:not(:placeholder-shown)) .island {
 .linkedin:hover,
 .music:hover,
 .cv-download:hover:not(:disabled),
-.job-post-upload:hover:not(:disabled) {
+.job-post-upload:hover:not(:disabled),
+.zoom button:hover:not([aria-disabled="true"]) {
   border-color: var(--ink);
 }
 
@@ -382,6 +422,17 @@ body:has(.talk input:focus:not(:placeholder-shown)) .island {
 @media (prefers-reduced-motion: reduce) {
   .island {
     transition: none;
+  }
+}
+
+/* The 720px chat and a column of buttons beside it need 872px. */
+@media (max-width: 871px) {
+  :root {
+    --talk-top: calc(128px + env(safe-area-inset-top, 0px));
+  }
+
+  .zoom {
+    flex-direction: row;
   }
 }
 
@@ -404,6 +455,10 @@ body:has(.talk input:focus:not(:placeholder-shown)) .island {
   .top-right {
     right: max(12px, env(safe-area-inset-right, 0px));
     gap: 6px;
+  }
+
+  .zoom {
+    right: max(12px, env(safe-area-inset-right, 0px));
   }
 
   .blog-link,

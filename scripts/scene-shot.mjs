@@ -1,9 +1,13 @@
 // Usage: pnpm scene:shot <url> <out.jpg|out.png> [--hour 13] [--width 1920] [--height 1080]
-//        [--wait 14000] [--ask "text"] [--series 20 --every 400] [--hide-chat] [--uncapped] [--phone]
+//        [--wait 14000] [--turn 90] [--zoom 3] [--ask "text"] [--series 20 --every 400] [--hide-chat] [--uncapped]
+//        [--phone]
 // Screenshots a page in headless Chrome on the real GPU and reports fps, draw calls, the quality tier and console
-// errors, and what was loaded from /scene/. --ask types into the chat box after the wait and submits. --series writes
-// numbered frames, out-01.jpg and so on, before it measures. --uncapped lifts the 60 Hz limit, so the milliseconds per
-// frame show what a frame really costs.
+// errors, and what was loaded from /scene/. After the wait, --turn drags the island that many degrees further round,
+// counter-clockwise from above (--turn=-90 goes the other way), then --zoom presses "Zoom in" that many times; six
+// reach the nearest place. Neither works at a fixed camera (?view=). --ask then types into the chat box and submits;
+// the camera stays where it is, and on /scene-preview nothing is sent, only the answering motion starts. --series
+// writes numbered frames, out-01.jpg and so on, before it measures. --uncapped lifts the 60 Hz limit, so the
+// milliseconds per frame show what a frame really costs.
 // --phone stands in for a phone: 412x915 at pixel ratio 2.625, touch screen, processor slowed four times.
 import { spawn } from "node:child_process";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -21,6 +25,8 @@ const { values, positionals } = parseArgs({
     width: { type: "string" },
     height: { type: "string" },
     wait: { type: "string", default: "14000" },
+    turn: { type: "string", default: "0" },
+    zoom: { type: "string", default: "0" },
     ask: { type: "string" },
     series: { type: "string", default: "1" },
     every: { type: "string", default: "400" },
@@ -32,7 +38,7 @@ const { values, positionals } = parseArgs({
 const [url, out] = positionals;
 if (url === undefined || out === undefined) {
   console.error(
-    "Usage: pnpm scene:shot <url> <out> [--hour h] [--width px] [--height px] [--wait ms] [--ask text] [--series n --every ms] [--hide-chat] [--uncapped] [--phone]",
+    "Usage: pnpm scene:shot <url> <out> [--hour h] [--width px] [--height px] [--wait ms] [--turn degrees] [--zoom steps] [--ask text] [--series n --every ms] [--hide-chat] [--uncapped] [--phone]",
   );
   process.exit(2);
 }
@@ -175,6 +181,11 @@ const wait = numberOption("wait");
 const series = numberOption("series");
 const every = numberOption("every");
 const hour = values.hour === undefined ? undefined : numberOption("hour");
+const zoom = numberOption("zoom");
+const turn = Number(values.turn);
+if (!Number.isFinite(turn)) {
+  throw new Error(`--turn must be a number, got ${values.turn}`);
+}
 
 async function writePicture(path) {
   const { data } = await send("Page.captureScreenshot", {
@@ -192,6 +203,39 @@ async function writeSeries() {
     const number = String(frame + 1).padStart(2, "0");
     await writePicture(join(dir, `${name}-${number}${ext}`));
   }
+}
+
+// The page does not expose its scene, so it is moved as a visitor would: by dragging and by the buttons.
+async function move() {
+  const { result } = await send("Runtime.evaluate", {
+    expression: `document.querySelector('[aria-label="Zoom in"]') !== null`,
+    returnByValue: true,
+  });
+  if (!result.value) throw new Error("The page has no zoom buttons");
+  // A drag across the whole picture is half a turn, so each one stays within a quarter of the width.
+  const drags = Math.ceil(Math.abs(turn) / 45);
+  const y = Math.round(height * 0.2);
+  for (let drag = 0; drag < drags; drag++) {
+    const across = (-turn / drags / 180) * width;
+    const from = (width - across) / 2;
+    const mouse = (type, x) =>
+      send("Input.dispatchMouseEvent", {
+        type,
+        x,
+        y,
+        button: "left",
+        buttons: type === "mouseReleased" ? 0 : 1,
+        clickCount: 1,
+      });
+    await mouse("mousePressed", from);
+    await mouse("mouseMoved", from + across);
+    await mouse("mouseReleased", from + across);
+  }
+  await send("Runtime.evaluate", {
+    expression: `for (let step = 0; step < ${Math.round(zoom)}; step++) document.querySelector('[aria-label="Zoom in"]').click();`,
+  });
+  // The camera eases to where it was sent.
+  await sleep(1000);
 }
 
 async function ask(text) {
@@ -256,6 +300,7 @@ try {
   const { errorText } = await send("Page.navigate", { url });
   if (errorText) throw new Error(`Cannot open ${url}: ${errorText}`);
   await sleep(wait);
+  if (turn !== 0 || zoom !== 0) await move();
   if (values.ask !== undefined) await ask(values.ask);
   if (values["hide-chat"]) {
     // Set through the CSSOM, which the page's Content-Security-Policy allows.

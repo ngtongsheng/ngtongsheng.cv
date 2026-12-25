@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { CornerScene } from "./create-scene";
+import type { ZoomLimit } from "./orbit";
 import type { DeviceHints } from "./quality";
+import { ZoomControls } from "./zoom-controls";
 
 interface SceneCanvasProps {
   /** True while an answer streams. */
@@ -71,6 +73,7 @@ export function SceneCanvas({
 }: SceneCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [scene, setScene] = useState<CornerScene | null>(null);
+  const [zoomLimit, setZoomLimit] = useState<ZoomLimit>("out");
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -100,6 +103,7 @@ export function SceneCanvas({
           device: deviceHints(),
           hour: visitHour(),
           start,
+          onZoomLimit: setZoomLimit,
           signal: abort.signal,
         }),
       )
@@ -107,6 +111,7 @@ export function SceneCanvas({
         // The effect may have been cleaned up while the last frame was being prepared.
         if (abort.signal.aborted) return built.dispose();
         started = built;
+        setZoomLimit("out");
         setScene(built);
       })
       .catch((error: unknown) => {
@@ -126,9 +131,15 @@ export function SceneCanvas({
   }, [scene, cafeSign]);
 
   return (
-    // The backdrop gradient lives in globals.css, keyed on <html data-phase>.
-    <div aria-hidden="true" className="island">
-      <canvas ref={canvasRef} data-ready={scene ? "" : undefined} />
-    </div>
+    <>
+      {/* The backdrop gradient lives in globals.css, keyed on <html data-phase>. */}
+      <div aria-hidden="true" className="island">
+        <canvas ref={canvasRef} data-ready={scene ? "" : undefined} />
+      </div>
+      {/* A fixed camera of the workbench neither zooms nor turns. */}
+      {scene && start === null && (
+        <ZoomControls scene={scene} limit={zoomLimit} />
+      )}
+    </>
   );
 }

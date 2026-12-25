@@ -24,7 +24,7 @@ import { listenForGestures } from "./island-gestures";
 import { buildSet, type IslandSet } from "./island-sets";
 import { loadScene, lookForHour, SET_NAMES } from "./load-scene";
 import { createMovers } from "./movers";
-import { createOrbit } from "./orbit";
+import { createOrbit, type ZoomLimit } from "./orbit";
 import {
   createQualityGovernor,
   type DeviceHints,
@@ -53,6 +53,8 @@ export interface SceneOptions {
   hour: number;
   /** A camera of the layout to rest on. Null and unknown names circle the island. */
   start: string | null;
+  /** Told after every zoom, by button or gesture, whether an end of the range is reached. */
+  onZoomLimit(limit: ZoomLimit): void;
   /** Aborting stops the load; the returned promise then rejects. */
   signal?: AbortSignal;
 }
@@ -194,7 +196,10 @@ export async function createScene(
 
   const { reducedMotion, start: named } = options;
   const fixed = named !== null && isViewName(named) ? named : null;
-  const orbit = createOrbit({ reducedMotion });
+  const orbit = createOrbit({
+    reducedMotion,
+    onZoomLimit: options.onZoomLimit,
+  });
   let gestures: ReturnType<typeof listenForGestures> | null = null;
   /** The island is still being put together, unseen. */
   let preparing = fixed === null;

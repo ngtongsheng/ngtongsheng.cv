@@ -2,7 +2,7 @@ import { Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import layout from "../../public/scene/land/layout.json" with { type: "json" };
 import { createCamera } from "./camera";
-import { createOrbit, MIDDLE, type Orbit } from "./orbit";
+import { createOrbit, MIDDLE, type Orbit, type ZoomLimit } from "./orbit";
 
 const FRAME = 1 / 60;
 const DESKTOP = 16 / 9;
@@ -154,6 +154,25 @@ describe("zooming", () => {
     const after = seen(orbit, place, aspect);
     expect(Math.abs(after.x - before.x)).toBeLessThan(0.25);
     expect(Math.abs(after.y - before.y)).toBeLessThan(0.25);
+  });
+
+  it("reports the end of the range after six single steps either way", () => {
+    let limit: ZoomLimit = "out";
+    const orbit = createOrbit({
+      reducedMotion: true,
+      onZoomLimit: (next) => {
+        limit = next;
+      },
+    });
+    for (const [steps, end] of [
+      [1, "in"],
+      [-1, "out"],
+    ] as const) {
+      for (let step = 0; step < 5; step++) orbit.zoomBy(steps);
+      expect(limit).toBeNull();
+      orbit.zoomBy(steps);
+      expect(limit).toBe(end);
+    }
   });
 
   it("goes toward the edge of the island when the pointer is on the sky", () => {

@@ -64,6 +64,9 @@ interface Place {
   z: number;
 }
 
+/** The end of the zoom that is reached, or null in between. A new orbit is at "out". */
+export type ZoomLimit = "in" | "out" | null;
+
 export interface Orbit {
   /** Positive goes on counter-clockwise, as seen from above. */
   turnBy(radians: number): void;
@@ -174,8 +177,10 @@ function spotOf(shot: Shot, place: Place, aspect: number): Spot {
 /** Starts in the south with the whole island in sight, turning. With `reducedMotion` only gestures move it, at once. */
 export function createOrbit({
   reducedMotion,
+  onZoomLimit,
 }: {
   reducedMotion: boolean;
+  onZoomLimit?: (limit: ZoomLimit) => void;
 }): Orbit {
   const now = { angle: 0, near: 0, target: { ...MIDDLE } };
   const goal = { angle: 0, near: 0, target: { ...MIDDLE } };
@@ -214,7 +219,11 @@ export function createOrbit({
     zoomBy(steps, toward) {
       quiet = 0;
       const before = goal.near;
-      goal.near = MathUtils.clamp(before + steps / STEPS, 0, 1);
+      const near = MathUtils.clamp(before + steps / STEPS, 0, 1);
+      // Six sixths do not add up to exactly one, and the ends must be reached.
+      goal.near =
+        Math.abs(near - Math.round(near)) < 1e-9 ? Math.round(near) : near;
+      onZoomLimit?.(goal.near === 1 ? "in" : goal.near === 0 ? "out" : null);
       if (goal.near < before) {
         // The way out leads back to the middle, wherever the pointer is.
         goal.target = fromMiddle(
