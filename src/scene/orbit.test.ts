@@ -2,6 +2,7 @@ import { Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import layout from "../../public/scene/land/layout.json" with { type: "json" };
 import { createCamera } from "./camera";
+import { thingHeight } from "./clearance";
 import { createOrbit, MIDDLE, type Orbit, type ZoomLimit } from "./orbit";
 
 const FRAME = 1 / 60;
@@ -98,12 +99,12 @@ describe("turning", () => {
 
   it("stays still when nearer than half way, until the visitor zooms out", () => {
     const orbit = live();
-    orbit.zoomBy(4);
+    orbit.zoomBy(5);
     run(orbit, 5);
     const rested = angleOf(orbit);
     run(orbit, 20);
     expect(angleOf(orbit)).toBeCloseTo(rested, 4);
-    orbit.zoomBy(-3);
+    orbit.zoomBy(-4);
     run(orbit, 10);
     expect(angleOf(orbit)).toBeGreaterThan(rested + 0.1);
   });
@@ -133,30 +134,60 @@ describe("reduced motion", () => {
 });
 
 describe("zooming", () => {
-  // The record shop in the south, the cabin in the west, the meadow in the east.
+  // Stretches of road where the camera is not lifted: south past the cafe, the shops and east under the highland.
   it.each([
-    [DESKTOP, 6.6, 25.6],
-    [DESKTOP, -10, 11],
-    [DESKTOP, 26, 5],
-    [PHONE, 6.6, 25.6],
-  ])("keeps what is under the pointer there, %f, %f, %f", (aspect, x, z) => {
-    const orbit = live();
-    orbit.hold(true);
-    const place = new Vector3(x, 0, z);
-    run(orbit, 2);
-    const before = seen(orbit, place, aspect);
-    for (let step = 0; step < 6; step++) {
-      orbit.zoomBy(1, { x: before.x, y: before.y, aspect });
-      run(orbit, 0.1);
+    [DESKTOP, 24],
+    [DESKTOP, 48],
+    [DESKTOP, 90],
+    [PHONE, 30],
+  ])(
+    "keeps what is under the pointer there, %f, road point %i",
+    (aspect, i) => {
+      const orbit = live();
+      orbit.hold(true);
+      const place = new Vector3().fromArray(layout.road.line[i] ?? []);
+      run(orbit, 2);
+      const before = seen(orbit, place, aspect);
+      for (let step = 0; step < 9; step++) {
+        orbit.zoomBy(1, { x: before.x, y: before.y, aspect });
+        run(orbit, 0.1);
+      }
+      run(orbit, 2);
+      expect(distanceOf(orbit)).toBeLessThan(20);
+      const after = seen(orbit, place, aspect);
+      expect(Math.abs(after.x - before.x)).toBeLessThan(0.1);
+      expect(Math.abs(after.y - before.y)).toBeLessThan(0.1);
+    },
+  );
+
+  it("goes to the thing under the pointer, not to the ground behind it", () => {
+    const orbit = still();
+    const { at, height } = layout.places.windmill;
+    const [x = 0, y = 0, z = 0] = at;
+    const spot = seen(orbit, new Vector3(x, y + height / 2, z), DESKTOP);
+    for (let step = 0; step < 9; step++) {
+      orbit.zoomBy(1, { x: spot.x, y: spot.y, aspect: DESKTOP });
+      orbit.advance(FRAME);
     }
-    run(orbit, 2);
-    expect(distanceOf(orbit)).toBeCloseTo(24, 3);
-    const after = seen(orbit, place, aspect);
-    expect(Math.abs(after.x - before.x)).toBeLessThan(0.25);
-    expect(Math.abs(after.y - before.y)).toBeLessThan(0.25);
+    const { target } = orbit.shot(DESKTOP);
+    expect(Math.hypot(target.x - x, target.z - z)).toBeLessThan(4);
   });
 
-  it("reports the end of the range after six single steps either way", () => {
+  it("comes about 12 m near, flatter than at rest", () => {
+    const orbit = still();
+    const rise = () => {
+      const { eye, target } = orbit.shot(DESKTOP);
+      return Math.asin((eye.y - target.y) / eye.distanceTo(target));
+    };
+    const resting = rise();
+    orbit.zoomBy(9, { x: -0.1, y: -0.25, aspect: DESKTOP });
+    orbit.advance(FRAME);
+    expect(distanceOf(orbit)).toBeGreaterThan(11);
+    expect(distanceOf(orbit)).toBeLessThan(14);
+    expect(rise()).toBeLessThan(resting);
+  });
+
+  it("reports the end of the range after nine single steps either way", () => {
     let limit: ZoomLimit = "out";
     const orbit = createOrbit({
       reducedMotion: true,
@@ -168,7 +199,7 @@ describe("zooming", () => {
       [1, "in"],
       [-1, "out"],
     ] as const) {
-      for (let step = 0; step < 5; step++) orbit.zoomBy(steps);
+      for (let step = 0; step < 8; step++) orbit.zoomBy(steps);
       expect(limit).toBeNull();
       orbit.zoomBy(steps);
       expect(limit).toBe(end);
@@ -177,7 +208,8 @@ describe("zooming", () => {
 
   it("goes toward the edge of the island when the pointer is on the sky", () => {
     const orbit = still();
-    for (let step = 0; step < 6; step++) {
+    // Nearer than this, the windmill comes under the pointer.
+    for (let step = 0; step < 5; step++) {
       orbit.zoomBy(1, { x: 0.9, y: 0.95, aspect: DESKTOP });
       orbit.advance(FRAME);
     }
@@ -227,15 +259,67 @@ describe("zooming", () => {
       for (const [i, aspect] of [DESKTOP, 0.9, PHONE].entries()) {
         const shot = orbit.shot(aspect);
         const distance = shot.eye.distanceTo(shot.target);
-        expect(distance).toBeGreaterThan(24 - 1e-6);
+        // Over tall things the camera is lifted, a little farther than the zoom says.
+        expect(distance).toBeGreaterThan(11);
         expect(distance).toBeLessThan((far[i] ?? 0) + 1e-6);
         expect(isOnIsland(shot.target)).toBe(true);
         // As low as the lean toward the pointer takes it.
         const { camera, aim } = createCamera();
         aim(shot, aspect, 0, -0.5);
-        expect(camera.position.y).toBeGreaterThan(14.5);
+        const { x, y, z } = camera.position;
+        // Above the thing itself even with the pointer at the top of the window.
+        expect(y).toBeGreaterThan(thingHeight(x, z) + 0.5);
       }
     }
+  });
+});
+
+/** The highest thing within 1.5 m of a place, plus 1.5 m, straight from the map. */
+function allowedAt(x: number, z: number) {
+  let highest = 0;
+  for (let east = -2; east <= 2; east++)
+    for (let south = -2; south <= 2; south++) {
+      const [cx, cz] = [Math.floor(x) + east, Math.floor(z) + south];
+      const gap = Math.hypot(
+        Math.max(cx - x, 0, x - cx - 1),
+        Math.max(cz - z, 0, z - cz - 1),
+      );
+      if (gap <= 1.5)
+        highest = Math.max(highest, thingHeight(cx + 0.5, cz + 0.5));
+    }
+  return highest + 1.5;
+}
+
+describe("never enters anything", () => {
+  it("stays above everything, turns without a jerk, from every side and distance", () => {
+    const roll = dice(7);
+    let lowest = Number.POSITIVE_INFINITY;
+    let most = 0;
+    for (let target = 0; target < 60; target++) {
+      const orbit = still();
+      const aspect = target % 3 === 0 ? PHONE : DESKTOP;
+      const spot = { x: roll() * 1.6 - 0.8, y: roll() - 0.6, aspect };
+      orbit.turnBy(roll() * 2 * Math.PI);
+      orbit.advance(FRAME);
+      for (let distance = 0; distance < 10; distance++) {
+        for (let side = 0; side < 36; side++) {
+          const { eye } = orbit.shot(aspect);
+          lowest = Math.min(lowest, eye.y - allowedAt(eye.x, eye.z));
+          // Degree by degree through this tenth of the turn. The way round is as long as the camera is far, so
+          // only the way up and down can jerk.
+          for (let degree = 0; degree < 10; degree++) {
+            const before = orbit.shot(aspect).eye.y;
+            orbit.turnBy(Math.PI / 180);
+            orbit.advance(FRAME);
+            most = Math.max(most, Math.abs(orbit.shot(aspect).eye.y - before));
+          }
+        }
+        orbit.zoomBy(1, spot);
+        orbit.advance(FRAME);
+      }
+    }
+    expect(lowest).toBeGreaterThanOrEqual(0);
+    expect(most).toBeLessThan(0.5);
   });
 });
 

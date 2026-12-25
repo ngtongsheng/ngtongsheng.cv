@@ -3,7 +3,7 @@
 //        [--sharp] [--still] [--phone]
 // Screenshots a page in headless Chrome on the real GPU and reports fps, draw calls, the quality tier and console
 // errors, and what was loaded from /scene/. After the wait, --turn drags the island that many degrees further round,
-// counter-clockwise from above (--turn=-90 goes the other way), then --zoom presses "Zoom in" that many times; six
+// counter-clockwise from above (--turn=-90 goes the other way), then --zoom presses "Zoom in" that many times; nine
 // reach the nearest place. After a zoom it waits for the sharp pictures and reports the slowest frames meanwhile.
 // --sharp zooms in and back out, for the picture from far away with sharp pictures. None of these work at a fixed
 // camera (?view=), which gets sharp pictures by itself. --still asks for reduced motion: the island does not turn. --ask then types into the chat box and submits;

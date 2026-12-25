@@ -30,7 +30,7 @@ export const desktopTiers: readonly QualityTier[] = [
     samples: 2,
     foliage: 0.7,
     bloom: true,
-    miniature: true,
+    miniature: false,
   },
   {
     name: "light",
