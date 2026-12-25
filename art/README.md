@@ -25,6 +25,24 @@ start it, also not after a GPU job. Never stop another session's training or bak
 
 ## Sky
 
+`public/scene/sky/` has one set of files for all looks. The shares are kB (`SHARES` in `export-sky.py`); `art/budget.json` holds
+the 300 kB for the folder.
+
+| Role in `sky.json` | Holds                                                 | Drawn by                        |
+| ------------------ | ----------------------------------------------------- | ------------------------------- |
+| `clouds`           | Six cloud shapes; also the smoke's puffs and the mist | `sky/clouds.ts`, `sky/smoke.ts` |
+| `water`            | Surface of the pond and both channels                 | `water/pond.ts`                 |
+| `ripples`          | Tiling slopes and height                              | `water/water-shader.ts`         |
+| `falls`            | Sheets of both waterfalls                             | `water/falls.ts`                |
+
+Clouds have a share of 120 kB, `water` and `ripples` 60 kB together, `falls` 40 kB. Stars, wind, pollen and fireflies are shader code and
+download nothing.
+
+**A new look** (dawn, dusk) is one more record in `src/scene/sky/sky-looks.ts`: sky stops, stars, and the colours of clouds, smoke, water
+and falls. The type names each value that is missing. Add the name to `LookName`, `lookForHour` and the manifest schema in
+`src/scene/load-scene.ts`; the sets need their baked files for it. Where the light comes from is not in the record: it is the
+direction of the light `sun` in the corner's manifest. No new sky file and no shader change.
+
 `node art/run-blender.mjs art/sky/export-sky.py` renders the clouds of `art/sky/clouds.py` on the GPU in about a minute and
 writes `public/scene/sky/`: `sky.json` and one file per kind, shared by all looks. Shares and `--share` work as for the
 characters. The picture `clouds` has a row per shape with three grey tiles: light from the left, light from the right (both as

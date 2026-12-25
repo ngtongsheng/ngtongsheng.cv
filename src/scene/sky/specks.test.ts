@@ -1,7 +1,7 @@
 import { Points } from "three";
 import { describe, expect, it } from "vitest";
 import { skyLooks } from "./sky-looks";
-import { createSpecks, FIREFLIES, POLLEN } from "./specks";
+import { createSpecks, FIREFLIES, onIsland, POLLEN } from "./specks";
 
 /** How many of one kind a look draws at a share of foliage. */
 function drawn(
@@ -15,6 +15,14 @@ function drawn(
   if (!(points instanceof Points)) throw new Error(`No ${name}`);
   return points.visible ? points.geometry.drawRange.count : 0;
 }
+
+describe("onIsland", () => {
+  it("tells the ground from the sky beside it", () => {
+    expect(onIsland(8, 11)).toBe(true);
+    expect(onIsland(33, 25)).toBe(false);
+    expect(onIsland(8, 60)).toBe(false);
+  });
+});
 
 describe("createSpecks", () => {
   it("draws none of a kind whose strength is 0, at any share", () => {

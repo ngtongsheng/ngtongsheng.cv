@@ -77,7 +77,7 @@ export const skyLooks: Record<LookName, SkyLook> = {
       deep: [0.012, 0.185, 0.225],
       clear: 0.21,
       line: [0.95, 1.05, 1.0],
-      glint: [5, 4.4, 3.2],
+      glint: [1.9, 2.4, 2.7],
       lamps: [0, 0, 0],
     },
     falls: { lit: [1.6, 1.58, 1.52], shade: [0.3, 0.52, 0.84] },

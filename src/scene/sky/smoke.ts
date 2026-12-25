@@ -67,7 +67,7 @@ export function plumeGeometry(mouths: Record<string, readonly number[]>) {
       from.push(...mouth);
       course.push(plume.rise, plume.lean, plume.from, plume.grow);
       // A little out of step, so that the puffs bunch and leave gaps.
-      const late = 0.6 * ((i * 0.755 + own) % 1);
+      const late = 0.35 * ((i * 0.755 + own) % 1);
       birth.push(
         (i + late) / PUFFS,
         plume.rate * (0.85 + 0.3 * own),
@@ -136,8 +136,8 @@ export function createSmoke(
         float climbed = course.x * age * (1.3 - 0.3 * age);
         float size = (course.z + course.w * climbed) * (0.7 + 0.6 * odd);
         vec3 at = mouth;
-        // Just clear of the pot, which would cut a new puff in half.
-        at.y += climbed + 0.1 * size;
+        // A new puff still sits in the pot, whose rim hides its lower part.
+        at.y += climbed - 0.04;
         at.xz += WIND * course.y * pow(climbed, 1.6) * (0.75 + 0.6 * windAt(mouth.xz));
         at.xz += ACROSS * climbed * (0.09 * sin(2.4 * climbed - 1.3 * born + 6.2832 * birth.w) + 0.14 * (odd - 0.5));
 
@@ -151,7 +151,7 @@ export function createSmoke(
         float pale = dot(colour, vec3(0.2126, 0.7152, 0.0722));
         vColour = mix(colour, vec3(pale * 0.55), fire);
         vColour += ember * fire * exp(-2.6 * climbed);
-        vCover = birth.z * breath * smoothstep(0.0, 0.04, age) * pow(1.0 - age, 1.2);
+        vCover = birth.z * breath * smoothstep(0.0, 0.02, age) * pow(1.0 - age, 1.2);
         gl_Position = projectionMatrix * middle;
       }`,
     // The third picture of a row is how much the cloud covers.
@@ -167,7 +167,7 @@ export function createSmoke(
         float thick = texture2D(sheet, vec2((2.0 + across) / 3.0, (row + 1.0 - vAt.y) / rows), 1.0).r;
         thick *= 1.0 - smoothstep(0.55, 1.0, length(vAt * 2.0 - 1.0));
         // Darker underneath, so that a puff has a body and shows against a white cloud.
-        gl_FragColor = vec4(vColour * mix(0.72, 1.08, smoothstep(0.2, 0.75, vAt.y)), thick * vCover);
+        gl_FragColor = vec4(vColour * mix(0.45, 1.08, smoothstep(0.2, 0.75, vAt.y)), thick * vCover);
       }`,
   });
   const mesh = new Mesh(plumeGeometry(layout.smoke), material);

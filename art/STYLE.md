@@ -95,4 +95,11 @@ For the loops that add water, sky, glides and the final bakes:
 - Boughs count when something drives past: the road needs 1.7 m to the outer side of its centre line, up to 2.4 m high.
 - The bed of the pond looks like dry sand where it is shallow. The water of loop 20 has to reach 3.9 m from the pond's middle.
 - Below the horizon the day sky is nearly white. Pale edges of hanging plants vanish in it until loop 20 colours it.
+- Judge smoke against what stands behind it. White smoke in front of a white cloud is gone; the cafe's cloud stands close behind the
+  roof so that the wide view has blue sky there. A cloud moved along the line from one camera keeps its picture in that view.
+- Bright round spots on water read as flecks. Glints take the colour of the reflected sky and stay below white.
+- Copies of one soft picture need a turn of their own, or their flat undersides line up to a ledge.
+- A few centimetres of sway do not show in the wide view. What shows a gust there is the grass turning lighter (`sheen` in `src/scene/wind.ts`).
+- Clouds nearer than the waterfalls are drawn after them, sorted once from the resting camera. Check that order along each glide.
+- The highland fall is seen in the wide view only; from the pond two trees stand before it.
 - A moved building leaves its old shadow in the `land` and `corner` textures. Bake both again after any move.

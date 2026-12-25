@@ -1,5 +1,6 @@
 /** Soft pictures of clouds behind, beside and below the island, always facing the camera. */
 import {
+  Group,
   InstancedBufferAttribute,
   InstancedBufferGeometry,
   type IUniform,
@@ -38,7 +39,8 @@ export const cloudPlaces: readonly CloudPlace[] = [
   { shape: "slope", at: [17, -3, -78], width: 27 },
   { shape: "bank", at: [36, -7, -88], width: 48 },
   { shape: "puff", at: [30, 0.8, -60], width: 12 },
-  { shape: "heap", at: [6, -8, -58], width: 26 },
+  // Close behind the cafe, so that the wide view has open sky behind the smoke of its chimney.
+  { shape: "heap", at: [4.3, -2, -23.7], width: 14.3 },
   { shape: "puff", at: [-22, 1, -60], width: 11, flip: true },
   // At both sides, about as high as the rock.
   { shape: "tower", at: [-46, -13, -41], width: 34 },
@@ -56,12 +58,45 @@ export const cloudPlaces: readonly CloudPlace[] = [
   { shape: "tower", at: [29, 2.4, 47], width: 15, flip: true },
 ];
 
-/** `sun` is the direction in which the look's sun or moon shines, `eye` where the camera rests. */
+/** One quad per cloud, drawn in the order given. */
+function cloudGeometry(
+  places: readonly CloudPlace[],
+  rows: SkyFiles["clouds"]["rows"],
+) {
+  const quad = new PlaneGeometry(1, 1);
+  const geometry = new InstancedBufferGeometry();
+  geometry.index = quad.index;
+  geometry.setAttribute("position", quad.getAttribute("position"));
+  geometry.setAttribute(
+    "place",
+    new InstancedBufferAttribute(
+      new Float32Array(places.flatMap(({ at, width }) => [...at, width])),
+      4,
+    ),
+  );
+  geometry.setAttribute(
+    "kind",
+    new InstancedBufferAttribute(
+      new Float32Array(
+        places.flatMap(({ shape, flip }) => [rows[shape], flip ? 1 : 0]),
+      ),
+      2,
+    ),
+  );
+  geometry.instanceCount = places.length;
+  return geometry;
+}
+
+/**
+ * `sun` is the direction in which the look's sun or moon shines, `eye` where the camera rests and `falls` how many metres
+ * from there the nearer waterfall is: closer clouds are drawn over it.
+ */
 export function createClouds(
   { sheet, rows }: SkyFiles["clouds"],
   look: SkyLook,
   sun: Vector3,
   eye: Vector3,
+  falls: number,
   time: IUniform<number>,
 ) {
   const texture = new Texture(sheet);
@@ -75,28 +110,6 @@ export function createClouds(
   // Far ones first, once: every camera looks the same way, so leaning never changes the order.
   const away = ({ at }: CloudPlace) => eye.distanceTo(new Vector3(...at));
   const sorted = [...cloudPlaces].sort((a, b) => away(b) - away(a));
-  const quad = new PlaneGeometry(1, 1);
-  const geometry = new InstancedBufferGeometry();
-  geometry.index = quad.index;
-  geometry.setAttribute("position", quad.getAttribute("position"));
-  geometry.setAttribute(
-    "place",
-    new InstancedBufferAttribute(
-      new Float32Array(sorted.flatMap(({ at, width }) => [...at, width])),
-      4,
-    ),
-  );
-  geometry.setAttribute(
-    "kind",
-    new InstancedBufferAttribute(
-      new Float32Array(
-        sorted.flatMap(({ shape, flip }) => [rows[shape], flip ? 1 : 0]),
-      ),
-      2,
-    ),
-  );
-  geometry.instanceCount = sorted.length;
-
   const { lit, shade, cover, clear, reach } = look.clouds;
   const material = new ShaderMaterial({
     transparent: true,
@@ -172,13 +185,26 @@ export function createClouds(
         gl_FragColor = vec4(mix(colour, skyColour(vAim / away), haze), thick * cover * near);
       }`,
   });
-  const mesh = new Mesh(geometry, material);
-  mesh.name = "clouds";
-  mesh.frustumCulled = false;
+  const layer = (places: readonly CloudPlace[], order: number) => {
+    const mesh = new Mesh(cloudGeometry(places, rows), material);
+    mesh.name = "clouds";
+    mesh.frustumCulled = false;
+    mesh.renderOrder = order;
+    return mesh;
+  };
+  const group = new Group();
   // Before everything else one can see through: smoke, glass and lamp light lie in front of them.
-  mesh.renderOrder = -1;
+  group.add(
+    layer(
+      sorted.filter((cloud) => away(cloud) >= falls),
+      -1,
+    ),
+  );
+  const near = sorted.filter((cloud) => away(cloud) < falls);
+  // Over the falls and their mist.
+  if (near.length > 0) group.add(layer(near, -0.3));
   return {
-    mesh,
+    group,
     /** Also shapes the mist of the falls. */
     texture,
     /** The picture; geometry and material go with the rest of the scene. */

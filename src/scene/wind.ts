@@ -21,7 +21,7 @@ const BEND: WindAnswer = { manner: "bend", reach: 0.05 };
 const HANG: WindAnswer = { manner: "hang", reach: 0.07 };
 
 const ANSWERS: [name: RegExp, answer: WindAnswer][] = [
-  [/^grass-/, { ...BEND, sheen: 0.7 }],
+  [/^grass-/, { ...BEND, sheen: 1.6 }],
   [/^flowers-/, BEND],
   [/^reeds$/, { manner: "bend", reach: 0.08 }],
   [/^vine-/, HANG],

@@ -95,7 +95,8 @@ export function waterColourGlsl(lamps: number) {
         // Only the steepest ripples turn toward a sun that stands behind the viewer.
         vec3 steep = facing(slope * 2.5);
         float flash = max(dot(steep, normalize(toEye + toSun)), 0.0);
-        vec3 light = glint * thick * pow(smoothstep(0.988, 1.0, flash), 3.0);
+        // Soft and never white: small bright spots read as flecks that float on the water.
+        vec3 light = glint * thick * (0.07 * pow(flash, 60.0) + 0.09 * pow(flash, 400.0));
         for (int i = 0; i < ${lamps}; i++) {
           vec3 gap = lamps[i] - place;
           float away = dot(gap, gap);

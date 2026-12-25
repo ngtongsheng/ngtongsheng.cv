@@ -393,6 +393,7 @@ export async function createScene(
       skyLook,
       direction,
       from.eye,
+      Math.min(...loaded.falls.ends.map(({ lip }) => lip.distanceTo(from.eye))),
       time,
     );
     const water = createWater(
@@ -415,7 +416,7 @@ export async function createScene(
       skyLook.smoke,
       time,
     );
-    const group = new Group().add(clouds.mesh, water.group, falls, smoke);
+    const group = new Group().add(clouds.group, water.group, falls, smoke);
     await compile(group);
     // Added either way, so that a scene that ended meanwhile frees it with everything else.
     scene.add(group);

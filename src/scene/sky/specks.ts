@@ -48,12 +48,25 @@ function spot(i: number, around: readonly PlaceName[], radius: number) {
   return middle;
 }
 
+/** Whether a place lies on the island, seen from above. */
+export function onIsland(x: number, z: number) {
+  let inside = false;
+  for (const [i, [ax = 0, , az = 0]] of layout.rim.entries()) {
+    const [bx = 0, , bz = 0] = layout.rim.at(i - 1) ?? [];
+    if (az > z !== bz > z && x < ax + ((bx - ax) * (z - az)) / (bz - az))
+      inside = !inside;
+  }
+  return inside;
+}
+
 /** Over the lawns round every place in turn, so that any first part of them covers the whole island. */
 function pollenHome(i: number) {
   const names = Object.keys(layout.places) as PlaceName[];
   const name = names[i % names.length] ?? "cafe";
   const { radius, height } = layout.places[name];
-  const home = spot(i, [name], radius + 4);
+  let home = spot(i, [name], radius + 4);
+  // Off the edge it would hang in front of the sky like dust.
+  if (!onIsland(home.x, home.z)) home = spot(i, [name], radius);
   // Round the great tree it hangs up to the crown.
   const top = name === "great-tree" ? height * 0.8 : 2.8;
   home.y += 0.4 + top * chance(i, 3);

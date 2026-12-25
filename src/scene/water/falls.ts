@@ -193,7 +193,9 @@ function mistMesh(
         float age = fract(puff.y + time * puff.z);
         vec4 middle = viewMatrix * vec4(from + drift * age, 1.0);
         float size = puff.x * (0.55 + 0.75 * age);
-        middle.xy += position.xy * vec2(size, size * 0.7);
+        // Turned, or the flat undersides of the picture would line up to a ledge.
+        float turn = puff.y * 6.2832;
+        middle.xy += mat2(cos(turn), sin(turn), -sin(turn), cos(turn)) * position.xy * size * 0.85;
         vAt = position.xy + 0.5;
         // Comes quickly and thins out slowly.
         vCover = puff.w * smoothstep(0.0, 0.25, age) * (1.0 - smoothstep(0.35, 1.0, age));
