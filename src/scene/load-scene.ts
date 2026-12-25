@@ -2,7 +2,7 @@
 import type { Group } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { z } from "zod";
-import { phaseFor } from "@/island/time-of-day";
+import { phaseFor } from "./time-of-day";
 
 const folderOf = (set: string) => `/scene/${set}/`;
 const CORNER = folderOf("corner");

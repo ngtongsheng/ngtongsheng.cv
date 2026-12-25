@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { headers } from "next/headers";
 import type { ReactNode } from "react";
-import { phaseScript } from "@/island/time-of-day";
+import { phaseScript } from "@/scene/time-of-day";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-ui" });

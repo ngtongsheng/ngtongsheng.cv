@@ -7,12 +7,6 @@ export interface QualityTier {
   readonly samples: number;
   /** Share of grass, flowers, vines and pollen that stays visible. */
   readonly foliage: number;
-  /** Size of the painted surface atlas. Only the starting tier's size is used; it is built once. */
-  readonly textureSize: number;
-  /** Painted grain and bump on wood, stone, plaster and leaves. */
-  readonly surfaceDetail: boolean;
-  /** Roof shingles, extra leaf clumps and other small pieces. */
-  readonly fineDetail: boolean;
   readonly bloom: boolean;
   readonly miniature: boolean;
 }
@@ -24,9 +18,6 @@ export const qualityTiers: readonly QualityTier[] = [
     shadowMapSize: 2048,
     samples: 4,
     foliage: 1,
-    textureSize: 256,
-    surfaceDetail: true,
-    fineDetail: true,
     bloom: true,
     miniature: true,
   },
@@ -36,9 +27,6 @@ export const qualityTiers: readonly QualityTier[] = [
     shadowMapSize: 1024,
     samples: 2,
     foliage: 0.7,
-    textureSize: 256,
-    surfaceDetail: true,
-    fineDetail: true,
     bloom: true,
     miniature: true,
   },
@@ -48,9 +36,6 @@ export const qualityTiers: readonly QualityTier[] = [
     shadowMapSize: 1024,
     samples: 0,
     foliage: 0.45,
-    textureSize: 128,
-    surfaceDetail: true,
-    fineDetail: false,
     bloom: true,
     miniature: false,
   },
@@ -60,9 +45,6 @@ export const qualityTiers: readonly QualityTier[] = [
     shadowMapSize: 512,
     samples: 0,
     foliage: 0.25,
-    textureSize: 64,
-    surfaceDetail: false,
-    fineDetail: false,
     bloom: false,
     miniature: false,
   },

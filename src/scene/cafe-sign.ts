@@ -9,15 +9,25 @@ import {
   SRGBColorSpace,
 } from "three";
 import { z } from "zod";
-import { signText } from "@/island/cafe-sign";
 import { multiplied } from "./baked-materials";
 
 export const DEFAULT_SIGN = "The Corner Cafe";
+export const CAFE_SIGN_LIMIT = 24;
 
 const INK = 0x4b3158;
 /** The painted board under the words (art/buildings/cafe.py). */
 const BOARD = 0xfff4e2;
 const PIXELS_PER_METRE = 512;
+
+/** Trims the text and caps it at 24 characters, counting emoji and accents as one. Empty means no sign. */
+export function signText(text: string | null): string | null {
+  if (text === null) return null;
+  const trimmed = Array.from(text.trim())
+    .slice(0, CAFE_SIGN_LIMIT)
+    .join("")
+    .trim();
+  return trimmed || null;
+}
 
 /** The site's font, which next/font names in a CSS variable. */
 function siteFont(size: number): string {

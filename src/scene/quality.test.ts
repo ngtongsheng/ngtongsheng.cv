@@ -55,23 +55,8 @@ describe("qualityTiers", () => {
   });
 
   it("never adds detail on a lower tier", () => {
-    for (const [above, below] of pairs) {
-      expect(below.textureSize).toBeLessThanOrEqual(above.textureSize);
+    for (const [above, below] of pairs)
       expect(below.foliage).toBeLessThanOrEqual(above.foliage);
-      if (!above.fineDetail) expect(below.fineDetail).toBe(false);
-      if (!above.surfaceDetail) expect(below.surfaceDetail).toBe(false);
-    }
-  });
-
-  it("drops fine pieces before the lowest resolution", () => {
-    const firstWithoutFine = qualityTiers.findIndex((tier) => !tier.fineDetail);
-    expect(firstWithoutFine).toBeGreaterThan(0);
-    expect(firstWithoutFine).toBeLessThan(qualityTiers.length - 1);
-  });
-
-  it("keeps painted textures power-of-two sized", () => {
-    for (const { textureSize } of qualityTiers)
-      expect(Math.log2(textureSize) % 1).toBe(0);
   });
 });
 

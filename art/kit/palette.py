@@ -1,4 +1,4 @@
-"""Island colours, taken from src/island/materials.ts and the pieces that use them."""
+"""Island colours, first taken from the code-built island that this art replaced."""
 
 CREAM = 0xFFE9C8
 WHITE = 0xFFF5E6

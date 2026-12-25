@@ -16,7 +16,7 @@ describe("signText", () => {
     expect(signText(`${"😀".repeat(30)}`)).toBe("😀".repeat(24));
   });
 
-  it("hides the sign for null or blank text", () => {
+  it("gives nothing for null or blank text", () => {
     expect(signText(null)).toBeNull();
     expect(signText("   ")).toBeNull();
   });

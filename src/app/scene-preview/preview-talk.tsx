@@ -39,8 +39,6 @@ export function PreviewTalk({
     const topic = viewForMessage(input.value);
     if (topic) setView(topic);
     input.value = "";
-    // The backdrop stays blurred while the box has the focus.
-    input.blur();
   }
 
   return (

@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { DeviceHints } from "@/island/quality";
 import type { CornerScene } from "./create-scene";
+import type { DeviceHints } from "./quality";
 
 interface SceneCanvasProps {
   /** True while an answer streams. */

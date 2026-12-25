@@ -12,13 +12,6 @@ import {
   Vector3,
   WebGLRenderer,
 } from "three";
-import {
-  createQualityGovernor,
-  type DeviceHints,
-  type QualityTier,
-  startingTierIndex,
-} from "@/island/quality";
-import { yieldToMain } from "@/island/yield-to-main";
 import { createLampGlows } from "./atmosphere";
 import { colourTexture } from "./baked-materials";
 import { createCafeSign } from "./cafe-sign";
@@ -31,6 +24,12 @@ import { createTour, FADE } from "./glide";
 import { buildSet, type IslandSet } from "./island-sets";
 import { loadScene, lookForHour, SET_NAMES } from "./load-scene";
 import { createMovers } from "./movers";
+import {
+  createQualityGovernor,
+  type DeviceHints,
+  type QualityTier,
+  startingTierIndex,
+} from "./quality";
 import { createClouds } from "./sky/clouds";
 import { loadSky } from "./sky/load-sky";
 import { createSky } from "./sky/sky";
@@ -42,6 +41,7 @@ import { reflections } from "./surroundings";
 import { createTonePass } from "./tone-pass";
 import { createFalls } from "./water/falls";
 import { createWater } from "./water/pond";
+import { yieldToMain } from "./yield-to-main";
 
 export interface SceneOptions {
   reducedMotion: boolean;
