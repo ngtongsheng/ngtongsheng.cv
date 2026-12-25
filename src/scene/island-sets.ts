@@ -1,9 +1,14 @@
 /** One set of the island around the corner: fetched, dressed in its baked light and ready to stand in the scene. */
-import { Group, type IUniform, type Texture } from "three";
+import { Group, type IUniform } from "three";
 import { createLampGlows } from "./atmosphere";
 import { colourTexture } from "./baked-materials";
 import { type LookName, loadSet, type Manifest } from "./load-scene";
 import type { SceneFileKind } from "./quality";
+import {
+  type PicturedPart,
+  picturedPart,
+  type SoftPicture,
+} from "./sharp-pictures";
 import { dressStaticParts, type StaticParts } from "./static-parts";
 import { createTurningParts, type TurningParts } from "./turning-parts";
 
@@ -12,6 +17,7 @@ export interface IslandSet {
   glows: StaticParts["glows"];
   halo: ReturnType<typeof createLampGlows>;
   turning: TurningParts;
+  pictured: PicturedPart;
   /** Frees the pictures; geometry and materials go with the rest of the scene. */
   dispose(): void;
 }
@@ -28,16 +34,14 @@ export async function buildSet(
   const files = await loadSet(name, look, kind, signal);
   if (!files) return null;
   const { model, manifest } = files;
-  const images = [files.solid, files.ground].filter((image) => image !== null);
-  const textures: Texture[] = [];
-  const picture = (image: ImageBitmap | null) => {
-    if (!image) return null;
-    const texture = colourTexture(image);
-    textures.push(texture);
-    return texture;
-  };
-  const solid = picture(files.solid);
-  const ground = picture(files.ground);
+  const solid = files.solid && colourTexture(files.solid);
+  const ground = files.ground && colourTexture(files.ground);
+  const textures = [solid, ground].filter((texture) => texture !== null);
+  const soft: SoftPicture[] = [];
+  if (solid && files.sharp.solid)
+    soft.push({ texture: solid, sharp: files.sharp.solid });
+  if (ground && files.sharp.ground)
+    soft.push({ texture: ground, sharp: files.sharp.ground });
   const { glows } = dressStaticParts(
     model,
     manifest,
@@ -59,9 +63,12 @@ export async function buildSet(
     glows,
     halo,
     turning,
+    pictured: picturedPart(model, soft),
     dispose() {
-      for (const texture of textures) texture.dispose();
-      for (const image of images) image.close();
+      for (const texture of textures) {
+        texture.dispose();
+        texture.image.close();
+      }
     },
   };
 }

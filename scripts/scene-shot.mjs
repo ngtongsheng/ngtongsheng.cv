@@ -1,10 +1,12 @@
 // Usage: pnpm scene:shot <url> <out.jpg|out.png> [--hour 13] [--width 1920] [--height 1080]
 //        [--wait 14000] [--turn 90] [--zoom 3] [--ask "text"] [--series 20 --every 400] [--hide-chat] [--uncapped]
-//        [--phone]
+//        [--sharp] [--still] [--phone]
 // Screenshots a page in headless Chrome on the real GPU and reports fps, draw calls, the quality tier and console
 // errors, and what was loaded from /scene/. After the wait, --turn drags the island that many degrees further round,
 // counter-clockwise from above (--turn=-90 goes the other way), then --zoom presses "Zoom in" that many times; six
-// reach the nearest place. Neither works at a fixed camera (?view=). --ask then types into the chat box and submits;
+// reach the nearest place. After a zoom it waits for the sharp pictures and reports the slowest frames meanwhile.
+// --sharp zooms in and back out, for the picture from far away with sharp pictures. None of these work at a fixed
+// camera (?view=), which gets sharp pictures by itself. --still asks for reduced motion: the island does not turn. --ask then types into the chat box and submits;
 // the camera stays where it is, and on /scene-preview nothing is sent, only the answering motion starts. --series
 // writes numbered frames, out-01.jpg and so on, before it measures. --uncapped lifts the 60 Hz limit, so the
 // milliseconds per frame show what a frame really costs.
@@ -32,13 +34,15 @@ const { values, positionals } = parseArgs({
     every: { type: "string", default: "400" },
     "hide-chat": { type: "boolean", default: false },
     uncapped: { type: "boolean", default: false },
+    sharp: { type: "boolean", default: false },
+    still: { type: "boolean", default: false },
     phone: { type: "boolean", default: false },
   },
 });
 const [url, out] = positionals;
 if (url === undefined || out === undefined) {
   console.error(
-    "Usage: pnpm scene:shot <url> <out> [--hour h] [--width px] [--height px] [--wait ms] [--turn degrees] [--zoom steps] [--ask text] [--series n --every ms] [--hide-chat] [--uncapped] [--phone]",
+    "Usage: pnpm scene:shot <url> <out> [--hour h] [--width px] [--height px] [--wait ms] [--turn degrees] [--zoom steps] [--ask text] [--series n --every ms] [--hide-chat] [--uncapped] [--sharp] [--still] [--phone]",
   );
   process.exit(2);
 }
@@ -73,19 +77,27 @@ const freezeHour = (hour) => `{
   Date.prototype.getMinutes = () => ${Math.round((hour % 1) * 60)};
 }`;
 
-// What the page took from /scene/, unpacked: the files of a look, as scene:size counts them, apart from the manifests.
+// What the page took from /scene/, unpacked: the files of a look, as scene:size counts them, apart from the manifests, and
+// how many pictures of each size. A computer starts with half the width and a phone with a quarter.
 const LOADED = `(() => {
   const sizes = new Map();
+  const asked = [];
   for (const { name, decodedBodySize } of performance.getEntriesByType("resource")) {
     const { pathname } = new URL(name);
-    if (pathname.startsWith("/scene/")) sizes.set(pathname, decodedBodySize);
+    if (!pathname.startsWith("/scene/")) continue;
+    sizes.set(pathname, decodedBodySize);
+    asked.push(pathname);
   }
   const files = [...sizes].filter(([path]) => !path.endsWith(".json"));
-  const phone = files.some(([path]) => path.includes("-phone."));
-  const usual = files.some(([path]) => /(-solid|-ground|\\/movers)\\./.test(path));
+  const pictures = {};
+  for (const [path] of files) {
+    const size = /(?:solid|ground|movers)(?:-(half|quarter))?\\./.exec(path);
+    if (size) pictures[size[1] ?? "full"] = (pictures[size[1] ?? "full"] ?? 0) + 1;
+  }
   const sum = (list) => list.reduce((total, [, size]) => total + size, 0);
   return {
-    kind: phone && usual ? "mixed" : phone ? "phone" : usual ? "desktop" : null,
+    pictures,
+    twice: asked.filter((path, i) => asked.indexOf(path) !== i),
     bytes: sum(files),
     manifestBytes: sum([...sizes]) - sum(files),
   };
@@ -113,6 +125,22 @@ const MEASURE = `new Promise((resolve) => {
       canvases: [...document.querySelectorAll("canvas")].map((c) => c.width + "x" + c.height),
       gpu: info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : null,
     });
+  };
+  requestAnimationFrame(tick);
+})`;
+
+// Until the canvas says that its pictures are sharp: how long that took and the longest times between two frames.
+const SHARPENED = `new Promise((resolve) => {
+  const canvas = document.querySelector("canvas[data-pictures]");
+  const start = performance.now();
+  const frames = [];
+  let last = start;
+  const tick = (now) => {
+    frames.push(Math.round(now - last));
+    last = now;
+    const done = canvas?.dataset.pictures === "sharp";
+    if (!done && now - start < 60000) return requestAnimationFrame(tick);
+    resolve({ done, ms: Math.round(now - start), slowestFrames: frames.sort((a, b) => b - a).slice(0, 5) });
   };
   requestAnimationFrame(tick);
 })`;
@@ -181,7 +209,7 @@ const wait = numberOption("wait");
 const series = numberOption("series");
 const every = numberOption("every");
 const hour = values.hour === undefined ? undefined : numberOption("hour");
-const zoom = numberOption("zoom");
+const zoom = Math.round(numberOption("zoom")) || (values.sharp ? 1 : 0);
 const turn = Number(values.turn);
 if (!Number.isFinite(turn)) {
   throw new Error(`--turn must be a number, got ${values.turn}`);
@@ -231,11 +259,24 @@ async function move() {
     await mouse("mouseMoved", from + across);
     await mouse("mouseReleased", from + across);
   }
-  await send("Runtime.evaluate", {
-    expression: `for (let step = 0; step < ${Math.round(zoom)}; step++) document.querySelector('[aria-label="Zoom in"]').click();`,
-  });
+  const press = (label, times) =>
+    send("Runtime.evaluate", {
+      expression: `for (let step = 0; step < ${times}; step++) document.querySelector('[aria-label="${label}"]').click();`,
+    });
+  await press("Zoom in", zoom);
+  let sharpened = null;
+  if (zoom > 0) {
+    const { result } = await send("Runtime.evaluate", {
+      expression: SHARPENED,
+      awaitPromise: true,
+      returnByValue: true,
+    });
+    sharpened = result.value;
+    if (values.sharp) await press("Zoom out", zoom);
+  }
   // The camera eases to where it was sent.
   await sleep(1000);
+  return sharpened;
 }
 
 async function ask(text) {
@@ -294,13 +335,18 @@ try {
     });
     await send("Emulation.setCPUThrottlingRate", { rate: PHONE.slowdown });
   }
+  if (values.still) {
+    await send("Emulation.setEmulatedMedia", {
+      features: [{ name: "prefers-reduced-motion", value: "reduce" }],
+    });
+  }
   await send("Page.addScriptToEvaluateOnNewDocument", {
     source: COUNT_DRAWS + (hour === undefined ? "" : freezeHour(hour)),
   });
   const { errorText } = await send("Page.navigate", { url });
   if (errorText) throw new Error(`Cannot open ${url}: ${errorText}`);
   await sleep(wait);
-  if (turn !== 0 || zoom !== 0) await move();
+  const sharpened = turn !== 0 || zoom !== 0 ? await move() : null;
   if (values.ask !== undefined) await ask(values.ask);
   if (values["hide-chat"]) {
     // Set through the CSSOM, which the page's Content-Security-Policy allows.
@@ -321,7 +367,9 @@ try {
     returnByValue: true,
   });
   const scene = loaded.result.value;
-  console.log(JSON.stringify({ ...result.value, scene, errors }, null, 2));
+  console.log(
+    JSON.stringify({ ...result.value, scene, sharpened, errors }, null, 2),
+  );
 } finally {
   // Chrome drops the socket as it closes, so the reply may never come.
   send?.("Browser.close");

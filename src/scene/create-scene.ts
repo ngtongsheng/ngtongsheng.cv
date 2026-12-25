@@ -33,6 +33,7 @@ import {
   qualityPlan,
 } from "./quality";
 import { createKeyboardGuard } from "./screen-keyboard";
+import { picturedPart, replacePicture, sharpenParts } from "./sharp-pictures";
 import { createClouds } from "./sky/clouds";
 import { loadSky } from "./sky/load-sky";
 import { createSky } from "./sky/sky";
@@ -68,12 +69,16 @@ export interface CornerScene {
   zoomBy(steps: number): void;
   /** Takes the camera round the island, counter-clockwise from above for positive angles. */
   turnBy(radians: number): void;
+  /** Loads the pictures for looking from close by, once. The first zoom in does it too. */
+  sharpen(): void;
   dispose(): void;
 }
 
 /** With reduced motion things still drift, at a fifth of the speed, and the pointer is ignored. */
 const CALM = 0.2;
 const MAX_DELTA = 0.05;
+/** Milliseconds until the camera is about where the first gesture sent it, which decides what gets sharp first. */
+const ON_THE_WAY = 300;
 /** On the best tier the picture is drawn at least this fine per CSS pixel, for calm edges on plain screens. */
 const FINE = 1.5;
 
@@ -198,13 +203,18 @@ export async function createScene(
   const fixed = named !== null && isViewName(named) ? named : null;
   const orbit = createOrbit({
     reducedMotion,
-    onZoomLimit: options.onZoomLimit,
+    onZoomLimit(limit) {
+      if (limit !== "out") sharpen();
+      options.onZoomLimit(limit);
+    },
   });
   let gestures: ReturnType<typeof listenForGestures> | null = null;
   /** The island is still being put together, unseen. */
   let preparing = fixed === null;
   /** Parts of the island are still missing. */
   let arriving = true;
+  /** Sharp pictures are taking the place of the soft ones. */
+  let sharpening = false;
   let aspect = 1;
   const tone = createTonePass(
     renderer,
@@ -332,6 +342,7 @@ export async function createScene(
   };
 
   let disposed = false;
+  const ended = new AbortController();
   const stepTo = async (next: QualityTier) => {
     renderer.setAnimationLoop(null);
     await gpuIdle(renderer);
@@ -341,8 +352,9 @@ export async function createScene(
   };
   const frame = () => {
     const elapsedMs = draw();
-    // Taking in the rest of the island slows any device down for a while and says nothing about the time after it.
-    if (arriving) return governor.reset();
+    // Taking in the rest of the island or sharp pictures slows any device down for a while and says nothing about the time
+    // after it.
+    if (arriving || sharpening) return governor.reset();
     const stepped = governor.record(elapsedMs);
     if (stepped) void stepTo(stepped);
   };
@@ -357,6 +369,7 @@ export async function createScene(
   };
   const dispose = () => {
     disposed = true;
+    ended.abort();
     renderer.setAnimationLoop(null);
     gestures?.dispose();
     document.removeEventListener("visibilitychange", onVisibility);
@@ -371,14 +384,9 @@ export async function createScene(
     // These two sit in shader uniforms, which the walk over materials does not reach.
     textures.solid.dispose();
     textures.ground.dispose();
-    for (const image of [
-      files.solid,
-      files.ground,
-      files.movers,
-      files.surroundings,
-      files.tone,
-    ])
-      image.close();
+    for (const { image } of Object.values(textures)) image.close();
+    files.surroundings.close();
+    files.tone.close();
     renderer.dispose();
   };
 
@@ -495,6 +503,35 @@ export async function createScene(
     return landed;
   };
 
+  // Read by scripts/scene-shot.mjs.
+  canvas.dataset.pictures = "soft";
+  let asked = false;
+  const sharpen = () => {
+    if (asked) return;
+    asked = true;
+    sharpening = true;
+    const corner = (["solid", "ground", "movers"] as const).flatMap((name) => {
+      const sharp = files.sharp[name];
+      return sharp ? [{ texture: textures[name], sharp }] : [];
+    });
+    void new Promise((resolve) => setTimeout(resolve, ON_THE_WAY))
+      .then(() =>
+        sharpenParts(
+          [picturedPart(model, corner), ...sets.map((set) => set.pictured)],
+          {
+            target: () => orbit.shot(aspect).target,
+            replace: (texture, image) =>
+              replacePicture(renderer, texture, image, ended.signal),
+            signal: ended.signal,
+          },
+        ),
+      )
+      .then(() => {
+        sharpening = false;
+        canvas.dataset.pictures = "sharp";
+      });
+  };
+
   try {
     await compile(scene);
     // Handing a picture to the graphics card takes tens of milliseconds, so the first frame does not take them all.
@@ -514,6 +551,9 @@ export async function createScene(
       if (!landed) throw new Error("The land of the island is missing");
       preparing = false;
       draw();
+    } else {
+      // Nobody can zoom there, and most fixed cameras stand close.
+      void rest.then(sharpen);
     }
   } catch (error) {
     dispose();
@@ -535,6 +575,7 @@ export async function createScene(
     turnBy(radians) {
       orbit.turnBy(radians);
     },
+    sharpen,
     dispose,
   };
 }

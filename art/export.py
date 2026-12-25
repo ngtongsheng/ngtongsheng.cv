@@ -2,7 +2,8 @@
 
 Usage: node art/run-blender.mjs art/export.py [--set corner] [--looks dawn,day,dusk,night] [--quality 70]
 
-Writes the files of public/scene/<set>/ anew, with half-size pictures for phones beside the usual ones, and fails when a look is over the set's share in art/budget.json. It writes
+Writes the files of public/scene/<set>/ anew, every picture in three sizes: soft ones for the first download and sharp ones for
+the first zoom in. It fails when a look is over the set's share in art/budget.json. It writes
 nothing when a look was not baked in the staged scene that is there now, or with other scripts. File names carry a hash of
 their content. art/README.md explains the format.
 """
@@ -30,7 +31,10 @@ from kit.stamps import Bakes
 from props import plants
 
 # Grass covers most of the streaky lawn, so it can lose more than the walls and the props.
-GROUND_QUALITY = {"dawn": 48, "day": 48, "dusk": 54, "night": 60}
+GROUND_QUALITY = {"dawn": 48, "day": 48, "dusk": 51, "night": 60}
+# How the quality changes at half and at a quarter of the width. The lawn is the first to lose its grain at half size. The
+# quarter is only seen from far away, on phones, where every kB of the first download counts.
+SMALLER = {"solid": (1, 0.75), "ground": (1.15, 0.75), "movers": (1, 0.75)}
 # The light that is stored as a half: the steps are finest around it. Nothing is lost below 500 times as much.
 RANGE = {"dawn": 1.0, "day": 1.0, "dusk": 0.7, "night": 0.5}
 # Blades, petals and leaf tips catch light differently, so each plant carries brightness steps next to its one colour.
@@ -451,22 +455,28 @@ def rounded(value):
 
 
 def halved(light):
-    """Half as wide and half as high, for phones. Averaged while linear: stored values would come out too dark."""
+    """Half as wide and half as high. Averaged while linear: stored values would come out too dark."""
     height, width, channels = light.shape
     return light.reshape(height // 2, 2, width // 2, 2, channels).mean(axis=(1, 3))
 
 
+def three_sizes(shelf, role, name, linear, stored, quality):
+    """The files of one picture at its full width, half of it and a quarter. `stored` turns linear values into those in a file."""
+    half = halved(linear)
+    sizes = zip(("", "-half", "-quarter"), (linear, half, halved(half)), (1, *SMALLER[role]))
+    return [shelf.image(name + size, "avif", stored(pixels), round(quality * share)) for size, pixels, share in sizes]
+
+
 def movers_pictures(shared, shelf, quality):
-    """The usual picture and the phones'."""
     creases = 1 - 0.75 * (1 - shared["movers.creases"].astype(np.float32))
     linear = shared["movers.colour"].astype(np.float32) * creases
 
-    def put(name, colour):
+    def plain(colour):
         # Movers have plain colours below 1, so they are stored as ordinary sRGB.
-        plain = np.where(colour <= 0.0031308, colour * 12.92, 1.055 * np.maximum(colour, 1e-9) ** (1 / 2.4) - 0.055)
-        return shelf.image(name, "avif", np.clip(plain, 0, 1), quality)
+        shown = np.where(colour <= 0.0031308, colour * 12.92, 1.055 * np.maximum(colour, 1e-9) ** (1 / 2.4) - 0.055)
+        return np.clip(shown, 0, 1)
 
-    return put("movers", linear), put("movers-phone", halved(linear))
+    return three_sizes(shelf, "movers", "movers", linear, plain, quality)
 
 
 def look_of_corner(baked, key_light):
@@ -533,32 +543,36 @@ def main():
     shelf = Shelf(part.files)
     made = model_of(shared, is_corner)
     model = shelf.put("model", "pglb.gz", packed(made.gltf.bytes()))
-    movers, phone_movers = movers_pictures(shared, shelf, options.quality) if is_corner else (None, None)
+    movers = movers_pictures(shared, shelf, options.quality) if is_corner else None
 
     too_big = []
     for look in looks:
         baked, reach = np.load(bakes.look(look)), RANGE[look]
-        files, phone = {"model": model}, {}
+        files, pictures = {"model": model}, {}
         for name, quality in (("solid", options.quality), ("ground", GROUND_QUALITY[look])):
             if name in baked.files:
                 light = baked[name].astype(np.float32)
-                files[name] = shelf.image(f"{look}-{name}", "avif", encode(light, reach), quality)
-                phone[name] = shelf.image(f"{look}-{name}-phone", "avif", encode(halved(light), reach), quality)
+                pictures[name] = three_sizes(
+                    shelf, name, f"{look}-{name}", light, lambda part, reach=reach: encode(part, reach), quality
+                )
         tints, blob = tint_bytes(made.tinted, baked, reach)
         if blob:
             files["tints"] = shelf.put(f"{look}-tints", "bin", blob)
         if is_corner:
-            files["movers"], phone["movers"] = movers, phone_movers
+            pictures["movers"] = movers
             around = encode(baked["surroundings"], reach)
             files["surroundings"] = shelf.image(f"{look}-surroundings", "avif", around, 85)
             files["tone"] = shelf.put(f"{look}-tone", "png", tone_table(baked["film"], part.bake))
-        total = sum(entry["bytes"] for entry in files.values())
+        full, half, quarter = ({name: sizes[k] for name, sizes in pictures.items()} for k in range(3))
+        files |= half
+        total = sum(entry["bytes"] for entry in [*files.values(), *full.values()])
         manifest = {
             "look": look,
-            "bytes": total,
             "files": files,
-            # Takes the place of the files of the same name on phones.
-            "phone": phone,
+            # Take the place of the files of the same name on the first zoom in.
+            "sharp": full,
+            # The same two steps for phones, each half as wide.
+            "phone": {**quarter, "sharp": half},
             "encoding": {"curve": "srgb", "formula": "light = range * s / (1 - s)", "range": reach},
             "tints": tints,
             **(look_of_corner(baked, rigs[look]["key"]) if is_corner else {}),
@@ -569,8 +583,9 @@ def main():
         print(f"{part.name} by {look}: {total / 1e3:.0f} kB of {part.limit / 1e3:.0f} kB")
         for role, entry in files.items():
             print(f"  {role:13} {entry['bytes'] / 1e3:8.0f} kB  {entry['file']}")
-        for role, entry in phone.items():
-            print(f"  {'phone ' + role:13} {entry['bytes'] / 1e3:8.0f} kB  {entry['file']}")
+        for size, entries in (("full", full), ("quarter", quarter)):
+            for role, entry in entries.items():
+                print(f"  {f'{size} {role}':13} {entry['bytes'] / 1e3:8.0f} kB  {entry['file']}")
         if total > part.limit:
             too_big.append(look)
     if too_big:

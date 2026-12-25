@@ -162,13 +162,13 @@ shaded by the same trees and buildings as the ground next to it. The lamps along
 corner's ground and grass (`near_seam` in `art/bake.py`): the approved picture by night has no other lamps. Tone, lamps for the movers and `surroundings` come from the corner; the
 other sets bring only a model, `solid`, `ground` and `tints`, and each of these only when it has something to show.
 
-`art/budget.json` holds the most a visitor may download, in kB (1000 bytes) per look: a share per set, and `newSets` for all
-sets but the corner together, and `total` for a whole visit. The heaviest look counts.
+`art/budget.json` holds the most a visitor may download, in kB (1000 bytes) per look. `sets` has a share per set, with everything a
+computer loads of it. `computer` and `phone` hold all sets together: `first` is the first download, `whole` counts the sharp
+pictures too. The heaviest look counts.
 
-`phone` is the most for a whole visit with the phone files, in kB too.
-
-A whole visit, from `pnpm scene:size`: dawn 5324 kB, day 5397, dusk 5491, night 5282, of 8000; with the phone files 3929,
-3971, 3988 and 3887, of 4000. A visitor loads one look. Models, characters and sky are the same files in all four.
+Heaviest look of the trial bakes at 64 samples, from `pnpm scene:size`: a computer takes 4906 kB at first and 7900 with the sharp
+pictures, a phone 3880 and 5252. A visitor loads one look. Models, characters and sky are the same files in all four, about
+3060 kB together.
 
 ### Ground
 
@@ -238,11 +238,19 @@ after moving anything beside the road.
 `dawn.json`, `day.json`, `dusk.json` and `night.json` list the files of one look with their sizes. Every other name carries a
 hash of its content, so it can be cached forever; the manifests cannot (`next.config.ts` sets this).
 
-A look's manifest has two lists. `files` is what a computer loads. `phone` holds the pictures that take the place of the
-files of the same name on phones: `solid`, `ground` and the corner's `movers`, half as wide and half as high, named
-`-phone`. `export.py` writes them from the same bakes, averaged in linear light. Everything else is shared. Which list a
-visitor gets is decided in `src/scene/quality.ts`; `pnpm scene:shot <url> <out.jpg> --phone` loads the page as a phone and
-reports whether only phone files came.
+The pictures `solid`, `ground` and the corner's `movers` come in three sizes from the same bake, averaged in linear light: as
+baked, `-half` as wide and high, and `-quarter`. Everything else is shared by all.
+
+| List in the manifest | Holds                                                                     |
+| -------------------- | ------------------------------------------------------------------------- |
+| `files`              | The first download of a computer, pictures at half size                   |
+| `sharp`              | The full pictures, for a computer's first zoom in                         |
+| `phone`              | Quarter pictures, in place of those of the same name in `files` on phones |
+| `phone.sharp`        | The half pictures again, for a phone's first zoom in                      |
+
+`src/scene/quality.ts` decides who is a phone and `src/scene/sharp-pictures.ts` puts the sharp pictures in place. A set without
+`sharp` keeps what it has. `pnpm scene:shot <url> <out.jpg> --phone --zoom 1` loads the page as a phone, zooms in and reports how
+many pictures of each size came.
 
 The corner has all of these; another set has `model` and what it needs of `solid`, `ground` and `tints`.
 

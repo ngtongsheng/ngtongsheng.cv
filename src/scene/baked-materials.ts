@@ -33,7 +33,7 @@ export const multiplied = {
 export const EDGE_SAFE = "centroid";
 
 /** A decoded image as a colour texture, rows in file order as the model's texture layout expects. */
-export function colourTexture(image: ImageBitmap): Texture {
+export function colourTexture(image: ImageBitmap): Texture<ImageBitmap> {
   const texture = new Texture(image);
   texture.flipY = false;
   texture.colorSpace = SRGBColorSpace;

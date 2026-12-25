@@ -2,7 +2,27 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import day from "../../public/scene/corner/day.json" with { type: "json" };
 import night from "../../public/scene/corner/night.json" with { type: "json" };
 import land from "../../public/scene/land/day.json" with { type: "json" };
-import { loadSet, lookForHour, parseManifest } from "./load-scene";
+import { filesFor, loadSet, lookForHour, parseManifest } from "./load-scene";
+
+const entry = (file: string) => ({ file, bytes: 1 });
+/** The land with its pictures in three sizes. */
+const threeSizes = {
+  ...land,
+  files: {
+    ...land.files,
+    solid: entry("solid-half.avif"),
+    ground: entry("ground-half.avif"),
+  },
+  sharp: { solid: entry("solid.avif"), ground: entry("ground.avif") },
+  phone: {
+    solid: entry("solid-quarter.avif"),
+    ground: entry("ground-quarter.avif"),
+    sharp: {
+      solid: entry("solid-half.avif"),
+      ground: entry("ground-half.avif"),
+    },
+  },
+};
 
 describe("parseManifest", () => {
   it("accepts the exported day and night manifests", () => {
@@ -22,6 +42,21 @@ describe("parseManifest", () => {
     };
     expect(() => parseManifest({ ...day, files })).toThrow();
   });
+});
+
+describe("filesFor", () => {
+  it.each([
+    ["desktop", "solid-half.avif", "/x/solid.avif"],
+    ["phone", "solid-quarter.avif", "/x/solid-half.avif"],
+  ] as const)(
+    "gives a %s a soft picture first and one twice as wide for later",
+    (kind, first, later) => {
+      const { files, sharp } = filesFor(threeSizes, kind, "/x/");
+      expect(files.solid.file).toBe(first);
+      expect(files.model).toBe(land.files.model);
+      expect(sharp.solid).toBe(later);
+    },
+  );
 });
 
 describe("lookForHour", () => {
@@ -60,22 +95,24 @@ describe("loadSet", () => {
   });
 
   it.each([
-    ["desktop", land.files],
-    ["phone", land.phone],
-  ] as const)("fetches the pictures for a %s", async (kind, pictures) => {
+    ["desktop", "half"],
+    ["phone", "quarter"],
+  ] as const)("fetches only the soft pictures for a %s", async (kind, size) => {
     const fetched: string[] = [];
     vi.stubGlobal(
       "fetch",
       vi.fn(async (path: string) => {
         fetched.push(path);
         return path.endsWith(".json")
-          ? Response.json(land)
+          ? Response.json(threeSizes)
           : new Response("Not found", { status: 404 });
       }),
     );
     await expect(loadSet("land", "day", kind)).rejects.toThrow("404");
-    expect(fetched).toContain(`/scene/land/${pictures.solid.file}`);
-    expect(fetched).toContain(`/scene/land/${pictures.ground.file}`);
+    expect(fetched.filter((path) => path.endsWith(".avif"))).toEqual([
+      `/scene/land/solid-${size}.avif`,
+      `/scene/land/ground-${size}.avif`,
+    ]);
   });
 
   it("fails on a manifest that names no model", async () => {

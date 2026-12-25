@@ -93,6 +93,7 @@ class Scene:
         self.folder = folder
         with open(os.path.join(folder, f"{look}.json"), encoding="utf-8") as source:
             self.look = json.load(source)
+        self.look["files"] |= self.look["sharp"]
         with open(self.path("model"), "rb") as source:
             self.gltf = Reader(source.read())
         self.reach = self.look["encoding"]["range"]

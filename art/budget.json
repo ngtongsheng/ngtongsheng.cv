@@ -1,15 +1,20 @@
 {
   "sets": {
-    "corner": 3000,
-    "land": 890,
-    "landmarks": 730,
-    "shops": 690,
-    "crafts": 680,
-    "yards": 745,
-    "characters": 600,
-    "sky": 300
+    "corner": 3220,
+    "land": 1110,
+    "landmarks": 850,
+    "shops": 820,
+    "crafts": 870,
+    "yards": 780,
+    "characters": 310,
+    "sky": 80
   },
-  "newSets": 3950,
-  "total": 8000,
-  "phone": 4000
+  "computer": {
+    "first": 5000,
+    "whole": 8000
+  },
+  "phone": {
+    "first": 4000,
+    "whole": 5500
+  }
 }

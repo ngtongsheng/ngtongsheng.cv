@@ -43,6 +43,14 @@ const tint = z.object({
   /** Copies of something solid. The wind moves them only if wind.ts names them. */
   still: z.boolean().optional(),
 });
+/** The pictures that come in three sizes. */
+const pictures = z.object({
+  solid: fileSchema,
+  ground: fileSchema,
+  movers: fileSchema,
+});
+/** The same pictures twice as wide, for the first zoom in. */
+const sharp = pictures.partial().default({});
 const encoding = z.object({
   curve: z.literal("srgb"),
   range: z.number().positive(),
@@ -58,19 +66,14 @@ const manifestSchema = z.object({
   look: lookSchema,
   files: z.object({
     model: fileSchema,
-    solid: fileSchema,
-    ground: fileSchema,
+    ...pictures.shape,
     tints: fileSchema,
-    movers: fileSchema,
     surroundings: fileSchema,
     tone: fileSchema,
   }),
+  sharp,
   /** Take the place of the files of the same name on phones. */
-  phone: z.object({
-    solid: fileSchema,
-    ground: fileSchema,
-    movers: fileSchema,
-  }),
+  phone: pictures.extend({ sharp }),
   encoding,
   tints: z.array(tint),
   tone: z.object({
@@ -108,10 +111,8 @@ const setManifestSchema = z.object({
     ground: fileSchema.optional(),
     tints: fileSchema.optional(),
   }),
-  phone: z.object({
-    solid: fileSchema.optional(),
-    ground: fileSchema.optional(),
-  }),
+  sharp,
+  phone: pictures.partial().extend({ sharp }),
   encoding,
   tints: z.array(tint),
 });
@@ -120,6 +121,29 @@ export type SetManifest = z.infer<typeof setManifestSchema>;
 
 export function parseManifest(json: unknown): Manifest {
   return manifestSchema.parse(json);
+}
+
+type PictureName = keyof typeof pictures.shape;
+/** Paths of the pictures for the first zoom in. */
+export type SharpPaths = Partial<Record<PictureName, string>>;
+
+/** What a kind of device downloads first, and where its sharp pictures are. */
+export function filesFor<Files, Phone extends { sharp: z.infer<typeof sharp> }>(
+  manifest: { files: Files; sharp: z.infer<typeof sharp>; phone: Phone },
+  kind: SceneFileKind,
+  folder: string,
+) {
+  const { sharp: phoneSharp, ...phone } = manifest.phone;
+  const [files, later] =
+    kind === "phone"
+      ? [{ ...manifest.files, ...phone }, phoneSharp]
+      : [manifest.files, manifest.sharp];
+  const paths: SharpPaths = {};
+  for (const name of pictures.keyof().options) {
+    const entry = later[name];
+    if (entry) paths[name] = folder + entry.file;
+  }
+  return { files, sharp: paths };
 }
 
 export interface SceneFiles {
@@ -132,6 +156,7 @@ export interface SceneFiles {
   surroundings: ImageBitmap;
   tone: ImageBitmap;
   tints: Uint8Array;
+  sharp: SharpPaths;
 }
 
 export interface SetFiles {
@@ -140,6 +165,7 @@ export interface SetFiles {
   solid: ImageBitmap | null;
   ground: ImageBitmap | null;
   tints: Uint8Array;
+  sharp: SharpPaths;
 }
 
 function answered(response: Response): Response {
@@ -183,10 +209,7 @@ export async function loadScene(
   const manifest = parseManifest(
     await (await get(`${CORNER}${look}.json`, signal)).json(),
   );
-  const files =
-    kind === "phone"
-      ? { ...manifest.files, ...manifest.phone }
-      : manifest.files;
+  const { files, sharp } = filesFor(manifest, kind, CORNER);
   const [model, tints, solid, ground, movers, surroundings, tone] =
     await Promise.all([
       modelAt(CORNER + files.model.file, signal),
@@ -207,6 +230,7 @@ export async function loadScene(
     movers,
     surroundings,
     tone,
+    sharp,
   };
 }
 
@@ -223,10 +247,7 @@ export async function loadSet(
   });
   if (response.status === 404) return null;
   const manifest = setManifestSchema.parse(await answered(response).json());
-  const files =
-    kind === "phone"
-      ? { ...manifest.files, ...manifest.phone }
-      : manifest.files;
+  const { files, sharp } = filesFor(manifest, kind, folder);
   const [model, tints, solid, ground] = await Promise.all([
     modelAt(folder + files.model.file, signal),
     files.tints ? bytesAt(folder + files.tints.file, signal) : new Uint8Array(),
@@ -234,5 +255,5 @@ export async function loadSet(
     files.ground ? picture(folder + files.ground.file, signal) : null,
   ]);
   signal?.throwIfAborted();
-  return { manifest, model, tints, solid, ground };
+  return { manifest, model, tints, solid, ground, sharp };
 }

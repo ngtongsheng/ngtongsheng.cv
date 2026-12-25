@@ -1,16 +1,16 @@
 // Usage: pnpm scene:size [--budget art/budget.json] [--scenes public/scene]
-// Prints how much a visitor downloads per set and look, on a computer and on a phone, and exits 1 when that is more than
-// art/budget.json allows.
+// Prints how much a visitor downloads by look: per set with everything, and altogether on a computer and on a phone, at first
+// and with the sharp pictures that follow the first zoom in. Exits 1 when that is more than art/budget.json allows.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 
 const LOOKS = ["dawn", "day", "dusk", "night"];
-const CORNER = "corner";
 /** One set of files for all looks each, listed in a manifest named after the folder (art/characters, art/sky). */
 const ALL_LOOKS = ["characters", "sky"];
-/** These have shares of their own; all other sets together stay under `newSets`. */
-const OWN_SHARE = [CORNER, ...ALL_LOOKS];
+/** What a visitor downloads: at first, and with the sharp pictures of the first zoom in. Also the names in the budget. */
+const KINDS = ["computer", "phone"];
+const STEPS = ["first", "whole"];
 
 const { values } = parseArgs({
   options: {
@@ -26,35 +26,41 @@ const manifestOf = (name, look) =>
 
 /**
  * Bytes on disk, not the numbers in the manifest: those could be stale. A phone takes the files under `phone` in place of
- * those of the same name.
+ * those of the same name, and its own sharp ones.
  */
 function sizesOf(folder, manifest) {
-  const { files, phone } = readJson(manifest);
+  const { files, sharp = {}, phone = {} } = readJson(manifest);
+  const { sharp: phoneSharp = {}, ...phoneFiles } = phone;
   const sum = (list) =>
     Object.values(list).reduce(
       (total, { file }) => total + statSync(join(folder, file)).size,
       0,
     );
-  return { usual: sum(files), phone: sum({ ...files, ...phone }) };
+  const both = (first, later) => ({
+    first: sum(first),
+    whole: sum(first) + sum(later),
+  });
+  return {
+    computer: both(files, sharp),
+    phone: both({ ...files, ...phoneFiles }, phoneSharp),
+  };
 }
 
 const budget = readJson(values.budget);
 const problems = [];
-const sums = Object.fromEntries(
-  [...OWN_SHARE, "rest"].map((name) => [
-    name,
-    Object.fromEntries(LOOKS.map((look) => [look, 0])),
-  ]),
+const perLook = (sizeAt) =>
+  Object.fromEntries(LOOKS.map((look) => [look, sizeAt(look)]));
+const totals = KINDS.flatMap((kind) =>
+  STEPS.map((step) => ({ kind, step, sizes: perLook(() => 0) })),
 );
-const phoneTotals = Object.fromEntries(LOOKS.map((look) => [look, 0]));
 const kB = (bytes) => `${(bytes / 1000).toFixed(0).padStart(6)} kB`;
 const row = (name, sizes, limit) =>
   console.log(
-    `${name.padEnd(12)}${LOOKS.map((look) => kB(sizes[look])).join("")}  of ${limit} kB`,
+    `${name.padEnd(15)}${LOOKS.map((look) => kB(sizes[look])).join("")}  of ${limit} kB`,
   );
 
 console.log(
-  `${"".padEnd(12)}${LOOKS.map((look) => look.padStart(9)).join("")}`,
+  `${"".padEnd(15)}${LOOKS.map((look) => look.padStart(9)).join("")}`,
 );
 for (const name of readdirSync(values.scenes).sort()) {
   const folder = join(values.scenes, name);
@@ -66,37 +72,22 @@ for (const name of readdirSync(values.scenes).sort()) {
   }
   const limit = budget.sets[name];
   if (limit === undefined) problems.push(`${name} has no share in the budget`);
-  const measured = Object.fromEntries(
-    LOOKS.map((look) => [look, sizesOf(folder, manifestOf(name, look))]),
-  );
-  const sizes = Object.fromEntries(
-    LOOKS.map((look) => [look, measured[look].usual]),
-  );
+  const measured = perLook((look) => sizesOf(folder, manifestOf(name, look)));
+  const sizes = perLook((look) => measured[look].computer.whole);
   row(name, sizes, limit ?? 0);
-  const sum = OWN_SHARE.includes(name) ? sums[name] : sums.rest;
   for (const look of LOOKS) {
-    sum[look] += sizes[look];
-    phoneTotals[look] += measured[look].phone;
     if (sizes[look] > limit * 1000)
       problems.push(`${name} is over its share by ${look}`);
+    for (const total of totals)
+      total.sizes[look] += measured[look][total.kind][total.step];
   }
 }
-row("new sets", sums.rest, budget.newSets);
-const totals = Object.fromEntries(
-  LOOKS.map((look) => [
-    look,
-    Object.values(sums).reduce((total, sum) => total + sum[look], 0),
-  ]),
-);
-row("total", totals, budget.total);
-row("phone total", phoneTotals, budget.phone);
-for (const look of LOOKS) {
-  if (sums.rest[look] > budget.newSets * 1000)
-    problems.push(`The new sets together are too big by ${look}`);
-  if (totals[look] > budget.total * 1000)
-    problems.push(`Everything together is too big by ${look}`);
-  if (phoneTotals[look] > budget.phone * 1000)
-    problems.push(`The phone files are too big by ${look}`);
+for (const { kind, step, sizes } of totals) {
+  const limit = budget[kind][step];
+  row(`${kind} ${step}`, sizes, limit);
+  for (const look of LOOKS)
+    if (sizes[look] > limit * 1000)
+      problems.push(`The ${step} download of a ${kind} is too big by ${look}`);
 }
 
 for (const problem of problems) console.error(`Problem: ${problem}`);
