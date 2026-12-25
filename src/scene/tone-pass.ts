@@ -120,9 +120,10 @@ export function createTonePass(
         return light / (1.0 + max(light.r, max(light.g, light.b)));
       }
       vec3 seen() {
-        if (lens == 0.0) return texture2D(picture, vUv).rgb;
+        vec3 plain = texture2D(picture, vUv).rgb;
+        if (lens == 0.0) return plain;
         float reach = max(blurAt(vUv), 0.45);
-        vec4 sum = vec4(held(texture2D(picture, vUv).rgb), 1.0);
+        vec4 sum = vec4(held(plain), 1.0);
         for (int i = 0; i < 10; i++) {
           float far = reach * sqrt((float(i) + 0.5) / 10.0);
           float turn = float(i) * 2.39996;

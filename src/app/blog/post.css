@@ -129,6 +129,7 @@ body:has(.post) {
   --line: rgb(22 24 29 / 0.22);
   --accent: #16181d;
   --on-accent: #fafaf8;
+  --mark: #16181d;
   display: flex;
   align-items: center;
   gap: 8px;

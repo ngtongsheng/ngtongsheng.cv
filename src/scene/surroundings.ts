@@ -36,7 +36,11 @@ export function reflections(
   moonlit: boolean,
 ): WebGLRenderTarget {
   const { width, height } = image;
-  const pen = new OffscreenCanvas(width, height).getContext("2d");
+  // Safari before 16.4 has no OffscreenCanvas.
+  const board = document.createElement("canvas");
+  board.width = width;
+  board.height = height;
+  const pen = board.getContext("2d");
   if (!pen) throw new Error("Cannot read the surroundings picture");
   pen.drawImage(image, 0, 0);
   const stored = pen.getImageData(0, 0, width, height).data;

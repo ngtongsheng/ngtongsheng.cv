@@ -187,6 +187,7 @@ export async function createScene(
   const scene = new Scene();
   scene.add(sky.mesh, model, movers.lights, lampGlows.points, specks.group);
 
+  await yieldToMain(signal);
   const renderer = new WebGLRenderer({
     canvas,
     antialias: false,
@@ -194,12 +195,22 @@ export async function createScene(
   });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
-  const around = reflections(
-    renderer,
-    files.surroundings,
-    manifest.encoding.range,
-    lookHabits[look].moonlit,
-  );
+  // Filtering the reflections blocks for about 150 ms on a desktop, so it is a task of its own.
+  let around: ReturnType<typeof reflections> | undefined;
+  try {
+    await yieldToMain(signal);
+    around = reflections(
+      renderer,
+      files.surroundings,
+      manifest.encoding.range,
+      lookHabits[look].moonlit,
+    );
+    await yieldToMain(signal);
+  } catch (error) {
+    around?.dispose();
+    renderer.dispose();
+    throw error;
+  }
   scene.environment = around.texture;
 
   const { reducedMotion, start: named } = options;
@@ -503,6 +514,11 @@ export async function createScene(
 
   try {
     await compile(scene);
+    // Handing a picture to the graphics card takes tens of milliseconds, so the first frame does not take them all.
+    for (const texture of Object.values(textures)) {
+      await yieldToMain(signal);
+      renderer.initTexture(texture);
+    }
     await yieldToMain(signal);
     draw();
     signal?.throwIfAborted();

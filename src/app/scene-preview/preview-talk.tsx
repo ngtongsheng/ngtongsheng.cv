@@ -3,7 +3,6 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { SceneCanvas } from "@/scene/scene-canvas";
 import { viewForMessage } from "@/scene/topics";
-import styles from "./preview-talk.module.css";
 
 /** How long the scene behaves as if an answer were streaming. */
 const PRETEND_ANSWER_MS = 5000;
@@ -78,9 +77,7 @@ export function PreviewTalk({
           />
         </form>
       </section>
-      <p className={`notice ${styles.note}`}>
-        Preview: nothing you type here is sent or saved.
-      </p>
+      <p className="notice">Preview: nothing you type here is sent or saved.</p>
     </>
   );
 }

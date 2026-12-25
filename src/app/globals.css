@@ -8,6 +8,8 @@
   --line: rgb(236 238 242 / 0.22);
   --accent: #eceef2;
   --on-accent: #14161c;
+  /* The logo has no tile. The dusk sky behind it is light, although the page is dark. */
+  --mark: #16181d;
   --ui: var(--font-ui), "Helvetica Neue", Arial, sans-serif;
   /* Room kept clear above the conversation for the logo. */
   --talk-top: calc(96px + env(safe-area-inset-top, 0px));
@@ -28,6 +30,7 @@
 [data-phase="night"] {
   --panel: rgb(12 14 20 / 0.92);
   --bubble: rgb(12 14 20 / 0.74);
+  --mark: #eceef2;
 }
 
 html,
@@ -278,7 +281,7 @@ body:has(.talk input:focus:not(:placeholder-shown)) .island {
 
 /* Bare mark, no tile: it sits straight on the sky. */
 .logo {
-  color: var(--ink);
+  color: var(--mark);
   left: max(24px, env(safe-area-inset-left, 0px));
   top: calc(24px + env(safe-area-inset-top, 0px));
   width: 44px;
@@ -341,7 +344,7 @@ body:has(.talk input:focus:not(:placeholder-shown)) .island {
   cursor: progress;
 }
 
-/* Plain text pinned to the bottom edge; the shadow keeps it readable over the light day sky. */
+/* Small print pinned to the bottom edge. It has a surface because a light road and dark woods both pass behind it. */
 .notice {
   position: fixed;
   z-index: 2;
@@ -350,11 +353,14 @@ body:has(.talk input:focus:not(:placeholder-shown)) .island {
   bottom: calc(6px + env(safe-area-inset-bottom, 0px));
   width: max-content;
   max-width: calc(100% - 32px);
+  box-sizing: border-box;
   margin: 0;
-  color: #fff;
+  padding: 3px 10px;
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--ink);
   font: 400 12px / 1.3 var(--ui);
   text-align: center;
-  text-shadow: 0 1px 2px rgb(0 0 0 / 0.55);
 }
 
 .blog-link:hover,
@@ -384,5 +390,26 @@ body:has(.talk input:focus:not(:placeholder-shown)) .island {
 
   .talk {
     font-size: 16px;
+  }
+}
+
+/* The logo and the four buttons do not fit side by side at their usual spacing. */
+@media (max-width: 410px) {
+  .logo {
+    left: max(12px, env(safe-area-inset-left, 0px));
+  }
+
+  .top-right {
+    right: max(12px, env(safe-area-inset-right, 0px));
+    gap: 6px;
+  }
+
+  .blog-link,
+  .cv-download {
+    padding: 0 8px;
+  }
+
+  .talk input {
+    padding-inline: 14px;
   }
 }
