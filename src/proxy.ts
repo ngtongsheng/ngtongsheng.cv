@@ -41,6 +41,7 @@ export function proxy(request: NextRequest): NextResponse {
 }
 
 export const config = {
-  // Hashed static files and the icon need no policy; pages and API replies get one.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  // Hashed static files, the icon and the scene files need no policy; pages and API replies get one.
+  // Scene files are one folder down. `/scene/x` is a company link's shape, renders a page and stays in.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|scene/[^/]+/).*)"],
 };

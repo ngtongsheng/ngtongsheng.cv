@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-/** The new island's cafe corner, kept off the live site until the switch. */
+/** The island's workbench: one view at a time, without a server behind the chat or a bot check. Not on the live site. */
 export default async function Page({
   searchParams,
 }: {

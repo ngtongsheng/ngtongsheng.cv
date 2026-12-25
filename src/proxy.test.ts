@@ -1,6 +1,7 @@
+import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
 import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
-import { buildContentSecurityPolicy, proxy } from "./proxy";
+import { buildContentSecurityPolicy, config, proxy } from "./proxy";
 
 function policyOf(response: Response): string {
   return response.headers.get("content-security-policy") ?? "";
@@ -23,6 +24,30 @@ describe("proxy", () => {
       first.headers.get("x-middleware-request-content-security-policy"),
     ).toBe(policyOf(first));
   });
+});
+
+describe("matcher", () => {
+  const runsFor = (url: string) =>
+    unstable_doesMiddlewareMatch({ config, url });
+
+  it.each([
+    "/",
+    "/scene-preview",
+    "/acme/engineer-a1b2",
+    // Two segments under scene/ render the public page, like any unknown company link.
+    "/scene",
+    "/scene/engineer",
+    "/scene/day.json",
+  ])("gives %s a policy", (url) => {
+    expect(runsFor(url)).toBe(true);
+  });
+
+  it.each(["/scene/land/day.json", "/scene/land/model.db7b2c9bc9.pglb.gz"])(
+    "leaves the scene file %s alone",
+    (url) => {
+      expect(runsFor(url)).toBe(false);
+    },
+  );
 });
 
 describe("buildContentSecurityPolicy", () => {

@@ -11,7 +11,7 @@ const PRETEND_ANSWER_MS = 5000;
 /**
  * The chat box as the home page lays it out, with the same class names. It sends nothing: Enter
  * only shows the answering motion and takes the camera to the place the question is about. It imports
- * nothing from the conversation, so that the home page's script files stay as they are.
+ * nothing from the conversation, so that the workbench changes nothing the home page downloads.
  */
 export function PreviewTalk({
   cafeSign,

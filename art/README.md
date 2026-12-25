@@ -165,8 +165,10 @@ other sets bring only a model, `solid`, `ground` and `tints`, and each of these 
 `art/budget.json` holds the most a visitor may download, in kB (1000 bytes) per look: a share per set, and `newSets` for all
 sets but the corner together, and `total` for a whole visit. The heaviest look counts.
 
-A whole visit, from `pnpm scene:size`: dawn 5324 kB, day 5397, dusk 5491, night 5282, of 8000. A visitor loads one
-look. Models, characters and sky are the same files in all four.
+`phone` is the most for a whole visit with the phone files, in kB too.
+
+A whole visit, from `pnpm scene:size`: dawn 5324 kB, day 5397, dusk 5491, night 5282, of 8000; with the phone files 3929,
+3971, 3988 and 3887, of 4000. A visitor loads one look. Models, characters and sky are the same files in all four.
 
 ### Ground
 
@@ -229,7 +231,13 @@ after moving anything beside the road.
 ## Exported files
 
 `dawn.json`, `day.json`, `dusk.json` and `night.json` list the files of one look with their sizes. Every other name carries a
-hash of its content, so it can be cached forever; the manifests cannot.
+hash of its content, so it can be cached forever; the manifests cannot (`next.config.ts` sets this).
+
+A look's manifest has two lists. `files` is what a computer loads. `phone` holds the pictures that take the place of the
+files of the same name on phones: `solid`, `ground` and the corner's `movers`, half as wide and half as high, named
+`-phone`. `export.py` writes them from the same bakes, averaged in linear light. Everything else is shared. Which list a
+visitor gets is decided in `src/scene/quality.ts`; `pnpm scene:shot <url> <out.jpg> --phone` loads the page as a phone and
+reports whether only phone files came.
 
 The corner has all of these; another set has `model` and what it needs of `solid`, `ground` and `tints`.
 
