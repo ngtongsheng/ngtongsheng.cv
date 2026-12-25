@@ -173,15 +173,15 @@ def _bench(shape):
 
 
 def _reading_lamp(shape):
-    """Returns where its bulb hangs."""
-    x, y = -4.05, -0.9
+    """Returns where its bulb hangs. Its shade stays left of the camper by the fire, seen from the road in front of the shop."""
+    x, y = -4.3, -0.4
     iron = srgb(INK)
     shape.lathe([(0, -0.2), (0.24, -0.2), (0.22, -0.1), (0.09, -0.04), (0.07, 0.06), (0, 0.06)], (x, y, 0), "satin", iron, detail=16)
-    shape.tube([(x, y, 0), (x, y, 1.95), (x + 0.1, y - 0.03, 2.3), (x + 0.48, y - 0.1, 2.46), (x + 0.86, y - 0.18, 2.32), (x + 0.88, y - 0.19, 2.14)], 0.042, "satin", iron, detail=9, steps=5)
-    shape.ring(0.13, 0.02, (x + 0.2, y - 0.05, 2.14), "satin", iron, turn=(math.pi / 2, 0, -0.2), detail=18, sides=6)
-    bulb = Vector((x + 0.88, y - 0.19, 1.74))
-    shape.lathe([(0.43, -0.03), (0.45, 0.02), (0.27, 0.27), (0.09, 0.34), (0.06, 0.39), (0, 0.39)], (bulb.x, bulb.y, bulb.z + 0.01), "satin", srgb(MUSTARD), detail=24)
-    shape.lathe([(0.43, -0.03), (0.25, 0.23), (0, 0.29)], (bulb.x, bulb.y, bulb.z + 0.012), "satin", srgb(CREAM), detail=24)
+    shape.tube([(x, y, 0), (x, y, 1.95), (x + 0.06, y - 0.02, 2.3), (x + 0.28, y - 0.08, 2.44), (x + 0.5, y - 0.14, 2.32), (x + 0.52, y - 0.15, 2.14)], 0.042, "satin", iron, detail=9, steps=5)
+    shape.ring(0.09, 0.018, (x + 0.13, y - 0.04, 2.14), "satin", iron, turn=(math.pi / 2, 0, -0.2), detail=14, sides=6)
+    bulb = Vector((x + 0.52, y - 0.15, 1.74))
+    shape.lathe([(0.35, -0.03), (0.37, 0.02), (0.23, 0.27), (0.09, 0.34), (0.06, 0.39), (0, 0.39)], (bulb.x, bulb.y, bulb.z + 0.01), "satin", srgb(MUSTARD), detail=24)
+    shape.lathe([(0.35, -0.03), (0.21, 0.23), (0, 0.29)], (bulb.x, bulb.y, bulb.z + 0.012), "satin", srgb(CREAM), detail=24)
     shape.ball(0.11, tuple(bulb - Vector((0, 0, 0.01))), "glow-lamp", srgb(WARM_LIGHT), detail=12)
     return bulb
 

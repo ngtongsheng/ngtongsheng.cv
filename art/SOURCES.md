@@ -23,6 +23,7 @@ Every model or texture in the scene has a line here (loop decision P4). Licences
 | Greenhouse, beds, scarecrow, hives      | own work, `art/props/garden.py`                      | own output | 2026-12-25 |                                 |
 | Dock, rowing boat, easel                | own work, `art/props/lakeside.py`                    | own output | 2026-12-25 |                                 |
 | Hammock, picnic, nook, cassette         | own work, `art/props/meadow.py`                      | own output | 2026-12-25 |                                 |
+| Lookout bench, telescope, rope, kite    | own work, `art/props/lookout.py`                     | own output | 2026-12-26 |                                 |
 | Headphone arch, stepping stones, fence  | own work, `art/props/roadside.py`                    | own output | 2026-12-25 |                                 |
 | Shingles                                | own work, `art/kit/roofs.py`                         | own output | 2026-12-25 |                                 |
 | Villagers' shared parts and belongings  | own work, `art/characters/`                          | own output | 2026-12-24 |                                 |

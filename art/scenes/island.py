@@ -21,7 +21,7 @@ from kit.sets import set_group
 from kit.shaping import Shape, group, transform
 from buildings import bookshop, cabin, observatory, windmill, workshop
 from land import cliffs, island, layout
-from props import camp, garden, lakeside, meadow, potted, roadside, vending
+from props import camp, garden, lakeside, lookout, meadow, potted, roadside, vending
 
 cafe_corner = importlib.import_module("scenes.cafe-corner")
 great_tree = importlib.import_module("land.great-tree")
@@ -92,7 +92,9 @@ def crafts(collection):
 
 
 def yards(collection):
-    """The garden, the pond side, the meadow and the roadside. Returns where the street lamps shine and the other lamps."""
+    """The garden, the pond side, the meadow, the lookout and the roadside. Returns where the street lamps shine and the other
+    lamps."""
+    lookout.build(collection)
     road, strings = roadside.build(collection)
     lamps = [*garden.build(collection), *lakeside.build(collection), *meadow.build(collection), *strings]
     return road, lamps

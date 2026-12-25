@@ -134,10 +134,10 @@ def _half_width(y):
 def _hull(shape):
     stations, round_ = 11, 6
 
-    def skin(inset, lift):
+    def skin(inset, lift, stern=1.15):
         rows = []
         for i in range(stations + 1):
-            y = -1.3 + 2.45 * i / stations
+            y = -1.3 + (stern + 1.3) * i / stations
             wide = max(0.012, _half_width(y) - inset)
             rim = 0.34 + 0.16 * (y / 1.3) ** 2
             keel = -0.14 + lift + 0.2 * max(0.0, -y / 1.3) ** 3
@@ -162,12 +162,13 @@ def _hull(shape):
         rim = 0.34 + 0.16 * (v.y / 1.3) ** 2
         return srgb(CREAM if 0.07 < rim - v.z < 0.16 else CORAL)
 
-    outer, inner = skin(0.0, 0.0), skin(0.075, 0.09)
+    outer, inner = skin(0.0, 0.0), skin(0.075, 0.09, 1.08)
     quads(outer, paint, "paint", False)
     quads(inner, srgb(0xC28E55), "wood", True)
     for side in (0, round_):
         shape.tube([row[side] for row in outer], 0.048, "wood", srgb(WHITE), detail=5)
-    # The flat stern.
+    # The flat stern, as thick as the sides.
+    shape.tube([outer[-1][0], outer[-1][-1]], 0.048, "wood", srgb(WHITE), detail=5)
     shape.add(outer[-1], [list(range(round_ + 1))[::-1]], "paint", srgb(CORAL))
     shape.add(inner[-1], [list(range(round_ + 1))], "wood", srgb(0xC28E55))
 
@@ -229,6 +230,11 @@ def _easel(collection):
         shape.box((1.24, 0.05, 0.94), (0, 0, 0), "fabric", srgb(WHITE), bevel=0.014)
         _painting(shape)
         shape.box((0.16, 0.09, 0.09), (0, 0, 0.49), "wood", srgb(DARK_WOOD), bevel=0.02)
+        # The frame the canvas is stretched on.
+        for z in (-0.42, 0, 0.42):
+            shape.box((1.18, 0.03, 0.08), (0, 0.035, z), "wood", shape.vary(0xD9A86A, 0.06), bevel=0.008)
+        for x in (-0.55, 0.55):
+            shape.box((0.08, 0.034, 0.9), (x, 0.036, 0), "wood", shape.vary(0xD9A86A, 0.06), bevel=0.008)
     # The paints on a stool: a palette, a jar of brushes and tubes.
     ground = layout.rise("easel", -0.3, -0.95)
     with shape.placed((-0.3, -0.95, ground)):

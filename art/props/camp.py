@@ -59,8 +59,19 @@ def _tent(shape):
         shape.tube([(0, y, 0), (0, y, top + 0.16)], 0.038, "wood", srgb(TIMBER), detail=8)
         shape.ball(0.06, (0, y, top + 0.18), "satin", srgb(CORAL), detail=10)
     shape.tube([(0, -LONG - 0.06, TALL), (0, LONG + 0.02, TALL - 0.12)], 0.05, "fabric", srgb(CORAL), detail=8)
-    # Inside: a glowing back wall, a floor cloth, a bedroll and a pillow.
-    shape.add([(-HALF + 0.08, 0.25, 0.05), (HALF - 0.08, 0.25, 0.05), (0, 0.25, TALL - 0.16)], [[0, 1, 2]], "glow-room", srgb(0xD98A3A))
+    # The back is laced up along the pole.
+    back = LONG - 0.05
+    for side in (-1, 1):
+        wall = [Vector((side * HALF, back, 0.04)), Vector((0, back, 0.04)), Vector((0, back, TALL - 0.14))]
+        shape.add(wall if side > 0 else [wall[1], wall[0], wall[2]], [[0, 1, 2]], "fabric", shape.vary(0xD99A32, 0.04))
+    for k in range(5):
+        z = 0.3 + k * 0.27
+        for side in (-1, 1):
+            shape.tube([(-0.1, back + 0.02, z - side * 0.07), (0, back + 0.1, z), (0.1, back + 0.02, z + side * 0.07)], 0.012, "fabric", srgb(CREAM), detail=4)
+    shape.tube([(-HALF, back, 0.06), (HALF, back, 0.06)], 0.045, "fabric", srgb(TEAL), detail=6)
+    shape.box((0.34, 0.02, 0.3), (0.52, back + 0.012, 0.46), "fabric", srgb(CORAL), turn=(0, 0.12, 0), bevel=0.008)
+    # Inside: a glowing back wall, a floor cloth, a bedroll and a pillow. The canvas sags, so the wall stays clear of it.
+    shape.add([(-HALF + 0.24, 0.25, 0.05), (HALF - 0.24, 0.25, 0.05), (0, 0.25, TALL - 0.38)], [[0, 1, 2]], "glow-room", srgb(0xD98A3A))
     shape.box((HALF * 1.8, 1.7, 0.05), (0, -0.45, 0.03), "fabric", srgb(LINING), bevel=0.02)
     shape.box((0.6, 1.2, 0.14), (-0.38, -0.55, 0.12), "fabric", srgb(TEAL), bevel=0.07, rounds=2, cuts=2, wobble=0.015)
     shape.box((0.46, 0.3, 0.14), (-0.38, -0.12, 0.24), "fabric", srgb(CREAM), bevel=0.07, rounds=2, cuts=2, wobble=0.02)

@@ -8,7 +8,7 @@ from mathutils import Matrix, Vector, noise
 from kit.shaping import TAU, Shape, copy_of, mix, smoothstep, source, srgb, transform
 from land import corner, layout
 from land.layout import CENTRE, PLACES, POND, ROAD_HALF, ROAD_LINE, TERRACES, WATER, height, inland, sandiness
-from props import plants, trees, undergrowth
+from props import plants, roadside, trees, undergrowth
 
 SPOKES, RINGS = 360, 70
 
@@ -32,6 +32,7 @@ MUSHROOMS = [(-6.4, -10.4), (-13.0, -16.8), (-11.9, -10.9), (-4.6, -18.8), (-12.
 BOULDERS = [
     (-10.4, -30.6, 0.75), (9.3, -34.6, 0.7), (22.0, -32.6, 0.65), (30.6, -26.6, 0.8), (-15.4, -23.0, 0.8), (32.0, -16.0, 0.8),
     (28.9, -30.3, 0.55), (24.6, -31.6, 0.6), (10.9, -6.6, 0.5), (34.2, 3.4, 0.7), (33.9, 0.4, 0.55), (-17.3, -14.0, 0.6),
+    (23.2, 10.4, 0.6), (15.6, 11.5, 0.55), (33.3, -9.6, 0.6),
 ]  # fmt: skip
 # (x, y, spread, main colour, how many)
 DRIFTS = [
@@ -39,8 +40,10 @@ DRIFTS = [
     (-4.6, -31.6, 1.3, "coral", 16), (3.4, -33.4, 1.5, "white", 18), (12.6, -32.2, 1.4, "mustard", 16), (18.6, -32.0, 1.0, "plum", 11),
     (21.2, -30.0, 0.9, "white", 11), (29.6, -24.2, 1.0, "coral", 12), (11.2, -5.0, 1.3, "white", 14), (16.8, -7.4, 1.2, "plum", 12),
     (-9.6, -28.6, 1.0, "white", 10), (10.6, -26.0, 0.7, "coral", 9), (-5.6, -26.2, 0.8, "mustard", 9), (12.0, -9.4, 1.0, "mustard", 10),
+    (20.6, 9.6, 1.2, "white", 12), (12.6, 11.4, 0.8, "mustard", 9), (14.8, 1.6, 1.3, "plum", 13), (32.6, -13.4, 1.0, "white", 10),
+    (32.6, -6.8, 0.8, "coral", 9), (-14.4, -1.8, 0.7, "coral", 8), (17.0, 11.2, 0.8, "coral", 9),
 ]  # fmt: skip
-GRASS = 3600
+GRASS = 3700
 # Metres from one lily pad to the next one on top of it: as thick as a pad at its largest.
 PAD_LAYER = 0.045
 # Places that people walk through rather than build on: grass grows under them.
@@ -63,12 +66,13 @@ def _near_corner(x, y):
 
 
 def thickness(x, y):
-    """How densely grass grows: thick where a camera looks at it from close by, thin elsewhere."""
-    beside = _near_corner(x, y) * (1.0 if y < 1.5 else 0.5 if y < 4 else 0.22)
-    front = smoothstep(-22.5, -25.5, y) * smoothstep(-13, -9, x) * (1 - smoothstep(21, 25, x))
-    shore = 1 - smoothstep(6.5, 9.5, math.dist((x, y), POND["at"]))
-    hill = 0.75 * (1 - smoothstep(5.5, 8.0, math.dist((x, y), layout.HILL["at"]))) * smoothstep(-1, -3.5, y)
-    return max(beside, front, shore, hill, 0.07)
+    """How densely grass grows: thick where the scooter passes, at the edge of the island, round the pond and next to the
+    corner's own lawn, half as thick elsewhere."""
+    beside = _near_corner(x, y) * (1.0 if y < 1.5 else 0.7)
+    verge = 0.9 * (1 - smoothstep(ROAD_HALF + 1.2, ROAD_HALF + 3.2, abs(layout.road_offset(x, y))))
+    edge = 0.8 * (1 - smoothstep(1.8, 4.0, inland(x, y)))
+    shore = 1 - smoothstep(5.5, 8.0, math.dist((x, y), POND["at"]))
+    return max(beside, verge, edge, shore, 0.42)
 
 
 def _steep(x, y):
@@ -119,12 +123,8 @@ def ground(outside, under=None):
             r = layout.rim_radius(a) * (ring / RINGS) ** 0.8
             x, y = CENTRE[0] + math.cos(a) * r, CENTRE[1] + math.sin(a) * r
             verts.append((x, y, height(x, y)))
-    # The turf curls under at the rim.
-    for back, low in ((0.1, 0.3), (0.5, 0.42)):
-        for k in range(SPOKES):
-            x, y, z = verts[(RINGS - 1) * SPOKES + k]
-            a = k / SPOKES * TAU
-            verts.append((x - math.cos(a) * back, y - math.sin(a) * back, z - low - 0.12 * _drift(x, y, 1.6, 5)))
+    curls = [corner.under_rim(*spot) for spot in verts[-SPOKES:]]
+    verts += [curl[step] for step in range(2) for curl in curls]
     for ring in range(RINGS + 1):
         for k in range(SPOKES):
             n = (k + 1) % SPOKES
@@ -157,6 +157,13 @@ def _free(x, y, margin=0.0):
     if any(math.dist((x, y), lamp[:2]) < 0.32 + margin for lamp in layout.LAMPS):
         return False
     return all(layout._channel(x, y, f["start"], f["lip"]) > f["half"] + 0.3 + margin for f in layout.FALLS.values())
+
+
+def _off_stairs(x, y):
+    """Clear of the steps up to the observatory."""
+    foot, way = roadside.STAIR_FOOT, roadside.STAIR_TOP - roadside.STAIR_FOOT
+    gap = Vector((x, y)) - foot
+    return (gap - way * min(1, max(0, gap.dot(way) / way.length_squared))).length > 1.1
 
 
 def _stand(kind, collection, x, y, scale, turn=0.0, lean=(0.0, 0.0), sink=0.0):
@@ -213,7 +220,7 @@ def rocks(collection):
         lowest = min(height(x + math.cos(k) * size * 0.8, y + math.sin(k) * size * 0.8) for k in range(6))
         level = max(lowest, level - size * tall * 0.8)
         with shape.placed((x, y, level + size * tall * 0.3), (rng.uniform(-0.2, 0.2), rng.uniform(-0.2, 0.2), rng.uniform(0, TAU))):
-            shape.ball((size * wide, size * 0.85, size * tall), (0, 0, 0), "stone", shape.vary(tone, 0.08), detail=12, wobble=size * 0.42)
+            shape.ball((size * wide, size * 0.85, size * tall), (0, 0, 0), "stone", shape.vary(tone, 0.08), detail=12 if size > 0.5 else 9, wobble=size * 0.42)
 
     for x, y, size in BOULDERS:
         rock(x, y, size, rng.choice(tones))
@@ -221,11 +228,11 @@ def rocks(collection):
             a, r = rng.uniform(0, TAU), size * rng.uniform(1.2, 2.0)
             rock(x + math.cos(a) * r, y + math.sin(a) * r, size * rng.uniform(0.3, 0.55), rng.choice(tones))
     for cx, cy, r, _ in TERRACES:
-        for k in range(26):
-            a = -math.pi + (k + rng.uniform(-0.3, 0.3)) / 26 * (math.pi + 0.4)
+        for k in range(38):
+            a = (k + rng.uniform(-0.3, 0.3)) / 38 * TAU
             reach = r + rng.uniform(0.55, 0.85)
             x, y = cx + math.cos(a) * reach, cy + math.sin(a) * reach
-            if inland(x, y) > 0.7 and _steep(x, y) > 0.6 and rng.random() < 0.6:
+            if inland(x, y) > 0.7 and _steep(x, y) > 0.6 and rng.random() < 0.6 and _off_stairs(x, y):
                 rock(x, y, rng.uniform(0.25, 0.55), rng.choice([0xC9A27A, 0xB98E6C, 0xBBA79C]))
     shape.finish(collection)
 
@@ -302,8 +309,8 @@ def water_plants(collection):
     rng = Shape("water-plants", seed=210).random
     reeds, (pad, flowering) = undergrowth.reeds(), undergrowth.lily_pads()
     x0, y0 = POND["at"]
-    # They leave the south open, where the camera looks in and the water runs out, and the dock's side.
-    for a in (-2.75, -2.62, -0.62, -0.45, -0.3, 0.55, 0.72, 0.85, 1.0, 1.75, 1.9, 2.05, 2.75, 2.95):
+    # They leave open where the water runs out, and the dock's side.
+    for a in (-2.75, -2.62, -2.2, -2.05, -0.62, -0.45, 0.05, 0.55, 0.72, 0.9, 1.4, 1.75, 1.9, 2.75, 2.95):
         r = POND["radius"] + rng.uniform(-0.55, 0.05)
         x, y = x0 + math.cos(a) * r, y0 + math.sin(a) * r
         if math.dist((x, y), PLACES["dock"]["at"]) > 1.5:

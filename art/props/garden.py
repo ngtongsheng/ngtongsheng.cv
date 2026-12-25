@@ -3,7 +3,7 @@
 import functools
 import math
 
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 from kit.palette import BLOSSOM, CORAL, CREAM, DARK_WOOD, INK, MUSTARD, PLUM, STONE, TEAL, TERRACOTTA, TIMBER, WHITE, WOOD
 from kit.shaping import TAU, Shape, copy_of, source, srgb, transform
@@ -132,7 +132,7 @@ def _bush(colour, seed):
 
 def _inside(shape, collection, frame):
     """Planters in a half ring, a small lemon tree in the middle, a bench with pots and a lamp."""
-    shape.lathe([(2.5, 0), (0, 0.04)], (0, 0, 0), "stone", srgb(0xC9A184), detail=32)
+    shape.lathe([(2.56, 0), (0, 0.02)], (0, 0, 0), "stone", srgb(0xC9A184), detail=32)
     for i in range(7):
         a = math.pi * (-0.12 + 1.24 * i / 6)
         at = Vector((math.cos(a) * 1.75, math.sin(a) * 1.75, 0))
@@ -163,7 +163,10 @@ def _greenhouse(collection):
     _foot(shape, collection, frame)
     _ribs(shape, collection, frame)
     _porch(shape)
-    _inside(shape, collection, frame)
+    # A little above the lawn below it.
+    lift = Vector((0, 0, 0.06))
+    with shape.placed(lift):
+        _inside(shape, collection, frame @ Matrix.Translation(lift))
     _glass(shape)
     shape.finish(collection, at=frame.translation, turn=frame.to_euler())
     return [(frame @ Vector((0, -0.4, 1.9)), 70, (1.0, 0.66, 0.36), 0)]
@@ -321,6 +324,16 @@ def _scarecrow(collection):
         with shape.placed((0, 0.08, 0.38), (-0.16, 0, 0)):
             shape.lathe([(0.52, -0.01), (0.54, 0.02), (0.29, 0.06), (0.25, 0.25), (0.12, 0.3), (0, 0.3)], (0, 0, 0), "fabric", srgb(STRAW), detail=16, wobble=0.012)
             shape.ring(0.272, 0.028, (0, 0, 0.1), "fabric", srgb(CORAL), detail=12, sides=4)
+        # The back of the screen: slots for air, a socket with its cable and a label.
+        for k in range(4):
+            shape.box((0.44, 0.03, 0.035), (-0.08, 0.325, 0.17 - k * 0.075), "satin", srgb(INK), bevel=0.01)
+        shape.box((0.2, 0.03, 0.13), (-0.2, 0.325, -0.2), "satin", srgb(TEAL), bevel=0.012)
+        shape.lathe([(0.06, 0), (0.05, 0.05), (0, 0.05)], (0.24, 0.32, -0.18), "satin", srgb(CORAL), turn=(-math.pi / 2, 0, 0), detail=8)
+        shape.tube([(0.24, 0.36, -0.18), (0.25, 0.46, -0.32), (0.14, 0.36, -0.52), (0.05, 0.24, -0.62)], 0.018, "satin", srgb(INK), detail=5, steps=3)
+    # Behind: crossed braces, and a patch sewn on.
+    for side in (-1, 1):
+        shape.box((0.07, 0.016, 0.72), (side * 0.03, 0.195, 1.5), "fabric", srgb(0x8A5A34), turn=(0, side * 0.42, 0), bevel=0.005)
+    shape.box((0.2, 0.018, 0.17), (-0.16, 0.197, 1.31), "fabric", srgb(TEAL), turn=(0, 0.15, 0), bevel=0.006)
     shape.finish(collection, at=frame.translation, turn=frame.to_euler())
     return [(frame @ Vector((0, -0.8, 2.36)), 7, (0.45, 0.95, 0.9), 0)]
 

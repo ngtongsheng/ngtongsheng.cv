@@ -8,7 +8,7 @@ import math
 from mathutils import Vector
 
 from kit.joinery import door, round_window
-from kit.palette import CHROME, CORAL, INK, IRON, MUSTARD, TIMBER, WARM_LIGHT, WHITE
+from kit.palette import CHROME, CORAL, INK, IRON, MUSTARD, TEAL, TIMBER, WARM_LIGHT, WHITE
 from kit.shaping import TAU, Shape, copy_of, srgb, transform
 from kit.turning import keep_turning
 from kit.walls import alcove, beam, plinth, wall, wall_lantern, window
@@ -169,6 +169,15 @@ def _speaker(shape):
                     a = (k + 0.5) / 4 * TAU
                     shape.ball(0.024, (math.cos(a) * 0.46, math.sin(a) * 0.46, 0.012), "metal", srgb(CHROME), detail=8)
         shape.box((0.22, 0.02, 0.06), (0, -0.51, 2.1), "satin", srgb(CORAL), bevel=0.008)
+        # Behind: a panel with the bass port, the plate with its two terminals and a handle.
+        shape.box((0.94, 0.04, 1.88), (0, 0.475, 1.17), "satin", srgb(0x4A3F66), bevel=0.03)
+        with shape.placed((0, 0.495, 1.5), (-math.pi / 2, 0, 0)):
+            shape.ring(0.2, 0.035, (0, 0, 0), "satin", srgb(MUSTARD), detail=18, sides=5)
+            shape.lathe([(0.19, 0.004), (0, 0.004)], (0, 0, 0), "satin", srgb(0x1E1A2C), detail=18)
+        shape.box((0.42, 0.03, 0.26), (0, 0.5, 0.66), "satin", srgb(INK), bevel=0.02)
+        for sx, colour in ((-0.1, CORAL), (0.1, TEAL)):
+            shape.lathe([(0.045, 0), (0.04, 0.06), (0, 0.06)], (sx, 0.51, 0.66), "satin", srgb(colour), turn=(-math.pi / 2, 0, 0), detail=8)
+        shape.tube([(-0.2, 0.49, 1.95), (-0.17, 0.56, 1.95), (0.17, 0.56, 1.95), (0.2, 0.49, 1.95)], 0.025, "metal", srgb(CHROME), detail=6)
     shape.tube([(x + 0.3, y + 0.45, 0.5), (x + 0.6, y + 0.6, 0.06), (-WIDTH / 2 - 0.15, y + 0.7, 0.05), (-WIDTH / 2, y + 0.75, 0.4)], 0.028, "satin", srgb(INK), detail=6, steps=5)
 
 

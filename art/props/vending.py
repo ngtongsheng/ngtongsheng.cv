@@ -27,6 +27,22 @@ def drink(kind):
     return source(shape)
 
 
+def _back(shape):
+    """What the machine hides from customers: a grille for the cooler, a plate with its number and the cable."""
+    back = DEPTH / 2
+    shape.box((0.84, 0.03, 0.72), (0, back, 0.62), "satin", srgb(INK), bevel=0.03, rounds=2)
+    for k in range(6):
+        shape.box((0.74, 0.03, 0.045), (0, back + 0.02, 0.36 + k * 0.105), "metal", srgb(CHROME), turn=(0.5, 0, 0), bevel=0.008)
+    shape.box((0.84, 0.03, 0.62), (0, back, 1.48), "satin", srgb(RED_DARK), bevel=0.05, rounds=2)
+    shape.box((0.42, 0.02, 0.2), (-0.12, back + 0.018, 1.58), "satin", srgb(CREAM), bevel=0.01)
+    for z in (1.61, 1.55):
+        shape.box((0.3, 0.012, 0.022), (-0.12, back + 0.03, z), "satin", srgb(CYAN), bevel=0.003)
+    for x in (-0.36, 0.36):
+        for z in (1.24, 1.72):
+            shape.ball((0.025, 0.014, 0.025), (x, back + 0.017, z), "metal", srgb(CHROME), detail=6)
+    shape.tube([(0.44, back - 0.02, 0.3), (0.46, back + 0.1, 0.2), (0.3, back + 0.2, 0.03), (-0.2, back + 0.16, 0.03), (-0.5, back + 0.26, 0.02)], 0.022, "satin", srgb(INK), detail=5, steps=3)
+
+
 def vending_machine(shape, collection, frame, x=0.0):
     """Adds the machine to `shape`, which stands in `frame`, with its drinks as copies. Returns where its front glows."""
     with shape.placed((x, 0, 0)):
@@ -35,6 +51,7 @@ def vending_machine(shape, collection, frame, x=0.0):
                 shape.box((0.14, 0.14, 0.2), (sx * 0.45, sy * 0.3, -0.01), "metal", srgb(IRON), bevel=0.02)
         shape.box((WIDTH, DEPTH, HEIGHT - 0.1), (0, 0, HEIGHT / 2 + 0.05), "paint", srgb(RED), bevel=0.13, rounds=3, cuts=2)
         shape.box((WIDTH + 0.04, DEPTH + 0.04, 0.09), (0, 0, HEIGHT - 0.3), "satin", srgb(CREAM), bevel=0.035, rounds=2)
+        _back(shape)
         # The lit name board on top.
         shape.box((0.8, 0.04, 0.17), (0, FRONT - 0.004, HEIGHT - 0.14), "glow-room", srgb(0xA08456), bevel=0.012)
         for k, colour in enumerate((CYAN, RED_DARK, CYAN, RED_DARK, CYAN)):

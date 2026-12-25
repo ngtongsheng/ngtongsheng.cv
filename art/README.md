@@ -174,7 +174,9 @@ A whole visit, from `pnpm scene:size`: dawn 5324 kB, day 5397, dusk 5491, night 
 
 One height function (`art/land/layout.py`) and one soil colour (`turf` in `art/land/corner.py`) serve both pieces of ground, the
 corner's and the island's. They meet on the line `corner.seam(x, y) == 1`. Around it each dips 15 cm under the other, with
-the shading of the level ground, so there is neither a gap nor a crease.
+the shading of the level ground, so there is neither a gap nor a crease. At the edge of the island both curl under in the same
+way (`under_rim`), and the rock of `art/land/cliffs.py` starts with as many points round the island as the turf has, so that no gap
+opens between them. The ground is level below the greenhouse (`before_rim` in the layout), or the lawn would grow through its floor.
 
 Ground under a building would be baked black. It gets at least a quarter of the light it has without the building, so a
 building that ends up smaller than the one in the bake shows shade around it and no black hole.

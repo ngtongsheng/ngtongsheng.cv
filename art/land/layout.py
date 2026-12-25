@@ -152,6 +152,7 @@ HILL = {"at": (14.5, -3.5), "height": 2.8, "top": 1.6, "foot": 6.6}
 TERRACES = [
     (26.0, 7.2, 3.6, 2.9), (28.4, 4.2, 2.4, 3.6), (30.6, 0.6, 2.8, 3.6), (33.4, 1.6, 2.4, 3.6), (31.2, -3.4, 2.9, 4.4),
 ]  # fmt: skip
+GREENHOUSE = (21.4, -12.4)
 WATER = -0.18
 POND = {"at": (25.5, -26.5), "radius": 4.0, "depth": 0.8}
 # Water runs from `start` to `lip` and falls there. `level` is its surface.
@@ -176,8 +177,7 @@ def height(x, y):
     return ground
 
 
-def before_rim(x, y):
-    """Height of the ground as if it did not bend down at the edge of the island."""
+def _open_ground(x, y):
     offset, i, t = _on_road(x, y, ROAD_LINE)
     rolling = noise.noise(Vector((x * 0.16, y * 0.16, 3.1))) * 0.35 + noise.noise(Vector((x * 0.5, y * 0.5, 7))) * 0.08
     calm = min(1.0, math.hypot(x + 1.4, y - 1.0) / 9) ** 1.5
@@ -201,6 +201,14 @@ def before_rim(x, y):
         cut = 1 - smoothstep(fall["half"] - 0.2, fall["half"] + 0.5, _channel(x, y, fall["start"], fall["lip"]))
         ground += min(0.0, fall["level"] - 0.3 - ground) * cut
     return ground
+
+
+def before_rim(x, y):
+    """Height of the ground as if it did not bend down at the edge of the island. The greenhouse stands on a level floor,
+    which gives way to the road."""
+    ground = _open_ground(x, y)
+    level = (1 - smoothstep(2.75, 3.4, math.dist((x, y), GREENHOUSE))) * smoothstep(ROAD_HALF + 0.1, ROAD_HALF + 0.5, abs(road_offset(x, y)))
+    return ground + (_open_ground(*GREENHOUSE) - ground) * level if level else ground
 
 
 # --- Places -----------------------------------------------------------------------------------------------------------
@@ -233,7 +241,7 @@ PLACES = {
     "cabin": {"at": (-9.4, -11.4), "turn": 0.25, "radius": 2.3, "height": 4.4},
     "tent": {"at": (-10.6, -15.0), "turn": 0.35, "radius": 1.9, "height": 2.4},
     "camp-fire": {"at": (-7.4, -15.6), "turn": 0.0, "radius": 0.8, "height": 1.0},
-    "greenhouse": {"at": (21.4, -12.4), "turn": -0.2, "radius": 2.8, "height": 3.0},
+    "greenhouse": {"at": GREENHOUSE, "turn": -0.2, "radius": 2.8, "height": 3.0},
     "vegetable-beds": {"at": (18.0, -16.8), "turn": -0.1, "radius": 2.2, "height": 0.4},
     "scarecrow": {"at": (17.4, -13.8), "turn": -0.05, "radius": 0.9, "height": 3.3},
     "beehives": {"at": (15.6, -13.0), "turn": 0.0, "radius": 1.2, "height": 1.5},

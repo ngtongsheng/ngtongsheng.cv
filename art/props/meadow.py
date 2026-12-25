@@ -309,14 +309,13 @@ def _reel(shape, x):
     shape.lathe([(0.47, 0), (0.46, 0.035), (0.4, 0.035), (0.39, 0)], (x, -THICK / 2 - 0.02, -0.12), "satin", srgb(CHROME), turn=(math.pi / 2, 0, 0), detail=18)
 
 
-def _cassette_body(shape):
+def _cassette_side(shape, label, stripes, title):
+    """One of the two sides, facing -Y. `title` is written by hand: (x, length) of each word."""
     face = -THICK / 2
-    shape.box((WIDE, THICK, TALL), (0, 0, 0), "satin", srgb(0x3A2E55), bevel=0.13, rounds=2)
-    shape.box((WIDE - 0.36, 0.04, TALL - 0.6), (0, face, 0.16), "satin", srgb(CREAM), bevel=0.08, rounds=2)
-    for z, tall, colour in ((0.62, 0.17, CORAL), (0.45, 0.08, MUSTARD), (-0.55, 0.1, TEAL)):
+    shape.box((WIDE - 0.36, 0.04, TALL - 0.6), (0, face, 0.16), "satin", srgb(label), bevel=0.08, rounds=2)
+    for z, tall, colour in stripes:
         shape.box((WIDE - 0.4, 0.02, tall), (0, face - 0.025, z), "satin", srgb(colour), bevel=0.006)
-    # A title written by hand.
-    for x, long in ((-0.95, 0.52), (-0.32, 0.4), (0.3, 0.55), (0.98, 0.34)):
+    for x, long in title:
         shape.tube([(x - long / 2 + long * i / 6, face - 0.028, 0.8 + 0.035 * math.sin(i * 2.3 + x)) for i in range(7)], 0.017, "satin", srgb(0x33294A), detail=5)
     shape.box((2.45, 0.05, 0.82), (0, face - 0.02, -0.12), "satin", srgb(0x5A4A70), bevel=0.3, rounds=2)
     for x in (-0.74, 0.74):
@@ -337,6 +336,17 @@ def _cassette_body(shape):
     )  # fmt: skip
     for x, r in ((-0.72, 0.075), (-0.4, 0.052), (0.0, 0.042), (0.4, 0.052), (0.72, 0.075)):
         shape.ball((r, 0.02, r), (x, face - 0.063, -TALL / 2 + 0.2), "satin", srgb(VINYL), detail=7)
+
+
+def _cassette_body(shape):
+    shape.box((WIDE, THICK, TALL), (0, 0, 0), "satin", srgb(0x3A2E55), bevel=0.13, rounds=2)
+    _cassette_side(shape, CREAM, ((0.62, 0.17, CORAL), (0.45, 0.08, MUSTARD), (-0.55, 0.1, TEAL)), ((-0.95, 0.52), (-0.32, 0.4), (0.3, 0.55), (0.98, 0.34)))
+    with shape.placed(turn=(0, 0, math.pi)):
+        _cassette_side(shape, 0xF2C46A, ((0.6, 0.2, TEAL), (-0.55, 0.1, CORAL)), ((-0.8, 0.7), (0.15, 0.45)))
+        # The reels only turn on the front.
+        for x in (-0.74, 0.74):
+            with shape.placed((x, -THICK / 2 - 0.05, -0.12), (math.pi / 2, 0, 0)):
+                _disc(shape, 0.37)
 
 
 def _pencil(shape):
