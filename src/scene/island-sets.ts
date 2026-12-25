@@ -3,6 +3,7 @@ import { Group, type IUniform, type Texture } from "three";
 import { createLampGlows } from "./atmosphere";
 import { colourTexture } from "./baked-materials";
 import { type LookName, loadSet, type Manifest } from "./load-scene";
+import type { SceneFileKind } from "./quality";
 import { dressStaticParts, type StaticParts } from "./static-parts";
 import { createTurningParts, type TurningParts } from "./turning-parts";
 
@@ -19,11 +20,12 @@ export interface IslandSet {
 export async function buildSet(
   name: string,
   look: LookName,
+  kind: SceneFileKind,
   glowOf: Manifest["glows"],
   shared: { time: IUniform<number>; viewHeight: IUniform<number> },
   signal?: AbortSignal,
 ): Promise<IslandSet | null> {
-  const files = await loadSet(name, look, signal);
+  const files = await loadSet(name, look, kind, signal);
   if (!files) return null;
   const { model, manifest } = files;
   const images = [files.solid, files.ground].filter((image) => image !== null);

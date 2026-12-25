@@ -15,6 +15,12 @@
       "bytes": 67608
     }
   },
+  "phone": {
+    "solid": {
+      "file": "dawn-solid-phone.e033786813.avif",
+      "bytes": 119184
+    }
+  },
   "encoding": {
     "curve": "srgb",
     "formula": "light = range * s / (1 - s)",

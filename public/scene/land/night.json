@@ -19,6 +19,16 @@
       "bytes": 113625
     }
   },
+  "phone": {
+    "solid": {
+      "file": "night-solid-phone.9eab328c71.avif",
+      "bytes": 46328
+    },
+    "ground": {
+      "file": "night-ground-phone.12cb3992b3.avif",
+      "bytes": 47310
+    }
+  },
   "encoding": {
     "curve": "srgb",
     "formula": "light = range * s / (1 - s)",

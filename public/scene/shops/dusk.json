@@ -15,6 +15,12 @@
       "bytes": 7764
     }
   },
+  "phone": {
+    "solid": {
+      "file": "dusk-solid-phone.2071937f1a.avif",
+      "bytes": 128532
+    }
+  },
   "encoding": {
     "curve": "srgb",
     "formula": "light = range * s / (1 - s)",

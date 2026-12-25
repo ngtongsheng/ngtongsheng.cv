@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   createQualityGovernor,
+  fileKindFor,
   qualityTiers,
   startingTierIndex,
 } from "./quality";
@@ -44,6 +45,17 @@ describe("startingTierIndex", () => {
     expect(startingTierIndex({ coarsePointer: false, deviceMemory: 4 })).toBe(
       1,
     );
+  });
+});
+
+describe("fileKindFor", () => {
+  it.each([
+    [{ coarsePointer: false }, "desktop"],
+    [{ coarsePointer: false, saveData: false, deviceMemory: 2 }, "desktop"],
+    [{ coarsePointer: true, deviceMemory: 8 }, "phone"],
+    [{ coarsePointer: false, saveData: true }, "phone"],
+  ] as const)("%o gets the %s files", (hints, kind) => {
+    expect(fileKindFor(hints)).toBe(kind);
   });
 });
 

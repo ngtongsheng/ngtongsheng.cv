@@ -1,6 +1,7 @@
 /** Fetches one look of the corner and of the sets around it. art/README.md, "Exported files", is the contract. */
 import type { Group } from "three";
 import { z } from "zod";
+import type { SceneFileKind } from "./quality";
 import { phaseFor } from "./time-of-day";
 import { modelIn } from "./unpack-model";
 
@@ -64,6 +65,12 @@ const manifestSchema = z.object({
     surroundings: fileSchema,
     tone: fileSchema,
   }),
+  /** Take the place of the files of the same name on phones. */
+  phone: z.object({
+    solid: fileSchema,
+    ground: fileSchema,
+    movers: fileSchema,
+  }),
   encoding,
   tints: z.array(tint),
   tone: z.object({
@@ -100,6 +107,10 @@ const setManifestSchema = z.object({
     solid: fileSchema.optional(),
     ground: fileSchema.optional(),
     tints: fileSchema.optional(),
+  }),
+  phone: z.object({
+    solid: fileSchema.optional(),
+    ground: fileSchema.optional(),
   }),
   encoding,
   tints: z.array(tint),
@@ -166,12 +177,16 @@ async function bytesAt(
 
 export async function loadScene(
   look: LookName,
+  kind: SceneFileKind,
   signal?: AbortSignal,
 ): Promise<SceneFiles> {
   const manifest = parseManifest(
     await (await get(`${CORNER}${look}.json`, signal)).json(),
   );
-  const { files } = manifest;
+  const files =
+    kind === "phone"
+      ? { ...manifest.files, ...manifest.phone }
+      : manifest.files;
   const [model, tints, solid, ground, movers, surroundings, tone] =
     await Promise.all([
       modelAt(CORNER + files.model.file, signal),
@@ -199,6 +214,7 @@ export async function loadScene(
 export async function loadSet(
   name: string,
   look: LookName,
+  kind: SceneFileKind,
   signal?: AbortSignal,
 ): Promise<SetFiles | null> {
   const folder = folderOf(name);
@@ -207,7 +223,10 @@ export async function loadSet(
   });
   if (response.status === 404) return null;
   const manifest = setManifestSchema.parse(await answered(response).json());
-  const { files } = manifest;
+  const files =
+    kind === "phone"
+      ? { ...manifest.files, ...manifest.phone }
+      : manifest.files;
   const [model, tints, solid, ground] = await Promise.all([
     modelAt(folder + files.model.file, signal),
     files.tints ? bytesAt(folder + files.tints.file, signal) : new Uint8Array(),

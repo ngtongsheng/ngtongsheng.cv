@@ -1,8 +1,10 @@
 // Usage: pnpm scene:shot <url> <out.jpg|out.png> [--hour 13] [--width 1920] [--height 1080]
-//        [--wait 14000] [--ask "text"] [--series 20 --every 400] [--hide-chat] [--uncapped]
+//        [--wait 14000] [--ask "text"] [--series 20 --every 400] [--hide-chat] [--uncapped] [--phone]
 // Screenshots a page in headless Chrome on the real GPU and reports fps, draw calls, the quality tier and console
-// errors. --ask types into the chat box after the wait and submits. --series writes numbered frames, out-01.jpg and so
-// on, before it measures. --uncapped lifts the 60 Hz limit, so the milliseconds per frame show what a frame really costs.
+// errors, and what was loaded from /scene/. --ask types into the chat box after the wait and submits. --series writes
+// numbered frames, out-01.jpg and so on, before it measures. --uncapped lifts the 60 Hz limit, so the milliseconds per
+// frame show what a frame really costs.
+// --phone stands in for a phone: 412x915 at pixel ratio 2.625, touch screen, processor slowed four times.
 import { spawn } from "node:child_process";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -16,26 +18,31 @@ const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     hour: { type: "string" },
-    width: { type: "string", default: "1920" },
-    height: { type: "string", default: "1080" },
+    width: { type: "string" },
+    height: { type: "string" },
     wait: { type: "string", default: "14000" },
     ask: { type: "string" },
     series: { type: "string", default: "1" },
     every: { type: "string", default: "400" },
     "hide-chat": { type: "boolean", default: false },
     uncapped: { type: "boolean", default: false },
+    phone: { type: "boolean", default: false },
   },
 });
 const [url, out] = positionals;
 if (url === undefined || out === undefined) {
   console.error(
-    "Usage: pnpm scene:shot <url> <out> [--hour h] [--width px] [--height px] [--wait ms] [--ask text] [--series n --every ms] [--hide-chat] [--uncapped]",
+    "Usage: pnpm scene:shot <url> <out> [--hour h] [--width px] [--height px] [--wait ms] [--ask text] [--series n --every ms] [--hide-chat] [--uncapped] [--phone]",
   );
   process.exit(2);
 }
 
-function numberOption(name) {
-  const value = Number(values[name]);
+const PHONE = { width: 412, height: 915, ratio: 2.625, slowdown: 4 };
+const DESKTOP = { width: 1920, height: 1080, ratio: 1 };
+const screen = values.phone ? PHONE : DESKTOP;
+
+function numberOption(name, fallback) {
+  const value = Number(values[name] ?? fallback);
   if (!Number.isFinite(value) || value < 0) {
     throw new Error(`--${name} must be a number, got ${values[name]}`);
   }
@@ -59,6 +66,24 @@ const freezeHour = (hour) => `{
   Date.prototype.getHours = () => ${Math.floor(hour)};
   Date.prototype.getMinutes = () => ${Math.round((hour % 1) * 60)};
 }`;
+
+// What the page took from /scene/, unpacked: the files of a look, as scene:size counts them, apart from the manifests.
+const LOADED = `(() => {
+  const sizes = new Map();
+  for (const { name, decodedBodySize } of performance.getEntriesByType("resource")) {
+    const { pathname } = new URL(name);
+    if (pathname.startsWith("/scene/")) sizes.set(pathname, decodedBodySize);
+  }
+  const files = [...sizes].filter(([path]) => !path.endsWith(".json"));
+  const phone = files.some(([path]) => path.includes("-phone."));
+  const usual = files.some(([path]) => /(-solid|-ground|\\/movers)\\./.test(path));
+  const sum = (list) => list.reduce((total, [, size]) => total + size, 0);
+  return {
+    kind: phone && usual ? "mixed" : phone ? "phone" : usual ? "desktop" : null,
+    bytes: sum(files),
+    manifestBytes: sum([...sizes]) - sum(files),
+  };
+})()`;
 
 const MEASURE = `new Promise((resolve) => {
   const draws = [];
@@ -144,8 +169,8 @@ function collectErrors(method, params) {
   }
 }
 
-const width = numberOption("width");
-const height = numberOption("height");
+const width = numberOption("width", screen.width);
+const height = numberOption("height", screen.height);
 const wait = numberOption("wait");
 const series = numberOption("series");
 const every = numberOption("every");
@@ -215,9 +240,16 @@ try {
   await send("Emulation.setDeviceMetricsOverride", {
     width,
     height,
-    deviceScaleFactor: 1,
-    mobile: false,
+    deviceScaleFactor: screen.ratio,
+    mobile: values.phone,
   });
+  if (values.phone) {
+    await send("Emulation.setTouchEmulationEnabled", {
+      enabled: true,
+      maxTouchPoints: 5,
+    });
+    await send("Emulation.setCPUThrottlingRate", { rate: PHONE.slowdown });
+  }
   await send("Page.addScriptToEvaluateOnNewDocument", {
     source: COUNT_DRAWS + (hour === undefined ? "" : freezeHour(hour)),
   });
@@ -239,7 +271,12 @@ try {
     returnByValue: true,
   });
   if (series <= 1) await writePicture(out);
-  console.log(JSON.stringify({ ...result.value, errors }, null, 2));
+  const loaded = await send("Runtime.evaluate", {
+    expression: LOADED,
+    returnByValue: true,
+  });
+  const scene = loaded.result.value;
+  console.log(JSON.stringify({ ...result.value, scene, errors }, null, 2));
 } finally {
   // Chrome drops the socket as it closes, so the reply may never come.
   send?.("Browser.close");

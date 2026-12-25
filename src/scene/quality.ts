@@ -57,6 +57,16 @@ export interface DeviceHints {
   hardwareConcurrency?: number;
   /** Navigator.deviceMemory in GB; only Chromium reports it. */
   deviceMemory?: number;
+  /** The visitor asks to save data; only Chromium reports it. */
+  saveData?: boolean;
+}
+
+/** Phones get the same scene with pictures of half the size. */
+export type SceneFileKind = "phone" | "desktop";
+
+/** Tablets count as phones: a touch screen is all that tells them apart from computers. */
+export function fileKindFor(hints: DeviceHints): SceneFileKind {
+  return hints.coarsePointer || hints.saveData ? "phone" : "desktop";
 }
 
 function isModest(hints: DeviceHints): boolean {

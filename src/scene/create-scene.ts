@@ -27,6 +27,7 @@ import { createMovers } from "./movers";
 import {
   createQualityGovernor,
   type DeviceHints,
+  fileKindFor,
   type QualityTier,
   startingTierIndex,
 } from "./quality";
@@ -139,8 +140,9 @@ export async function createScene(
 ): Promise<CornerScene> {
   const { signal } = options;
   const look = lookForHour(options.hour);
+  const fileKind = fileKindFor(options.device);
   const [files, { road, streetLamps }] = await Promise.all([
-    loadScene(look, signal),
+    loadScene(look, fileKind, signal),
     loadRoad(signal),
   ]);
   const { manifest, model } = files;
@@ -380,6 +382,7 @@ export async function createScene(
     const set = await buildSet(
       name,
       look,
+      fileKind,
       manifest.glows,
       { time, viewHeight },
       signal,

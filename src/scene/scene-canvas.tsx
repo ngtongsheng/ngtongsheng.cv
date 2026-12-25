@@ -38,6 +38,14 @@ function deviceHints(): DeviceHints {
   ) {
     hints.deviceMemory = navigator.deviceMemory;
   }
+  if (
+    "connection" in navigator &&
+    typeof navigator.connection === "object" &&
+    navigator.connection !== null &&
+    "saveData" in navigator.connection
+  ) {
+    hints.saveData = navigator.connection.saveData === true;
+  }
   return hints;
 }
 

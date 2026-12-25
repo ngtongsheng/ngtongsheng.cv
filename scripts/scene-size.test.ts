@@ -26,9 +26,14 @@ function exported(name: string, looks: Record<string, number>): void {
   }
 }
 
-function check(sets: Record<string, number>, newSets: number, total = 1000) {
+function check(
+  sets: Record<string, number>,
+  newSets: number,
+  total = 1000,
+  phone = 1000,
+) {
   const budget = join(root, "budget.json");
-  writeFileSync(budget, JSON.stringify({ sets, newSets, total }));
+  writeFileSync(budget, JSON.stringify({ sets, newSets, total, phone }));
   const { status, stdout, stderr } = spawnSync(
     process.execPath,
     [
@@ -105,6 +110,29 @@ describe("scene:size", () => {
     expect(stdout).toMatch(/sky( +301 kB){4}/);
     expect(stdout).toMatch(/new sets( +0 kB){4}/);
     expect(stderr).toContain("sky is over its share");
+  });
+
+  it("counts a phone's files in place of the usual ones and holds them to their own total", () => {
+    const folder = join(root, "scene", "land");
+    exported("land", { dawn: 8, day: 8, dusk: 8, night: 8 });
+    writeFileSync(join(folder, "small.bin"), Buffer.alloc(3_000));
+    writeFileSync(join(folder, "extra.bin"), Buffer.alloc(1_000));
+    writeFileSync(
+      join(folder, "night.json"),
+      JSON.stringify({
+        files: {
+          solid: { file: "night.bin" },
+          model: { file: "extra.bin" },
+        },
+        phone: { solid: { file: "small.bin" } },
+      }),
+    );
+    const { status, stdout, stderr } = check({ land: 9 }, 15, 20, 7);
+    expect(status).toBe(1);
+    expect(stdout).toMatch(/total +8 kB +8 kB +8 kB +9 kB +of 20 kB/);
+    expect(stdout).toMatch(/phone total +8 kB +8 kB +8 kB +4 kB +of 7 kB/);
+    expect(stderr).toContain("phone files are too big by dawn");
+    expect(stderr).not.toContain("by night");
   });
 
   it("fails on a set without a share or without one of its looks", () => {

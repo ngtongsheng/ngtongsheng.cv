@@ -15,6 +15,12 @@
       "bytes": 3120
     }
   },
+  "phone": {
+    "solid": {
+      "file": "day-solid-phone.f2066fd404.avif",
+      "bytes": 142995
+    }
+  },
   "encoding": {
     "curve": "srgb",
     "formula": "light = range * s / (1 - s)",

@@ -31,6 +31,20 @@
       "bytes": 15473
     }
   },
+  "phone": {
+    "solid": {
+      "file": "day-solid-phone.477ddee5f1.avif",
+      "bytes": 346097
+    },
+    "ground": {
+      "file": "day-ground-phone.55617da71b.avif",
+      "bytes": 63801
+    },
+    "movers": {
+      "file": "movers-phone.1113d1189b.avif",
+      "bytes": 98757
+    }
+  },
   "encoding": {
     "curve": "srgb",
     "formula": "light = range * s / (1 - s)",

@@ -19,6 +19,16 @@
       "bytes": 113625
     }
   },
+  "phone": {
+    "solid": {
+      "file": "dusk-solid-phone.08e2908cd4.avif",
+      "bytes": 83077
+    },
+    "ground": {
+      "file": "dusk-ground-phone.6060a6b779.avif",
+      "bytes": 47293
+    }
+  },
   "encoding": {
     "curve": "srgb",
     "formula": "light = range * s / (1 - s)",

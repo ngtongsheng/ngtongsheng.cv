@@ -2,7 +2,7 @@
 
 Usage: node art/run-blender.mjs art/export.py [--set corner] [--looks dawn,day,dusk,night] [--quality 70]
 
-Writes the files of public/scene/<set>/ anew and fails when a look is over the set's share in art/budget.json. It writes
+Writes the files of public/scene/<set>/ anew, with half-size pictures for phones beside the usual ones, and fails when a look is over the set's share in art/budget.json. It writes
 nothing when a look was not baked in the staged scene that is there now, or with other scripts. File names carry a hash of
 their content. art/README.md explains the format.
 """
@@ -450,12 +450,23 @@ def rounded(value):
     return [rounded(inner) for inner in value] if isinstance(value, list | tuple | np.ndarray) else value
 
 
-def movers_picture(shared, shelf, quality):
+def halved(light):
+    """Half as wide and half as high, for phones. Averaged while linear: stored values would come out too dark."""
+    height, width, channels = light.shape
+    return light.reshape(height // 2, 2, width // 2, 2, channels).mean(axis=(1, 3))
+
+
+def movers_pictures(shared, shelf, quality):
+    """The usual picture and the phones'."""
     creases = 1 - 0.75 * (1 - shared["movers.creases"].astype(np.float32))
-    colour = shared["movers.colour"].astype(np.float32) * creases
-    # Movers have plain colours below 1, so they are stored as ordinary sRGB.
-    plain = np.where(colour <= 0.0031308, colour * 12.92, 1.055 * np.maximum(colour, 1e-9) ** (1 / 2.4) - 0.055)
-    return shelf.image("movers", "avif", np.clip(plain, 0, 1), quality)
+    linear = shared["movers.colour"].astype(np.float32) * creases
+
+    def put(name, colour):
+        # Movers have plain colours below 1, so they are stored as ordinary sRGB.
+        plain = np.where(colour <= 0.0031308, colour * 12.92, 1.055 * np.maximum(colour, 1e-9) ** (1 / 2.4) - 0.055)
+        return shelf.image(name, "avif", np.clip(plain, 0, 1), quality)
+
+    return put("movers", linear), put("movers-phone", halved(linear))
 
 
 def look_of_corner(baked, key_light):
@@ -522,21 +533,22 @@ def main():
     shelf = Shelf(part.files)
     made = model_of(shared, is_corner)
     model = shelf.put("model", "pglb.gz", packed(made.gltf.bytes()))
-    movers = movers_picture(shared, shelf, options.quality) if is_corner else None
+    movers, phone_movers = movers_pictures(shared, shelf, options.quality) if is_corner else (None, None)
 
     too_big = []
     for look in looks:
         baked, reach = np.load(bakes.look(look)), RANGE[look]
-        files = {"model": model}
+        files, phone = {"model": model}, {}
         for name, quality in (("solid", options.quality), ("ground", GROUND_QUALITY[look])):
             if name in baked.files:
-                light = encode(baked[name].astype(np.float32), reach)
-                files[name] = shelf.image(f"{look}-{name}", "avif", light, quality)
+                light = baked[name].astype(np.float32)
+                files[name] = shelf.image(f"{look}-{name}", "avif", encode(light, reach), quality)
+                phone[name] = shelf.image(f"{look}-{name}-phone", "avif", encode(halved(light), reach), quality)
         tints, blob = tint_bytes(made.tinted, baked, reach)
         if blob:
             files["tints"] = shelf.put(f"{look}-tints", "bin", blob)
         if is_corner:
-            files["movers"] = movers
+            files["movers"], phone["movers"] = movers, phone_movers
             around = encode(baked["surroundings"], reach)
             files["surroundings"] = shelf.image(f"{look}-surroundings", "avif", around, 85)
             files["tone"] = shelf.put(f"{look}-tone", "png", tone_table(baked["film"], part.bake))
@@ -545,6 +557,8 @@ def main():
             "look": look,
             "bytes": total,
             "files": files,
+            # Takes the place of the files of the same name on phones.
+            "phone": phone,
             "encoding": {"curve": "srgb", "formula": "light = range * s / (1 - s)", "range": reach},
             "tints": tints,
             **(look_of_corner(baked, rigs[look]["key"]) if is_corner else {}),
@@ -555,6 +569,8 @@ def main():
         print(f"{part.name} by {look}: {total / 1e3:.0f} kB of {part.limit / 1e3:.0f} kB")
         for role, entry in files.items():
             print(f"  {role:13} {entry['bytes'] / 1e3:8.0f} kB  {entry['file']}")
+        for role, entry in phone.items():
+            print(f"  {'phone ' + role:13} {entry['bytes'] / 1e3:8.0f} kB  {entry['file']}")
         if total > part.limit:
             too_big.append(look)
     if too_big:
