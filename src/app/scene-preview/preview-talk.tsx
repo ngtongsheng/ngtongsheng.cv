@@ -2,6 +2,7 @@
 
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { SceneCanvas } from "@/scene/scene-canvas";
+import { viewForMessage } from "@/scene/topics";
 import styles from "./preview-talk.module.css";
 
 /** How long the scene behaves as if an answer were streaming. */
@@ -9,8 +10,8 @@ const PRETEND_ANSWER_MS = 5000;
 
 /**
  * The chat box as the home page lays it out, with the same class names. It sends nothing: Enter
- * only shows the answering motion, and the name of a view takes the camera there. It imports nothing from the conversation, so that the home
- * page's script files stay as they are.
+ * only shows the answering motion and takes the camera to the place the question is about. It imports
+ * nothing from the conversation, so that the home page's script files stay as they are.
  */
 export function PreviewTalk({
   cafeSign,
@@ -35,7 +36,8 @@ export function PreviewTalk({
     const input = inputRef.current;
     if (!input) return;
     setAnswering(true);
-    setView(input.value.trim().toLowerCase().replaceAll(" ", "-"));
+    const topic = viewForMessage(input.value);
+    if (topic) setView(topic);
     input.value = "";
     // The backdrop stays blurred while the box has the focus.
     input.blur();
