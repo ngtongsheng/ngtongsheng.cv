@@ -20,7 +20,7 @@ import type { Cast } from "./characters/cast";
 import { loadCast } from "./characters/load-characters";
 import { lookHabits } from "./characters/look-habits";
 import { loadRoad } from "./characters/ride";
-import { createTour, FADE } from "./glide";
+import { createTour, FADE, OPENING } from "./glide";
 import { buildSet, type IslandSet } from "./island-sets";
 import { loadScene, lookForHour, SET_NAMES } from "./load-scene";
 import { createMovers } from "./movers";
@@ -292,7 +292,8 @@ export async function createScene(
     }
     const shot = tour.shot(aspect);
 
-    movers.update(t, delta, energy, shot.target);
+    // Unseen frames must not use up any of the ride.
+    movers.update(t, preparing ? 0 : delta, energy, shot.target);
     cast?.update(t);
     const lift = 1 + energy * 0.4;
     const halo = 0.17 * (1 + energy * 1.8) * (1 + 0.04 * Math.sin(t * 6.1));
@@ -489,6 +490,7 @@ export async function createScene(
       tour = whole
         ? createTour("wide", { opening: CAFE, reducedMotion })
         : createTour(CAFE, { reducedMotion });
+      if (whole && !reducedMotion) movers.driveIn(OPENING.rest + OPENING.glide);
       draw();
     }
   } catch (error) {

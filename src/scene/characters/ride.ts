@@ -102,12 +102,15 @@ function createCourse(rider: Object3D, road: ClosedPath) {
 export interface Ride {
   /** Metres once around the lane it drives. */
   lap: number;
+  /** Puts it back along the lane at full speed, so far that it passes its parked spot in `seconds`. */
+  driveIn(seconds: number): void;
   update(time: number, delta: number, energy: number): void;
 }
 
 export function createRide(rider: Object3D, road: ClosedPath): Ride {
   rider.rotation.order = "YXZ";
   const course = createCourse(rider, road);
+  const lap = besidePath(road, LANE).length;
 
   const torso = new Group();
   torso.position.copy(HIPS);
@@ -144,7 +147,13 @@ export function createRide(rider: Object3D, road: ClosedPath): Ride {
   let flutter = 0;
 
   return {
-    lap: besidePath(road, LANE).length,
+    lap,
+    driveIn(seconds) {
+      parked = 0;
+      speed = SPEED;
+      // A lap short of where it was parked, so it is past the pull-out and on the lane.
+      distance = lap - SPEED * seconds;
+    },
     update(time, delta, energy) {
       parked = Math.max(0, parked - delta);
       const pace = parked > 0 ? 0 : SPEED * (1 + energy * (RUSH - 1));

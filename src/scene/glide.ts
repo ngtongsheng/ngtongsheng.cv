@@ -13,7 +13,7 @@ import {
 /** Seconds a glide takes, by the metres it covers. */
 const PACE = { near: 10, far: 60, quickest: 2.5, slowest: 4.5 };
 /** Seconds the opening rests on the wide view, and then glides. */
-const OPENING = { rest: 2.5, glide: 6 };
+export const OPENING = { rest: 2.5, glide: 6 };
 /** Seconds to fade the picture out, and as long to fade it in, where nothing may glide. */
 export const FADE = 0.25;
 /** The share of a glide at each end over which the lean toward the pointer goes and comes back. */

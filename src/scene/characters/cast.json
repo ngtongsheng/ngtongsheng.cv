@@ -29,7 +29,7 @@
       "name": "reader",
       "seat": "bench-reader",
       "pose": "seated",
-      "shelter": { "shadeFrom": 100, "sky": 1, "glow": 0.06 },
+      "shelter": { "shadeFrom": 100, "sky": 1, "glow": 0.1 },
       "shirt": "#eec36a",
       "hair": {
         "shape": "bob",
@@ -46,7 +46,7 @@
       "name": "friend",
       "seat": "hammock-friend",
       "pose": "seated",
-      "shelter": { "shadeFrom": 100, "sky": 1, "glow": 0.04 },
+      "shelter": { "shadeFrom": 100, "sky": 1, "glow": 0.08 },
       "shirt": "#9d8ae0",
       "hair": {
         "shape": "bun",
@@ -58,7 +58,7 @@
       "name": "camper",
       "seat": "camper",
       "pose": "seated",
-      "shelter": { "shadeFrom": 100, "sky": 1, "glow": 0.08 },
+      "shelter": { "shadeFrom": 100, "sky": 1, "glow": 0.11 },
       "shirt": "#c66a8a",
       "hair": {
         "shape": "short",
@@ -76,7 +76,7 @@
       "name": "painter",
       "seat": "painter",
       "pose": "standing",
-      "shelter": { "shadeFrom": 100, "sky": 1, "glow": 0.04 },
+      "shelter": { "shadeFrom": 100, "sky": 1, "glow": 0.09 },
       "shirt": "#63d2bd",
       "hair": {
         "shape": "bob",
@@ -97,7 +97,7 @@
       "name": "gardener",
       "seat": "gardener",
       "pose": "standing",
-      "shelter": { "shadeFrom": 100, "sky": 1, "glow": 0.05 },
+      "shelter": { "shadeFrom": 100, "sky": 1, "glow": 0.09 },
       "shirt": "#e7a14a",
       "hair": {
         "shape": "short",
@@ -255,11 +255,11 @@
       "count": 3,
       "speed": 0.2,
       "loop": [
-        [0.3, 2.4],
-        [0.9, 1.85],
-        [1.75, 1.85],
-        [2.35, 2.15],
-        [2.1, 2.65],
+        [0.3, 2.5],
+        [0.9, 2.25],
+        [1.75, 2.25],
+        [2.35, 2.4],
+        [2.1, 2.75],
         [1.1, 2.95]
       ]
     },

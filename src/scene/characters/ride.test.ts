@@ -6,6 +6,7 @@ import day from "../../../public/scene/corner/day.json" with { type: "json" };
 import layout from "../../../public/scene/land/layout.json" with {
   type: "json",
 };
+import { OPENING } from "../glide";
 import { gunzipped } from "../load-scene";
 import { nodeNamed } from "../static-parts";
 import { shortTurn } from "./closed-path";
@@ -57,6 +58,20 @@ describe("createRide", () => {
     expect(
       nodeNamed(rider, "rider-wheel-front").quaternion.angleTo(parked.wheel),
     ).toBeLessThan(1e-6);
+  });
+
+  it("drives in and is beside its parked spot when the opening lands", () => {
+    const parked = rider.position.clone();
+    const seconds = OPENING.rest + OPENING.glide;
+    ride.driveIn(seconds);
+    ride.update(0, FRAME, 0);
+    expect(rider.position.distanceTo(parked)).toBeGreaterThan(10);
+    for (let frame = 1; frame < seconds / FRAME; frame++)
+      ride.update(frame * FRAME, FRAME, 0);
+    expect(rider.position.distanceTo(parked)).toBeLessThan(1);
+    const before = rider.position.clone();
+    ride.update(seconds, FRAME, 0);
+    expect(rider.position.distanceTo(before) / FRAME).toBeCloseTo(3, 0);
   });
 
   it("drives once around without a jump, facing where it goes, wheels rolling by the distance", () => {
