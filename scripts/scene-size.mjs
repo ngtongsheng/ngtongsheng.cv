@@ -4,12 +4,12 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 
-const LOOKS = ["day", "night"];
+const LOOKS = ["dawn", "day", "dusk", "night"];
 const CORNER = "corner";
-/** One set of files for both looks each, listed in a manifest named after the folder (art/characters, art/sky). */
-const BOTH_LOOKS = ["characters", "sky"];
+/** One set of files for all looks each, listed in a manifest named after the folder (art/characters, art/sky). */
+const ALL_LOOKS = ["characters", "sky"];
 /** These have shares of their own; all other sets together stay under `newSets`. */
-const OWN_SHARE = [CORNER, ...BOTH_LOOKS];
+const OWN_SHARE = [CORNER, ...ALL_LOOKS];
 
 const { values } = parseArgs({
   options: {
@@ -21,7 +21,7 @@ const { values } = parseArgs({
 const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
 
 const manifestOf = (name, look) =>
-  join(values.scenes, name, `${BOTH_LOOKS.includes(name) ? name : look}.json`);
+  join(values.scenes, name, `${ALL_LOOKS.includes(name) ? name : look}.json`);
 
 /** Bytes on disk, not the numbers in the manifest: those could be stale. */
 function sizeOf(folder, manifest) {
@@ -35,7 +35,10 @@ function sizeOf(folder, manifest) {
 const budget = readJson(values.budget);
 const problems = [];
 const sums = Object.fromEntries(
-  [...OWN_SHARE, "rest"].map((name) => [name, { day: 0, night: 0 }]),
+  [...OWN_SHARE, "rest"].map((name) => [
+    name,
+    Object.fromEntries(LOOKS.map((look) => [look, 0])),
+  ]),
 );
 const kB = (bytes) => `${(bytes / 1000).toFixed(0).padStart(6)} kB`;
 const row = (name, sizes, limit) =>
@@ -68,22 +71,19 @@ for (const name of readdirSync(values.scenes).sort()) {
   }
 }
 row("new sets", sums.rest, budget.newSets);
-row(
-  "total",
-  Object.fromEntries(
-    LOOKS.map((look) => [
-      look,
-      Object.values(sums).reduce((total, sum) => total + sum[look], 0),
-    ]),
-  ),
-  OWN_SHARE.reduce(
-    (total, name) => total + (budget.sets[name] ?? 0),
-    budget.newSets,
-  ),
+const totals = Object.fromEntries(
+  LOOKS.map((look) => [
+    look,
+    Object.values(sums).reduce((total, sum) => total + sum[look], 0),
+  ]),
 );
-for (const look of LOOKS)
+row("total", totals, budget.total);
+for (const look of LOOKS) {
   if (sums.rest[look] > budget.newSets * 1000)
     problems.push(`The new sets together are too big by ${look}`);
+  if (totals[look] > budget.total * 1000)
+    problems.push(`Everything together is too big by ${look}`);
+}
 
 for (const problem of problems) console.error(`Problem: ${problem}`);
 if (problems.length > 0) process.exitCode = 1;

@@ -26,9 +26,9 @@ function exported(name: string, looks: Record<string, number>): void {
   }
 }
 
-function check(sets: Record<string, number>, newSets: number) {
+function check(sets: Record<string, number>, newSets: number, total = 1000) {
   const budget = join(root, "budget.json");
-  writeFileSync(budget, JSON.stringify({ sets, newSets }));
+  writeFileSync(budget, JSON.stringify({ sets, newSets, total }));
   const { status, stdout, stderr } = spawnSync(
     process.execPath,
     [
@@ -45,32 +45,40 @@ function check(sets: Record<string, number>, newSets: number) {
 
 describe("scene:size", () => {
   it("passes when every set fits its share", () => {
-    exported("corner", { day: 30, night: 29 });
-    exported("land", { day: 8, night: 9 });
+    exported("corner", { dawn: 30, day: 30, dusk: 29, night: 29 });
+    exported("land", { dawn: 8, day: 8, dusk: 9, night: 9 });
     mkdirSync(join(root, "scene", "not-made-yet"));
-    const { status, stdout } = check({ corner: 30, land: 9, shops: 5 }, 10);
+    const { status, stdout } = check({ corner: 30, land: 9, shops: 5 }, 10, 50);
     expect(status).toBe(0);
-    expect(stdout).toMatch(/new sets +8 kB +9 kB/);
-    expect(stdout).toMatch(/total +38 kB +38 kB/);
+    expect(stdout).toMatch(/new sets +8 kB +8 kB +9 kB +9 kB/);
+    expect(stdout).toMatch(/total +38 kB +38 kB +38 kB +38 kB +of 50 kB/);
   });
 
   it("fails when one look of a set is over its share", () => {
-    exported("land", { day: 8, night: 10 });
+    exported("land", { dawn: 8, day: 8, dusk: 10, night: 10 });
     const { status, stderr } = check({ corner: 30, land: 9 }, 100);
     expect(status).toBe(1);
     expect(stderr).toContain("land is over its share by night");
   });
 
   it("fails when the new sets fit one by one but not together", () => {
-    exported("corner", { day: 30, night: 30 });
-    exported("land", { day: 8, night: 8 });
-    exported("shops", { day: 8, night: 8 });
+    exported("corner", { dawn: 30, day: 30, dusk: 30, night: 30 });
+    exported("land", { dawn: 8, day: 8, dusk: 8, night: 8 });
+    exported("shops", { dawn: 8, day: 8, dusk: 8, night: 8 });
     const { status, stderr } = check({ corner: 30, land: 9, shops: 9 }, 15);
     expect(status).toBe(1);
     expect(stderr).toContain("together");
   });
 
-  it("counts the characters' one manifest for both looks, outside the new sets", () => {
+  it("fails when all shares are kept but the total is not", () => {
+    exported("corner", { dawn: 20, day: 20, dusk: 20, night: 30 });
+    exported("land", { dawn: 8, day: 8, dusk: 8, night: 8 });
+    const { status, stderr } = check({ corner: 30, land: 9 }, 9, 35);
+    expect(status).toBe(1);
+    expect(stderr).toBe("Problem: Everything together is too big by night\n");
+  });
+
+  it("counts the characters' one manifest for all looks, outside the new sets", () => {
     const folder = join(root, "scene", "characters");
     mkdirSync(folder, { recursive: true });
     writeFileSync(join(folder, "people.bin"), Buffer.alloc(20_000));
@@ -80,8 +88,8 @@ describe("scene:size", () => {
     );
     const { status, stdout } = check({ corner: 30, characters: 25 }, 1);
     expect(status).toBe(0);
-    expect(stdout).toMatch(/characters +20 kB +20 kB/);
-    expect(stdout).toMatch(/new sets +0 kB +0 kB/);
+    expect(stdout).toMatch(/characters( +20 kB){4}/);
+    expect(stdout).toMatch(/new sets( +0 kB){4}/);
   });
 
   it("counts the sky's one manifest, outside the new sets, and holds it to its share", () => {
@@ -94,13 +102,13 @@ describe("scene:size", () => {
     );
     const { status, stdout, stderr } = check({ corner: 30, sky: 300 }, 1);
     expect(status).toBe(1);
-    expect(stdout).toMatch(/sky +301 kB +301 kB/);
-    expect(stdout).toMatch(/new sets +0 kB +0 kB/);
+    expect(stdout).toMatch(/sky( +301 kB){4}/);
+    expect(stdout).toMatch(/new sets( +0 kB){4}/);
     expect(stderr).toContain("sky is over its share");
   });
 
   it("fails on a set without a share or without one of its looks", () => {
-    exported("extra", { day: 1, night: 1 });
+    exported("extra", { dawn: 1, day: 1, dusk: 1, night: 1 });
     exported("land", { day: 1 });
     const { status, stderr } = check({ corner: 30, land: 9 }, 15);
     expect(status).toBe(1);

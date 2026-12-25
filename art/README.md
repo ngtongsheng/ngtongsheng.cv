@@ -39,7 +39,8 @@ Clouds have a share of 120 kB, `water` and `ripples` 60 kB together, `falls` 40 
 download nothing.
 
 **A new look** (dawn, dusk) is one more record in `src/scene/sky/sky-looks.ts`: sky stops, stars, and the colours of clouds, smoke, water
-and falls. The type names each value that is missing. Add the name to `LookName`, `lookForHour` and the manifest schema in
+and falls. The type names each value that is missing. Its rig is a row of `LOOKS` in `art/scenes/cafe-corner.py`, the one list
+of looks for the bake, and it needs a `RANGE` and a `GROUND_QUALITY` in `art/export.py` and its name in `scripts/scene-size.mjs`. Add the name to `LookName`, `lookForHour` and the manifest schema in
 `src/scene/load-scene.ts`; the sets need their baked files for it. Where the light comes from is not in the record: it is the
 direction of the light `sun` in the corner's manifest. No new sky file and no shader change.
 
@@ -110,17 +111,36 @@ group and `characters.json` with files and sizes. It prints kB per group and exi
 ## Bake and export
 
 ```sh
-pnpm scene:bake --set land                      # bakes and exports one set; without --set it is the corner, about 7 minutes
-pnpm scene:bake --set land --samples 64         # light for a preview, files at their final size
+pnpm scene:bake --all                           # every set in all four looks; the same command goes on after a stop
+pnpm scene:bake --set land                      # bakes and exports one set; without --set it is the corner
+pnpm scene:bake --set land,shops --looks dusk --samples 16   # light for a preview, files at their final size
 pnpm scene:size                                 # kB per set and look; fails when art/budget.json is exceeded
+node art/run-blender.mjs art/bake.py plan --set all                # what is still to bake, and why
 node art/run-blender.mjs art/export.py --set land                  # files only, from the last bake
 node art/run-blender.mjs art/check-export.py --set land --view wide   # draws the exported files, to compare with the stills
 node art/run-blender.mjs art/check-export.py --set land --eye 10,-34,2 --target 11,-27,0.6   # the same from up close
 ```
 
-`bake.py` writes up to 500 MB to `art/out/<set>/bake/` (`art/out/cafe-corner/bake/` for the corner); delete it when the
-export is final. `export.py` prints the size per look and fails when the set is over its share. `check-export.py` writes
-`export-<look>-<view>.png` next to the bake.
+`scene:bake` stages each set once (models, sorts, unwraps, saves `stage.blend`) and then bakes its looks from that file, one
+Blender run per look. Before each run it waits, in steps of five minutes, until 12 GB of memory are free and nobody else works on
+the graphics card. It prints a line `Done:` with seconds and peak memory per run. When a set fails it goes on with the others
+and exits 1 at the end. Everything lands in `art/out/<set>/bake/` (`art/out/cafe-corner/bake/` for the corner); delete it when
+the export is final.
+
+`export.py` replaces all files of the set by those of the looks it is asked for, prints the size per look and fails when the set
+is over its share. `check-export.py` writes `export-<look>-<view>.png` next to the bake.
+
+### Resuming
+
+Blender returns faces in another order each time it models, so two stagings of a set have different texture layouts and a look
+only fits the staging it was baked in. `art/kit/stamps.py` keeps them together:
+
+- `stage.json` holds the settings (samples, sizes), a digest of `shared.npz` and one of every script in `art/` that took part.
+  When one of these differs, the set is staged again and all its looks are baked again.
+- Each `<look>.npz` holds a digest of `stage.json` and of its own row of `LOOKS`. When only the row changed, only that look is
+  baked again, in the stage that is there.
+- Comments, docstrings and the tables `LOOKS` and `SIZES` do not count as a change of the script. The row or size does.
+- Files get their name when they are whole, so a killed run costs one look at most. `export.py` refuses looks that do not fit.
 
 ### Sets
 
@@ -133,11 +153,11 @@ is not exported with it. To add a set, give it a share in `art/budget.json` and 
 
 The corner is modelled alone, as it was approved, and baked with the rest of the island standing around it, so its edge is
 shaded by the same trees and buildings as the ground next to it. The lamps along the road light only the last metres of the
-corner's ground and grass (`near_seam` in `art/bake.py`): the approved picture by night has no other lamps. Tone, sky, lamps for the movers and `surroundings` come from the corner; the
+corner's ground and grass (`near_seam` in `art/bake.py`): the approved picture by night has no other lamps. Tone, lamps for the movers and `surroundings` come from the corner; the
 other sets bring only a model, `solid`, `ground` and `tints`, and each of these only when it has something to show.
 
 `art/budget.json` holds the most a visitor may download, in kB (1000 bytes) per look: a share per set, and `newSets` for all
-sets but the corner together. The heavier look counts.
+sets but the corner together, and `total` for a whole visit. The heaviest look counts.
 
 ### Ground
 
@@ -199,8 +219,8 @@ after moving anything beside the road.
 
 ## Exported files
 
-`day.json` and `night.json` list the files of one look with their sizes. Every other name carries a hash of its content,
-so it can be cached forever; the two manifests cannot.
+`dawn.json`, `day.json`, `dusk.json` and `night.json` list the files of one look with their sizes. Every other name carries a
+hash of its content, so it can be cached forever; the manifests cannot.
 
 The corner has all of these; another set has `model` and what it needs of `solid`, `ground` and `tints`.
 
@@ -216,7 +236,8 @@ The corner has all of these; another set has `model` and what it needs of `solid
 
 **Light encoding.** `solid`, `ground`, `surroundings` and the colours in `tints` store `s = light / (light + range)` per
 channel, with the sRGB curve on top. Decode: `light = range * s / (1 - s)`, where `s` is the linear value, which an
-sRGB texture gives by itself. Cap `s` at 254.5/255. `range` is in the manifest: 1.0 by day, 0.5 by night. Light is scene
+sRGB texture gives by itself. Cap `s` at 254.5/255. `range` is in the manifest, from `RANGE` in
+`export.py`: it goes down as a look gets darker. Light is scene
 linear with Rec. 709 primaries. Nothing clips: the lamp-lit right wall of the cafe keeps its detail at night.
 
 **Tone.** Input per channel: `(log2(light) - log2Min) / (log2Max - log2Min)`, clamped. Red runs across a tile, green
@@ -227,7 +248,7 @@ it, movers too, instead of a three.js tone mapping.
 `surroundings` with the default. There is one texture layout per node (`uv`), so no second `channel` is needed.
 
 - `solid`, `ground`: unlit, decoded texture.
-- `cores` (dark insides of crowns): unlit, one tint per vertex. `clouds` is the same, but the browser no longer draws it.
+- `cores` (dark insides of crowns): unlit, one tint per vertex.
 - `leaves`, `grass-*`, `flowers-*` and repeats: instanced, unlit: vertex colour x tint of the copy x its brightness step.
   Steps are `slots` bytes per copy at `slotOffset`, scaled by `slotTop` / 255; the vertex attribute `_slot` says which one to
   use. Repeats have `still` in the manifest, so the wind leaves them alone.
@@ -242,8 +263,8 @@ it, movers too, instead of a three.js tone mapping.
   the free width and height in metres.
 
 **Manifest.** `lights` are in three.js units (lux for directional, candela for point). `shadow` names the light that throws
-the movers' shadow and the colour to multiply the ground with inside it. `sky.stops` are rows of sine of elevation, red,
-green, blue in linear light, before tone.
+the movers' shadow and the colour to multiply the ground with inside it. The sky is not in it: the browser
+paints its own from `src/scene/sky/sky-looks.ts`.
 
 ## Layout
 

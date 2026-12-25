@@ -1,13 +1,14 @@
 {
   "sets": {
     "corner": 3000,
-    "land": 850,
-    "landmarks": 630,
-    "shops": 660,
-    "crafts": 520,
-    "yards": 590,
+    "land": 890,
+    "landmarks": 730,
+    "shops": 690,
+    "crafts": 680,
+    "yards": 745,
     "characters": 600,
     "sky": 300
   },
-  "newSets": 3400
+  "newSets": 3950,
+  "total": 8000
 }

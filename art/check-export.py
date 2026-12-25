@@ -1,6 +1,6 @@
 """Draws the scene from nothing but the files in public/scene/, the way the browser does, to compare with the stills.
 
-Usage: node art/run-blender.mjs art/check-export.py [--set corner] [--looks day,night] [--view still|<name in VIEWS>]
+Usage: node art/run-blender.mjs art/check-export.py [--set corner] [--looks dawn,day,dusk,night] [--view still|<name in VIEWS>]
        [--eye x,y,z --target x,y,z] [--samples 64]
 
 Another set than the corner is drawn together with it, through the views of the layout. `--eye` and `--target` look from
@@ -37,7 +37,7 @@ def place(text):
 def arguments():
     parser = argparse.ArgumentParser()
     parser.add_argument("--set", default=sets.CORNER)
-    parser.add_argument("--looks", default="day,night")
+    parser.add_argument("--looks", default=",".join(sets.looks()))
     parser.add_argument("--view")
     parser.add_argument("--eye", type=place)
     parser.add_argument("--target", type=place)
@@ -278,8 +278,9 @@ def draw(look, options):
     os.makedirs(part.work, exist_ok=True)
     draft = os.path.join(part.work, "pass.exr")
 
-    stops = [(row[0], row[1:]) for row in made.look["sky"]["stops"]]
-    studio.sky(stops, stops, 1.0, stars=made.look["sky"]["stars"])
+    # The browser paints its own sky (src/scene/sky/sky-looks.ts), and the rig has the same one.
+    _, seen_sky, _, *stars = sets.looks()[look]["sky"]
+    studio.sky(seen_sky, seen_sky, 1.0, *stars)
     for item in made.moving:
         item.hide_render = True
     image = shoot(draft)[..., :3]

@@ -2,8 +2,6 @@
 
 import bpy
 
-_made = {}
-
 
 class Wiring:
     """Short names for the node calls the recipes below repeat."""
@@ -250,11 +248,12 @@ _RECIPES = {
 
 
 def material(kind):
-    if kind not in _made:
-        w = Wiring(kind)
-        _RECIPES[kind](w, w.attribute("tint"), w.attribute("grain", "Vector"), w.attribute("wear", "Fac"))
-        _made[kind] = w.material
-    return _made[kind]
+    """The surface of that name, also when it came with an opened file."""
+    if found := bpy.data.materials.get(kind):
+        return found
+    w = Wiring(kind)
+    _RECIPES[kind](w, w.attribute("tint"), w.attribute("grain", "Vector"), w.attribute("wear", "Fac"))
+    return w.material
 
 
 def set_glow(kind, strength):

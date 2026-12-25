@@ -18,14 +18,28 @@ from land import layout
 ART = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CORNER = "corner"
 # Texture size where the default of 2048 would put a set over its share.
-SIZES = {"landmarks": 1536, "crafts": 1216, "yards": 960}
+SIZES = {"yards": 1408}
 # The view whose highlights are baked. Every other set uses the wide one.
 MAIN_VIEWS = {"landmarks": "great-tree", "shops": "record-shop", "crafts": "workshop", "yards": "pond"}
+
+
+# These have a share too, but are lit live and have scripts of their own.
+UNBAKED = ("characters", "sky")
 
 
 def budget():
     with open(os.path.join(ART, "budget.json"), encoding="utf-8") as source:
         return json.load(source)["sets"]
+
+
+def baked():
+    """The names of all sets that get baked light."""
+    return [name for name in budget() if name not in UNBAKED]
+
+
+def looks():
+    """The rig of every look by its name: LOOKS in art/scenes/cafe-corner.py, the one list of them."""
+    return importlib.import_module("scenes.cafe-corner").LOOKS
 
 
 @dataclass(frozen=True)

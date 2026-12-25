@@ -1,9 +1,10 @@
 """Turns the arrays from art/bake.py into the files the browser loads, with one JSON manifest per look.
 
-Usage: node art/run-blender.mjs art/export.py [--set corner] [--quality 70]
+Usage: node art/run-blender.mjs art/export.py [--set corner] [--looks dawn,day,dusk,night] [--quality 70]
 
-Writes the files of public/scene/<set>/ anew and fails when a look is over the set's share in art/budget.json. File names
-carry a hash of their content. art/README.md explains the format.
+Writes the files of public/scene/<set>/ anew and fails when a look is over the set's share in art/budget.json. It writes
+nothing when a look was not baked in the staged scene that is there now, or with other scripts. File names carry a hash of
+their content. art/README.md explains the format.
 """
 
 import argparse
@@ -26,12 +27,13 @@ from kit.gltf import Writer, y_up, y_up_matrix
 from kit.shaping import srgb
 from kit.soup import flatten, pieces
 from kit.staging import GLOWS
+from kit.stamps import Bakes
 from props import plants
 
 # Grass covers most of the streaky lawn, so it can lose more than the walls and the props.
-GROUND_QUALITY = {"day": 48, "night": 60}
-RANGE = {"day": 1.0, "night": 0.5}
-KEY = {"day": "sun", "night": "street-light"}
+GROUND_QUALITY = {"dawn": 48, "day": 48, "dusk": 54, "night": 60}
+# The light that is stored as a half: the steps are finest around it. Nothing is lost below 500 times as much.
+RANGE = {"dawn": 1.0, "day": 1.0, "dusk": 0.7, "night": 0.5}
 # Blades, petals and leaf tips catch light differently, so each plant carries brightness steps next to its one colour.
 SLOTS, SLOT_TOP = 9, 3.0
 LUT_SIZE, LUT_STOPS = 32, (-10.0, 6.0)
@@ -53,6 +55,7 @@ FINISHES = {
 def arguments():
     parser = argparse.ArgumentParser()
     parser.add_argument("--set", default=sets.CORNER)
+    parser.add_argument("--looks", default=",".join(sets.looks()))
     parser.add_argument("--quality", type=int, default=60)
     return parser.parse_args(sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else [])
 
@@ -64,8 +67,9 @@ class Shelf:
         self.folder = folder
         os.makedirs(folder, exist_ok=True)
         # The folder may hold other files too, such as the layout.
+        ours = rf"({'|'.join(sets.looks())})\.json|.+\.[0-9a-f]{{10}}\.[a-z.]+"
         for file in os.listdir(folder):
-            if re.fullmatch(r"(day|night)\.json|.+\.[0-9a-f]{10}\.[a-z.]+", file):
+            if re.fullmatch(ours, file):
                 os.remove(os.path.join(folder, file))
 
     def put(self, name, extension, content):
@@ -100,7 +104,7 @@ def flip(uv):
 
 
 class Model:
-    """The geometry both looks share, and which points, plants and copies each look has to colour."""
+    """The geometry all looks share, and which points, plants and copies each look has to colour."""
 
     def __init__(self, shared):
         self.shared, self.gltf = shared, Writer()
@@ -420,7 +424,7 @@ def tone_table(film, folder):
         return source.read()
 
 
-def light_rows(lamps, look):
+def light_rows(lamps, key_light):
     """The real lamps for the movers, in three.js units. String bulbs and sign lamps already show in the reflections."""
     out = []
     for name, kind, *numbers in lamps.tolist():
@@ -428,7 +432,7 @@ def light_rows(lamps, look):
         if name in ("bulb-light", "sign-light"):
             continue
         share, colour = SHADED.get(name, (1.0, (red, green, blue)))
-        row = {"name": name, "color": list(colour), "castShadow": name == KEY[look]}
+        row = {"name": name, "color": list(colour), "castShadow": name == key_light}
         if kind == "SUN":
             row |= {"type": "directional", "direction": [ax, az, -ay], "intensity": energy}
         else:
@@ -453,14 +457,13 @@ def movers_picture(shared, shelf, quality):
     return shelf.image("movers", "avif", np.clip(plain, 0, 1), quality)
 
 
-def look_of_corner(baked, look):
+def look_of_corner(baked, key_light):
     """What the whole picture shares; the other sets rely on the corner for it."""
     return {
         "tone": {"size": LUT_SIZE, "log2Min": LUT_STOPS[0], "log2Max": LUT_STOPS[1]},
         "glows": dict(zip(GLOWS, baked["glow"].tolist())),
-        "sky": {"stops": baked["sky"].tolist(), "stars": look == "night"},
-        "lights": light_rows(baked["lamps"], look),
-        "shadow": {"light": KEY[look], "tint": baked["shadow"].tolist()},
+        "lights": light_rows(baked["lamps"], key_light),
+        "shadow": {"light": key_light, "tint": baked["shadow"].tolist()},
     }
 
 
@@ -485,9 +488,8 @@ def model_of(shared, is_corner):
     for name in ("solid", "ground"):
         if made.has(name):
             made.textured(name)
-    for name in ("cores", "clouds"):
-        if made.has(name):
-            made.point_coloured(name)
+    if made.has("cores"):
+        made.point_coloured("cores")
     if made.has("leaves"):
         made.leaves()
     for name in ("grass", "flowers"):
@@ -509,16 +511,21 @@ def main():
     options = arguments()
     part = sets.named(options.set)
     is_corner = part.name == sets.CORNER
+    bakes, rigs, looks = Bakes(part.bake), sets.looks(), options.looks.split(",")
+    if misfit := bakes.stage_misfit():
+        sys.exit(f"The stage of {part.name} does not fit: {misfit}. Run pnpm scene:bake")
+    if missing := [look for look in looks if not bakes.look_fits(look, rigs[look])]:
+        sys.exit(f"{part.name} has no fitting bake for {', '.join(missing)}. Run pnpm scene:bake")
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    shared = np.load(os.path.join(part.bake, "shared.npz"))
+    shared = np.load(bakes.shared)
     shelf = Shelf(part.files)
     made = model_of(shared, is_corner)
     model = shelf.put("model", "glb.gz", gzip.compress(made.gltf.bytes(), 9, mtime=0))
     movers = movers_picture(shared, shelf, options.quality) if is_corner else None
 
     too_big = []
-    for look in ("day", "night"):
-        baked, reach = np.load(os.path.join(part.bake, f"{look}.npz")), RANGE[look]
+    for look in looks:
+        baked, reach = np.load(bakes.look(look)), RANGE[look]
         files = {"model": model}
         for name, quality in (("solid", options.quality), ("ground", GROUND_QUALITY[look])):
             if name in baked.files:
@@ -539,7 +546,7 @@ def main():
             "files": files,
             "encoding": {"curve": "srgb", "formula": "light = range * s / (1 - s)", "range": reach},
             "tints": tints,
-            **(look_of_corner(baked, look) if is_corner else {}),
+            **(look_of_corner(baked, rigs[look]["key"]) if is_corner else {}),
         }
         with open(os.path.join(part.files, f"{look}.json"), "w", encoding="utf-8", newline="\n") as out:
             json.dump(rounded(manifest), out, indent=2)

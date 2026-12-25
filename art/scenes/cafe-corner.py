@@ -160,9 +160,11 @@ def model():
 
 
 # What each look sets apart. `lamps` is what everything that burns outdoors gives, as a share of its light at night; `room` is
-# in watts. The sky has two gradients, see studio.sky; what the camera sees of it has to match src/scene/sky/sky-looks.ts.
+# in watts and `key` names the light that throws the movers' shadow. The sky has two gradients, see studio.sky; what the
+# camera sees of it has to match src/scene/sky/sky-looks.ts.
 LOOKS = {
     "dawn": {
+        "key": "sun",
         "sun": ((-0.87, 0.5, -0.325), (1.0, 0.7, 0.36), 6.5, math.radians(4.0)),
         "sky": (
             [(-1, (0.36, 0.32, 0.4)), (0.0, (0.86, 0.78, 0.88)), (0.25, (0.5, 0.66, 1.0)), (1, (0.28, 0.46, 0.95))],
@@ -183,6 +185,7 @@ LOOKS = {
         "film": {"exposure": 0.25, "look": "AgX - High Contrast"},
     },
     "day": {
+        "key": "sun",
         "sun": ((0.82, 0.5, -0.6), (1.0, 0.8, 0.56), 6.0, math.radians(3.0)),
         "sky": (
             [(-1, (0.5, 0.4, 0.3)), (0.0, (0.95, 0.85, 0.75)), (0.25, (0.6, 0.78, 1.0)), (1, (0.25, 0.48, 0.95))],
@@ -200,6 +203,7 @@ LOOKS = {
         "film": {"exposure": 0.15, "look": "AgX - High Contrast"},
     },
     "dusk": {
+        "key": "sun",
         "sun": ((0.88, 0.47, -0.287), (1.0, 0.46, 0.2), 5.5, math.radians(3.0)),
         "sky": (
             [(-1, (0.26, 0.14, 0.2)), (0.0, (0.8, 0.46, 0.5)), (0.25, (0.42, 0.36, 0.74)), (1, (0.2, 0.2, 0.56))],
@@ -221,6 +225,7 @@ LOOKS = {
         "film": {"exposure": 0.35, "look": "AgX - High Contrast"},
     },
     "night": {
+        "key": "street-light",
         "sun": ((0.5, 0.75, -0.8), (0.5, 0.66, 1.0), 0.24, math.radians(2.5)),
         "sky": (
             [(-1, (0.02, 0.02, 0.05)), (0.0, (0.07, 0.08, 0.2)), (1, (0.03, 0.05, 0.17))],

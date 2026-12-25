@@ -1,7 +1,11 @@
-"""Bakes the light of one set of the island, day and night, into arrays that art/export.py turns into web files.
+"""Bakes the light of the sets of the island, one look at a time, into arrays that art/export.py turns into web files.
 
-Usage: node art/run-blender.mjs art/bake.py [--set corner] [--looks day,night] [--samples 256] [--size 4096]
-       [--device gpu|cpu] [--melt]
+Usage: node art/run-blender.mjs art/bake.py plan|stage|look [--set land] [--looks dawn,day,dusk,night] [--samples 256]
+       [--size 4096] [--device gpu|cpu] [--melt]
+
+`pnpm scene:bake` runs the steps in order. `stage` models and unwraps one set and saves it. `look` bakes one look from that
+file, so it fits the looks baked before it. `plan` prints what is missing for all the sets and looks it is given; those that
+are done and still fit the scripts (art/kit/stamps.py) are left out.
 
 Everything that stands still gets its final colour (surface and light together) from Cycles. Movers get only their own
 colour and creases; the browser lights them. The rest of the scene stands around the set and shades it. Results go to
@@ -25,6 +29,8 @@ ART = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ART)
 
 from kit import sets, studio
+from kit.keeping import keep, kept
+from kit.memory import peak_memory
 from kit.shaping import smoothstep
 from kit.soup import flatten
 from kit.staging import (
@@ -38,12 +44,11 @@ from kit.staging import (
     surrounding_walls,
     thin,
 )
+from kit.stamps import Bakes, replace_whole, scripts
 from kit.turning import turning_objects
 from kit.unwrap import atlas, projected
 from land.corner import seam
 
-# The lamp or sun whose shadow a mover throws on the ground.
-KEY = {"day": "sun", "night": "street-light"}
 MOVER_SIZE = 1536
 # The coral scooter throws some of the light back into its own shadow, which a bake without the movers misses.
 OWN_BOUNCE = (1.15, 1.0, 0.88)
@@ -56,8 +61,9 @@ TURNING_MARGIN = 3
 
 def arguments():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--set", default=sets.CORNER)
-    parser.add_argument("--looks", default="day,night")
+    parser.add_argument("step", choices=("plan", "stage", "look"))
+    parser.add_argument("--set", default=sets.CORNER, help="one set; `plan` takes several, or all")
+    parser.add_argument("--looks", default=",".join(sets.looks()), help="`look` bakes one")
     parser.add_argument("--samples", type=int, default=256)
     parser.add_argument("--size", type=int, help="texture size, if not the set's own")
     parser.add_argument("--device", choices=("gpu", "cpu"), default="gpu")
@@ -144,11 +150,11 @@ def surroundings(samples, place, folder):
     return pixels.reshape(256, 512, 4)[..., :3]
 
 
-def shadow_tint(ground, uv, spots, look, place):
+def shadow_tint(ground, uv, spots, key_light, place):
     """How much light is left, per channel, where a mover blocks the key light near the rider."""
     size = 256
     lit = bake_image([ground], size, size)[..., :3].astype(np.float32)
-    keys = [o for o in bpy.data.objects if o.name.startswith(KEY[look]) and o.type == "LIGHT"]
+    keys = [o for o in bpy.data.objects if o.name.startswith(key_light) and o.type == "LIGHT"]
     for key in keys:
         key.hide_render = True
     dim = bake_image([ground], size, size)[..., :3].astype(np.float32)
@@ -171,12 +177,6 @@ def lamps():
     return np.array(rows, dtype=object).astype(str)
 
 
-def sky_stops():
-    """The painted gradient as rows of (sine of elevation, red, green, blue)."""
-    ramps = [n for n in bpy.context.scene.world.node_tree.nodes if n.type == "VALTORGB"]
-    return np.array([(e.position * 2 - 1, *e.color[:3]) for e in ramps[1].color_ramp.elements])
-
-
 @contextmanager
 def no_still_shade(room):
     """What spins would carry a still shadow round with it, so nothing in `room`, the still parts of the set, casts one."""
@@ -188,10 +188,8 @@ def no_still_shade(room):
         item.visible_shadow, item.visible_diffuse = True, True
 
 
-def turning_light(parts, size, under):
+def turning_light(spun, held, size, under):
     """The set's picture with the moving pieces painted into it: those that spin without the shade of the still ones."""
-    spun = [p["body"] for p in parts if p["body"] and json.loads(p["motion"])["motion"] == "spin"]
-    held = [p["body"] for p in parts if p["body"] and p["body"] not in spun]
     if held:
         under = bake_image(held, size, size, margin=TURNING_MARGIN, under=under)[..., :3]
     if spun:
@@ -249,7 +247,7 @@ def ground_light(body, wide):
 
 def near_seam(points):
     """1 where the corner's ground ends, 0 a few metres inside. The lamps along the road light only this strip of it: the
-    picture of the cafe by night was approved without them."""
+    picture of the cafe by night was approved without them, and dusk follows it."""
     return np.array([smoothstep(0.75, 1.0, seam(x, y)) for x, y, _ in points.tolist()], np.float32)
 
 
@@ -302,34 +300,59 @@ def own_colours(bases, shared):
         shared.update(packed(f"base{k}", soup, own=colour * (1 - 0.5 * (1 - crease))))
 
 
-def clear_lights():
-    """The lamps of the look before this one."""
-    for item in [item for item in bpy.data.objects if item.type == "LIGHT"]:
-        bpy.data.objects.remove(item)
-    rig = bpy.data.collections.get("light")
-    if rig:
-        bpy.data.collections.remove(rig)
+def start():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.context.preferences.addons.get("cycles") or bpy.ops.preferences.addon_enable(module="cycles")
 
 
-def main():
-    options = arguments()
+def settings_of(part, options):
+    """What the stage of a set depends on besides the scripts."""
+    size = options.size
+    return {
+        "samples": options.samples,
+        "size": size or part.size,
+        "ground_size": size or part.ground_size,
+        "melt": options.melt,
+    }
+
+
+def plan(options):
+    """One line of JSON per set, for scripts/scene-bake.mjs."""
+    names = sets.baked() if options.set == "all" else options.set.split(",")
+    rigs = sets.looks()
+    asked = options.looks.split(",")
+    if unknown := set(asked) - set(rigs):
+        raise SystemExit(f"No look {', '.join(unknown)}. There are {', '.join(rigs)}")
+    for name in names:
+        part = sets.named(name)
+        bakes = Bakes(part.bake)
+        misfit = bakes.stage_misfit(settings_of(part, options))
+        missing = asked if misfit else [look for look in asked if not bakes.look_fits(look, rigs[look])]
+        if missing and not misfit and not bakes.has_scene():
+            misfit, missing = "its scene was deleted", asked
+        if misfit:
+            print(f"{name} has to be staged: {misfit}")
+        todo = {"set": name, "stage": bool(misfit), "looks": missing, "asked": asked}
+        print(f"PLAN {json.dumps(todo)}", flush=True)
+
+
+def stage_set(options):
+    """Models and unwraps a set, and saves the scene the looks are baked in."""
     started = time.time()
     part = sets.named(options.set)
     is_corner = part.name == sets.CORNER
-    size, ground_size = options.size or part.size, options.size or part.ground_size
-    os.makedirs(part.bake, exist_ok=True)
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    bpy.context.preferences.addons.get("cycles") or bpy.ops.preferences.addon_enable(module="cycles")
-    model, cameras = part.scene(), part.cameras()
+    settings, bakes = settings_of(part, options), Bakes(part.bake)
+    model, island = part.scene(), importlib.import_module("scenes.island")
+    made_by = scripts(os.path.abspath(__file__))
+    start()
+    cameras = part.cameras()
     points = model.model()
     # The neighbours shade the corner and are lit with it, or the light would jump where its ground ends.
-    island = importlib.import_module("scenes.island") if is_corner else None
     road = island.around_corner() if is_corner else None
     bpy.context.view_layer.update()
     studio.camera(*cameras.main, cameras.focus, cameras.fstop)
     studio.quality(options.samples, options.device)
-    settings = bpy.context.scene.render.bake
-    settings.view_from = "ACTIVE_CAMERA"
+    bpy.context.scene.render.bake.view_from = "ACTIVE_CAMERA"
 
     own = part.objects()
     # What moves is lit live or leaves no shadow, so nothing of it is in the picture that the rest is baked in.
@@ -355,7 +378,7 @@ def main():
             centres = flatten(body).centres()
             nearest = np.array(cameras.order(centres) or np.zeros((len(centres), 1), int))[:, 0]
             shares.append(cameras.shares(centres, nearest))
-        uvs = atlas(textured, shares, 6 / size)
+        uvs = atlas(textured, shares, 6 / settings["size"])
         if "solid" in bodies:
             shared["solid.uv"] = uvs.pop(0)
         uvs = dict(zip([body.name for body in turning_bodies], uvs))
@@ -365,9 +388,10 @@ def main():
             shared.update(packed(f"turning{k}.body", flatten(piece["body"], world=False), uv=uvs[piece["body"].name]))
         if len(piece["glow"].tris):
             shared.update(packed(f"turning{k}.glow", piece["glow"]))
+    state = {"points": points, "road": road, "bodies": {name: body.name for name, body in bodies.items()}}
     if "ground" in bodies:
-        ground_uv, lay = projected(bodies["ground"], part.ground_eye, part.ground_target)
-        ground_spots = flatten(bodies["ground"]).centres()
+        state["ground_uv"], lay = projected(bodies["ground"], part.ground_eye, part.ground_target)
+        state["ground_spots"] = flatten(bodies["ground"]).centres()
         # The bake needs the fine mesh for its road mask; the browser does not.
         thin(bodies["ground"], part.ground_detail)
         bpy.context.view_layer.update()
@@ -377,55 +401,89 @@ def main():
     if bases:
         own_colours(bases, shared)
     print(f"Unwrapped at {time.time() - started:.0f} s", flush=True)
-    np.savez(os.path.join(part.bake, "shared.npz"), **shared)
+    state["turning_room"] = turning_room.name
+    spins = [json.loads(piece["motion"])["motion"] == "spin" for piece in turning_parts]
+    for group, wanted in (("spun", True), ("held", False)):
+        state[group] = [p["body"].name for p, spin in zip(turning_parts, spins) if p["body"] and spin is wanted]
+    # Blender drops what nothing uses when it saves, and each look sets the glow of every kind of lamp.
+    for made in bpy.data.materials:
+        made.use_fake_user = True
 
-    scene = bpy.context.scene
-    for look in options.looks.split(","):
-        clear_lights()
-        film = model.light(points, look)
-        studio.quality(options.samples, options.device)
-        baked = {}
-        turning_room.hide_render = True
-        if "solid" in bodies:
-            baked["solid"] = bake_image([bodies["solid"]], size, size)[..., :3]
-        if "ground" in bodies:
-            baked["ground"] = with_least_light(lambda: ground_light(bodies["ground"], ground_size))
-        if is_corner:
-            baked["shadow"] = shadow_tint(bodies["ground"], ground_uv, ground_spots, look, model.RIDER)
-        scene.cycles.samples = options.samples * 4
-        for name in ("leaves", "cores", "clouds"):
-            if name in bodies:
-                (baked[name],) = bake_points([bodies[name]])
-        for name in ("grass", "flowers", "repeats"):
-            if name in bodies:
-                baked[name] = with_least_light(lambda name=name: bake_points([bodies[name]])[0])
-        if is_corner and look == "night":
-            island.light_road(road)
-            for name in ("grass", "flowers"):
-                near = near_seam(flatten(bodies[name]).centres())[:, None, None]
-                baked[name] += (bake_points([bodies[name]])[0] - baked[name]) * near
-            scene.cycles.samples = options.samples
-            near = seam_picture(bodies["ground"], ground_size)
-            baked["ground"] += (ground_light(bodies["ground"], ground_size) - baked["ground"]) * near
-            for item in [item for item in bpy.data.objects if item.name.startswith("road-light")]:
-                bpy.data.objects.remove(item)
-        scene.cycles.samples = options.samples
-        if turning_bodies:
-            turning_room.hide_render = False
-            baked["solid"] = turning_light(turning_parts, size, baked.get("solid"))
-        if is_corner:
-            baked["lamps"], baked["sky"] = lamps(), sky_stops()
-            with without_neighbours("land-around"):
-                baked["surroundings"] = surroundings(options.samples, model.RIDER, part.bake)
-            baked["film"] = np.array(
-                [film.get("exposure", 0.0), film.get("look", "AgX - Medium High Contrast")], dtype=str
-            )
-        baked["glow"] = np.array(
-            [bpy.data.materials[k].node_tree.nodes["glow"].inputs["Strength"].default_value for k in GLOWS]
-        )
-        np.savez(os.path.join(part.bake, f"{look}.npz"), **baked)
-        print(f"{look} done at {time.time() - started:.0f} s", flush=True)
-    print(f"Bake finished in {time.time() - started:.0f} s")
+    scripts_now = scripts(os.path.abspath(__file__))
+    if changed := [path for path, known in made_by.items() if scripts_now[path] != known]:
+        raise SystemExit(f"{', '.join(changed)} changed while {part.name} was staged. Run pnpm scene:bake again")
+    bakes.open_stage()
+    replace_whole(bakes.shared, lambda path: np.savez(path, **shared))
+    replace_whole(bakes.state, lambda path: keep(path, state))
+    replace_whole(bakes.scene, lambda path: bpy.ops.wm.save_as_mainfile(filepath=path, compress=True, copy=True))
+    bakes.close_stage(settings, scripts_now)
+    print(f"Done: {part.name} staged, {time.time() - started:.0f} s, peak {peak_memory() / 1e9:.1f} GB", flush=True)
+
+
+def bake_look(options):
+    """Bakes one look in the saved scene of its set."""
+    started = time.time()
+    part, look = sets.named(options.set), options.looks
+    is_corner, bakes = part.name == sets.CORNER, Bakes(part.bake)
+    model, island, rig = part.scene(), importlib.import_module("scenes.island"), sets.looks()[look]
+    if misfit := bakes.stage_misfit():
+        raise SystemExit(f"The stage of {part.name} does not fit: {misfit}. Run pnpm scene:bake again")
+    settings, stamp = bakes.settings(), bakes.stamp(rig)
+    samples, size, ground_size = settings["samples"], settings["size"], settings["ground_size"]
+    start()
+    bpy.ops.wm.open_mainfile(filepath=bakes.scene)
+    state = kept(bakes.state)
+    bodies = {name: bpy.data.objects[item] for name, item in state["bodies"].items()}
+    spun, held = ([bpy.data.objects[item] for item in state[group]] for group in ("spun", "held"))
+    turning_room = bpy.data.collections[state["turning_room"]]
+
+    film = model.light(state["points"], look)
+    studio.quality(samples, options.device)
+    scene, baked = bpy.context.scene, {}
+    turning_room.hide_render = True
+    if "solid" in bodies:
+        baked["solid"] = bake_image([bodies["solid"]], size, size)[..., :3]
+    if "ground" in bodies:
+        baked["ground"] = with_least_light(lambda: ground_light(bodies["ground"], ground_size))
+    if is_corner:
+        place = (state["ground_uv"], state["ground_spots"])
+        baked["shadow"] = shadow_tint(bodies["ground"], *place, rig["key"], model.RIDER)
+    scene.cycles.samples = samples * 4
+    for name in ("leaves", "cores"):
+        if name in bodies:
+            (baked[name],) = bake_points([bodies[name]])
+    for name in ("grass", "flowers", "repeats"):
+        if name in bodies:
+            baked[name] = with_least_light(lambda name=name: bake_points([bodies[name]])[0])
+    if is_corner and rig["lamps"]:
+        island.light_road(state["road"], rig["lamps"])
+        for name in ("grass", "flowers"):
+            near = near_seam(flatten(bodies[name]).centres())[:, None, None]
+            baked[name] += (bake_points([bodies[name]])[0] - baked[name]) * near
+        scene.cycles.samples = samples
+        near = seam_picture(bodies["ground"], ground_size)
+        baked["ground"] += (ground_light(bodies["ground"], ground_size) - baked["ground"]) * near
+        for item in [item for item in bpy.data.objects if item.name.startswith("road-light")]:
+            bpy.data.objects.remove(item)
+    scene.cycles.samples = samples
+    if spun or held:
+        turning_room.hide_render = False
+        baked["solid"] = turning_light(spun, held, size, baked.get("solid"))
+    if is_corner:
+        baked["lamps"] = lamps()
+        with without_neighbours("land-around"):
+            baked["surroundings"] = surroundings(samples, model.RIDER, part.bake)
+        baked["film"] = np.array([film.get("exposure", 0.0), film.get("look", "AgX - Medium High Contrast")], dtype=str)
+    baked["glow"] = np.array(
+        [bpy.data.materials[k].node_tree.nodes["glow"].inputs["Strength"].default_value for k in GLOWS]
+    )
+    bakes.save_look(look, stamp, baked)
+    print(f"Done: {part.name} {look}, {time.time() - started:.0f} s, peak {peak_memory() / 1e9:.1f} GB", flush=True)
+
+
+def main():
+    options = arguments()
+    {"plan": plan, "stage": stage_set, "look": bake_look}[options.step](options)
 
 
 if __name__ == "__main__":
