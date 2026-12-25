@@ -4,16 +4,16 @@ import layout from "../../public/scene/land/layout.json";
 
 export type ViewName = keyof typeof layout.views;
 
-/** Half the frame of the layout's lenses in millimetres: across in the usual pictures, up in the upright ones. */
+/** Half the frame of the lenses in millimetres: across in the usual pictures, up in the upright ones of src/scene/orbit.ts. */
 export const HALF_FRAME = 18;
 const DESIGN_ASPECT = 16 / 9;
 /** Narrower than this, the sides are cropped instead of the picture shrinking further. */
 const NARROWEST = 1.2;
 /** The wide view exists to show the whole island, so there only the empty sky beside it is cropped. */
 const NARROWEST_WIDE = 0.6;
-/** Windows up to the first aspect use the upright cameras, from the second on the usual ones, in between a mix. */
+/** Windows up to the first aspect are upright, from the second on they are not, in between a mix. */
 const UPRIGHT = { until: 0.8, gone: 1 };
-/** From edge to edge of the window. What this can bring into sight is baked (art/kit/sight.py). */
+/** From edge to edge of the window. */
 const LEAN = { round: MathUtils.degToRad(6), up: MathUtils.degToRad(3) };
 
 /** Where the camera is, what it looks at and how. */
@@ -31,7 +31,7 @@ export function isViewName(name: string): name is ViewName {
   return Object.hasOwn(layout.views, name);
 }
 
-/** 1 where the upright cameras hold, 0 where the usual ones do. */
+/** 1 in upright windows, 0 in the usual ones. */
 export function uprightShare(aspect: number): number {
   return 1 - MathUtils.smoothstep(aspect, UPRIGHT.until, UPRIGHT.gone);
 }
@@ -41,44 +41,17 @@ export function heldAspect(aspect: number, narrowest = NARROWEST_WIDE): number {
   return MathUtils.clamp(aspect, narrowest, DESIGN_ASPECT);
 }
 
-/** One of the two cameras of a view, for a window of this shape. */
-function shotOf(view: ViewName, upright: boolean, aspect: number): Shot {
-  const usual = layout.views[view];
-  const { position, target, focus, fstop, lens } = upright
-    ? usual.portrait
-    : usual;
+/** What the fixed camera of a view sees in a window of this shape. */
+export function restingShot(view: ViewName, aspect: number): Shot {
+  const { position, target, focus, fstop, lens } = layout.views[view];
   const held = heldAspect(aspect, view === "wide" ? NARROWEST_WIDE : NARROWEST);
   return {
     eye: new Vector3().fromArray(position),
     target: new Vector3().fromArray(target),
     focus,
     fstop,
-    tall: HALF_FRAME / lens / (upright ? 1 : held),
+    tall: HALF_FRAME / lens / held,
   };
-}
-
-/** A shot between two others. */
-function mixed(a: Shot, b: Shot, share: number): Shot {
-  const eye = a.eye.clone().lerp(b.eye, share);
-  const target = a.target.clone().lerp(b.target, share);
-  // Sharp stays what the camera looks at, however far away the mix is.
-  const beyond = ({ eye, target, focus }: Shot) =>
-    focus - eye.distanceTo(target);
-  return {
-    eye,
-    target,
-    focus: eye.distanceTo(target) + MathUtils.lerp(beyond(a), beyond(b), share),
-    fstop: MathUtils.lerp(a.fstop, b.fstop, share),
-    tall: MathUtils.lerp(a.tall, b.tall, share),
-  };
-}
-
-export function restingShot(view: ViewName, aspect: number): Shot {
-  return mixed(
-    shotOf(view, false, aspect),
-    shotOf(view, true, aspect),
-    uprightShare(aspect),
-  );
 }
 
 export function createCamera() {

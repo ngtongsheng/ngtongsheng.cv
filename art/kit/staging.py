@@ -5,9 +5,8 @@ from collections import Counter
 import bpy
 import numpy as np
 from mathutils import Vector
-from mathutils.bvhtree import BVHTree
 
-from kit.sight import first_view, samples_on, with_neighbours
+from kit.sight import Walls, open_faces, open_points, shares, shells
 from kit.soup import flatten, light_probe, merged, pieces, solid_object
 from kit.turning import turning_objects
 
@@ -42,6 +41,21 @@ def leaf_cards(soup):
     names, counts = np.unique(label, return_counts=True)
     first = names[counts == 6]
     return first[:, None] + np.arange(6), np.isin(label[soup.tris[:, 0]], first)
+
+
+def facing_out(soup):
+    """A crown with every leaf turned so that its front looks away from the middle of the crown."""
+    cards, is_leaf = leaf_cards(soup)
+    if not len(cards):
+        return soup
+    owner = np.full(len(soup.verts), -1)
+    owner[cards] = np.arange(len(cards))[:, None]
+    leaf = owner[soup.tris[:, 0]]
+    front = np.zeros((len(cards), 3))
+    np.add.at(front, leaf[is_leaf], soup.facing()[is_leaf])
+    middles = soup.verts[cards].mean(axis=1)
+    inward = ((middles - middles.mean(axis=0)) * front).sum(axis=1) < 0
+    return soup.turned(is_leaf & inward[leaf])
 
 
 def leaf_frames(soup, cards):
@@ -87,7 +101,7 @@ def gather(items, melt):
     Solid things that share a mesh are repeats, unless `melt` asks for a texture on every copy. Returns the sorted soups
     and the mesh of each repeat in its own frame."""
     found = {"solid": [], "leaves": [], "cores": [], "clumps": [], "clouds": [], "ground": [], "repeats": []}
-    bases = {}
+    bases, inside_out = {}, {}
     kinds = {item: _kind_of(item) for item in items}
     copies = Counter(item.data.name for item, kind in kinds.items() if kind == "solid")
     for item, kind in kinds.items():
@@ -101,17 +115,19 @@ def gather(items, melt):
         if kind == "clumps":
             found["clumps"].append((name, np.array(item.matrix_world), soup))
         elif kind == "crowns":
-            cards, is_leaf = leaf_cards(soup)
+            soup = facing_out(soup)
+            _, is_leaf = leaf_cards(soup)
             found["leaves"].append(soup.keep(is_leaf))
             found["cores"].append(soup.keep(~is_leaf))
         elif kind == "solid" and copies[name] > 1 and not melt:
             # Lamp glass and window panes are few and simple, so they stay with those of the other things.
             clear = np.isin(soup.kinds, (*GLOWS, "glass"))
             found["solid"].append(soup.keep(clear))
-            found["repeats"].append((name, np.array(item.matrix_world), soup.keep(~clear)))
             if name not in bases:
                 own = flatten(item, world=False)
-                bases[name] = own.keep(~np.isin(own.kinds, (*GLOWS, "glass")))
+                inside_out[name] = shells(own) < 0
+                bases[name] = own.turned(inside_out[name]).keep(~clear)
+            found["repeats"].append((name, np.array(item.matrix_world), soup.turned(inside_out[name]).keep(~clear)))
         else:
             found[kind].append(soup)
     for item in items:
@@ -120,71 +136,44 @@ def gather(items, melt):
 
 
 def surrounding_walls(own):
-    """What else on the island can hide the set from a camera. Plants have gaps and moving things move, so they do not count."""
+    """What else on the island can hide faces of the set, as its solid things and its pieces of ground. Plants have gaps and
+    moving things move, so they do not count."""
     skipped = {*own, *turning_objects(), *bpy.data.collections["movers"].all_objects}
-    soups = []
+    around = {"solid": [], "ground": []}
     for item in bpy.context.scene.objects:
-        if item not in skipped and _kind_of(item) in ("solid", "ground"):
+        kind = _kind_of(item)
+        if item not in skipped and kind in around:
             soup = flatten(item)
-            soups.append(soup.keep(~np.isin(soup.kinds, (*GLOWS, "glass"))))
-    return soups
+            around[kind].append(soup.keep(~np.isin(soup.kinds, (*GLOWS, "glass"))))
+    return around["solid"], around["ground"]
 
 
-def stage(found, around, cameras, ground_eye):
+def stage(found, around):
     """Replaces the set's scenery by a few large objects. Returns those to bake, by name and only where there is something
     to bake, everything that is already final, and how much texture each face of the solid body deserves."""
-    room, spots = bpy.data.collections["scenery"], cameras.spots
-    eye = np.array(spots[0])
+    room, (solids_around, grounds_around) = bpy.data.collections["scenery"], around
     solid = merged(found["solid"])
     glow, glass = solid.of_kind(*GLOWS), solid.of_kind("glass")
-    solid = without_flat(solid.keep(~np.isin(solid.kinds, (*GLOWS, "glass"))))
+    solid = solid.keep(~np.isin(solid.kinds, (*GLOWS, "glass")))
     ground, cores, leaves = merged(found["ground"]), merged(found["cores"]), merged(found["leaves"])
     copies = merged([row[2] for row in found["repeats"]])
-    walls = merged([solid, ground, cores, copies, *around])
-    wall = BVHTree.FromPolygons(walls.verts.tolist(), walls.tris.tolist())
 
-    seen, side = first_view(samples_on(solid), solid.facing(), wall, spots, cameras.order(solid.centres()))
-    seen, side = with_neighbours(solid, seen, side, spots)
+    seen, side = open_faces(solid, Walls([solid, copies, *solids_around], [ground, *grounds_around]))
     solid = solid.turned(side < 0)
-    kept = solid.keep(seen >= 0)
-    share = cameras.shares(kept.centres(), seen[seen >= 0])
+    kept = without_flat(solid.keep(seen))
+    share = shares(kept.centres(), kept.facing())
     print(f"Solid: {len(solid.tris)} triangles, {len(kept.tris)} can be seen")
-    # The buildings around it may still change, so they hide no ground, no plants and no copies: that would leave holes, or
-    # the dark footprint of a stone that is not there.
-    own = merged([solid, ground, cores, copies])
-    own_wall = BVHTree.FromPolygons(own.verts.tolist(), own.tris.tolist()) if around else wall
-    seen_ground, _ = first_view(samples_on(ground), ground.facing(), own_wall, spots)
-    # A gap in the crest of a hill would show the road behind it, so the neighbours of seen ground stay too.
-    for _ in range(2):
-        near_seen = np.zeros(len(ground.verts), bool)
-        near_seen[ground.tris[seen_ground >= 0]] = True
-        seen_ground = np.where(near_seen[ground.tris].any(axis=1), 0, -1)
-    if len(ground.tris):
-        # Ground that hides behind a crest from the layout's own camera would land on top of the crest in the texture. A
-        # triangle that is only partly hidden has to stay, or the sky shows through beside the crest. It goes first: where two
-        # triangles share pixels the later one is baked over the earlier, so the crest keeps its own light.
-        land = BVHTree.FromPolygons(ground.verts.tolist(), ground.tris.tolist())
-        middles, up = first_view(ground.centres()[:, None], ground.facing(), land, [Vector(ground_eye)])
-        laid, side = first_view(samples_on(ground), ground.facing(), land, [Vector(ground_eye)])
-        seen_ground[(laid < 0) | (side < 0)] = -1
-        partly = (middles < 0) | (up < 0)
-        first = np.argsort(~partly, kind="stable")
-        ground, seen_ground = ground.keep(first), seen_ground[first]
-    seen_cores, _ = first_view(samples_on(cores), cores.facing(), wall, spots)
-
-    cards, _ = leaf_cards(leaves)
-    toward = ((eye - leaves.centres()) * leaves.facing()).sum(axis=1)
-    leaves = leaves.turned(toward < 0)
-    seen_cards, _ = first_view(leaves.verts[cards].mean(axis=1)[:, None], np.zeros((len(cards), 3)), wall, spots)
-    clouds = merged(found["clouds"])
-    clouds = clouds.keep(((eye - clouds.centres()) * clouds.facing()).sum(axis=1) > -8)
+    # The buildings around it may still change, so they hide no plants and no copies: that would leave holes. The ground is
+    # kept whole for the same reason.
+    own_walls = Walls([solid, copies], [ground, *grounds_around])
+    seen_copies, _ = open_faces(copies, own_walls)
     clumps = found["clumps"]
-    tops = np.array([[m[:3, 3] + (0, 0, 0.12), m[:3, 3] + (0, 0, 0.25)] for _, m, _ in clumps]).reshape(-1, 2, 3)
-    seen_clumps, _ = first_view(tops, np.zeros((len(tops), 3)), own_wall, spots)
-    print(
-        f"Leaves: {len(cards)}, {(seen_cards >= 0).sum()} can be seen. Clumps: {len(clumps)}, {(seen_clumps >= 0).sum()}"
-    )
-    seen_copies, _ = first_view(samples_on(copies), copies.facing(), own_wall, spots)
+    seen_clumps = open_points([m[:3, 3] + (0, 0, 0.25) for _, m, _ in clumps], own_walls)
+    # Leaves inside the dark middle of a crown never show.
+    cards, _ = leaf_cards(leaves)
+    middles = Walls([cores])
+    seen_cards = np.array([not middles.hold(Vector(at)) for at in leaves.verts[cards].mean(axis=1)], bool)
+    print(f"Leaves: {len(cards)}, {seen_cards.sum()} can be seen. Clumps: {len(clumps)}, {seen_clumps.sum()}")
 
     bodies, shared = {}, {}
 
@@ -194,15 +183,14 @@ def stage(found, around, cameras, ground_eye):
             bodies[name] = solid_object(name, soup, room)
         return len(soup.tris) > 0
 
-    seen_part = {"cores": cores.keep(seen_cores >= 0), "clouds": clouds}
+    seen_part = {"cores": cores, "clouds": merged(found["clouds"])}
     put("solid", kept)
-    put("ground", ground.keep(seen_ground >= 0))
+    put("ground", ground)
     put("leaves", leaves)
     for name, soup in seen_part.items():
         put(name, soup)
     # Unseen faces still block and bounce light.
-    put("unseen", solid.keep(seen < 0))
-    put("unseen-land", merged([ground.keep(seen_ground < 0), cores.keep(seen_cores < 0)]))
+    put("unseen", solid.keep(~seen))
     put("glow", glow)
     put("glass", glass)
     for name, soup in {"solid": kept, **seen_part, "glow": glow, "glass": glass}.items():
@@ -211,15 +199,15 @@ def stage(found, around, cameras, ground_eye):
     if len(cards):
         shared |= {
             "leaves.frames": leaf_frames(leaves, cards),
-            "leaves.seen": seen_cards >= 0,
+            "leaves.seen": seen_cards,
             "leaves.cards": cards,
             "leaves.tris": leaves.tris,
         }
     ordered = {"grass": [], "flowers": []}
     for order, (name, matrix, soup) in enumerate(clumps):
-        toward = ((eye - soup.centres()) * soup.facing()).sum(axis=1)
+        down = soup.facing()[:, 2] < 0
         ordered["grass" if name.startswith("grass") else "flowers"].append(
-            (name, matrix, soup.turned(toward < 0), seen_clumps[order] >= 0, toward < 0)
+            (name, matrix, soup.turned(down), seen_clumps[order], down)
         )
     for name, rows in ordered.items():
         if put(name, merged([row[2] for row in rows])):
@@ -239,10 +227,10 @@ def stage(found, around, cameras, ground_eye):
             "repeats.kinds": np.array([row[0] for row in found["repeats"]]),
             "repeats.frames": np.array([row[1] for row in found["repeats"]]),
             "repeats.sizes": np.array([len(row[2].tris) for row in found["repeats"]]),
-            "repeats.seen": seen_copies >= 0,
+            "repeats.seen": seen_copies,
         }
         print(f"Repeats: {len(found['repeats'])} copies of {len(set(shared['repeats.kinds']))} things")
-    for name in ("unseen", "unseen-land", "glow", "glass"):
+    for name in ("unseen", "glow", "glass"):
         bodies.pop(name, None)
     bpy.context.view_layer.update()
     return bodies, shared, share
@@ -287,6 +275,7 @@ def stage_turning(items):
     bodies, parts = [], []
     for item in items:
         soup = flatten(item, world=False)
+        soup = soup.turned(shells(soup) < 0)
         if "glass" in soup.kinds:
             raise ValueError(f"{item.name}: glass cannot turn, its reflections are not baked")
         lit = np.isin(soup.kinds, GLOWS)

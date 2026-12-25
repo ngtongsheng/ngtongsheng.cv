@@ -230,22 +230,13 @@ def rocks(collection):
     shape.finish(collection)
 
 
-def _blocks_a_glide(x, y, radius, tall, paths):
-    """Whether something upright stands in the way of a camera on one of the glides."""
-    top = height(x, y) + tall + 0.3
-    return any(point.z < top and math.dist(point.xy, (x, y)) < radius + 0.3 for _, path, _ in paths for point in path)
-
-
 def wood(collection):
     """Pines, round trees and shrubs."""
     trunk, pine, shrubs = trees.trunk(), trees.pine(), trees.shrub_kinds()
-    paths = layout.glide_paths()
 
     def check(name, x, y, radius, tall):
         if layout.in_cafe_picture((x, y), radius, tall):
             raise ValueError(f"{name} at {x}, {y} shows in the cafe picture")
-        if _blocks_a_glide(x, y, radius, tall, paths):
-            raise ValueError(f"{name} at {x}, {y} stands in the way of a camera")
         if not _free(x, y, 0.3) or abs(layout.road_offset(x, y)) < ROAD_HALF + 0.4 or inland(x, y) < 0.4:
             raise ValueError(f"{name} at {x}, {y} stands on something")
 

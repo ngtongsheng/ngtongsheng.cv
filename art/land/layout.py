@@ -9,7 +9,6 @@ spin around the up axis, with the same sign.
 
 import bisect
 import functools
-import itertools
 import json
 import math
 import os
@@ -308,95 +307,39 @@ SMOKE = {
 # --- Cameras ----------------------------------------------------------------------------------------------------------
 
 LENS = 41.5
-# A page as (wide, high, top of the chat): the usual window, and a phone held upright. Browsers show the portrait cameras on
-# windows that are higher than wide.
-PAGE, PORTRAIT_PAGE = (1920, 1080, 820), (400, 850, 610)
-# How the usual cameras look on a phone: the browser cuts off the sides and holds this lens. In portrait a lens is for a
-# picture 36 mm high.
-PORTRAIT_LENS = 49.8
+# A page as (wide, high, top of the chat).
+PAGE = (1920, 1080, 820)
 
 
-def _sharp(position, focus):
-    return (Vector(focus) - Vector(position)).length
+def _view(position, target, focus, fstop=2.0, subject=None):
+    sharp = (Vector(focus) - Vector(position)).length
+    return {"position": position, "target": target, "lens": LENS, "focus": sharp, "fstop": fstop, "subject": subject}
 
 
-def _view(position, target, focus, fstop=2.0, subject=None, portrait=None):
-    """`portrait` is (position, target, lens) for an upright phone, where the usual camera does not do."""
-    at, aim, lens = portrait or (position, target, PORTRAIT_LENS)
-    return {
-        "position": position, "target": target, "lens": LENS, "focus": _sharp(position, focus), "fstop": fstop, "subject": subject,
-        "portrait": {"position": at, "target": aim, "lens": lens, "focus": _sharp(at, focus), "fstop": fstop, "subject": subject},
-    }  # fmt: skip
-
-
+# Fixed cameras for pictures to compare. The visitor's own camera goes round the island (src/scene/orbit.ts). The street lamps
+# keep clear of these views, so moving one moves lamps.
 VIEWS = {
-    # Steeper in portrait, so that the island fills more of the page.
-    "wide": _view((8, -90, 36), (8, -11, -2.0), (4, -4, 2), 8, portrait=((8.4, -74.5, 60.5), (8.0, -24.0, 0.0), 25.6)),
-    # The approved still of the cafe corner. It does not move. In portrait: from above the shops, with lamp, rider and tree.
-    "cafe": _view((2.2, -18.2, 5.3), (0.15, 0.0, 1.88), (0.5, -1.2, 1.0), subject="cafe", portrait=((2.4, -26.5, 11.5), (0.4, 0.0, 2.0), 39.5)),
+    "wide": _view((8, -90, 36), (8, -11, -2.0), (4, -4, 2), 8),
+    # The approved still of the cafe corner. It does not move.
+    "cafe": _view((2.2, -18.2, 5.3), (0.15, 0.0, 1.88), (0.5, -1.2, 1.0), subject="cafe"),
     "workshop": _view((16.6, -46.0, 5.8), (14.7, -22.8, 2.3), (14.3, -24.9, 1.5), subject="workshop"),
     "record-shop": _view((7.4, -47.0, 5.6), (6.2, -25.6, 2.0), (6.6, -27.5, 1.5), subject="record-shop"),
     "bookshop": _view((3.0, -49.6, 5.8), (-1.6, -24.6, 2.5), (-2.2, -26.4, 1.5), subject="bookshop"),
-    "great-tree": _view((5.5, -39.0, 11.5), (12.2, -3.5, 7.2), (14.2, -5, 4.0), subject="great-tree", portrait=((5.5, -39.0, 11.5), (13.9, -3.5, 6.0), 52.0)),
-    "pond": _view((22.4, -44.0, 7.6), (25.0, -26, 1.9), (24.6, -27, 0.5), subject="pond", portrait=((22.4, -44.0, 7.6), (24.75, -26.0, 1.5), 30.0)),
-}  # fmt: skip
+    "great-tree": _view((5.5, -39.0, 11.5), (12.2, -3.5, 7.2), (14.2, -5, 4.0), subject="great-tree"),
+    "pond": _view((22.4, -44.0, 7.6), (25.0, -26, 1.9), (24.6, -27, 0.5), subject="pond"),
+}
 
 
-def camera_of(view, portrait=False):
-    return VIEWS[view]["portrait"] if portrait else VIEWS[view]
-
-
-def on_screen(view, point, portrait=False):
-    """Where a point lands on a 1920x1080 page, or on a 400x850 one in portrait, and how far away it is."""
-    camera, (wide, high, _) = camera_of(view, portrait), PORTRAIT_PAGE if portrait else PAGE
+def on_screen(view, point):
+    """Where a point lands on a 1920x1080 page, and how far away it is."""
+    camera, (wide, high, _) = VIEWS[view], PAGE
     eye = Vector(camera["position"])
     ahead = (Vector(camera["target"]) - eye).normalized()
     right = ahead.cross(Vector((0, 0, 1))).normalized()
     gap = Vector(point) - eye
     deep = gap.dot(ahead)
-    scale = max(wide, high) / 2 / (18 / camera["lens"]) / deep
+    scale = wide / 2 / (18 / camera["lens"]) / deep
     return wide / 2 + gap.dot(right) * scale, high / 2 - gap.dot(right.cross(ahead)) * scale, deep
-
-
-# --- Glides -----------------------------------------------------------------------------------------------------------
-
-# How far a glide first follows the view's straight line up to the wide camera, as a share of that line. The cafe's camera
-# stands behind the shops, so it has to be high above them before it turns away.
-LEAVES = {"cafe": 0.42, "great-tree": 0.14}
-LEAVES_LOW = 0.1
-
-
-def _glide(start, end, portrait):
-    """The camera's way between two views as the four points of a cubic Bezier curve."""
-    a, b, wide = (Vector(camera_of(name, portrait)["position"]) for name in (start, end, "wide"))
-    if start == "wide":
-        return [a, a.lerp(b, 1 / 3), a.lerp(b, 2 / 3), b]
-    return [a, a.lerp(wide, LEAVES.get(start, LEAVES_LOW)), b.lerp(wide, LEAVES.get(end, LEAVES_LOW)), b]
-
-
-# Every pair of views once; the way back is the same curve. While the camera runs along it, what it looks at moves in a straight
-# line from the target of the one view to that of the other, with the same share t. Two sets: usual windows and portrait.
-GLIDES = {
-    portrait: {pair: _glide(*pair, portrait) for pair in itertools.combinations(VIEWS, 2)} for portrait in (False, True)
-}
-
-
-def along_glide(curve, t):
-    """The camera's place at share t of a glide."""
-    a, b, c, d = curve
-    return a * (1 - t) ** 3 + b * (3 * t * (1 - t) ** 2) + c * (3 * t * t * (1 - t)) + d * t**3
-
-
-def glide_paths(steps=200):
-    """Every glide as (name, camera places, what the camera looks at)."""
-    paths = []
-    for portrait, glides in GLIDES.items():
-        for (start, end), curve in glides.items():
-            looks = [Vector(camera_of(name, portrait)["target"]) for name in (start, end)]
-            shares = [k / steps for k in range(steps + 1)]
-            name = f"{start} to {end}{' in portrait' if portrait else ''}"
-            paths.append((name, [along_glide(curve, t) for t in shares], [looks[0].lerp(looks[1], t) for t in shares]))
-    return paths
 
 
 # The day sun of the scene goes this way, so a thing shades the ground this far per metre of its height.
@@ -480,46 +423,11 @@ LAMPS = _lamps()
 # --- Checks and export ------------------------------------------------------------------------------------------------
 
 CHAT = (600, PAGE[2], 1320, 1010)
-# What the portrait picture of the cafe has to hold besides the cafe, from art/scenes/cafe-corner.py: (x, y, radius, low,
-# high). Of the tree it is the half on the cafe's side, from the middle of its trunk.
-BY_CAFE = {"lamp": (*CORNER_LAMP[:2], 0.3, 0, 3.5), "rider": (4.35, -2.35, 1.35, 0, 2.4), "tree": (-6.1, 3.9, 0, 0.5, 6.2)}
-# A glide may not look closer, nor steeper down, than this: the camera would swing round.
-CLOSEST_LOOK, STEEPEST_LOOK = 12.0, 60.0
 
 
 def _grades():
     spots = [(p, height(p.x, p.y)) for p in ROAD_LINE]
     return [abs(hb - ha) / (b - a).length for (a, ha), (b, hb) in zip(spots, spots[1:])]
-
-
-def _drums():
-    """Everything that stands up as (name, place, radius, top), a little wider and taller than it is."""
-    drums = [(n, p["at"], max(p.get("radius", 0), p.get("crown", 0), p.get("span", 0)), p["height"]) for n, p in PLACES.items()]
-    drums += [(f"lamp {i}", spot[:2], 0.6, 3.5) for i, spot in enumerate(LAMPS)]
-    return [(name, at, radius + 0.3, height(*at) + tall + 0.3) for name, at, radius, tall in drums]
-
-
-def _hits(path, drums):
-    """Everything the camera runs into on its way."""
-    found = set()
-    for point in path:
-        found |= {n for n, at, radius, top in drums if point.z < top and math.dist(point.xy, at) < radius}
-        if inland(point.x, point.y) > 0 and point.z < height(point.x, point.y) + 0.3:
-            found.add("ground")
-    return found
-
-
-def _check_glides(found):
-    drums, paths = _drums(), glide_paths()
-    for name, path, looks in paths:
-        if hits := _hits(path, drums):
-            found.append(f"the glide {name} passes through {', '.join(sorted(hits))}")
-        gazes = [look - eye for eye, look in zip(path, looks)]
-        closest = min(gaze.length for gaze in gazes)
-        steepest = max(math.degrees(math.asin(-gaze.z / gaze.length)) for gaze in gazes)
-        if closest < CLOSEST_LOOK or steepest > STEEPEST_LOOK:
-            found.append(f"the glide {name} looks {closest:.1f} m far and {steepest:.0f} degrees down")
-    print(f"Glides: {len(paths)} checked against {len(drums)} things and the ground")
 
 
 def problems():
@@ -546,33 +454,9 @@ def problems():
     things = [(n, p["at"], p.get("crown", p.get("radius", 3.5)), p["height"]) for n, p in PLACES.items() if n != "cafe"]
     things += [(f"lamp {i}", spot[:2], 0.6, 3.5) for i, spot in enumerate(LAMPS) if i > 0]
     found += [f"{name} shows in the cafe picture" for name, *thing in things if in_cafe_picture(*thing)]
-    _check_glides(found)
     for name, view in VIEWS.items():
         _check_view(name, view, found)
-        _check_portrait(name, view["subject"], found)
     return found
-
-
-def _check_portrait(name, subject, found):
-    """The subject is whole, on the page and above the chat."""
-    if not subject:
-        drums = [(*point, 0, 0, 0) for point in RIM]
-    else:
-        place = PLACES[subject]
-        x, y, ground = placed(subject)
-        crown = place.get("crown")
-        drums = [(x, y, place["radius"], ground, ground + (0.5 * place["height"] if crown else place["height"]))]
-        drums += [(x, y, crown, ground + 0.5 * place["height"], ground + place["height"])] if crown else []
-        drums += BY_CAFE.values() if subject == "cafe" else []
-    spots = [
-        on_screen(name, (x + radius * math.cos(k * math.pi / 4), y + radius * math.sin(k * math.pi / 4), z), portrait=True)
-        for x, y, radius, low, high in drums for z in (low, high) for k in range(8)
-    ]  # fmt: skip
-    (left, right), (top, bottom) = ((min(rows), max(rows)) for rows in list(zip(*spots))[:2])
-    wide, _, chat = PORTRAIT_PAGE
-    print(f"{name} in portrait: x {left:.0f} to {right:.0f}, y {top:.0f} to {bottom:.0f}")
-    if left < 0 or right > wide or top < 0 or bottom > chat:
-        found.append(f"{name} does not fit on an upright phone")
 
 
 def _check_view(name, view, found):
@@ -650,14 +534,7 @@ def for_browser():
         "seats": seats,
         "lamps": [{"at": grounded(x, y), "turn": round(turn, 2)} for x, y, turn in LAMPS],
         "smoke": {name: spot(*placed(*mouth)) for name, mouth in SMOKE.items()},
-        "views": {name: {**camera(view), "portrait": camera(view["portrait"])} for name, view in VIEWS.items()},
-        # The four points of each camera curve, in the order from, to.
-        "glides": {
-            "portrait" if portrait else "landscape": [
-                {"from": start, "to": end, "eye": [spot(*point) for point in curve]} for (start, end), curve in glides.items()
-            ]
-            for portrait, glides in GLIDES.items()
-        },
+        "views": {name: camera(view) for name, view in VIEWS.items()},
     }  # fmt: skip
 
 

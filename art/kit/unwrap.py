@@ -1,9 +1,12 @@
-"""Texture layouts: one shared atlas for solid things, and a camera-like projection for the ground."""
+"""Texture layouts: one shared atlas for solid things, and the ground as seen from straight above."""
+
+import math
 
 import bmesh
 import bpy
 import numpy as np
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 
 def _edit(bodies):
@@ -119,28 +122,96 @@ def atlas(bodies, weights, margin):
     return [_uv(body.data).reshape(-1, 3, 2) for body in bodies]
 
 
-def projected(body, eye, target):
-    """Lays the ground out as seen from a high camera, so near ground gets more texture than far ground.
+# Ground that leans more than this, as the height of its normal, gets a place of its own: from above it has too few pixels.
+STEEP = 0.55
+SECTORS = 24
+# Pixels around each piece of the ground's layout. The fine mesh that is baked reaches this far past the browser's, or less.
+GROUND_MARGIN, EDGE = 20, 4
+# Triangles with these corners lie outside the picture and get no pixels.
+NOWHERE = -2.0
 
-    Returns the layout per triangle corner and a function that gives it for any other points on the ground."""
+
+def _shelves(sizes, wide, gap):
+    """Places boxes in rows below each other. Returns the low corner of each and how high all rows are together."""
+    places, x, y, row = np.zeros_like(sizes), 0.0, 0.0, 0.0
+    for k in np.argsort(-sizes[:, 1], kind="stable"):
+        across, high = sizes[k]
+        if across > wide:
+            raise ValueError(f"A steep piece of ground is {across:.1f} m long, the picture only {wide:.1f} m")
+        if x + across > wide:
+            x, y, row = 0.0, y + row + gap, 0.0
+        places[k] = x, y
+        x, row = x + across + gap, max(row, high)
+    return places, y + row
+
+
+def ground_layout(body, lawn, width):
+    """Lays the ground out from straight above, and its steep parts from the side in a strip beyond that.
+
+    `body` is the fine mesh the light is baked on, `lawn` the thinner one the browser gets. The fine one gets two layouts to
+    bake one after the other, "above" and "steep". Returns where the corners of the lawn and those of the fine mesh from above
+    lie, and the height of the picture."""
     mesh = body.data
-    ahead = (Vector(target) - Vector(eye)).normalized()
-    side = ahead.cross(Vector((0, 0, 1))).normalized()
-    frame = np.array([side, side.cross(ahead), ahead])
     spots = np.empty(len(mesh.vertices) * 3, np.float32)
     mesh.vertices.foreach_get("co", spots)
+    spots = spots.reshape(-1, 3)
+    tris = np.empty(len(mesh.loops), np.int32)
+    mesh.loops.foreach_get("vertex_index", tris)
+    fine, coarse = spots[tris.reshape(-1, 3)], lawn.verts[lawn.tris]
+    low = np.minimum(spots.min(axis=0), lawn.verts.min(axis=0))[:2]
+    wide, high = np.maximum(spots.max(axis=0), lawn.verts.max(axis=0))[:2] - low
+    scale = (width - 2 * EDGE) / wide
+    gap = (2 * GROUND_MARGIN + 4) / scale
 
-    def cast(points):
-        seen = (points - np.array(eye)) @ frame.T
-        return seen[..., :2] / seen[..., 2:]
+    normals = np.cross(coarse[:, 1] - coarse[:, 0], coarse[:, 2] - coarse[:, 0])
+    areas = np.linalg.norm(normals, axis=1)
+    normals /= np.maximum(areas, 1e-12)[:, None]
+    steep = np.flatnonzero(normals[:, 2] < STEEP)
+    laid = coarse[..., :2] - low
+    upward = np.cross(fine[:, 1] - fine[:, 0], fine[:, 2] - fine[:, 0])[:, 2] > 0
+    above = np.where(upward[:, None, None], fine[..., :2] - low, np.nan)
+    beside = np.full_like(above, np.nan)
+    if len(steep):
+        region, _ = _regions(normals[steep], areas[steep], lawn.tris[steep])
+        # The rim goes all round, so it is cut into sectors that are nearly straight.
+        outward = coarse[steep].mean(axis=1) - np.array([*(low + (wide / 2, high / 2)), 0])
+        sector = np.floor(np.arctan2(outward[:, 1], outward[:, 0]) / math.tau * SECTORS)
+        _, region = np.unique(np.stack([region, sector], axis=1), axis=0, return_inverse=True)
+        region = region.ravel()
+        axes, away = np.zeros((region.max() + 1, 3)), np.zeros((region.max() + 1, 3))
+        np.add.at(axes, region, normals[steep] * areas[steep][:, None])
+        np.add.at(away, region, outward * (1, 1, 0))
+        axes /= np.maximum(np.linalg.norm(axes, axis=1, keepdims=True), 1e-12)
+        side = np.cross(axes, np.where(np.abs(axes[:, 2:]) < 0.9, (0, 0, 1), away))
+        side /= np.maximum(np.linalg.norm(side, axis=1, keepdims=True), 1e-12)
+        up = np.cross(side, axes)
+        axis_of = region.copy()
 
-    flat = cast(spots.reshape(-1, 3))
-    low, high = flat.min(axis=0), flat.max(axis=0)
+        def from_side(corners, axis):
+            return np.stack([(corners * side[axis][:, None]).sum(-1), (corners * up[axis][:, None]).sum(-1)], axis=-1)
 
-    def lay(points):
-        return (0.002 + 0.996 * (cast(points) - low) / (high - low)).astype(np.float32)
+        uv = from_side(coarse[steep], axis_of)
+        count = _unfold(uv, region, len(axes))
+        lows, highs = np.full((count, 2), np.inf), np.full((count, 2), -np.inf)
+        np.minimum.at(lows, region, uv.min(axis=1))
+        np.maximum.at(highs, region, uv.max(axis=1))
+        places, strip = _shelves(np.where(np.isfinite(lows), highs - lows, 0), wide, gap)
+        shift = places - lows + (0, high + gap)
+        laid[steep] = uv + shift[region][:, None]
+        # Each fine triangle belongs to the piece of the browser's triangle next to it.
+        row_of = np.full(len(coarse), -1)
+        row_of[steep] = np.arange(len(steep))
+        tree = BVHTree.FromPolygons(lawn.verts.tolist(), lawn.tris.tolist())
+        near = row_of[[tree.find_nearest(Vector(at))[2] for at in fine.mean(axis=1).tolist()]]
+        own = near >= 0
+        beside[own] = from_side(fine[own], axis_of[near[own]]) + shift[region[near[own]]][:, None]
+        high += gap + strip
+        print(f"Ground: {len(coarse)} triangles, {len(steep)} of them steep, in {len(np.unique(region))} pieces")
+    height = math.ceil((2 * EDGE + scale * high) / 8) * 8
 
-    corners = np.empty(len(mesh.loops), np.int32)
-    mesh.loops.foreach_get("vertex_index", corners)
-    mesh.uv_layers.new(name="atlas").uv.foreach_set("vector", lay(spots.reshape(-1, 3))[corners].ravel())
-    return lay(spots.reshape(-1, 3))[corners].reshape(-1, 3, 2), lay
+    def stored(metres):
+        return np.nan_to_num((EDGE + metres * scale) / (width, height), nan=NOWHERE).astype(np.float32)
+
+    for name, rows in (("above", above), ("steep", beside)):
+        mesh.uv_layers.new(name=name).uv.foreach_set("vector", stored(rows).ravel())
+    return stored(laid), stored(above), height

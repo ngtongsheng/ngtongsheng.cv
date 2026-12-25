@@ -25,21 +25,10 @@ describe("restingShot", () => {
     expect(shot.focus).toBeCloseTo(layout.views.bookshop.focus, 5);
   });
 
-  it("uses the upright camera on a phone", () => {
+  it("crops the sides on a phone instead of shrinking the picture", () => {
     const shot = restingShot("cafe", PHONE);
-    const { portrait } = layout.views.cafe;
-    expect(shot.eye.toArray()).toEqual(portrait.position);
-    expect(shot.tall).toBeCloseTo(18 / portrait.lens, 5);
-  });
-
-  it("changes between the two cameras without a jump", () => {
-    let last = restingShot("wide", 0.7);
-    for (let aspect = 0.7; aspect < 1.3; aspect += 0.005) {
-      const shot = restingShot("wide", aspect);
-      expect(shot.eye.distanceTo(last.eye)).toBeLessThan(1.5);
-      expect(Math.abs(shot.tall - last.tall)).toBeLessThan(0.02);
-      last = shot;
-    }
+    expect(shot.eye.toArray()).toEqual(layout.views.cafe.position);
+    expect(shot.tall).toBeCloseTo(restingShot("cafe", 1.2).tall, 5);
   });
 });
 

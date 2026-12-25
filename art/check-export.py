@@ -2,9 +2,12 @@
 
 Usage: node art/run-blender.mjs art/check-export.py [--set corner] [--looks dawn,day,dusk,night] [--view still|<name in VIEWS>]
        [--eye x,y,z --target x,y,z] [--samples 64]
+       node art/run-blender.mjs art/check-export.py --round 8 [--looks day] [--samples 16]
 
 Another set than the corner is drawn together with it, through the views of the layout. `--eye` and `--target` look from
-anywhere else. Writes export-<look>[-<view>].png to art/out/<set>/, for the corner to art/out/cafe-corner/. No lens blur,
+anywhere else. `--round` draws all sets together from that many sides, once from where the visitor's camera rests (far) and
+once from 15 m above the grass (near), without rider and cats. It writes round-<look>-<far|near>-<degrees>.png to
+art/out/island/; 0 is the south and it goes on counter-clockwise, seen from above. Writes export-<look>[-<view>].png to art/out/<set>/, for the corner to art/out/cafe-corner/. No lens blur,
 lamp bloom, smoke or sign text: the first is not drawn in the browser, the others are drawn live.
 """
 
@@ -24,8 +27,12 @@ sys.path.insert(0, ART)
 from kit import sets, studio
 from kit.encoding import decode, load_image
 from kit.gltf import TURN, Reader
+from land.layout import CENTRE, LENS
 
 MOVERS = ("rider", "cafe-cat")
+# Where `--round` looks from: (metres from the middle, height, height of what it looks at). The first is the resting camera of
+# src/scene/orbit.ts, 110 m away and 30 degrees up.
+ROUNDS = {"far": (95.3, 49.0, -6.0), "near": (50.0, 15.0, 0.0)}
 
 
 def place(text):
@@ -40,6 +47,7 @@ def arguments():
     parser.add_argument("--view")
     parser.add_argument("--eye", type=place)
     parser.add_argument("--target", type=place)
+    parser.add_argument("--round", type=int, default=0, metavar="SIDES")
     parser.add_argument("--samples", type=int, default=64)
     return parser.parse_args(sys.argv[sys.argv.index("--") + 1 :])
 
@@ -260,28 +268,63 @@ def camera_of(options, whole):
     return (view["position"], view["target"], view["lens"]), f"-{name}"
 
 
-def draw(look, options):
+def load(look, names, samples):
+    """An empty scene with these sets in it. The corner is always there: the others rely on it for tone and lamps."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.preferences.addons.get("cycles") or bpy.ops.preferences.addon_enable(module="cycles")
-    part, whole = sets.named(options.set), options.set == sets.CORNER
-    aim, ending = camera_of(options, whole)
     made = Scene(sets.named(sets.CORNER).files, look)
-    if not whole:
-        made.still += Scene(part.files, look, made.glows).still
+    for name in names:
+        if name != sets.CORNER:
+            made.still += Scene(sets.named(name).files, look, made.glows).still
     scene = bpy.context.scene
-    lens = studio.camera(*aim, (0, 0, 0), 8)
-    lens.data.dof.use_dof = False
-    studio.quality(options.samples)
+    studio.quality(samples)
     scene.cycles.use_denoising = False
     scene.render.resolution_x, scene.render.resolution_y = 1920, 1080
-    os.makedirs(part.work, exist_ok=True)
-    draft = os.path.join(part.work, "pass.exr")
-
     # The browser paints its own sky (src/scene/sky/sky-looks.ts), and the rig has the same one.
     _, seen_sky, _, *stars = sets.looks()[look]["sky"]
     studio.sky(seen_sky, seen_sky, 1.0, *stars)
     for item in made.moving:
         item.hide_render = True
+    return made
+
+
+def look_from(aim):
+    lens = studio.camera(*aim, (0, 0, 0), 8)
+    lens.data.dof.use_dof = False
+
+
+def save(path, colours):
+    shown = bpy.data.images.new("shown", 1920, 1080, is_data=True)
+    full = np.ones((1080, 1920, 4), np.float32)
+    full[..., :3] = colours
+    shown.pixels.foreach_set(full.ravel())
+    shown.file_format = "PNG"
+    shown.save(filepath=path)
+    bpy.data.images.remove(shown)
+
+
+def draw_round(look, options):
+    made = load(look, sets.baked(), options.samples)
+    folder = os.path.join(ART, "out", "island")
+    os.makedirs(folder, exist_ok=True)
+    for name, (away, high, target) in ROUNDS.items():
+        for k in range(options.round):
+            a = k / options.round * math.tau
+            eye = (CENTRE[0] + math.sin(a) * away, CENTRE[1] - math.cos(a) * away, high)
+            look_from((eye, (*CENTRE, target), LENS))
+            image = shoot(os.path.join(folder, "pass.exr"))[..., :3]
+            save(os.path.join(folder, f"round-{look}-{name}-{math.degrees(a):03.0f}.png"), made.tone(image))
+    print(f"Drew {look} from {options.round} sides: {folder}")
+
+
+def draw(look, options):
+    part, whole = sets.named(options.set), options.set == sets.CORNER
+    aim, ending = camera_of(options, whole)
+    made = load(look, [part.name], options.samples)
+    look_from(aim)
+    scene = bpy.context.scene
+    os.makedirs(part.work, exist_ok=True)
+    draft = os.path.join(part.work, "pass.exr")
     image = shoot(draft)[..., :3]
 
     # Where the movers block the key light. The lamp hangs inside its glass, so the glass casts nothing.
@@ -327,19 +370,14 @@ def draw(look, options):
     image = image * (1 - front[..., 3:]) + front[..., :3]
 
     out = os.path.join(part.work, f"export-{look}{ending}.png")
-    shown = bpy.data.images.new("shown", 1920, 1080, is_data=True)
-    full = np.ones((1080, 1920, 4), np.float32)
-    full[..., :3] = made.tone(image)
-    shown.pixels.foreach_set(full.ravel())
-    shown.file_format = "PNG"
-    shown.save(filepath=out)
+    save(out, made.tone(image))
     print(f"Drew {look} from the exported files: {out}")
 
 
 def main():
     options = arguments()
     for look in options.looks.split(","):
-        draw(look, options)
+        (draw_round if options.round else draw)(look, options)
 
 
 if __name__ == "__main__":

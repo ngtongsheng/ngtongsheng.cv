@@ -12,15 +12,11 @@ from dataclasses import dataclass
 import bpy
 
 from kit.shaping import group
-from kit.sight import GLIDE_STOPS, CornerCameras, IslandCameras, glide_stops
-from land import layout
 
 ART = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CORNER = "corner"
 # Texture size where the default of 2048 would put a set over its share.
 SIZES = {"yards": 1408}
-# The view whose highlights are baked. Every other set uses the wide one.
-MAIN_VIEWS = {"landmarks": "great-tree", "shops": "record-shop", "crafts": "workshop", "yards": "pond"}
 
 
 # These have a share too, but are lit live and have scripts of their own.
@@ -52,10 +48,7 @@ class IslandSet:
     size: int
     """Texture size when none is asked for."""
     ground_size: int
-    """Width of the ground's own texture, which is half as high."""
-    ground_eye: tuple
-    ground_target: tuple
-    """The ground texture is laid out as seen from here."""
+    """Width of the ground's own texture. Its height follows from the shape of the land."""
     ground_detail: float
     """The share of the ground's triangles that the browser gets."""
 
@@ -70,11 +63,6 @@ class IslandSet:
     def scene(self):
         """The script that models everything around and in this set."""
         return importlib.import_module("scenes.cafe-corner" if self.name == CORNER else "scenes.island")
-
-    def cameras(self):
-        stops = glide_stops(layout.glide_paths(GLIDE_STOPS + 1), layout.VIEWS)
-        island = IslandCameras(layout.VIEWS, stops, MAIN_VIEWS.get(self.name, "wide"))
-        return CornerCameras(self.scene().VIEWS, island.spots) if self.name == CORNER else island
 
     def objects(self):
         """What is exported of the scene that stands now."""
@@ -96,9 +84,7 @@ def named(name):
         limit=limits[name] * 1000,
         work=os.path.join(ART, "out", "cafe-corner" if whole else name),
         size=4096 if whole else SIZES.get(name, 2048),
-        ground_size=4096 if whole else 3072,
-        ground_eye=(1.0, -23.0, 15.0) if whole else (8.0, -58.0, 40.0),
-        ground_target=(0.5, 0.0, 0.0) if whole else (8.0, -11.0, 0.0),
+        ground_size=3072 if whole else 2176,
         ground_detail=0.6 if whole else 0.2,
     )
 

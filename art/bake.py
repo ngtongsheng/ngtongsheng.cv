@@ -28,7 +28,7 @@ from mathutils import Vector
 ART = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ART)
 
-from kit import sets, studio
+from kit import sets, sight, studio
 from kit.keeping import keep, kept
 from kit.memory import peak_memory
 from kit.shaping import smoothstep
@@ -46,7 +46,7 @@ from kit.staging import (
 )
 from kit.stamps import Bakes, replace_whole, scripts
 from kit.turning import turning_objects
-from kit.unwrap import atlas, projected
+from kit.unwrap import GROUND_MARGIN, atlas, ground_layout
 from land.corner import seam
 
 MOVER_SIZE = 1536
@@ -241,8 +241,14 @@ def with_least_light(make):
     return np.maximum(full, bare * DEEPEST_SHADE)
 
 
-def ground_light(body, wide):
-    return bake_image([body], wide, wide // 2)[..., :3]
+def ground_picture(body, shape, kind="COMBINED", channels=3):
+    """The ground as it lies seen from above, and its steep parts from the side in the same picture."""
+    layouts, picture = body.data.uv_layers, None
+    for name in ("above", "steep"):
+        layouts.active = layouts[name]
+        picture = bake_image([body], *shape, kind, margin=GROUND_MARGIN, under=picture)[..., :channels]
+    layouts.active = layouts["above"]
+    return picture
 
 
 def near_seam(points):
@@ -251,7 +257,7 @@ def near_seam(points):
     return np.array([smoothstep(0.75, 1.0, seam(x, y)) for x, y, _ in points.tolist()], np.float32)
 
 
-def seam_picture(body, wide):
+def seam_picture(body, shape):
     """`near_seam` for every pixel of the ground's texture."""
     mesh = body.data
     spots = np.empty(len(mesh.vertices) * 3, np.float32)
@@ -267,7 +273,7 @@ def seam_picture(body, wide):
     tree.links.new(share.outputs["Fac"], shine.inputs["Color"])
     tree.links.new(shine.outputs[0], tree.nodes.new("ShaderNodeOutputMaterial").inputs[0])
     own, mesh.materials[0] = mesh.materials[0], plain
-    picture = bake_image([body], wide, wide // 2, "EMIT")[..., :1]
+    picture = ground_picture(body, shape, "EMIT", 1)
     mesh.materials[0] = own
     return picture
 
@@ -345,20 +351,19 @@ def stage_set(options):
     model, island = part.scene(), importlib.import_module("scenes.island")
     made_by = scripts(os.path.abspath(__file__))
     start()
-    cameras = part.cameras()
     points = model.model()
     # The neighbours shade the corner and are lit with it, or the light would jump where its ground ends.
     road = island.around_corner() if is_corner else None
     bpy.context.view_layer.update()
-    studio.camera(*cameras.main, cameras.focus, cameras.fstop)
     studio.quality(options.samples, options.device)
-    bpy.context.scene.render.bake.view_from = "ACTIVE_CAMERA"
+    # The visitor goes all round the island, so highlights may not follow one camera.
+    bpy.context.scene.render.bake.view_from = "ABOVE_SURFACE"
 
     own = part.objects()
     # What moves is lit live or leaves no shadow, so nothing of it is in the picture that the rest is baked in.
     turning = [item for item in own if item in set(turning_objects())]
     still = [item for item in own if item not in set(turning)]
-    around = [] if is_corner else surrounding_walls(own)
+    around = surrounding_walls(own)
     turning_bodies, turning_parts, turning_room = stage_turning(turning)
     for item in bpy.data.collections["movers"].all_objects:
         item.hide_render = True
@@ -367,17 +372,15 @@ def stage_set(options):
         movers_of_corner(shared)
     # The corner is one still picture, where every copy may keep its own texture.
     found, bases = gather(still, melt=is_corner or options.melt)
-    bodies, still_shared, share = stage(found, around, cameras, part.ground_eye)
+    bodies, still_shared, share = stage(found, around)
     shared |= still_shared
     print(f"Modelled and sorted in {time.time() - started:.0f} s", flush=True)
 
     textured = [bodies[name] for name in ("solid",) if name in bodies] + turning_bodies
     if textured:
         shares = [share] if "solid" in bodies else []
-        for body in turning_bodies:
-            centres = flatten(body).centres()
-            nearest = np.array(cameras.order(centres) or np.zeros((len(centres), 1), int))[:, 0]
-            shares.append(cameras.shares(centres, nearest))
+        for soup in map(flatten, turning_bodies):
+            shares.append(sight.shares(soup.centres(), soup.facing()))
         uvs = atlas(textured, shares, 6 / settings["size"])
         if "solid" in bodies:
             shared["solid.uv"] = uvs.pop(0)
@@ -390,14 +393,16 @@ def stage_set(options):
             shared.update(packed(f"turning{k}.glow", piece["glow"]))
     state = {"points": points, "road": road, "bodies": {name: body.name for name, body in bodies.items()}}
     if "ground" in bodies:
-        state["ground_uv"], lay = projected(bodies["ground"], part.ground_eye, part.ground_target)
         state["ground_spots"] = flatten(bodies["ground"]).centres()
         # The bake needs the fine mesh for its road mask; the browser does not.
         thin(bodies["ground"], part.ground_detail)
         bpy.context.view_layer.update()
         lawn = flatten(bodies["ground"])
         bodies["ground"].modifiers.clear()
-        shared.update(packed("ground", lawn, uv=lay(lawn.verts)[lawn.tris]))
+        wide = settings["ground_size"]
+        laid, state["ground_uv"], high = ground_layout(bodies["ground"], lawn, wide)
+        state["ground_shape"] = (wide, high)
+        shared.update(packed("ground", lawn, uv=laid))
     if bases:
         own_colours(bases, shared)
     print(f"Unwrapped at {time.time() - started:.0f} s", flush=True)
@@ -429,7 +434,7 @@ def bake_look(options):
     if misfit := bakes.stage_misfit():
         raise SystemExit(f"The stage of {part.name} does not fit: {misfit}. Run pnpm scene:bake again")
     settings, stamp = bakes.settings(), bakes.stamp(rig)
-    samples, size, ground_size = settings["samples"], settings["size"], settings["ground_size"]
+    samples, size = settings["samples"], settings["size"]
     start()
     bpy.ops.wm.open_mainfile(filepath=bakes.scene)
     state = kept(bakes.state)
@@ -444,7 +449,7 @@ def bake_look(options):
     if "solid" in bodies:
         baked["solid"] = bake_image([bodies["solid"]], size, size)[..., :3]
     if "ground" in bodies:
-        baked["ground"] = with_least_light(lambda: ground_light(bodies["ground"], ground_size))
+        baked["ground"] = with_least_light(lambda: ground_picture(bodies["ground"], state["ground_shape"]))
     if is_corner:
         place = (state["ground_uv"], state["ground_spots"])
         baked["shadow"] = shadow_tint(bodies["ground"], *place, rig["key"], model.RIDER)
@@ -461,8 +466,8 @@ def bake_look(options):
             near = near_seam(flatten(bodies[name]).centres())[:, None, None]
             baked[name] += (bake_points([bodies[name]])[0] - baked[name]) * near
         scene.cycles.samples = samples
-        near = seam_picture(bodies["ground"], ground_size)
-        baked["ground"] += (ground_light(bodies["ground"], ground_size) - baked["ground"]) * near
+        near = seam_picture(bodies["ground"], state["ground_shape"])
+        baked["ground"] += (ground_picture(bodies["ground"], state["ground_shape"]) - baked["ground"]) * near
         for item in [item for item in bpy.data.objects if item.name.startswith("road-light")]:
             bpy.data.objects.remove(item)
     scene.cycles.samples = samples
