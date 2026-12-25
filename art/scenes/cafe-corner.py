@@ -147,7 +147,8 @@ def model():
     ]]  # fmt: skip
     clear += [(*TREE, 0.4), (*LAMP, 0.32), (far_post.x, far_post.y, 0.1), (*RIDER, 1.3)]
     seats = placed @ Vector((-2.75, -3.45, 0))
-    corner.dress(planting, clear, trodden=[(seats.x, seats.y, 1.05)])
+    step = placed @ Vector((0.85, 2.2, 0))
+    corner.dress(planting, clear, trodden=[(seats.x, seats.y, 1.05)], bare=[(step.x, step.y, 0.8)])
     heavens = group("sky")
     sky.clouds(heavens)
     sky.smoke(heavens, placed @ built["smoke"])
@@ -156,6 +157,7 @@ def model():
         "lamp": lamp_glass,
         "bulbs": bulbs,
         "sign": [placed @ spot for spot in built["sign_bulbs"]],
+        "kitchen": placed @ built["back_lantern"],
     }
 
 
@@ -258,6 +260,7 @@ def light(points, look):
     if share := chosen["lamps"]:
         studio.lamp(rig, "street-light", points["lamp"] - Vector((0, 0, 0.02)), WARM, 420 * share, 0.07)
         studio.lamp(rig, "door-light", placed @ Vector((0.71, -2.06, 1.55)), WARM, 45 * share, 0.05)
+        studio.lamp(rig, "kitchen-light", points["kitchen"], WARM, 14 * share, 0.05)
         for spot in points["sign"]:
             studio.lamp(rig, "sign-light", spot, WARM, 9 * share, 0.05)
         for spot in points["bulbs"]:

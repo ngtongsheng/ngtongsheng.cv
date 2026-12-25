@@ -425,11 +425,11 @@ def tone_table(film, folder):
 
 
 def light_rows(lamps, key_light):
-    """The real lamps for the movers, in three.js units. String bulbs and sign lamps already show in the reflections."""
+    """The real lamps for the movers, in three.js units. String bulbs, sign lamps and the one at the back door already show in the reflections."""
     out = []
     for name, kind, *numbers in lamps.tolist():
         x, y, z, ax, ay, az, red, green, blue, energy, size = map(float, numbers)
-        if name in ("bulb-light", "sign-light"):
+        if name in ("bulb-light", "sign-light", "kitchen-light"):
             continue
         is_sun = kind == "SUN"
         colour = (red, green, blue) if is_sun else PALE_LAMP

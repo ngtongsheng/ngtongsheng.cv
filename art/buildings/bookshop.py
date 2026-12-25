@@ -9,12 +9,13 @@ import math
 from mathutils import Matrix, Vector
 
 from kit.joinery import door
+from kit.lit_window import lit_window
 from kit.palette import CORAL, CREAM, DARK_WOOD, INK, MUSTARD, TEAL, TIMBER, WARM_LIGHT, WHITE
 from kit.roofs import lay_shingle, shingle
 from kit.shaping import Shape, copy_of, srgb, transform
 from kit.walls import alcove, beam, chimney, plinth, wall, wall_lantern, window
 from land import layout
-from props import books, potted, table
+from props import backyard, books, plants, potted, table
 
 NAME = "bookshop"
 WIDTH, DEPTH, WALL = 3.3, 3.1, 4.4
@@ -23,6 +24,10 @@ EAVE_X, EAVE_Y = WIDTH / 2 + 0.36, DEPTH / 2 + 0.36
 RIDGE, RISE = 0.45, 2.1
 LOWER, UPPER = (-1.2, -0.1, 0.95, 2.05), (-1.05, 1.05, 2.9, 3.92)
 DOOR_X = 0.75
+# Each in the frame of its own wall.
+READING_WINDOW = (-1.05, 1.05, 2.85, 3.95)
+SIDE_UPPER, WEST_LOWER = (-0.5, 0.5, 2.85, 3.85), (-0.55, 0.45, 1.0, 1.95)
+SIDES = {"back": ((0, DEPTH / 2, 0), (0, 0, math.pi)), "east": ((WIDTH / 2, 0, 0), (0, 0, math.pi / 2)), "west": ((-WIDTH / 2, 0, 0), (0, 0, -math.pi / 2))}
 PLASTER, DAMP = 0x74539A, 0x4C366A
 FRAME = 0x7A5236
 SHINGLES = (MUSTARD, 0xE5A53C, 0xF7C45C, 0xDB9A37)
@@ -31,11 +36,9 @@ SHINGLES = (MUSTARD, 0xE5A53C, 0xF7C45C, 0xDB9A37)
 def _walls(shape):
     with shape.placed((0, FRONT, 0)):
         wall(shape, WIDTH, WALL, [LOWER, UPPER], PLASTER, damp=DAMP, cell=0.34)
-    with shape.placed((0, -FRONT, 0), (0, 0, math.pi)):
-        wall(shape, WIDTH, WALL, [], PLASTER, damp=DAMP, cell=0.34)
-    for side in (-1, 1):
-        with shape.placed((side * WIDTH / 2, 0, 0), (0, 0, side * math.pi / 2)):
-            wall(shape, DEPTH, WALL, [], PLASTER, damp=DAMP, cell=0.34)
+    for side, length, openings in (("back", WIDTH, [READING_WINDOW]), ("west", DEPTH, [SIDE_UPPER, WEST_LOWER]), ("east", DEPTH, [SIDE_UPPER])):
+        with shape.placed(*SIDES[side]):
+            wall(shape, length, WALL, openings, PLASTER, damp=DAMP, cell=0.34)
 
 
 def _timber(shape):
@@ -191,6 +194,45 @@ def _outside(shape, collection, frame):
     potted.planter(shape, collection, frame, (-0.65, -1.95, -0.14), 1.0, shape.random)
 
 
+def _book_shelf(shape, collection, frame, x):
+    """Books to borrow, out in the garden under a little roof."""
+    wide, deep = 1.15, 0.32
+    y = -0.08 - deep / 2
+    shape.box((wide, 0.04, 1.4), (x, -0.07, 0.68), "wood", shape.vary(DARK_WOOD, 0.08), bevel=0.01)
+    for side in (-1, 1):
+        shape.box((0.06, deep, 1.6), (x + side * wide / 2, y, 0.6), "wood", shape.vary(TIMBER, 0.08), bevel=0.012)
+    for z in (0.2, 0.62, 1.04):
+        _shelf(shape, collection, frame, x - wide / 2 + 0.07, x + wide / 2 - 0.09, y, z, shape.random)
+    shape.box((wide + 0.3, deep + 0.26, 0.06), (x, y - 0.03, 1.46), "tile", shape.vary(MUSTARD, 0.05), turn=(0.2, 0, 0), bevel=0.02)
+
+
+def _back(shape, collection, frame):
+    """Behind the shop: a wide reading window with a cushioned seat, the ladder up to it, and a shelf of books to borrow."""
+    for z, tall in ((2.42, 0.15), (WALL - 0.12, 0.2)):
+        beam(shape, (WIDTH + 0.12, 0.16, tall), (0, -0.03, z), colour=FRAME)
+    rooms = [("back", READING_WINDOW, 0.75), ("east", SIDE_UPPER, 0.6), ("west", SIDE_UPPER, 0.6), ("west", WEST_LOWER, 0.6)]
+    lamps = []
+    for side, opening, depth in rooms:
+        with shape.placed(*SIDES[side]):
+            lamps.append(frame @ transform(*SIDES[side]) @ lit_window(shape, opening, depth))
+    at = frame @ transform(*SIDES["back"])
+    with shape.placed(*SIDES["back"]):
+        shape.box((1.9, 0.36, 0.12), (0, 0.42, 2.9), "fabric", shape.vary(CORAL, 0.05), bevel=0.05, rounds=2, cuts=3, wobble=0.012)
+        shape.box((0.4, 0.14, 0.32), (0.72, 0.5, 3.12), "fabric", srgb(TEAL), turn=(-0.2, 0.1, 0), bevel=0.06, rounds=2)
+        books.open_book(shape, (0.1, 0.4, 2.97), 0.2)
+        _shelf(shape, collection, at, -0.98, -0.42, 0.52, 3.0, shape.random)
+        backyard.ladder(shape, (0.72, -0.72, -0.16), (0.72, -0.12, 2.86), 0.52)
+        _book_shelf(shape, collection, at, -0.68)
+        for k, colour in enumerate((MUSTARD, TEAL)):
+            books.book(shape, (0.42, 0.32, 0.1), colour, (0.2, -0.4, -0.14 + k * 0.102), 0.4 - k * 0.3)
+    pot = at @ transform((1.4, -0.45, -0.15), scale=1.2)
+    copy_of(plants.pot(), collection, pot)
+    potted.blooms(collection, pot @ transform((0, 0, 0.27)), shape.random, kind="mustard", spread=0.09)
+    with shape.placed(*SIDES["east"]):
+        shape.box((0.16, 0.12, 2.5), (0.1, -0.02, 1.1), "wood", shape.vary(FRAME), bevel=0.02)
+    return lamps
+
+
 def build(collection):
     """Adds the shop at its place. Returns its lamps as (point, watts at night, colour, watts by day)."""
     turn = layout.PLACES[NAME]["turn"]
@@ -212,6 +254,10 @@ def build(collection):
     _outside(shape, collection, frame)
     shape.finish(collection, at=base, turn=(0, 0, turn))
 
+    back = Shape("bookshop-back", seed=166)
+    rooms = _back(back, collection, frame)
+    back.finish(collection, at=base, turn=(0, 0, turn))
+
     warm = (1.0, 0.62, 0.3)
     return [
         (frame @ Vector(((LOWER[0] + LOWER[1]) / 2, FRONT + 0.3, LOWER[3] + 0.04)), 7, warm, 7),
@@ -219,4 +265,5 @@ def build(collection):
         (frame @ Vector((0.5, FRONT + 0.3, UPPER[3] + 0.04)), 6, warm, 5),
         (frame @ (bulb - Vector((0, 0, 0.14))), 34, warm, 0),
         (frame @ Vector((2.0, FRONT - 0.55, 2.2)), 15, warm, 0),
+        *((spot, 6, warm, 5) for spot in rooms),
     ]

@@ -8,7 +8,7 @@ import math
 
 from mathutils import Matrix
 
-from kit.palette import IRON, STONE, TIMBER, WARM_LIGHT, WHITE
+from kit.palette import DARK_WOOD, IRON, STONE, TIMBER, WARM_LIGHT, WHITE
 from kit.shaping import TAU, Shape, copy_of, source, srgb, transform
 
 
@@ -40,9 +40,31 @@ def window(shape, at, width, height, frame=WHITE, turn=0.0):
         shape.box((width + 0.22, 0.2, 0.08), (0, -0.07, -0.04), "stone", shape.vary(STONE, 0.08), bevel=0.025)
 
 
-def door(shape, at, width, height, colour, frame=TIMBER, turn=0.0):
-    """A shut plank door in an arched frame, with iron straps, a lit peep hole and a step. `at` is its foot."""
+def round_window(shape, at, radius, frame=WHITE, turn=0.0):
+    """A lit round window with a cross. `at` is its middle, on the wall."""
+    face = (math.pi / 2, 0, 0)
     with shape.placed(at, (0, 0, turn)):
+        shape.lathe([(radius, 0.02), (0, 0.02)], (0, 0, 0), "glow-room", srgb(0xB8702A), turn=face, detail=20)
+        shape.ring(radius + 0.04, 0.075, (0, -0.03, 0), "wood", shape.vary(frame, 0.04), turn=face, detail=20, sides=6)
+        shape.box((radius * 2, 0.035, 0.04), (0, -0.045, 0), "wood", srgb(frame), bevel=0.01)
+        shape.box((0.04, 0.035, radius * 2), (0, -0.045, 0), "wood", srgb(frame), bevel=0.01)
+
+
+def arched_panel(shape, width, height, kind, colour, frame):
+    """A flat panel with a round head in a thin frame. Its foot is at the origin."""
+    _panel(shape, width, height, -0.03, kind, colour)
+    with shape.placed((0, -0.04, 0)):
+        _frame(shape, width, height, 0.1, shape.vary(frame, 0.04))
+
+
+def door(shape, at, width, height, colour, frame=TIMBER, turn=0.0, proud=0.0):
+    """A shut plank door in an arched frame, with iron straps, a lit peep hole and a step. `at` is its foot. It can stand
+    `proud` of the wall, where the stones of the plinth run on behind it."""
+    with shape.placed(at, (0, 0, turn)), shape.placed((0, -proud, 0)):
+        if proud:
+            _panel(shape, width, height, 0.05, "wood", srgb(DARK_WOOD))
+            with shape.placed((0, proud - 0.04, 0)):
+                _frame(shape, width, height, 0.15, shape.vary(frame, 0.06))
         planks = 5
         wide = width / planks
         radius = width / 2

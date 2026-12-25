@@ -84,11 +84,40 @@ def _details(shape):
     shape.box((0.5, 0.4, 0.5), (0, -_radius(HUB[2]) + 0.02, HUB[2]), "wood", srgb(DARK_WOOD), bevel=0.06)
     # Flour sacks by the door.
     for x, y, size, lean in ((-0.95, -1.5, 1.0, 0.1), (-1.32, -1.28, 0.85, -0.16), (-1.08, -1.72, 0.7, 0.4)):
-        with shape.placed((x, y, 0), (0, lean, 0), size):
-            tan = shape.vary(0xD9B57E, 0.05)
-            shape.lathe([(0, 0), (0.22, 0.01), (0.26, 0.16), (0.23, 0.46), (0.07, 0.62), (0.12, 0.74), (0, 0.72)], (0, 0, 0), "fabric", tan, detail=10, wobble=0.035)
-            shape.ring(0.085, 0.024, (0, 0, 0.62), "fabric", srgb(TEAL), detail=10, sides=5)
-            shape.box((0.2, 0.03, 0.14), (0, -0.25, 0.28), "fabric", srgb(CORAL), bevel=0.01)
+        _sack(shape, (x, y, 0), size, lean)
+
+
+def _sack(shape, at, size, lean):
+    with shape.placed(at, (0, lean, 0), size):
+        tan = shape.vary(0xD9B57E, 0.05)
+        shape.lathe([(0, 0), (0.22, 0.01), (0.26, 0.16), (0.23, 0.46), (0.07, 0.62), (0.12, 0.74), (0, 0.72)], (0, 0, 0), "fabric", tan, detail=10, wobble=0.035)
+        shape.ring(0.085, 0.024, (0, 0, 0.62), "fabric", srgb(TEAL), detail=10, sides=5)
+        shape.box((0.2, 0.03, 0.14), (0, -0.25, 0.28), "fabric", srgb(CORAL), bevel=0.01)
+
+
+def _hoist(shape):
+    """Behind the mill: a loft hatch, and a beam over it that lifts the sacks."""
+    with shape.placed(turn=(0, 0, math.pi)):
+        low, wide, tall = 2.85, 0.78, 0.95
+        face = _front_of(low) - 0.02
+        for k in range(4):
+            shape.box((wide / 4 - 0.012, 0.07, tall), ((k - 1.5) * wide / 4, face, low + tall / 2), "wood", shape.vary(0x8A5A3C, 0.12), bevel=0.012)
+        for z in (low + 0.2, low + tall - 0.2):
+            shape.box((wide - 0.06, 0.03, 0.08), (0, face - 0.045, z), "wood", shape.vary(DARK_WOOD, 0.06), bevel=0.01)
+        for side in (-1, 1):
+            shape.box((0.1, 0.2, tall + 0.16), (side * (wide / 2 + 0.03), face + 0.02, low + tall / 2), "wood", shape.vary(DARK_WOOD, 0.08), bevel=0.02)
+        for z in (low - 0.05, low + tall + 0.05):
+            shape.box((wide + 0.28, 0.22, 0.1), (0, face + 0.02, z), "wood", shape.vary(DARK_WOOD, 0.08), bevel=0.02)
+        reach, height = -1.72, 4.42
+        shape.box((0.14, 1.0, 0.15), (0, reach + 0.42, height), "wood", shape.vary(TIMBER, 0.06), bevel=0.025)
+        shape.tube([(0, _front_of(4.0) + 0.02, 3.98), (0, reach + 0.35, height - 0.06)], 0.045, "wood", shape.vary(TIMBER, 0.06), detail=6)
+        shape.ring(0.1, 0.028, (0, reach + 0.08, height - 0.17), "satin", srgb(IRON), turn=(0, math.pi / 2, 0), detail=12, sides=5)
+        shape.tube([(0, reach, height - 0.17), (0, reach, 2.2)], 0.018, "fabric", srgb(0xD9B57A), detail=5)
+        _sack(shape, (0, reach, 1.58), 0.9, 0.05)
+        _sack(shape, (0.55, -1.62, -0.05), 0.95, -0.12)
+    for turn, z in ((1.6, 1.55), (2.35, 3.05), (-1.75, 3.05), (-2.2, 1.45)):
+        r = _radius(z)
+        window(shape, (math.sin(turn) * r, -math.cos(turn) * r, z), 0.42, 0.56, WHITE, turn)
 
 
 def _sails(shape):
@@ -114,6 +143,7 @@ def build(collection):
     _tower(shape)
     _roof(shape)
     _details(shape)
+    _hoist(shape)
     shape.finish(collection, at=base, turn=(0, 0, turn))
 
     sails = Shape("windmill-sails", seed=141)

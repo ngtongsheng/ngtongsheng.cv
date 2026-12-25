@@ -114,8 +114,8 @@ def _trunk(shape, ground):
 
         bent = 0.22 if i % 2 else -0.2
         shape.tube(
-            [out * 0.7 + Vector((0, 0, 1.45)), out * 1.35 + Vector((0, 0, 0.6)), at(2.05, 0.17, bent), at(reach, -0.08, bent * 0.4)],
-            [0.44, 0.39, 0.23, 0.06],
+            [out * 0.45 + Vector((0, 0, 1.6)), out * 1.35 + Vector((0, 0, 0.6)), at(2.05, 0.17, bent), at(reach, -0.08, bent * 0.4)],
+            [0.3, 0.39, 0.23, 0.06],
             "wood",
             _bark,
             detail=8,
@@ -311,6 +311,8 @@ def build(collection):
     _door(things)
     _round_window(things, FRONT + math.radians(34), 2.95, 0.24)
     _round_window(things, FRONT - math.radians(30), 3.55, 0.19)
+    _round_window(things, FRONT + math.radians(168), 2.45, 0.25)
+    _round_window(things, FRONT - math.radians(118), 3.3, 0.19)
     _letter_box(things, ground)
     _bird_house(things)
     _swing(things)

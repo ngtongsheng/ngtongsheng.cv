@@ -20,18 +20,10 @@ def _groove(shape, radius, width, lift, colour, detail):
     )
 
 
-def record(shape, radius, detail=64):
-    """A record lying flat round the origin, its face up. The label carries two marks, so a turn can be seen."""
-    thick = radius * 0.07
+def _face(shape, radius, thick, detail, grooves):
+    """What the upper side of a record shows: grooves, label and the two marks on it."""
     top = thick / 2
-    shape.lathe(
-        [(0, -top), (radius * 0.975, -top), (radius, -top * 0.45), (radius, top * 0.45), (radius * 0.975, top), (0, top)],
-        (0, 0, 0),
-        "satin",
-        srgb(VINYL),
-        detail=detail,
-    )
-    for share, colour in ((0.43, GROOVE_FAINT), (0.5, GROOVE), (0.59, GROOVE_FAINT), (0.68, GROOVE), (0.77, GROOVE_FAINT), (0.86, GROOVE), (0.94, GROOVE_FAINT)):
+    for share, colour in grooves:
         _groove(shape, radius * share, radius * 0.008, top - 0.002, colour, detail)
     label = radius * 0.34
     shape.lathe([(0, 0), (label, 0), (label, 0.022), (label * 0.95, 0.03), (0, 0.03)], (0, 0, top), "satin", srgb(CORAL), detail=detail)
@@ -41,6 +33,24 @@ def record(shape, radius, detail=64):
     shape.box((radius * 0.2, radius * 0.035, 0.012), (0, -label * 0.76, face), "satin", srgb(CREAM), bevel=0.005)
     shape.box((radius * 0.035, radius * 0.11, 0.012), (label * 0.76, 0, face), "satin", srgb(MUSTARD), bevel=0.005)
     shape.lathe([(radius * 0.035, 0), (radius * 0.035, 0.03), (radius * 0.018, 0.045), (0, 0.045)], (0, 0, face), "satin", srgb(CHROME), detail=16)
+
+
+def record(shape, radius, detail=64, both=False):
+    """A record lying flat round the origin, its face up. The label carries two marks, so a turn can be seen. With `both` it has
+    a label and a few grooves below too."""
+    thick = radius * 0.07
+    top = thick / 2
+    shape.lathe(
+        [(0, -top), (radius * 0.975, -top), (radius, -top * 0.45), (radius, top * 0.45), (radius * 0.975, top), (0, top)],
+        (0, 0, 0),
+        "satin",
+        srgb(VINYL),
+        detail=detail,
+    )
+    _face(shape, radius, thick, detail, ((0.43, GROOVE_FAINT), (0.5, GROOVE), (0.59, GROOVE_FAINT), (0.68, GROOVE), (0.77, GROOVE_FAINT), (0.86, GROOVE), (0.94, GROOVE_FAINT)))
+    if both:
+        with shape.placed(turn=(math.pi, 0, 0)):
+            _face(shape, radius, thick, detail // 2, ((0.55, GROOVE), (0.8, GROOVE)))
 
 
 def _art(shape, size, kind):
@@ -78,6 +88,16 @@ def sleeve(shape, at, size, kind, turn=(0, 0, 0), peek=True):
                     shape.ring(size * 0.3, 0.004, (0, 0, 0.006), "satin", srgb(GROOVE), detail=28, sides=4)
             shape.box((size, 0.04, size), (0, 0, 0), "satin", srgb(SLEEVE_COLOURS[kind]), bevel=0.012)
             _art(shape, size, kind)
+
+
+def poster(shape, at, size, kind, turn=0.0):
+    """A sleeve's picture as a poster on a wall that faces -Y. `at` is its middle."""
+    with shape.placed(at, (0, turn, 0)):
+        shape.box((size, 0.02, size * 1.26), (0, -0.012, 0), "satin", srgb(SLEEVE_COLOURS[kind]), bevel=0.006)
+        with shape.placed((0, 0, size * 0.1)):
+            _art(shape, size, kind)
+        for k in range(2):
+            shape.box((size * (0.6 - k * 0.2), 0.008, size * 0.045), (0, -0.024, -size * (0.45 + k * 0.09)), "satin", srgb(PLUM if kind != 2 else CREAM), bevel=0.003)
 
 
 def crate_of_records(shape, at, turn=0.0):

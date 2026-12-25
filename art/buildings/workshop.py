@@ -10,6 +10,7 @@ import math
 import bmesh
 from mathutils import Vector
 
+from kit.lit_window import lit_window
 from kit.palette import CHROME, CORAL, CREAM, DARK_WOOD, INK, IRON, MUSTARD, TEAL, TIMBER, WARM_LIGHT, WHITE, WOOD
 from kit.shaping import TAU, Shape, copy_of, source, srgb, transform
 from kit.turning import keep_turning
@@ -34,11 +35,15 @@ BARN, BRACE = 0xC85B48, 0xF6E2BC
 BRASS, COPPER, STEEL = 0xE3A93C, 0xC9744A, 0xAEB6C6
 BLUEPRINT, CHALK = 0x2C62AC, 0xE4F2FF
 EYE = 0x6FF2E2
+# Behind and beside the house, each in the frame of its own wall.
+SIDES = {"back": ((0, DEPTH / 2, 0), (0, 0, math.pi)), "east": ((WIDTH / 2, 0, 0), (0, 0, math.pi / 2)), "west": ((-WIDTH / 2, 0, 0), (0, 0, -math.pi / 2))}
+OPENINGS = {"back": (1.2, 2.3, 1.05, 2.1), "east": (-0.45, 0.8, 1.3, 2.35), "west": (-0.9, 0.35, 1.2, 2.25)}
+LEAN_TO = (-1.7, 0.8)
 COG, COG_RADIUS, COG_TEETH = Vector((-1.15, -1.55, 5.22)), 1.1, 14
 PINION_RADIUS, PINION_TEETH, PINION_ANGLE = 0.57, 7, math.radians(-24)
 
 
-def cog(shape, at, radius, teeth, thick, colour, spokes=0, turn=(math.pi / 2, 0, 0), kind="satin", phase=0.0, detail=1, worn_edges=True, plain=False, open_back=False):
+def cog(shape, at, radius, teeth, thick, colour, spokes=0, turn=(math.pi / 2, 0, 0), kind="satin", phase=0.0, detail=1, worn_edges=True, plain=False):
     """A toothed wheel round `at`. It lies in the X-Y plane until turned; the default stands it facing -Y.
 
     `radius` is the pitch circle, half way up the teeth. With spokes the middle is open, without them it is a disc.
@@ -66,9 +71,7 @@ def cog(shape, at, radius, teeth, thick, colour, spokes=0, turn=(math.pi / 2, 0,
     for k in range(count):
         n = (k + 1) % count
         bm.faces.new((high[k], high[n], high_in[n], high_in[k]))
-        # The back of a wheel that stands up is never seen: a wheel turns in its own plane.
-        if not open_back:
-            bm.faces.new((low[n], low[k], low_in[k], low_in[n]))
+        bm.faces.new((low[n], low[k], low_in[k], low_in[n]))
         bm.faces.new((low[k], low[n], high[n], high[k]))
         bm.faces.new((low_in[n], low_in[k], high_in[k], high_in[n]))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
@@ -123,11 +126,9 @@ def roof_height(x, y):
 def _walls(shape):
     with shape.placed((0, FRONT, 0)):
         wall(shape, WIDTH, WALL, [OPENING], PLASTER, damp=DAMP, cell=0.45)
-    with shape.placed((0, -FRONT, 0), (0, 0, math.pi)):
-        wall(shape, WIDTH, WALL, [], PLASTER, damp=DAMP, cell=0.5)
-    for side in (-1, 1):
-        with shape.placed((side * WIDTH / 2, 0, 0), (0, 0, side * math.pi / 2)):
-            wall(shape, DEPTH, WALL, [], PLASTER, damp=DAMP, cell=0.45)
+    for side, opening in OPENINGS.items():
+        with shape.placed(*SIDES[side]):
+            wall(shape, WIDTH if side == "back" else DEPTH, WALL, [opening], PLASTER, damp=DAMP, cell=0.5 if side == "back" else 0.45)
     # The front gables under the teeth, and the wedges of wall the rising roof leaves open at the sides and back.
     for i in range(TEETH):
         x0, x1 = _tooth(i)
@@ -156,22 +157,24 @@ def _timber(shape):
         shape.ball(0.035, (x, FRONT - 0.16, OPENING[3] + 0.1), "metal", srgb(IRON), detail=8)
 
 
-def _gables(shape):
-    """A lit three-cornered window in each front gable, and boards along the edge of each tooth."""
+def _gables(shape, way):
+    """A lit three-cornered window in each gable, and boards along the edge of each tooth. `way` is -1 at the front, 1 behind."""
+    wall_y = -way * FRONT
+    foot = WALL + 0.17 + (_lift(wall_y) if way > 0 else 0)
     for i in range(TEETH):
         x0, x1 = _tooth(i)
         wide = x1 - x0
-        a = Vector((x0 + wide * 0.34, FRONT - 0.025, WALL + 0.17))
-        b = Vector((x1 - 0.19, FRONT - 0.025, WALL + 0.17))
-        c = Vector((x1 - 0.19, FRONT - 0.025, WALL + 0.17 + (b.x - a.x) * RISE / wide))
-        shape.add([a, b, c], [[0, 1, 2]], "glow-room", srgb(0xDC9A48))
-        out = Vector((0, -0.04, 0))
+        a = Vector((x0 + wide * 0.34, wall_y + way * 0.025, foot))
+        b = Vector((x1 - 0.19, a.y, foot))
+        c = Vector((x1 - 0.19, a.y, foot + (b.x - a.x) * RISE / wide))
+        shape.add([a, b, c], [[0, 1, 2][::-way]], "glow-room", srgb(0xDC9A48))
+        out = Vector((0, way * 0.04, 0))
         for p, q in ((a, b), (b, c), (c, a)):
             shape.tube([p + out, q + out], 0.055, "wood", srgb(FASCIA), detail=8)
         for share in (0.38, 0.68):
             x = a.x + (b.x - a.x) * share
             top = a.z + (c.z - a.z) * share
-            shape.box((0.045, 0.045, top - a.z), (x, FRONT - 0.06, (a.z + top) / 2), "wood", srgb(FASCIA), bevel=0.01)
+            shape.box((0.045, 0.045, top - a.z), (x, wall_y + way * 0.06, (a.z + top) / 2), "wood", srgb(FASCIA), bevel=0.01)
 
 
 def _roof(shape):
@@ -507,6 +510,57 @@ def _sawhorse(shape, x, y):
             shape.ring(0.055 + shape.jitter(0.015), 0.015, at, "wood", srgb(0xF0C98C), turn=(shape.jitter(1.2), shape.jitter(1.2), 0), detail=6, sides=3)
 
 
+def _lean_to(shape, collection, frame):
+    """A tin roof on two posts behind the house, over a rack of planks and pipes, a barrel and two old wheels."""
+    left, right = LEAN_TO
+    deep, high, low = 0.92, 2.55, 2.12
+    middle, wide = (left + right) / 2, right - left
+    slope = math.atan2(high - low, deep)
+    beam(shape, (wide + 0.1, 0.1, 0.14), (middle, -0.04, high - 0.1), colour=FRAME)
+    for x in (left + 0.06, right - 0.06):
+        shape.box((0.13, 0.13, low + 0.15), (x, -deep + 0.08, low / 2 - 0.1), "wood", shape.vary(FRAME, 0.08), bevel=0.025)
+        shape.box((0.08, deep, 0.1), (x, -deep / 2, (high + low) / 2 - 0.11), "wood", shape.vary(FRAME, 0.08), turn=(slope, 0, 0), bevel=0.015)
+        shape.box((0.07, 0.07, 0.5), (x + (0.17 if x < middle else -0.17), -deep + 0.08, low - 0.25), "wood", shape.vary(FRAME, 0.08), turn=(0, 0.75 if x < middle else -0.75, 0), bevel=0.012)
+    shape.box((wide, 0.1, 0.13), (middle, -deep + 0.08, low - 0.02), "wood", shape.vary(FRAME, 0.08), bevel=0.02)
+    with shape.placed((middle, -deep / 2 - 0.03, (high + low) / 2 + 0.02), (slope, 0, 0)):
+        reach = math.hypot(deep, high - low) + 0.16
+        shape.box((wide + 0.26, reach, 0.05), (0, 0, 0), "satin", srgb(ROOF), bevel=0.012)
+        for k in range(8):
+            x = -wide / 2 - 0.05 + k * (wide + 0.1) / 7
+            shape.tube([(x, -reach / 2 + 0.01, 0.03), (x, reach / 2 - 0.01, 0.03)], 0.03, "satin", shape.vary(ROOF_RIB, 0.07), detail=4)
+    # The rack: brackets on the wall with planks, pipes and rods across them.
+    for x in (left + 0.4, right - 0.75):
+        shape.box((0.08, 0.06, 1.35), (x, -0.05, 1.15), "wood", shape.vary(DARK_WOOD, 0.08), bevel=0.012)
+        for z in (0.75, 1.2, 1.65):
+            shape.box((0.07, 0.36, 0.07), (x, -0.22, z), "wood", shape.vary(DARK_WOOD, 0.08), bevel=0.012)
+    start, end = left + 0.22, right - 0.5
+    for z, count in ((0.82, 3), (1.27, 2)):
+        for k in range(count):
+            for row in range(2):
+                long = end - start - shape.random.uniform(0, 0.35)
+                shape.box((long, 0.1, 0.055), (start + long / 2, -0.12 - k * 0.112, z + row * 0.06), "wood", shape.vary(0xD9A86C, 0.12), bevel=0.01)
+    for k, (colour, radius) in enumerate(((COPPER, 0.045), (STEEL, 0.035), (COPPER, 0.035), (STEEL, 0.045))):
+        y = -0.12 - k * 0.09
+        shape.tube([(start - 0.05 + k * 0.04, y, 1.685 + radius), (end + 0.05 - k * 0.07, y, 1.685 + radius)], radius, "satin", srgb(colour), detail=8)
+    copy_of(storage.barrel(), collection, frame @ transform((right - 0.42, -0.42, -0.09), (0, 0, 0.9), 1.05))
+    _copy_cog(collection, frame, (left + 0.55, -0.2, 0.27), 0.33, STEEL, (math.pi / 2 - 0.2, 0, 0.1), 4)
+    _copy_cog(collection, frame, (left + 1.0, -0.3, 0.14), 0.2, BRASS, (math.pi / 2 - 0.35, 0, -0.1))
+
+
+def _back(shape, collection, frame):
+    """Everything behind the house and the windows at its sides. Returns where the lamps of the windows shine."""
+    lamps = []
+    for side, opening in OPENINGS.items():
+        with shape.placed(*SIDES[side]):
+            lamps.append(frame @ transform(*SIDES[side]) @ lit_window(shape, opening, 0.52))
+    behind = frame @ transform(*SIDES["back"])
+    with shape.placed(*SIDES["back"]):
+        beam(shape, (WIDTH + 0.16, 0.18, 0.22), (0, -0.03, WALL - 0.08), colour=FRAME)
+        _lean_to(shape, collection, behind)
+        potted.planter(shape, collection, behind, (1.75, -0.36, -0.09), 0.9, shape.random)
+    return lamps
+
+
 def _cart(shape, collection, frame, x, y):
     """A hand cart heaped with wheels of every size."""
     with shape.placed((x, y, 0), (0, 0, 0.22)):
@@ -564,13 +618,18 @@ def build(collection):
     _walls(shape)
     plinth(shape, WIDTH, DEPTH, (OPENING[0] - 0.1, OPENING[1] + 0.1), rounds=1)
     _timber(shape)
-    _gables(shape)
+    _gables(shape, -1)
     _roof(shape)
     bulb = _cog_stand(shape)
     for side in (-1, 1):
         _barn_door(shape, side)
         wall_lantern(shape, (side * 2.55, FRONT - 0.03, 2.8))
     shape.finish(collection, at=base, turn=(0, 0, turn))
+
+    back = Shape("workshop-back", seed=204)
+    _gables(back, 1)
+    windows = _back(back, collection, frame)
+    back.finish(collection, at=base, turn=(0, 0, turn))
 
     inside = Shape("workshop-room", seed=201)
     _room(inside)
@@ -597,7 +656,7 @@ def build(collection):
     for name, hub, radius, teeth, thick, spokes, phase, speed in wheels:
         wheel = Shape(name, seed=203)
         # Standing up turns the wheel's own Y into Z, so an angle measured from +X stays what it was.
-        cog(wheel, (0, 0, 0), radius, teeth, thick, BRASS, spokes=spokes, phase=phase, open_back=True)
+        cog(wheel, (0, 0, 0), radius, teeth, thick, BRASS, spokes=spokes, phase=phase)
         body = wheel.finish(collection, at=layout.placed(NAME, *hub), turn=(0, 0, turn))
         keep_turning(body, "spin", axis=(0, -1, 0), speed=speed, excited=3)
 
@@ -609,4 +668,5 @@ def build(collection):
         (frame @ Vector((1.2, -0.9, 1.95)), 10, warm, 9),
         (frame @ (bulb + Vector((0.2, 0.0, -0.1))), 34, (1.0, 0.82, 0.62), 0),
         *lantern_spots,
+        *((spot, 7, warm, 6) for spot in windows),
     ]

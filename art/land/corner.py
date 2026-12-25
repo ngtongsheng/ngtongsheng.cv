@@ -123,10 +123,11 @@ def road_dash():
     return source(slab)
 
 
-def dress(collection, keep_clear, trodden=(), seed=2026):
+def dress(collection, keep_clear, trodden=(), bare=(), seed=2026):
     """Scatters stones, grass and flowers with a fixed seed.
 
     `keep_clear` and `trodden` hold (x, y, radius) circles. Only short grass grows in the trodden ones.
+    Nothing stands in the `bare` ones either, and they leave all the rest where it was.
     """
     rng = Shape("scatter", seed).random
     pebbles, tufts, flowers = pebble_kinds(), plants.grass_kinds(), plants.flower_kinds()
@@ -140,7 +141,7 @@ def dress(collection, keep_clear, trodden=(), seed=2026):
     def put(kind, x, y, scale, lean=0.0, sink=0.0):
         spin = Matrix.Rotation(rng.uniform(0, TAU), 4, "Z")
         tilt = transform((x, y, height(x, y) - sink), (rng.uniform(-lean, lean), rng.uniform(-lean, lean), 0), scale)
-        if _still_fits(x, y):
+        if _still_fits(x, y) and outside(bare, x, y):
             copy_of(kind, collection, tilt @ spin)
 
     # Kerb stones: loose runs with gaps, never a full border.

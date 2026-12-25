@@ -7,12 +7,12 @@ import math
 
 from mathutils import Matrix, Vector
 
-from kit.joinery import door, stone_foot, window
+from kit.joinery import arched_panel, door, stone_foot, window
 from kit.palette import CHROME, CORAL, CREAM, DARK_WOOD, INK, IRON, MUSTARD, STONE, TEAL, TIMBER, WHITE
 from kit.shaping import TAU, Shape, copy_of, mix, smoothstep, srgb, transform
 from kit.turning import keep_turning
 from land import layout
-from props import storage
+from props import backyard, plants, potted, storage
 
 NAME, MAST = "observatory", "mast"
 WALL, DOME = 2.9, 2.28
@@ -43,6 +43,16 @@ def _tower(shape):
         shape.box((0.55, 0.45, 0.4), (0, 0, 0.2), "wood", shape.vary(TIMBER), bevel=0.03)
         for k, x in enumerate((-0.14, 0.02, 0.16)):
             shape.tube([(x, 0, 0.3), (x * 1.8, 0.03 * k, 0.86 + 0.07 * k)], 0.055, "satin", srgb([CREAM, 0xBFE3DF, CREAM][k]), detail=8)
+
+
+def _back(shape):
+    """A star chart of tiles on the wall behind, that lights up at night, and a window on each side of it."""
+    with shape.placed((0, 2.36, 0.5), (0, 0, math.pi)):
+        arched_panel(shape, 1.35, 1.85, "satin", srgb(INK), MUSTARD)
+        backyard.star_chart(shape, 1.35, 1.85)
+        shape.box((1.75, 0.2, 0.1), (0, -0.04, -0.07), "stone", shape.vary(STONE, 0.08), bevel=0.03, rounds=2, wobble=0.012)
+    for turn in (-2.3, -1.55, 1.55, 2.3):
+        window(shape, (math.sin(turn) * 2.3, -math.cos(turn) * 2.3, 1.35), 0.56, 0.78, CREAM, turn)
 
 
 def _meridian(angle, up, radius):
@@ -128,6 +138,7 @@ def build(collection):
     base = layout.placed(NAME)
     tower = Shape(NAME, seed=150)
     _tower(tower)
+    _back(tower)
     tower.finish(collection, at=base, turn=(0, 0, turn))
     stone_foot(collection, base, turn, 2.48, 2, tower.random, gap=1.55, below=3)
 
@@ -139,6 +150,12 @@ def build(collection):
     barrel = storage.barrel()
     x, y, *_ = layout.SEATS["observatory-cat"][1:]
     copy_of(barrel, collection, Matrix.Translation(layout.placed(NAME, x, y, layout.rise(NAME, x, y))))
+
+    rng = tower.random
+    for x, y in ((-1.0, 2.62), (1.02, 2.6)):
+        pot = Matrix.Translation(layout.placed(NAME, x, y, layout.rise(NAME, x, y) - 0.02)) @ transform(scale=1.15)
+        copy_of(plants.pot(), collection, pot)
+        potted.blooms(collection, pot @ transform((0, 0, 0.27)), rng, kind="coral", spread=0.09)
 
     mast_turn = layout.PLACES[MAST]["turn"]
     mast = Shape("signal-mast", seed=152)

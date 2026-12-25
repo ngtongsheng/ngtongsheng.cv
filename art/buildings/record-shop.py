@@ -7,13 +7,13 @@ import math
 
 from mathutils import Vector
 
-from kit.joinery import door
+from kit.joinery import door, round_window
 from kit.palette import CHROME, CORAL, INK, IRON, MUSTARD, TIMBER, WARM_LIGHT, WHITE
 from kit.shaping import TAU, Shape, copy_of, srgb, transform
 from kit.turning import keep_turning
 from kit.walls import alcove, beam, plinth, wall, wall_lantern, window
 from land import layout
-from props import potted, records, storage
+from props import plants, potted, records, storage
 
 NAME = "record-shop"
 WIDTH, DEPTH, WALL = 4.7, 3.4, 3.2
@@ -25,6 +25,8 @@ PLASTER, DAMP = 0x46B3A8, 0x2F8079
 FRAME, ROOF_DARK = 0x6B4A6A, 0x3A3154
 RECORD, TILT, RADIUS = Vector((-0.4, -0.2, 4.76)), 0.75, 1.62
 SPEAKER = (-3.1, -0.9)
+# Behind the shop, in the frame of its back wall.
+STAGE_DOOR = 1.3
 
 
 def _walls(shape):
@@ -35,6 +37,22 @@ def _walls(shape):
     for side in (-1, 1):
         with shape.placed((side * WIDTH / 2, 0, 0), (0, 0, side * math.pi / 2)):
             wall(shape, DEPTH, WALL, [], PLASTER, damp=DAMP, cell=0.34)
+
+
+def _back(shape, collection, frame):
+    """Behind the shop: a wall of posters over the crates that just came in, and the stage door."""
+    beam(shape, (WIDTH + 0.14, 0.18, 0.2), (0, -0.03, WALL - 0.12), colour=FRAME)
+    for side in (-1, 1):
+        beam(shape, (0.11, 0.13, 0.75), (side * (WIDTH / 2 - 0.3), -0.02, WALL - 0.45), turn=(0, -side * 0.75, 0), colour=FRAME)
+    door(shape, (STAGE_DOOR, 0, -0.06), 1.0, 2.0, MUSTARD, frame=FRAME, proud=0.12)
+    wall_lantern(shape, (STAGE_DOOR - 0.85, -0.03, 1.95))
+    for x, z, size, kind, turn in ((-1.72, 1.78, 0.74, 0, -0.03), (-0.84, 1.68, 0.66, 1, 0.04), (-0.08, 1.8, 0.6, 2, -0.02)):
+        records.poster(shape, (x, -0.02, z), size, kind, turn)
+    records.crate_of_records(shape, (-1.55, -0.5, -0.06), 0.1)
+    copy_of(storage.crate(), collection, frame @ transform((-0.72, -0.44, -0.07), (0, 0, -0.15), 0.95))
+    pot = frame @ transform((2.12, -0.42, -0.19), scale=1.25)
+    copy_of(plants.pot(), collection, pot)
+    potted.blooms(collection, pot @ transform((0, 0, 0.27)), shape.random, kind="white", spread=0.09)
 
 
 def _timber(shape):
@@ -187,8 +205,15 @@ def build(collection):
     _outside(shape, collection, frame)
     shape.finish(collection, at=base, turn=(0, 0, turn))
 
+    back, behind = Shape("record-shop-back", seed=162), ((0, -FRONT, 0), (0, 0, math.pi))
+    with back.placed(*behind):
+        _back(back, collection, frame @ transform(*behind))
+    round_window(back, (WIDTH / 2 + 0.02, 0.1, 1.85), 0.5, WHITE, math.pi / 2)
+    round_window(back, (-WIDTH / 2 - 0.02, 0.6, 1.85), 0.5, WHITE, -math.pi / 2)
+    back.finish(collection, at=base, turn=(0, 0, turn))
+
     disc = Shape("shop-record", seed=161)
-    records.record(disc, RADIUS, detail=48)
+    records.record(disc, RADIUS, detail=48, both=True)
     body = disc.finish(collection, at=layout.placed(NAME, *RECORD), turn=(TILT, 0, turn))
     keep_turning(body, "spin", axis=(0, 0, 1), speed=1.2, excited=3)
 
@@ -198,5 +223,6 @@ def build(collection):
         (frame @ Vector((-1.25, FRONT + 0.34, 2.45)), 7, warm, 7),
         (frame @ Vector((0.25, FRONT + 0.34, 2.45)), 7, warm, 7),
         (frame @ Vector((DOOR_X, FRONT - 0.6, 2.4)), 14, warm, 0),
+        (frame @ transform(*behind) @ Vector((STAGE_DOOR - 0.85, -0.45, 1.75)), 12, warm, 0),
         (frame @ (RECORD + face * 2.0), 46, (1.0, 0.82, 0.64), 0),
     ]

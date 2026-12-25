@@ -15,6 +15,7 @@ from kit.palette import (
     CORAL,
     CREAM,
     IRON,
+    LEAF,
     MUSTARD,
     STONE,
     TEAL,
@@ -22,9 +23,10 @@ from kit.palette import (
     WARM_LIGHT,
     WHITE,
 )
-from kit.shaping import TAU, Shape, copy_of, srgb, transform
+from kit.joinery import door
+from kit.shaping import TAU, Shape, copy_of, mix, smoothstep, srgb, transform
 from kit.walls import REVEAL, beam, chimney, plinth, wall, wall_lantern, window
-from props import plants
+from props import backyard, plants, potted
 
 WIDTH, DEPTH, WALL = 5.0, 3.6, 2.6
 EAVE_X, EAVE_Y = WIDTH / 2 + 0.42, DEPTH / 2 + 0.42
@@ -32,6 +34,9 @@ RIDGE, RISE = 0.75, 1.95
 DOOR = (-0.52, 0.52, 0.0, 2.0)
 WINDOWS = [(-2.12, -0.88, 0.86, 1.96), (0.88, 2.12, 0.86, 1.96)]
 SIDE_WINDOW = (-0.62, 0.62, 0.9, 1.9)
+# Behind the house, in the frame of its back wall.
+KITCHEN_DOOR, KITCHEN_WINDOW = -0.85, (0.55, 1.75, 0.95, 1.95)
+KITCHEN_LANTERN = (-0.05, -0.03, 1.8)
 CHROME_WARM = 0xE6D9C8
 
 
@@ -40,7 +45,7 @@ def _walls(shape, inset=0.0, reveal=REVEAL):
     with shape.placed((0, -deep, 0)):
         wall(shape, wide * 2, WALL, [DOOR, *WINDOWS], CREAM, reveal)
     with shape.placed((0, deep, 0), (0, 0, math.pi)):
-        wall(shape, wide * 2, WALL, [], CREAM, reveal)
+        wall(shape, wide * 2, WALL, [KITCHEN_WINDOW], CREAM, reveal)
     for side in (-1, 1):
         with shape.placed((side * wide, 0, 0), (0, 0, side * math.pi / 2)):
             wall(shape, deep * 2, WALL, [SIDE_WINDOW], CREAM, reveal)
@@ -400,6 +405,43 @@ def _sign_text(collection, text):
     return words
 
 
+def _kitchen(shape, collection, frame):
+    """The back: a kitchen door with its lantern, a lit window over a box of herbs, a milk churn and the morning's vegetables.
+    Returns the herbs."""
+    door(shape, (KITCHEN_DOOR, 0, 0.02), 0.95, 1.95, 0x3E9088, proud=0.12)
+    wall_lantern(shape, KITCHEN_LANTERN)
+    window(shape, KITCHEN_WINDOW)
+    left, right, low, high = KITCHEN_WINDOW
+    # The lining stands close behind, so the lit kitchen is a picture: a shelf with jars between two curtains.
+    pane = [(left, 0.15, low), (right, 0.15, low), (right, 0.15, high), (left, 0.15, high)]
+    shape.add(pane, [[0, 1, 2, 3]], "glow-room", lambda v: mix(srgb(0x4A1E08), srgb(0x9A5418), smoothstep(low, high, v.z)))
+    shape.box((right - left - 0.44, 0.02, 0.035), ((left + right) / 2, 0.135, low + 0.52), "wood", srgb(0x6B3F28), bevel=0.004)
+    for k, (colour, tall) in enumerate(((TEAL, 0.17), (WHITE, 0.12), (MUSTARD, 0.2), (CORAL, 0.13), (WHITE, 0.18))):
+        shape.box((0.1, 0.02, tall), (left + 0.36 + k * 0.135, 0.13, low + 0.54 + tall / 2), "ceramic", srgb(colour), bevel=0.009)
+    for side in (-1, 1):
+        edge = left if side < 0 else right
+        rows = [[(edge - side * 0.27 * k / 6 * (0.7 + 0.3 * z), 0.122 + 0.008 * (-1) ** k, low + (high - low) * z) for k in range(7)][::side] for z in (1, 0.5, 0)]
+        shape.sheet(rows, "fabric", shape.vary(WHITE, 0.03), thick=0.004)
+    for side in (-1, 1):
+        beam(shape, (0.13, 0.1, 0.95), (side * 2.12, -0.02, 2.0), turn=(0, -side * 0.75, 0))
+    backyard.milk_churn(shape, (-1.88, -0.38, 0.02), 1.1)
+    backyard.produce_box(shape, (0.72, -0.42, 0.0), (CORAL, 0xE05A46), 0.08)
+    backyard.produce_box(shape, (1.5, -0.46, 0.0), (0x86A85A, LEAF), -0.12)
+    return potted.herb_box(collection, frame, KITCHEN_WINDOW, shape.random)
+
+
+def _far_eaves(shape):
+    """Rafter tails under the back and the west eaves."""
+    for i in range(11):
+        x = -WIDTH / 2 + 0.1 + i * (WIDTH - 0.2) / 10
+        with shape.placed((x, DEPTH / 2, WALL - 0.03), (0, math.pi / 4, 0)):
+            shape.tube([(0, -0.1, 0), (0, 0.47, 0)], 0.066, "wood", shape.vary(TIMBER, 0.1), detail=4)
+    for i in range(8):
+        y = -DEPTH / 2 + 0.12 + i * (DEPTH - 0.24) / 7
+        with shape.placed((-WIDTH / 2, y, WALL - 0.03), (math.pi / 4, 0, 0)):
+            shape.tube([(0.1, 0, 0), (-0.47, 0, 0)], 0.066, "wood", shape.vary(TIMBER, 0.1), detail=4)
+
+
 def build(collection, movers, sign="The Corner Cafe"):
     """Adds the cafe at the origin. Returns its objects and the points other pieces attach to."""
     structure = Shape("cafe", seed=11)
@@ -436,6 +478,14 @@ def build(collection, movers, sign="The Corner Cafe"):
     _walls(lining, 0.16, reveal=0.0)
     lining_body = lining.finish(collection)
 
+    # Shapes of their own, so that nothing at the front changes when the back does.
+    behind = transform((0, DEPTH / 2, 0), (0, 0, math.pi))
+    back = Shape("cafe-back", seed=15)
+    _far_eaves(back)
+    with back.placed((0, DEPTH / 2, 0), (0, 0, math.pi)):
+        herbs = _kitchen(back, collection, behind)
+    back_body = back.finish(collection)
+
     display_body = display.build(WINDOWS, -DEPTH / 2 + 0.17).finish(collection)
 
     text = _sign_text(movers, sign)
@@ -457,7 +507,8 @@ def build(collection, movers, sign="The Corner Cafe"):
             )
             boxes.append(copy_of(kind, collection, frame @ local))
     return {
-        "objects": [body, roof_body, awning_body, lining_body, display_body, text, *boxes],
+        "objects": [body, roof_body, awning_body, lining_body, display_body, back_body, text, *boxes, *herbs],
         "smoke": smoke,
         "sign_bulbs": sign_bulbs,
+        "back_lantern": behind @ (Vector(KITCHEN_LANTERN) + Vector((0, -0.4, -0.17))),
     }

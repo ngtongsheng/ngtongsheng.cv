@@ -40,6 +40,18 @@ def window_box(collection, frame, opening, front, rng):
         blooms(collection, Matrix.Translation(spot), rng, kind="trailing" if i % 4 == 1 else None, size=0.75, spread=0.0, count=1)
 
 
+def herb_box(collection, frame, opening, rng):
+    """Mostly green, for the box under a kitchen window. Returns the plants. The wall is at y 0 of `frame`."""
+    left, right, low, _ = opening
+    kinds = plants.flower_kinds()
+    out = []
+    for i in range(9):
+        spot = ((left + 0.06) + (right - left - 0.12) * i / 8, -0.24 + rng.uniform(-0.05, 0.03), low - 0.12)
+        kind = "plum" if i % 4 == 2 else "white" if i % 4 == 0 else "trailing"
+        out.append(copy_of(kinds[kind], collection, frame @ transform(spot, (rng.uniform(0, 0.25), 0, rng.uniform(0, TAU)), rng.uniform(0.75, 0.95))))
+    return out
+
+
 def planter(shape, collection, frame, at, width, rng):
     """A plank box full of flowers. The box is part of `shape`, which stands in `frame`."""
     x, y, z = at
