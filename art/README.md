@@ -36,6 +36,10 @@ water line, so run it again when one of them moves. The mesh `water` stores dept
 closeness of wood in its `uv`; `ripples` is a tiling picture of slopes and height. `src/scene/water/water-shader.ts` draws
 them. The surface ends in a straight edge at each fall's `lip`, as wide as the channel.
 
+`art/sky/falls.py` makes both waterfalls from those edges on: three bowed sheets each, held clear of the rock of
+`art/land/cliffs.py`. Run it again (`--only falls`) when the rock or a channel changes. `src/scene/water/falls.ts` draws the
+sheets, the spray and the mist; the middle sheet starts with the flat water's own colour, so both change together.
+
 ## Characters
 
 ```sh

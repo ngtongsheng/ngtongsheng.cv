@@ -10,7 +10,7 @@ afterEach(() => {
 describe("parseSky", () => {
   it("accepts the exported manifest", () => {
     const { files } = parseSky(sky);
-    for (const { bytes } of [files.clouds, files.water, files.ripples])
+    for (const { bytes } of Object.values(files))
       expect(bytes).toBeGreaterThan(0);
   });
 
@@ -30,6 +30,8 @@ describe("parseSky", () => {
       "water without its depth",
       { ...sky, water: { lantern: sky.water.lantern } },
     ],
+    ["no falls file", { ...sky, files: { ...sky.files, falls: undefined } }],
+    ["a fall without its end", { ...sky, falls: { pond: sky.falls.pond } }],
   ])("refuses %s", (_, broken) => {
     expect(() => parseSky(broken)).toThrow();
   });

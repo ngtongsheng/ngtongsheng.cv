@@ -36,6 +36,11 @@ export interface SkyLook {
     /** Light of the lamps on the ripples; black while they are off. */
     lamps: Rgb;
   };
+  falls: {
+    /** Linear colours of the white water and its mist where the sun or moon reaches them, and where they do not. */
+    lit: Rgb;
+    shade: Rgb;
+  };
 }
 
 export const skyLooks: Record<LookName, SkyLook> = {
@@ -68,6 +73,7 @@ export const skyLooks: Record<LookName, SkyLook> = {
       glint: [5, 4.4, 3.2],
       lamps: [0, 0, 0],
     },
+    falls: { lit: [1.6, 1.58, 1.52], shade: [0.3, 0.52, 0.84] },
   },
   night: {
     stops: [
@@ -95,5 +101,6 @@ export const skyLooks: Record<LookName, SkyLook> = {
       glint: [0.16, 0.21, 0.32],
       lamps: [2.4, 0.95, 0.22],
     },
+    falls: { lit: [0.1, 0.15, 0.27], shade: [0.028, 0.048, 0.11] },
   },
 };

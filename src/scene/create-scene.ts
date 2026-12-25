@@ -37,6 +37,7 @@ import { skyLooks } from "./sky/sky-looks";
 import { dressStaticParts, nodeNamed } from "./static-parts";
 import { reflections } from "./surroundings";
 import { createTonePass } from "./tone-pass";
+import { createFalls } from "./water/falls";
 import { createWater } from "./water/pond";
 
 export interface SceneOptions {
@@ -214,7 +215,7 @@ export async function createScene(
   window.addEventListener("resize", resize);
 
   let cast: Cast | null = null;
-  /** The clouds and the water. */
+  /** The clouds and the water, falls included. */
   const outdoors: { dispose(): void }[] = [];
   let answering = false;
   let energy = 0;
@@ -401,7 +402,14 @@ export async function createScene(
       time,
     );
     outdoors.push(clouds, water);
-    const group = new Group().add(clouds.mesh, water.group);
+    const falls = createFalls(
+      loaded.falls,
+      skyLook,
+      water.uniforms,
+      { texture: clouds.texture, rows: loaded.clouds.rows },
+      time,
+    );
+    const group = new Group().add(clouds.mesh, water.group, falls);
     await compile(group);
     // Added either way, so that a scene that ended meanwhile frees it with everything else.
     scene.add(group);

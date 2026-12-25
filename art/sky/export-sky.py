@@ -1,6 +1,6 @@
 """Writes what the browser needs to draw the sky and the water to public/scene/sky/: files by kind and sky.json.
 
-Usage: node art/run-blender.mjs art/sky/export-sky.py [--only water] [--share clouds=120]
+Usage: node art/run-blender.mjs art/sky/export-sky.py [--only falls] [--share clouds=120]
 
 Renders the clouds on the GPU in about a minute; run one GPU job at a time. --only makes one kind and leaves the files of the
 others as they are. Exits 1 when a kind passes its share or all files together pass the limit.
@@ -19,13 +19,13 @@ sys.path.insert(0, ART)
 
 from export import Shelf
 from kit.gltf import Writer, y_up
-from sky import clouds, water
+from sky import clouds, falls, water
 
 OUT = os.path.join(ART, "..", "public", "scene", "sky")
 MANIFEST = os.path.join(OUT, "sky.json")
 # In kB, compressed.
-SHARES = {"clouds": 120, "water": 60}
-FILES = {"clouds": ("clouds",), "water": ("water", "ripples")}
+SHARES = {"clouds": 120, "water": 60, "falls": 40}
+FILES = {"clouds": ("clouds",), "water": ("water", "ripples"), "falls": ("falls",)}
 LIMIT = 300
 
 
@@ -71,7 +71,29 @@ def make_water(shelf):
     return files, {name: {key: round(float(value), 4) for key, value in row.items()} for name, row in notes.items()}
 
 
-MAKERS = {"clouds": make_clouds, "water": make_water}
+def make_falls(shelf):
+    """Both waterfalls as one mesh. The normal of a point is the way its water flows, not the way the sheet faces."""
+    points, tris, along, fields, ways, ends = falls.falls()
+    out = Writer()
+    mesh, unpack = out.mesh(
+        y_up(points),
+        [(tris, out.material("falls"))],
+        normals=y_up(ways),
+        uv=along,
+        colours=np.round(fields * 255) / 255,
+    )
+    out.node("falls", matrix=unpack, mesh=mesh)
+    print(f"falls: {len(points)} points, {len(tris)} triangles")
+    files = {"falls": shelf.put("falls", "glb.gz", gzip.compress(out.bytes(), 9, mtime=0))}
+    notes = {}
+    for name, end in ends.items():
+        spots = {key: y_up(np.array(end[key])) for key in ("lip", "foot")}
+        notes[name] = {key: {axis: round(float(value), 4) for axis, value in zip("xyz", spot)} for key, spot in spots.items()}
+        notes[name]["half"] = end["half"]
+    return files, notes
+
+
+MAKERS = {"clouds": make_clouds, "water": make_water, "falls": make_falls}
 
 
 def kept(kinds):

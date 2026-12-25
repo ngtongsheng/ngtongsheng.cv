@@ -10,7 +10,7 @@ import {
 import type { SkyFiles } from "../sky/load-sky";
 import type { SkyLook } from "../sky/sky-looks";
 import { meshNamed } from "../static-parts";
-import { waterMaterial } from "./water-shader";
+import { waterMaterial, waterUniforms } from "./water-shader";
 
 /** Lamps along the road that shine on the pond, next to the lantern on its dock. */
 const STREET_LAMPS = 2;
@@ -35,17 +35,19 @@ export function createWater(
     .sort((a, b) => a.distanceTo(lantern) - b.distanceTo(lantern))
     .slice(0, STREET_LAMPS);
   const mesh = meshNamed(surface, "water");
-  mesh.material = waterMaterial(
+  const uniforms = waterUniforms(
     look,
     texture,
-    depth,
     { sun, lamps: [lantern, ...near] },
     time,
   );
+  mesh.material = waterMaterial(uniforms, depth);
   // Before everything else one can see through: rings, shadows, glass and clouds all lie above it.
   mesh.renderOrder = -2;
   return {
     group: surface,
+    /** What the falls need to start as the same water. */
+    uniforms,
     /** The picture; geometry and material go with the rest of the scene. */
     dispose() {
       texture.dispose();

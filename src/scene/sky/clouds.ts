@@ -179,6 +179,8 @@ export function createClouds(
   mesh.renderOrder = -1;
   return {
     mesh,
+    /** Also shapes the mist of the falls. */
+    texture,
     /** The picture; geometry and material go with the rest of the scene. */
     dispose() {
       texture.dispose();

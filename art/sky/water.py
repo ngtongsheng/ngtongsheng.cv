@@ -25,6 +25,9 @@ UNDER = 0.07
 # The water thins out to nothing there instead of ending in a step.
 BRIM = 0.4
 MOUTH = 1.2
+# The channels' flat bed lies only this far under the water. Where the bed is as low, the water is drawn as deep as the pond's,
+# or the outlet would show as a pale strip with a step to the deep part.
+BED = 0.3
 # Share of the full speed in the still part of the pond.
 DRIFT = 0.12
 # Lines around posts and hull: metres from the wood, and how strong the bright line is there.
@@ -49,15 +52,18 @@ def _reach(fall, x, y):
     return wide - aside, (lip - start).length * (1 - share)
 
 
-def _depth(name, x, y):
-    """Metres of water above the bed, negative on dry ground."""
+def depth(name, x, y):
+    """Metres of water as it is drawn, negative on dry ground."""
     fall = layout.FALLS[name]
     inside, _ = _reach(fall, x, y)
     if name == "pond":
         basin = layout.POND["radius"] + BRIM - math.dist((x, y), layout.POND["at"])
         # The channel opens out of the pond in a curve, without a corner.
         inside = max(inside, basin) + 0.25 * max(0.0, MOUTH - abs(inside - basin)) ** 2 / MOUTH
-    return min(fall["level"] - layout.before_rim(x, y), inside)
+    bed = fall["level"] - layout.before_rim(x, y)
+    # Over the low bed it deepens away from the banks, up to the pond's own depth.
+    sunk = smoothstep(BED / 2, BED, bed) * layout.POND["depth"] * smoothstep(0.0, fall["half"], inside)
+    return min(max(bed, sunk), inside)
 
 
 def _flow(name, x, y):
@@ -84,7 +90,7 @@ def _grid(name):
     for row in range(int((high[1] - low[1]) / FINE) + 1):
         for column in range(int((high[0] - low[0]) / FINE) + 1):
             x, y = low[0] + (column + 0.5 * (row % 2)) * FINE, low[1] + row * FINE
-            deep = _depth(name, x, y)
+            deep = depth(name, x, y)
             odd = row % 2 or column % 2
             if deep > -UNDER and not (deep > SHALLOW and odd) and _reach(fall, x, y)[1] > FINE / 2:
                 found.append(Vector((x, y)))
@@ -190,12 +196,12 @@ def _surface(name, loops, hull):
     kept = []
     for face in faces:
         middle = sum((spots[k] for k in face), Vector((0, 0))) / 3
-        if _depth(name, *middle) > -UNDER and not (dry and _holds(dry, middle)):
+        if depth(name, *middle) > -UNDER and not (dry and _holds(dry, middle)):
             kept.append(face)
     used = sorted({k for face in kept for k in face})
     at = {k: i for i, k in enumerate(used)}
     spots = [spots[k] for k in used]
-    carried = [(_depth(name, *p), *_flow(name, *p)) for p in spots]
+    carried = [(depth(name, *p), *_flow(name, *p)) for p in spots]
     touch = [_touch(p, loops) for p in spots]
     return (
         np.array([(p.x, p.y, level) for p in spots]),
