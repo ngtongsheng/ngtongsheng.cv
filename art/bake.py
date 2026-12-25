@@ -382,7 +382,7 @@ def main():
     scene = bpy.context.scene
     for look in options.looks.split(","):
         clear_lights()
-        film = (model.light_day if look == "day" else model.light_night)(points)
+        film = model.light(points, look)
         studio.quality(options.samples, options.device)
         baked = {}
         turning_room.hide_render = True

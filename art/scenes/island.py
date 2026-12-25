@@ -1,6 +1,6 @@
 """The whole island as a still: the finished cafe corner and the sets around it, with a stand-in for the water.
 
-Usage: node art/run-blender.mjs art/scenes/island.py --view wide|<name in layout.VIEWS> [--look day|night] [--out file.png]
+Usage: node art/run-blender.mjs art/scenes/island.py --view wide|<name in layout.VIEWS> [--look dawn|day|dusk|night] [--out file.png]
        [--samples 64] [--percent 50] [--device gpu|cpu] [--save]
 """
 
@@ -31,7 +31,7 @@ record_shop = importlib.import_module("buildings.record-shop")
 
 def arguments():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--look", choices=("day", "night"), default="day")
+    parser.add_argument("--look", choices=cafe_corner.LOOKS, default="day")
     parser.add_argument("--view", choices=layout.VIEWS, default="wide")
     parser.add_argument("--out")
     parser.add_argument("--samples", type=int, default=64)
@@ -125,32 +125,24 @@ def model():
     return {**points, "road": road, "landmarks": lamps, "shops": shop_lamps, "crafts": craft_lamps, "yards": yard_lamps}
 
 
-def light_shops(points, night):
-    rig = bpy.data.collections["light"]
-    for spot, at_night, colour, by_day in [*points["shops"], *points["crafts"], *points["yards"]]:
-        if watts := at_night if night else by_day:
-            studio.lamp(rig, "shop-light", spot, colour, watts, 0.08)
-
-
-def light_day(points):
-    settings = cafe_corner.light_day(points)
-    light_shops(points, night=False)
-    return settings
-
-
-def light_road(glasses):
+def light_road(glasses, share=1):
     rig = bpy.data.collections["light"]
     for glass in glasses:
-        studio.lamp(rig, "road-light", glass - Vector((0, 0, 0.02)), cafe_corner.WARM, 420, 0.07)
+        studio.lamp(rig, "road-light", glass - Vector((0, 0, 0.02)), cafe_corner.WARM, 420 * share, 0.07)
 
 
-def light_night(points):
-    settings = cafe_corner.light_night(points)
-    light_road(points["road"])
-    light_shops(points, night=True)
+def light(points, look):
+    """Lights the whole island for one of the corner's LOOKS. Returns how its light becomes screen colour."""
+    settings, share = cafe_corner.light(points, look), cafe_corner.LOOKS[look]["lamps"]
     rig = bpy.data.collections["light"]
-    for spot, watts, *colour in points["landmarks"]:
-        studio.lamp(rig, "landmark-light", spot, colour[0] if colour else cafe_corner.WARM, watts, 0.08)
+    for spot, at_night, colour, by_day in [*points["shops"], *points["crafts"], *points["yards"]]:
+        # Rooms are lit by day too, and never less than that.
+        if watts := max(at_night * share, by_day):
+            studio.lamp(rig, "shop-light", spot, colour, watts, 0.08)
+    if share:
+        light_road(points["road"], share)
+        for spot, watts, *colour in points["landmarks"]:
+            studio.lamp(rig, "landmark-light", spot, colour[0] if colour else cafe_corner.WARM, watts * share, 0.08)
     return settings
 
 
@@ -163,9 +155,8 @@ def main():
     water = Shape("water", seed=203)
     _water(water)
     water.finish(group("stand-ins"))
-    settings = light_day(points) if options.look == "day" else light_night(points)
-    if options.look == "night":
-        studio.bloom(0.35, 2.0)
+    settings = light(points, options.look)
+    cafe_corner.bloom(options.look)
     view = layout.VIEWS[options.view]
     ahead = (Vector(view["target"]) - Vector(view["position"])).normalized()
     focus = Vector(view["position"]) + ahead * view["focus"]

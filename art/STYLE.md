@@ -64,8 +64,19 @@ Two neighbouring surfaces should differ in roughness, not only in colour.
 - 41.5 mm lens, camera about 18 m away and 5 m up, looking slightly down. f/2.0, focus on the main group.
 - Day: low warm sun from the left, blue sky fill, AgX High Contrast, exposure 0.15.
 - Night: weak blue moon, warm lamps with real light behind every glowing part, AgX Medium High Contrast, exposure 0.9.
+- Dawn: soft gold sun from the right, 60 degrees off the view and 18 up, lavender fill, AgX High Contrast, exposure 0.25. Rooms are lit,
+  everything outdoors is off.
+- Dusk: orange sun from the left, 62 degrees off the view and 16 up, violet to peach sky, AgX High Contrast, exposure 0.35. Lamps give 0.35
+  of their night light: the sun still draws the shadows and the lamps already glow.
+- All four are records in `LOOKS` of `art/scenes/cafe-corner.py`.
+- A low sun nearer to 85 degrees leaves the south fronts to the fill, and the cafe looks overcast. Near 60 it still grazes them. At dawn
+  the great tree shades the cafe if the sun is lower than about 15 degrees.
+- A low sun needs a weak fill (0.65 to 0.7) to show its colour. With 1.0 dawn was grey.
+- AgX pales the sky too. For pale gold on screen the sky needs a clear amber, about (1.05, 0.64, 0.28). Between gold and blue goes a
+  pink or lavender stop, or the middle turns grey.
+- The wide view sees only sky below the horizon, down to a sine of -0.64. The look's mood has to be in those stops.
 - Every sign has its own lamps, or its name is lost at night.
-- Check each area in both looks before calling it done.
+- Check each area in all four looks before calling it done.
 
 ## In the browser
 

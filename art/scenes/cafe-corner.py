@@ -1,6 +1,6 @@
 """The cafe corner of the island, as a still.
 
-Usage: node art/run-blender.mjs art/scenes/cafe-corner.py --look day|night [--out file.png] [--samples 256]
+Usage: node art/run-blender.mjs art/scenes/cafe-corner.py --look dawn|day|dusk|night [--out file.png] [--samples 256]
        [--percent 100] [--device gpu|cpu] [--save] [--view still|<name in VIEWS>]
 """
 
@@ -45,7 +45,7 @@ VIEWS = {
 
 def arguments():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--look", choices=("day", "night"), default="day")
+    parser.add_argument("--look", choices=LOOKS, default="day")
     parser.add_argument("--out")
     parser.add_argument("--samples", type=int, default=256)
     parser.add_argument("--percent", type=int, default=100)
@@ -159,53 +159,111 @@ def model():
     }
 
 
-def light_room(rig, placed, watts):
+# What each look sets apart. `lamps` is what everything that burns outdoors gives, as a share of its light at night; `room` is
+# in watts. The sky has two gradients, see studio.sky; what the camera sees of it has to match src/scene/sky/sky-looks.ts.
+LOOKS = {
+    "dawn": {
+        "sun": ((-0.87, 0.5, -0.325), (1.0, 0.7, 0.36), 6.5, math.radians(4.0)),
+        "sky": (
+            [(-1, (0.36, 0.32, 0.4)), (0.0, (0.86, 0.78, 0.88)), (0.25, (0.5, 0.66, 1.0)), (1, (0.28, 0.46, 0.95))],
+            [
+                (-0.64, (0.17, 0.33, 0.74)),
+                (-0.48, (0.36, 0.46, 0.8)),
+                (-0.34, (0.84, 0.56, 0.58)),
+                (-0.22, (1.05, 0.64, 0.28)),
+                (-0.1, (1, 0.64, 0.36)),
+                (-0.02, (0.8, 0.62, 0.62)),
+                (0.08, (0.36, 0.54, 0.88)),
+            ],
+            0.7,
+        ),
+        "glows": {"lamp": 0.6, "string": 0.7, "room": 3.5, "headlight": 1.6},
+        "room": 90,
+        "lamps": 0,
+        "film": {"exposure": 0.25, "look": "AgX - High Contrast"},
+    },
+    "day": {
+        "sun": ((0.82, 0.5, -0.6), (1.0, 0.8, 0.56), 6.0, math.radians(3.0)),
+        "sky": (
+            [(-1, (0.5, 0.4, 0.3)), (0.0, (0.95, 0.85, 0.75)), (0.25, (0.6, 0.78, 1.0)), (1, (0.25, 0.48, 0.95))],
+            [
+                (-0.35, (0.95, 0.9, 0.84)),
+                (-0.15, (0.8, 0.9, 0.96)),
+                (-0.03, (0.26, 0.62, 0.98)),
+                (0.3, (0.06, 0.34, 0.9)),
+            ],
+            0.95,
+        ),
+        "glows": {"lamp": 2.0, "string": 2.2, "room": 1.3, "headlight": 1.2},
+        "room": 70,
+        "lamps": 0,
+        "film": {"exposure": 0.15, "look": "AgX - High Contrast"},
+    },
+    "dusk": {
+        "sun": ((0.88, 0.47, -0.287), (1.0, 0.46, 0.2), 5.5, math.radians(3.0)),
+        "sky": (
+            [(-1, (0.26, 0.14, 0.2)), (0.0, (0.8, 0.46, 0.5)), (0.25, (0.42, 0.36, 0.74)), (1, (0.2, 0.2, 0.56))],
+            [
+                (-0.64, (0.1, 0.07, 0.28)),
+                (-0.5, (0.24, 0.11, 0.38)),
+                (-0.34, (0.75, 0.25, 0.32)),
+                (-0.22, (1.2, 0.5, 0.2)),
+                (-0.12, (1, 0.36, 0.26)),
+                (-0.03, (0.5, 0.22, 0.42)),
+                (0.08, (0.2, 0.14, 0.42)),
+            ],
+            0.65,
+        ),
+        "glows": {"lamp": 7.0, "string": 8.0, "room": 4.0, "headlight": 1.8},
+        "room": 60,
+        "lamps": 0.35,
+        "bloom": (0.2, 2.0),
+        "film": {"exposure": 0.35, "look": "AgX - High Contrast"},
+    },
+    "night": {
+        "sun": ((0.5, 0.75, -0.8), (0.5, 0.66, 1.0), 0.24, math.radians(2.5)),
+        "sky": (
+            [(-1, (0.02, 0.02, 0.05)), (0.0, (0.07, 0.08, 0.2)), (1, (0.03, 0.05, 0.17))],
+            [
+                (-0.35, (0.05, 0.035, 0.11)),
+                (-0.14, (0.03, 0.03, 0.105)),
+                (0.05, (0.009, 0.014, 0.062)),
+                (0.4, (0.004, 0.006, 0.03)),
+            ],
+            0.6,
+            True,
+        ),
+        "glows": {"lamp": 14.0, "string": 16.0, "room": 6.0, "headlight": 2.0},
+        "room": 48,
+        "lamps": 1,
+        "bloom": (0.35, 2.0),
+        "film": {"exposure": 0.9},
+    },
+}
+
+
+def light(points, look):
+    """Lights the corner for one of LOOKS. Returns how its light becomes screen colour, for studio.film."""
+    chosen, rig, placed = LOOKS[look], group("light"), points["placed"]
+    studio.sun(rig, *chosen["sun"])
+    studio.sky(*chosen["sky"])
+    studio.glows(**chosen["glows"])
     for x in (-1.45, 1.45):
-        studio.lamp(rig, "room-light", placed @ Vector((x, -0.35, 1.7)), WARM, watts, 0.1)
+        studio.lamp(rig, "room-light", placed @ Vector((x, -0.35, 1.7)), WARM, chosen["room"], 0.1)
+    if share := chosen["lamps"]:
+        studio.lamp(rig, "street-light", points["lamp"] - Vector((0, 0, 0.02)), WARM, 420 * share, 0.07)
+        studio.lamp(rig, "door-light", placed @ Vector((0.71, -2.06, 1.55)), WARM, 45 * share, 0.05)
+        for spot in points["sign"]:
+            studio.lamp(rig, "sign-light", spot, WARM, 9 * share, 0.05)
+        for spot in points["bulbs"]:
+            studio.lamp(rig, "bulb-light", spot - Vector((0, 0, 0.06)), WARM, 5.0 * share, 0.05)
+    return chosen["film"]
 
 
-def light_day(points):
-    rig = group("light")
-    light_room(rig, points["placed"], 70)
-    studio.sun(rig, (0.82, 0.5, -0.6), (1.0, 0.8, 0.56), 6.0, math.radians(3.0))
-    studio.sky(
-        [(-1, (0.5, 0.4, 0.3)), (0.0, (0.95, 0.85, 0.75)), (0.25, (0.6, 0.78, 1.0)), (1, (0.25, 0.48, 0.95))],
-        [
-            (-0.35, (0.95, 0.9, 0.84)),
-            (-0.15, (0.8, 0.9, 0.96)),
-            (-0.03, (0.26, 0.62, 0.98)),
-            (0.3, (0.06, 0.34, 0.9)),
-        ],
-        0.95,
-    )
-    studio.glows(lamp=2.0, string=2.2, room=1.3, headlight=1.2)
-    return {"exposure": 0.15, "look": "AgX - High Contrast"}
-
-
-def light_night(points):
-    rig = group("light")
-    studio.sun(rig, (0.5, 0.75, -0.8), (0.5, 0.66, 1.0), 0.24, math.radians(2.5))
-    studio.sky(
-        [(-1, (0.02, 0.02, 0.05)), (0.0, (0.07, 0.08, 0.2)), (1, (0.03, 0.05, 0.17))],
-        [
-            (-0.35, (0.05, 0.035, 0.11)),
-            (-0.14, (0.03, 0.03, 0.105)),
-            (0.05, (0.009, 0.014, 0.062)),
-            (0.4, (0.004, 0.006, 0.03)),
-        ],
-        0.6,
-        stars=True,
-    )
-    studio.glows(lamp=14.0, string=16.0, room=6.0, headlight=2.0)
-    placed = points["placed"]
-    studio.lamp(rig, "street-light", points["lamp"] - Vector((0, 0, 0.02)), WARM, 420, 0.07)
-    studio.lamp(rig, "door-light", placed @ Vector((0.71, -2.06, 1.55)), WARM, 45, 0.05)
-    for spot in points["sign"]:
-        studio.lamp(rig, "sign-light", spot, WARM, 9, 0.05)
-    light_room(rig, placed, 48)
-    for spot in points["bulbs"]:
-        studio.lamp(rig, "bulb-light", spot - Vector((0, 0, 0.06)), WARM, 5.0, 0.05)
-    return {"exposure": 0.9}
+def bloom(look):
+    """The lens glow around the lamps of a still, in the looks that have them lit."""
+    if glow := LOOKS[look].get("bloom"):
+        studio.bloom(*glow)
 
 
 def main():
@@ -213,12 +271,11 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.preferences.addons.get("cycles") or bpy.ops.preferences.addon_enable(module="cycles")
     points = model()
-    settings = light_day(points) if options.look == "day" else light_night(points)
+    settings = light(points, options.look)
     position, target, lens = VIEWS[options.view]
     focus = target if options.view != "still" else (0.5, -1.2, 1.0)
     studio.camera(position, target, lens, focus, 2.0 if options.view == "still" else 8)
-    if options.look == "night":
-        studio.bloom(0.35, 2.0)
+    bloom(options.look)
     seen, stored = studio.triangles()
     print(f"Triangles: {seen} in the scene, {stored} stored once")
     out = options.out or os.path.join(ART, "out", "cafe-corner", f"{options.look}.png")

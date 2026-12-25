@@ -1,6 +1,6 @@
 """Every character side by side in the cafe corner's light, next to the villager that is baked into the corner.
 
-Usage: node art/run-blender.mjs art/scenes/characters.py --look day|night [--out file.png] [--samples 128]
+Usage: node art/run-blender.mjs art/scenes/characters.py --look dawn|day|dusk|night [--out file.png] [--samples 128]
        [--percent 100] [--device gpu|cpu] [--view <name in VIEWS>]
 
 The views "cats", "sheep" and "animals" show the animals, next to the rider's cat from the corner. "flyers", "ducks",
@@ -53,7 +53,7 @@ STRIPE = (0.58, 0.4, 0.38)
 
 def arguments():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--look", choices=("day", "night"), default="day")
+    parser.add_argument("--look", choices=corner.LOOKS, default="day")
     parser.add_argument("--out")
     parser.add_argument("--samples", type=int, default=128)
     parser.add_argument("--percent", type=int, default=100)
@@ -287,7 +287,7 @@ def main():
         "bulbs": [Vector((x * 0.9, 0.6, 2.5)) for x in range(-4, 5)],
         "sign": [],
     }
-    settings = (corner.light_day if options.look == "day" else corner.light_night)(points)
+    settings = corner.light(points, options.look)
     position, target, lens = VIEWS[options.view]
     studio.camera(position, target, lens, target, 11)
     out = options.out or os.path.join(ART, "out", "characters", f"{options.view}-{options.look}.png")
