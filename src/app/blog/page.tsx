@@ -6,7 +6,24 @@ export const metadata: Metadata = {
   description: "Notes on agentic systems and automation.",
 };
 
-export const posts = [
+type Post = {
+  slug: string;
+  eyebrow: string;
+  title: string;
+  description: string;
+  // A draft shows under `next dev` only. Delete the flag to publish the post.
+  draft?: boolean;
+};
+
+export const posts: Post[] = [
+  {
+    slug: "from-singing-to-rust-apps",
+    draft: true,
+    eyebrow: "Side projects",
+    title: "From singing online to my own suite of Rust apps",
+    description:
+      "I sing online and needed karaoke tracks. That led to my first vibe-coded app, a mixer controller, a stem splitter and a new sing app in Rust. The journey, and how the parts fit together.",
+  },
   {
     slug: "agent-harness-for-support-tickets",
     eyebrow: "Support automation",
@@ -31,7 +48,13 @@ export const posts = [
   },
 ];
 
+export function visiblePosts(): Post[] {
+  const showDrafts = process.env.NODE_ENV === "development";
+  return posts.filter((post) => showDrafts || !post.draft);
+}
+
 export default function Page() {
+  const listed = visiblePosts();
   return (
     <div className="post">
       <div className="page blog-index">
@@ -49,12 +72,12 @@ export default function Page() {
           <section className="sec">
             <div className="sec-head">
               <span className="sec-n">
-                {String(posts.length).padStart(2, "0")}
+                {String(listed.length).padStart(2, "0")}
               </span>
               <h2>Posts</h2>
             </div>
             <ul className="post-list">
-              {posts.map((post, index) => (
+              {listed.map((post, index) => (
                 <li key={post.slug}>
                   <Link className="post-card" href={`/blog/${post.slug}`}>
                     <div className="post-card-meta">

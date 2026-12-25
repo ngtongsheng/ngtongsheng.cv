@@ -498,6 +498,13 @@ figure.fig {
   border: 1px solid var(--line);
   border-radius: var(--radius);
 }
+figure.fig > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
 .fig-scroll {
   overflow-x: auto;
   background: var(--surface);

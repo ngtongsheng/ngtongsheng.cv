@@ -13,6 +13,9 @@ const config: NextConfig = {
     "/blog/how-our-agentic-setup-works": [
       "./src/app/blog/how-our-agentic-setup-works/article.html",
     ],
+    "/blog/from-singing-to-rust-apps": [
+      "./src/app/blog/from-singing-to-rust-apps/article.html",
+    ],
   },
   async headers() {
     return [
