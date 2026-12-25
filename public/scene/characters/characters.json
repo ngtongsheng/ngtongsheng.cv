@@ -1,17 +1,17 @@
 {
-  "bytes": 455241,
+  "bytes": 305925,
   "files": {
     "people": {
-      "file": "people.d832ed9e85.glb.gz",
-      "bytes": 179125
+      "file": "people.c8fa157be4.pglb.gz",
+      "bytes": 120960
     },
     "animals": {
-      "file": "animals.c5547d8db8.glb.gz",
-      "bytes": 153310
+      "file": "animals.7c699c58da.pglb.gz",
+      "bytes": 101809
     },
     "air-and-water": {
-      "file": "air-and-water.186fb699c7.glb.gz",
-      "bytes": 122806
+      "file": "air-and-water.813571d36a.pglb.gz",
+      "bytes": 83156
     }
   }
 }

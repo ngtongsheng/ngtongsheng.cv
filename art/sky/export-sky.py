@@ -7,7 +7,6 @@ others as they are. Exits 1 when a kind passes its share or all files together p
 """
 
 import argparse
-import gzip
 import json
 import os
 import sys
@@ -18,7 +17,7 @@ ART = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ART)
 
 from export import Shelf
-from kit.gltf import Writer, y_up
+from kit.gltf import Writer, packed, y_up
 from sky import clouds, falls, water
 
 OUT = os.path.join(ART, "..", "public", "scene", "sky")
@@ -64,7 +63,7 @@ def make_water(shelf):
     out.node("water", matrix=unpack, mesh=mesh)
     print(f"water: {len(points)} points, {len(tris)} triangles")
     files = {
-        "water": shelf.put("water", "glb.gz", gzip.compress(out.bytes(), 9, mtime=0)),
+        "water": shelf.put("water", "pglb.gz", packed(out.bytes())),
         "ripples": shelf.image("ripples", "avif", water.ripples(), 90),
     }
     notes = {"depth": {"low": low, "span": span}, "lantern": dict(zip("xyz", y_up(np.array(lantern))))}
@@ -84,7 +83,7 @@ def make_falls(shelf):
     )
     out.node("falls", matrix=unpack, mesh=mesh)
     print(f"falls: {len(points)} points, {len(tris)} triangles")
-    files = {"falls": shelf.put("falls", "glb.gz", gzip.compress(out.bytes(), 9, mtime=0))}
+    files = {"falls": shelf.put("falls", "pglb.gz", packed(out.bytes()))}
     notes = {}
     for name, end in ends.items():
         spots = {key: y_up(np.array(end[key])) for key in ("lip", "foot")}

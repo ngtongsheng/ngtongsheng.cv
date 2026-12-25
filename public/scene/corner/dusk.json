@@ -1,10 +1,10 @@
 {
   "look": "dusk",
-  "bytes": 2920978,
+  "bytes": 2295625,
   "files": {
     "model": {
-      "file": "model.edf01e5df7.glb.gz",
-      "bytes": 1556633
+      "file": "model.9f3f5890e0.pglb.gz",
+      "bytes": 931280
     },
     "solid": {
       "file": "dusk-solid.3ce033fd03.avif",

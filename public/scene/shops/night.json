@@ -1,10 +1,10 @@
 {
   "look": "night",
-  "bytes": 639342,
+  "bytes": 474153,
   "files": {
     "model": {
-      "file": "model.98017895f2.glb.gz",
-      "bytes": 355692
+      "file": "model.8a42d19365.pglb.gz",
+      "bytes": 190503
     },
     "solid": {
       "file": "night-solid.9a5812b3d0.avif",

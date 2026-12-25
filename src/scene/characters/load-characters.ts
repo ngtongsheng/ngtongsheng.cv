@@ -1,8 +1,8 @@
 /** Fetches the characters and who sits where. art/README.md, "Characters", describes the files. */
 import { Group } from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { z } from "zod";
-import { fileSchema, gunzipped, type Manifest } from "../load-scene";
+import { fileSchema, type Manifest } from "../load-scene";
+import { modelIn } from "../unpack-model";
 import { createAnimals } from "./animals";
 import { type Cast, createCast } from "./cast";
 import castList from "./cast.json" with { type: "json" };
@@ -177,11 +177,8 @@ export async function loadCast(
         .then((response) => response.json())
         .then(parseLayout),
     ]);
-    const model = async ({ file }: { file: string }) => {
-      const packed = await get(FOLDER + file, signal);
-      const bytes = await gunzipped(packed);
-      return (await new GLTFLoader().parseAsync(bytes, FOLDER)).scene;
-    };
+    const model = async ({ file }: { file: string }) =>
+      modelIn(await get(FOLDER + file, signal), signal);
     const [people, animals, airAndWater] = await Promise.all([
       model(manifest.files.people),
       model(manifest.files.animals),

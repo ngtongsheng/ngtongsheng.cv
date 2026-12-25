@@ -1,9 +1,10 @@
 import { readFile } from "node:fs/promises";
-import { gunzipSync } from "node:zlib";
-import { Box2, Matrix4, Quaternion, Vector2, Vector3 } from "three";
+import { Box2, Matrix4, Vector2, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import day from "../../../public/scene/corner/day.json" with { type: "json" };
 import { createCamera, restingShot } from "../camera";
+import { nodeNamed } from "../static-parts";
+import { modelIn } from "../unpack-model";
 import castList from "./cast.json" with { type: "json" };
 import { createClosedPath } from "./closed-path";
 import { birdPlace, droneDistance, flutter } from "./flyers";
@@ -91,21 +92,14 @@ describe("the drone", () => {
   });
 
   it("never gets in front of the cafe sign in the cafe view", async () => {
-    const raw = gunzipSync(
-      await readFile(`public/scene/corner/${day.files.model.file}`),
-    );
-    const { nodes } = JSON.parse(
-      raw.subarray(20, 20 + raw.readUInt32LE(12)).toString(),
-    );
-    const node = nodes.find(
-      ({ name }: { name: string }) => name === "cafe-sign",
-    );
+    const file = await readFile(`public/scene/corner/${day.files.model.file}`);
+    const node = nodeNamed(await modelIn(new Response(file)), "cafe-sign");
     const sign = new Matrix4().compose(
-      new Vector3(...(node.translation as [number, number, number])),
-      new Quaternion(...(node.rotation as [number, number, number, number])),
+      node.position,
+      node.quaternion,
       new Vector3(1, 1, 1),
     );
-    const { width, height } = node.extras;
+    const { width, height } = node.userData;
     const board = [-1, 1].flatMap((right) =>
       [-1, 1].map((up) =>
         new Vector3((right * width) / 2, 0, (up * height) / 2).applyMatrix4(

@@ -6,7 +6,6 @@ Needs no bake and no GPU. Exits 1 when a group passes its share or all groups to
 """
 
 import argparse
-import gzip
 import json
 import math
 import os
@@ -22,7 +21,7 @@ sys.path.insert(0, ART)
 
 from characters import bird, butterfly, cat, drone, duck, fish, sheep, villagers
 from export import Shelf, joined
-from kit.gltf import Writer, y_up, y_up_matrix
+from kit.gltf import Writer, packed, y_up, y_up_matrix
 from kit.soup import flatten, merged, moved
 
 OUT = os.path.join(ART, "..", "public", "scene", "characters")
@@ -253,7 +252,7 @@ def main():
     shelf, files, over = Shelf(OUT), {}, []
     for name, build in GROUPS.items():
         group = build()
-        files[name] = shelf.put(name, "glb.gz", gzip.compress(group.gltf.bytes(), 9, mtime=0))
+        files[name] = shelf.put(name, "pglb.gz", packed(group.gltf.bytes()))
         size = files[name]["bytes"] / 1000
         print(f"{name}: {size:.1f} kB of {shares[name]:g} kB, {group.triangles} triangles")
         if size > shares[name]:

@@ -9,7 +9,6 @@ lamp bloom, smoke or sign text: the first is not drawn in the browser, the other
 """
 
 import argparse
-import gzip
 import json
 import math
 import os
@@ -87,7 +86,7 @@ class Scene:
         with open(os.path.join(folder, f"{look}.json"), encoding="utf-8") as source:
             self.look = json.load(source)
         with open(self.path("model"), "rb") as source:
-            self.gltf = Reader(gzip.decompress(source.read()))
+            self.gltf = Reader(source.read())
         self.reach = self.look["encoding"]["range"]
         self.glows = glows or self.look["glows"]
         self.tints, self.steps = {}, {}

@@ -1,21 +1,21 @@
 {
-  "bytes": 118165,
+  "bytes": 69595,
   "files": {
     "clouds": {
       "file": "clouds.231480a0ad.avif",
       "bytes": 46531
     },
     "water": {
-      "file": "water.4c9774b520.glb.gz",
-      "bytes": 34977
+      "file": "water.3de10c7db4.pglb.gz",
+      "bytes": 13098
     },
     "ripples": {
       "file": "ripples.d03b71d1d7.avif",
       "bytes": 4743
     },
     "falls": {
-      "file": "falls.944093d988.glb.gz",
-      "bytes": 31914
+      "file": "falls.07a3a0b7db.pglb.gz",
+      "bytes": 5223
     }
   },
   "clouds": {

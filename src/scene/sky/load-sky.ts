@@ -1,8 +1,8 @@
 /** Fetches the files the sky needs. art/sky/export-sky.py writes them, one set for all looks. */
 import { type Group, Vector3 } from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { z } from "zod";
-import { fileSchema, gunzipped, picture } from "../load-scene";
+import { fileSchema, picture } from "../load-scene";
+import { modelIn } from "../unpack-model";
 
 const FOLDER = "/scene/sky/";
 
@@ -70,10 +70,8 @@ export async function loadSky(signal?: AbortSignal): Promise<SkyFiles | null> {
     const path = `${FOLDER}sky.json`;
     const response = await get(path, signal);
     const { files, clouds, water, falls } = parseSky(await response.json());
-    const model = async (file: string) => {
-      const glb = await get(FOLDER + file, signal).then(gunzipped);
-      return (await new GLTFLoader().parseAsync(glb, "")).scene;
-    };
+    const model = async (file: string) =>
+      modelIn(await get(FOLDER + file, signal), signal);
     const [sheet, ripples, surface, sheets] = await Promise.all([
       picture(FOLDER + files.clouds.file, signal),
       picture(FOLDER + files.ripples.file, signal),

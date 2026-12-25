@@ -1,34 +1,28 @@
 import { readFile } from "node:fs/promises";
-import type { Group, Object3D } from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import type { Object3D } from "three";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import day from "../../../public/scene/corner/day.json" with { type: "json" };
 import layout from "../../../public/scene/land/layout.json" with {
   type: "json",
 };
 import { OPENING } from "../glide";
-import { gunzipped } from "../load-scene";
 import { nodeNamed } from "../static-parts";
+import { modelIn } from "../unpack-model";
 import { shortTurn } from "./closed-path";
 import { createRide, parseRoad, type Ride, WHEEL_RADIUS } from "./ride";
 
 const FRAME = 1 / 60;
 const road = parseRoad(layout);
-let corner: ArrayBuffer;
+let file: Buffer<ArrayBuffer>;
 let rider: Object3D;
 let ride: Ride;
 
 beforeAll(async () => {
-  const file = await readFile(`public/scene/corner/${day.files.model.file}`);
-  corner = await gunzipped(new Response(file));
+  file = await readFile(`public/scene/corner/${day.files.model.file}`);
 });
 
 beforeEach(async () => {
-  const { scene }: { scene: Group } = await new GLTFLoader().parseAsync(
-    corner,
-    "",
-  );
-  rider = nodeNamed(scene, "rider");
+  rider = nodeNamed(await modelIn(new Response(file)), "rider");
   ride = createRide(rider, road);
 });
 

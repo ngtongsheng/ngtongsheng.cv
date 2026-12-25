@@ -72,7 +72,7 @@ node art/run-blender.mjs art/characters/export-characters.py       # rewrites pu
 
 People, animals and the drone outside the corner are lit live and carry no texture. `export-characters.py` writes one packed model per
 group and `characters.json` with files and sizes. It prints kB per group and exits 1 when a group passes its share
-(`SHARES`) or the sum passes 600 kB (people 200, animals 170, air-and-water 130; 455 kB in all); `--share people=1` tries another share. A new group is a function in `GROUPS`.
+(`SHARES`) or the sum passes 600 kB (people 200, animals 170, air-and-water 130; 306 kB in all); `--share people=1` tries another share. A new group is a function in `GROUPS`.
 
 - **Parts.** Each node is one part, drawn as copies. Material names say how: `cloth` and `glaze` are light grey and take a
   colour per copy, `plain` and `gloss` keep their vertex colours. Creases are darkened into the vertex colours.
@@ -165,7 +165,7 @@ other sets bring only a model, `solid`, `ground` and `tints`, and each of these 
 `art/budget.json` holds the most a visitor may download, in kB (1000 bytes) per look: a share per set, and `newSets` for all
 sets but the corner together, and `total` for a whole visit. The heaviest look counts.
 
-A whole visit after loop 21, from `pnpm scene:size`: dawn 6865 kB, day 6938, dusk 7032, night 6823, of 8000. A visitor loads one
+A whole visit, from `pnpm scene:size`: dawn 5324 kB, day 5397, dusk 5491, night 5282, of 8000. A visitor loads one
 look. Models, characters and sky are the same files in all four.
 
 ### Ground
@@ -235,13 +235,38 @@ The corner has all of these; another set has `model` and what it needs of `solid
 
 | Role           | Holds                                                                                         |
 | -------------- | --------------------------------------------------------------------------------------------- |
-| `model`        | All geometry, shared by the looks: a GLB, gzipped. Unpack with `DecompressionStream("gzip")`  |
+| `model`        | All geometry, shared by the looks: a packed GLB, see "Packed models"                          |
 | `solid`        | Baked colour of buildings, props and people, for node `solid`                                 |
 | `ground`       | Baked colour of node `ground`                                                                 |
 | `tints`        | Bytes: baked colour per point or per plant, see below                                         |
 | `movers`       | Plain colour of the rider and the cats, with creases darkened. Ordinary sRGB, shared by looks |
 | `surroundings` | Round view from the rider's place, for reflections on movers and glass                        |
 | `tone`         | Strip of 32 tiles that turns linear light into the stills' screen colour, exposure included   |
+
+### Packed models
+
+Files ending in `.pglb.gz` (each `model`, the characters, `water` and `falls`) hold a GLB whose numbers are rearranged so that
+gzip finds more in them: 2367 kB for all eleven against 3908 kB as plain GLBs. Nothing is lost. `packed` in `art/kit/gltf.py`
+writes them and checks that they unpack to the same bytes; `src/scene/unpack-model.ts` unpacks them in the browser, in 15 ms or
+less per file on the art PC. Change both together and raise the version (`PACKING`, `VERSION`): a reader refuses every other version
+and every plain GLB.
+
+After gunzipping, everything little-endian:
+
+1. Head, 20 bytes: `PGLB`, version, bytes of the glTF text, bytes of the binary chunk, number of sections (32 bits each).
+2. Per section, 12 bytes: rows (32 bits), step (16), method (8), bytes per number (8), columns (8), three empty bytes. A section is
+   one buffer view, in the order of the GLB; each starts on a multiple of 4 there.
+3. The glTF text as it is in the GLB.
+4. The numbers of each section: the lowest bytes of the first column, of the second and so on, then the next higher bytes.
+
+| Method | A number is                                                                                                             |
+| ------ | ----------------------------------------------------------------------------------------------------------------------- |
+| 0      | stored as it is                                                                                                         |
+| 1      | the difference to the row above, wrapped to its width and folded: 0, -1, 1, -2 are 0, 1, 2, 3                           |
+| 2      | how far it lies below the lowest number not used yet; for triangle corners, which mostly name a new point or a near one |
+
+With a `step` above 1 the result is multiplied by it and capped at 65535, because `snapped` leaves positions and texture
+coordinates on a coarser grid. The writer tries all of this for each section and keeps what gzip makes smallest.
 
 **Light encoding.** `solid`, `ground`, `surroundings` and the colours in `tints` store `s = light / (light + range)` per
 channel, with the sRGB curve on top. Decode: `light = range * s / (1 - s)`, where `s` is the linear value, which an

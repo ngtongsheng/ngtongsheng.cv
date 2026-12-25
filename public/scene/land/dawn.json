@@ -1,10 +1,10 @@
 {
   "look": "dawn",
-  "bytes": 817517,
+  "bytes": 705073,
   "files": {
     "model": {
-      "file": "model.8b07911314.glb.gz",
-      "bytes": 403594
+      "file": "model.db7b2c9bc9.pglb.gz",
+      "bytes": 291150
     },
     "solid": {
       "file": "dawn-solid.5f502a29bb.avif",

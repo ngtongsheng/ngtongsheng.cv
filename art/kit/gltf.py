@@ -1,13 +1,27 @@
-"""A small glTF writer and reader: 16-bit positions, instanced plants and unlit surfaces, all read by three.js as is."""
+"""A small glTF writer and reader: 16-bit positions, instanced plants and unlit surfaces, all read by three.js as is.
 
+`packed` rearranges a finished GLB so that gzip finds more in it, and `unpacked` gives back the same bytes.
+src/scene/unpack-model.ts does the latter in the browser; art/README.md, "Packed models", describes the format.
+"""
+
+import gzip
 import json
 import struct
+import zlib
 
 import numpy as np
 
 FLOAT, SHORT, USHORT, BYTE, UINT = 5126, 5122, 5123, 5120, 5125
 TYPES = {FLOAT: np.float32, SHORT: np.int16, USHORT: np.uint16, BYTE: np.int8, UINT: np.uint32}
 WIDTHS = {1: "SCALAR", 2: "VEC2", 3: "VEC3", 4: "VEC4"}
+
+
+# A packed file starts with these four letters and the version, so that no other reader takes it for a GLB.
+PACKED, PACKING = b"PGLB", 1
+PACKED_HEAD = struct.Struct("<4sIIII")
+SECTION = struct.Struct("<IHBBBxxx")
+AS_IS, DIFFERENCE, FRESH = 0, 1, 2
+TOP = 65535
 
 
 def y_up(rows):
@@ -42,6 +56,92 @@ def split(matrix):
 def snapped(share, step):
     """0..1 as 16-bit numbers on a coarser grid: the unused low bits would only cost download size."""
     return np.minimum(np.round(share * 65535 / step) * step, 65535)
+
+
+def grid_of(rows):
+    """The step all these 16-bit numbers are multiples of, as `snapped` leaves them; 1 when there is none."""
+    step = int(np.gcd.reduce(rows[rows < TOP], initial=0))
+    return step if step > 1 and (np.minimum(-(-rows // step) * step, TOP) == rows).all() else 1
+
+
+def folded(rows, bits):
+    """Differences as small positive numbers: 0, -1, 1, -2, 2 become 0, 1, 2, 3, 4. They wrap around at `bits`."""
+    half = 1 << (bits - 1)
+    signed = (rows + half) % (1 << bits) - half
+    return np.where(signed < 0, -2 * signed - 1, 2 * signed)
+
+
+def recipes(rows, kind):
+    """All ways to store the rows of one buffer view: (method, step, numbers)."""
+    whole = rows.astype(np.int64)
+    steps = {1, grid_of(whole)} if kind == np.uint16 else {1}
+    for step in sorted(steps):
+        numbers = -(-whole // step)
+        yield AS_IS, step, numbers
+        yield DIFFERENCE, step, folded(np.diff(numbers, axis=0, prepend=0), kind.itemsize * 8)
+    if whole.shape[1] == 1:
+        # How far below the lowest number not used yet. Triangles that share points stay close to it.
+        unused = np.maximum.accumulate(np.concatenate([[[0]], whole[:-1] + 1]))
+        if (whole <= unused).all():
+            yield FRESH, 1, unused - whole
+
+
+def packed(glb):
+    """A GLB from `Writer` as a gzipped file for the browser. Every buffer view is stored by the recipe that packs best."""
+    size = struct.unpack_from("<I", glb, 12)[0]
+    doc, blob = json.loads(glb[20 : 20 + size]), glb[28 + size :]
+    heads, bodies, end = [], [], 0
+    for made, view in zip(doc["accessors"], doc["bufferViews"], strict=True):
+        if view["byteOffset"] != end + -end % 4:
+            raise ValueError("Buffer views have to follow each other")
+        end = view["byteOffset"] + view["byteLength"]
+        kind = np.dtype(f"u{np.dtype(TYPES[made['componentType']]).itemsize}")
+        rows = np.frombuffer(blob[view["byteOffset"] : end], kind).reshape(made["count"], -1)
+        best = None
+        for method, step, numbers in recipes(rows, kind):
+            # All lowest bytes first, column by column, then the next ones.
+            planes = numbers.astype(kind).view(np.uint8).reshape(*rows.shape, kind.itemsize).transpose(2, 1, 0).tobytes()
+            cost = len(zlib.compress(planes, 9))
+            if best is None or cost < best[0]:
+                best = cost, SECTION.pack(len(rows), step, method, kind.itemsize, rows.shape[1]), planes
+        heads.append(best[1])
+        bodies.append(best[2])
+    head = PACKED_HEAD.pack(PACKED, PACKING, size, len(blob), len(heads))
+    raw = head + b"".join(heads) + glb[20 : 20 + size] + b"".join(bodies)
+    if unpacked(raw) != glb:
+        raise ValueError("The packed model does not unpack to the same bytes")
+    return gzip.compress(raw, 9, mtime=0)
+
+
+def unpacked(raw):
+    """The GLB inside a packed file, after gunzipping."""
+    mark, version, size, length, count = PACKED_HEAD.unpack_from(raw)
+    if (mark, version) != (PACKED, PACKING):
+        raise ValueError(f"Not a packed model of version {PACKING}")
+    start = PACKED_HEAD.size + count * SECTION.size
+    text, at, blob = raw[start : start + size], start + size, bytearray()
+    for section in range(count):
+        rows, step, method, width, columns = SECTION.unpack_from(raw, PACKED_HEAD.size + section * SECTION.size)
+        planes = np.frombuffer(raw, np.uint8, rows * width * columns, at).reshape(width, columns, rows)
+        numbers = np.ascontiguousarray(planes.transpose(2, 1, 0)).view(f"u{width}").reshape(rows, columns).astype(np.int64)
+        if method == DIFFERENCE:
+            numbers = np.cumsum((numbers >> 1) ^ -(numbers & 1), axis=0) % (1 << (8 * width))
+        elif method == FRESH:
+            fresh = numbers == 0
+            numbers = np.cumsum(fresh, axis=0) - fresh - numbers
+        if step > 1:
+            numbers = np.minimum(numbers * step, TOP)
+        blob += bytes(-len(blob) % 4) + numbers.astype(f"u{width}").tobytes()
+        at += planes.size
+    blob += bytes(-len(blob) % 4)
+    if len(blob) != length or at != len(raw):
+        raise ValueError("The packed model is damaged")
+    return glb_of(text, bytes(blob))
+
+
+def glb_of(text, blob):
+    head = struct.pack("<III", 0x46546C67, 2, 28 + len(text) + len(blob))
+    return head + struct.pack("<II", len(text), 0x4E4F534A) + text + struct.pack("<II", len(blob), 0x004E4942) + blob
 
 
 class Writer:
@@ -162,18 +262,14 @@ class Writer:
         self.doc["buffers"] = [{"byteLength": len(self.blob)}]
         text = json.dumps(self.doc, separators=(",", ":")).encode()
         text += b" " * (-len(text) % 4)
-        head = struct.pack("<III", 0x46546C67, 2, 28 + len(text) + len(self.blob))
-        return (
-            head
-            + struct.pack("<II", len(text), 0x4E4F534A)
-            + text
-            + struct.pack("<II", len(self.blob), 0x004E4942)
-            + bytes(self.blob)
-        )
+        return glb_of(text, bytes(self.blob))
 
 
 class Reader:
-    def __init__(self, raw):
+    """Reads what `packed` wrote."""
+
+    def __init__(self, file):
+        raw = unpacked(gzip.decompress(file))
         size = struct.unpack_from("<I", raw, 12)[0]
         self.doc = json.loads(raw[20 : 20 + size])
         self.blob = raw[28 + size :]

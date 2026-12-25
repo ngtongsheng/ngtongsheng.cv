@@ -1,10 +1,10 @@
 {
   "look": "day",
-  "bytes": 2865262,
+  "bytes": 2239909,
   "files": {
     "model": {
-      "file": "model.edf01e5df7.glb.gz",
-      "bytes": 1556633
+      "file": "model.9f3f5890e0.pglb.gz",
+      "bytes": 931280
     },
     "solid": {
       "file": "day-solid.24a294e2f1.avif",

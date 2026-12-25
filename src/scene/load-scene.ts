@@ -1,8 +1,8 @@
 /** Fetches one look of the corner and of the sets around it. art/README.md, "Exported files", is the contract. */
 import type { Group } from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { z } from "zod";
 import { phaseFor } from "./time-of-day";
+import { modelIn } from "./unpack-model";
 
 const folderOf = (set: string) => `/scene/${set}/`;
 const CORNER = folderOf("corner");
@@ -141,17 +141,6 @@ async function get(path: string, signal?: AbortSignal): Promise<Response> {
   return answered(await fetch(path, { signal: signal ?? null }));
 }
 
-/** A server that sends the file with Content-Encoding has already unpacked it. */
-export async function gunzipped(response: Response): Promise<ArrayBuffer> {
-  const raw = await response.arrayBuffer();
-  const [first, second] = new Uint8Array(raw, 0, 2);
-  if (first !== 0x1f || second !== 0x8b) return raw;
-  const unpacked = new Blob([raw])
-    .stream()
-    .pipeThrough(new DecompressionStream("gzip"));
-  return new Response(unpacked).arrayBuffer();
-}
-
 /** The stored bytes reach the shader as they are: no colour profile, no premultiplying. */
 export async function picture(
   path: string,
@@ -165,8 +154,7 @@ export async function picture(
 }
 
 async function modelAt(path: string, signal?: AbortSignal): Promise<Group> {
-  const glb = await gunzipped(await get(path, signal));
-  return (await new GLTFLoader().parseAsync(glb, "")).scene;
+  return modelIn(await get(path, signal), signal);
 }
 
 async function bytesAt(

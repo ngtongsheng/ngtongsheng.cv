@@ -8,7 +8,6 @@ their content. art/README.md explains the format.
 """
 
 import argparse
-import gzip
 import hashlib
 import json
 import os
@@ -23,7 +22,7 @@ sys.path.insert(0, ART)
 
 from kit import sets, studio
 from kit.encoding import encode, save_image, to_bytes
-from kit.gltf import Writer, y_up, y_up_matrix
+from kit.gltf import Writer, packed, y_up, y_up_matrix
 from kit.shaping import srgb
 from kit.soup import flatten, pieces
 from kit.staging import GLOWS
@@ -522,7 +521,7 @@ def main():
     shared = np.load(bakes.shared)
     shelf = Shelf(part.files)
     made = model_of(shared, is_corner)
-    model = shelf.put("model", "glb.gz", gzip.compress(made.gltf.bytes(), 9, mtime=0))
+    model = shelf.put("model", "pglb.gz", packed(made.gltf.bytes()))
     movers = movers_picture(shared, shelf, options.quality) if is_corner else None
 
     too_big = []
