@@ -1,5 +1,6 @@
 /** The two waterfalls, the spray at their lips and the mist at their ends. */
 import {
+  BufferGeometry,
   DoubleSide,
   Group,
   InstancedBufferAttribute,
@@ -11,6 +12,7 @@ import {
   type Texture,
   Vector3,
 } from "three";
+import { layerOrder } from "../sky/clouds";
 import type { SkyFiles } from "../sky/load-sky";
 import type { SkyLook } from "../sky/sky-looks";
 import { meshNamed } from "../static-parts";
@@ -112,38 +114,38 @@ function spread(i: number, turn: number) {
   return (i * turn + 0.5) % 1;
 }
 
-function mistGeometry(ends: SkyFiles["falls"]["ends"]) {
+type Fall = SkyFiles["falls"]["ends"][number];
+
+function mistGeometry({ lip, foot, half }: Fall) {
   const from: number[] = [];
   const drift: number[] = [];
   /** Width in metres, where in its life a puff starts, lives per second, and how much it hides. */
   const puff: number[] = [];
-  for (const { lip, foot, half } of ends) {
-    const way = foot.clone().sub(lip).setY(0).normalize();
-    const side = new Vector3(-way.z, 0, way.x);
-    for (let i = 0; i < MIST + SPRAY; i++) {
-      const aside = spread(i, 0.618) * 2 - 1;
-      const ahead = spread(i, 0.414) * 2 - 1;
-      const size = spread(i, 0.755);
-      const spray = i >= MIST;
-      const at = spray
-        ? lip
-            .clone()
-            .addScaledVector(way, 0.6)
-            .setY(lip.y - 0.9)
-        : foot.clone().addScaledVector(way, ahead * 0.9);
-      at.addScaledVector(side, aside * half * (spray ? 0.9 : 1.6));
-      if (!spray) at.y += spread(i, 0.273) * 2.2 - 1.3;
-      from.push(at.x, at.y, at.z);
-      const go = way.clone().multiplyScalar(spray ? 0.5 : 1.3);
-      go.addScaledVector(side, aside * (spray ? 0.3 : 0.8));
-      drift.push(go.x, spray ? -0.5 : -1.1 + size, go.z);
-      puff.push(
-        spray ? 0.6 + size * 0.5 : 2.4 + size * 2.2,
-        spread(i, 0.618),
-        spray ? 0.55 + size * 0.35 : 0.11 + size * 0.08,
-        spray ? 0.45 : 0.85,
-      );
-    }
+  const way = foot.clone().sub(lip).setY(0).normalize();
+  const side = new Vector3(-way.z, 0, way.x);
+  for (let i = 0; i < MIST + SPRAY; i++) {
+    const aside = spread(i, 0.618) * 2 - 1;
+    const ahead = spread(i, 0.414) * 2 - 1;
+    const size = spread(i, 0.755);
+    const spray = i >= MIST;
+    const at = spray
+      ? lip
+          .clone()
+          .addScaledVector(way, 0.6)
+          .setY(lip.y - 0.9)
+      : foot.clone().addScaledVector(way, ahead * 0.9);
+    at.addScaledVector(side, aside * half * (spray ? 0.9 : 1.6));
+    if (!spray) at.y += spread(i, 0.273) * 2.2 - 1.3;
+    from.push(at.x, at.y, at.z);
+    const go = way.clone().multiplyScalar(spray ? 0.5 : 1.3);
+    go.addScaledVector(side, aside * (spray ? 0.3 : 0.8));
+    drift.push(go.x, spray ? -0.5 : -1.1 + size, go.z);
+    puff.push(
+      spray ? 0.6 + size * 0.5 : 2.4 + size * 2.2,
+      spread(i, 0.618),
+      spray ? 0.55 + size * 0.35 : 0.11 + size * 0.08,
+      spray ? 0.45 : 0.85,
+    );
   }
   const quad = new PlaneGeometry(1, 1);
   const geometry = new InstancedBufferGeometry();
@@ -162,15 +164,14 @@ function mistGeometry(ends: SkyFiles["falls"]["ends"]) {
   return geometry;
 }
 
-/** Both falls' mist in one draw, shaped by the small puffs of the clouds' picture. */
-function mistMesh(
-  ends: SkyFiles["falls"]["ends"],
+/** Shaped by the small puffs of the clouds' picture. */
+function mistMaterial(
   look: SkyLook,
   clouds: CloudPicture,
   time: IUniform<number>,
 ) {
   const { lit, shade } = look.falls;
-  const material = new ShaderMaterial({
+  return new ShaderMaterial({
     transparent: true,
     depthWrite: false,
     uniforms: {
@@ -218,10 +219,29 @@ function mistMesh(
         gl_FragColor = vec4(colour, thick * vCover);
       }`,
   });
-  const mesh = new Mesh(mistGeometry(ends), material);
-  mesh.name = "mist";
-  mesh.frustumCulled = false;
-  return mesh;
+}
+
+/** The part of both falls' sheets that is nearer to the lip of this one than to any other. */
+function sheetGeometry(sheets: Mesh, own: Fall, falls: readonly Fall[]) {
+  const { geometry, matrixWorld } = sheets;
+  const { index } = geometry;
+  if (!index) throw new Error("The falls have no index");
+  const position = geometry.getAttribute("position");
+  const corner = new Vector3();
+  const away = ({ lip }: Fall) =>
+    Math.hypot(corner.x - lip.x, corner.z - lip.z);
+  const kept: number[] = [];
+  for (let i = 0; i < index.count; i += 3) {
+    corner
+      .fromBufferAttribute(position, index.getX(i))
+      .applyMatrix4(matrixWorld);
+    if (away(own) <= Math.min(...falls.map(away)))
+      kept.push(index.getX(i), index.getX(i + 1), index.getX(i + 2));
+  }
+  const part = new BufferGeometry();
+  for (const [name, attribute] of Object.entries(geometry.attributes))
+    part.setAttribute(name, attribute);
+  return part.setIndex(kept);
 }
 
 export interface CloudPicture {
@@ -240,11 +260,30 @@ export function createFalls(
   clouds: CloudPicture,
   time: IUniform<number>,
 ) {
-  const sheets = meshNamed(surface, "falls");
-  sheets.material = sheetMaterial(look, water);
-  const mist = mistMesh(ends, look, clouds, time);
-  // Over the flat water and the clouds behind the island, under smoke, glass and lamp light.
-  sheets.renderOrder = -0.5;
-  mist.renderOrder = -0.4;
-  return new Group().add(surface, mist);
+  const both = meshNamed(surface, "falls");
+  both.updateWorldMatrix(true, false);
+  const falling = sheetMaterial(look, water);
+  const fog = mistMaterial(look, clouds, time);
+  const group = new Group();
+  const parts = ends.map((end) => {
+    const sheet = new Mesh(sheetGeometry(both, end, ends), falling);
+    sheet.applyMatrix4(both.matrixWorld);
+    const mist = new Mesh(mistGeometry(end), fog);
+    mist.name = "mist";
+    mist.frustumCulled = false;
+    group.add(sheet, mist);
+    return { sheet, mist };
+  });
+  return {
+    group,
+    /** `farthest` lists the falls by their index, the farthest first. Each is drawn over the clouds behind it. */
+    sort(farthest: readonly number[]) {
+      for (const [rank, i] of farthest.entries()) {
+        const part = parts[i];
+        if (!part) continue;
+        part.sheet.renderOrder = layerOrder(rank + 0.4);
+        part.mist.renderOrder = layerOrder(rank + 0.6);
+      }
+    },
+  };
 }

@@ -1,4 +1,4 @@
-/** Soft pictures of clouds behind, beside and below the island, always facing the camera. */
+/** Soft pictures of clouds all round and below the island, always facing the camera. */
 import {
   DynamicDrawUsage,
   Group,
@@ -7,6 +7,7 @@ import {
   type IUniform,
   LinearFilter,
   LinearMipmapLinearFilter,
+  MathUtils,
   Mesh,
   PlaneGeometry,
   RedFormat,
@@ -34,30 +35,69 @@ export const CLOUD_ASPECT = 2;
 /** Metres a cloud drifts to either side of its place, too slowly to see it turn round. */
 export const CLOUD_DRIFT = 2;
 
+/** The middle of the island, which the camera circles. */
+const MIDDLE = { x: 8, z: 11 };
+
+/** A cloud at `angle` degrees round the island, 0 in the south and 90 in the east, and `away` metres from its middle. */
+function round(
+  angle: number,
+  away: number,
+  height: number,
+  shape: CloudShape,
+  width: number,
+  flip = false,
+): CloudPlace {
+  const turn = MathUtils.degToRad(angle);
+  const at = [
+    MIDDLE.x + away * Math.sin(turn),
+    height,
+    MIDDLE.z + away * Math.cos(turn),
+  ] as const;
+  return { shape, at, width, flip };
+}
+
+/**
+ * All stay below the grass with their tops, so that none can cover anything on the island, whatever the angle: the
+ * camera is always above it.
+ */
 export const cloudPlaces: readonly CloudPlace[] = [
-  // Behind the island: the cafe's still was approved with clouds at these places.
-  { shape: "saddle", at: [-34, -4.5, -70], width: 36 },
-  { shape: "heap", at: [-8, -5.5, -95], width: 46, flip: true },
-  { shape: "slope", at: [17, -3, -78], width: 27 },
-  { shape: "bank", at: [36, -7, -88], width: 48 },
-  { shape: "puff", at: [30, 0.8, -60], width: 12 },
-  // Close behind the cafe, so that the wide view has open sky behind the smoke of its chimney.
-  { shape: "heap", at: [4.3, -2, -23.7], width: 14.3 },
-  { shape: "puff", at: [-22, 1, -60], width: 11, flip: true },
-  // At both sides, about as high as the rock.
-  { shape: "tower", at: [-46, -13, -41], width: 34 },
-  { shape: "slope", at: [58, -13, -26], width: 32, flip: true },
-  { shape: "puff", at: [-34, -14, -1], width: 15 },
-  { shape: "saddle", at: [53, -25, -10], width: 26, flip: true },
+  // A loose ring as high as the rock.
+  round(10, 50, -13, "heap", 22),
+  round(36, 59, -20, "saddle", 26, true),
+  round(66, 50, -17, "puff", 13),
+  round(84, 60, -12, "tower", 24),
+  round(110, 63, -22, "bank", 34),
+  round(140, 51, -12, "slope", 22),
+  round(166, 58, -9, "heap", 26, true),
+  round(192, 49, -15, "puff", 14, true),
+  round(214, 60, -14, "saddle", 30),
+  round(246, 50, -18, "heap", 20),
+  round(272, 59, -10, "tower", 28, true),
+  round(300, 49, -20, "puff", 15),
+  round(328, 60, -15, "slope", 30, true),
   // A broken layer far below.
-  { shape: "bank", at: [-57, -93, -89], width: 54, flip: true },
-  { shape: "heap", at: [70, -84, -71], width: 46 },
-  { shape: "saddle", at: [-95, -103, -130], width: 60 },
-  { shape: "slope", at: [59, -145, -144], width: 50 },
-  { shape: "puff", at: [8, -126, -113], width: 26 },
-  // In front of the rock and below the grass.
-  { shape: "heap", at: [-13.5, 0, 44], width: 17, flip: true },
-  { shape: "tower", at: [29, 2.4, 47], width: 15, flip: true },
+  round(22, 96, -78, "bank", 50),
+  round(70, 84, -66, "heap", 36, true),
+  round(120, 100, -90, "saddle", 52),
+  round(158, 78, -72, "puff", 24),
+  round(200, 98, -84, "slope", 46),
+  round(242, 86, -64, "bank", 44, true),
+  round(288, 102, -92, "heap", 46),
+  round(334, 80, -70, "saddle", 34, true),
+  // Banks all round, beyond the camera's circle: only those on the far side of the island are ever in the picture.
+  round(4, 168, -42, "bank", 56),
+  round(31, 182, -45, "heap", 46, true),
+  round(55, 160, -36, "slope", 38),
+  round(86, 178, -46, "bank", 60, true),
+  round(113, 164, -39, "saddle", 44),
+  round(139, 184, -47, "tower", 44),
+  round(168, 170, -42, "bank", 52, true),
+  round(196, 160, -36, "heap", 42),
+  round(221, 180, -46, "saddle", 54, true),
+  round(252, 166, -40, "bank", 50),
+  round(279, 184, -46, "slope", 48, true),
+  round(305, 162, -37, "heap", 40),
+  round(333, 178, -46, "saddle", 50),
 ];
 
 const cloudMiddles = new Map(
@@ -65,20 +105,31 @@ const cloudMiddles = new Map(
 );
 
 /**
- * All clouds as seen from `eye`, the farthest first, and how many of them lie behind the nearer waterfall, whose lips are
- * at `falls`: the others are drawn over it.
+ * What is drawn after what, as seen from `eye`: the waterfalls, whose lips are at `falls`, by their index and the
+ * farthest first, and the clouds in one layer behind all falls, one between each two and one in front, each with its
+ * farthest cloud first.
  */
 export function cloudOrder(eye: Vector3, falls: readonly Vector3[]) {
-  const away = new Map(
-    [...cloudMiddles].map(([cloud, at]) => [cloud, eye.distanceTo(at)]),
-  );
-  const distance = (cloud: CloudPlace) => away.get(cloud) ?? 0;
-  const toFalls = Math.min(...falls.map((lip) => eye.distanceTo(lip)));
-  const order = [...cloudPlaces].sort((a, b) => distance(b) - distance(a));
-  return {
-    order,
-    behind: order.filter((cloud) => distance(cloud) >= toFalls).length,
-  };
+  const fallsAway = falls
+    .map((lip, index) => ({ index, away: eye.distanceTo(lip) }))
+    .sort((a, b) => b.away - a.away);
+  const layers: CloudPlace[][] = [[], ...falls.map(() => [])];
+  const cloudsAway = [...cloudMiddles]
+    .map(([cloud, at]) => ({ cloud, away: eye.distanceTo(at) }))
+    .sort((a, b) => b.away - a.away);
+  for (const { cloud, away } of cloudsAway)
+    layers[fallsAway.filter((fall) => fall.away > away).length]?.push(cloud);
+  return { layers, falls: fallsAway.map(({ index }) => index) };
+}
+
+/** Before everything else one can see through: smoke, glass and lamp light lie in front of clouds and falls. */
+const FARTHEST = -1;
+/** From one layer of clouds to the next, with a waterfall in between. */
+const LAYER = 0.2;
+
+/** Where the clouds behind the fall that is `rank` falls from the farthest are drawn; the fall itself comes after them. */
+export function layerOrder(rank: number): number {
+  return FARTHEST + rank * LAYER;
 }
 
 /** One quad per cloud, with room for all of them, drawn in the order last given. */
@@ -216,33 +267,34 @@ export function createClouds(
       }`,
   });
   const group = new Group();
-  const layer = (renderOrder: number) => {
+  const fills = [null, ...falls].map((_, rank) => {
     const { geometry, fill } = cloudGeometry(rows);
     const mesh = new Mesh(geometry, material);
     mesh.name = "clouds";
     mesh.frustumCulled = false;
-    mesh.renderOrder = renderOrder;
+    mesh.renderOrder = layerOrder(rank);
     group.add(mesh);
     return fill;
-  };
-  // Before everything else one can see through: smoke, glass and lamp light lie in front of them.
-  const fillFar = layer(-1);
-  // Over the falls and their mist.
-  const fillNear = layer(-0.3);
-  let drawn: ReturnType<typeof cloudOrder> = { order: [], behind: 0 };
+  });
+  let drawn: CloudPlace[][] = [];
   return {
     group,
-    /** Far ones first. `eye` is the camera without its lean, so that the pointer never changes the order. */
-    sort(eye: Vector3) {
+    /**
+     * Far ones first. `eye` is the camera without its lean, so that the pointer never changes the order.
+     * Returns the falls by their index, the farthest first, for the falls to follow.
+     */
+    sort(eye: Vector3): readonly number[] {
       const next = cloudOrder(eye, falls);
-      if (
-        next.behind === drawn.behind &&
-        next.order.every((cloud, i) => cloud === drawn.order[i])
-      )
-        return;
-      drawn = next;
-      fillFar(next.order.slice(0, next.behind));
-      fillNear(next.order.slice(next.behind));
+      for (const [rank, layer] of next.layers.entries()) {
+        const before = drawn[rank];
+        if (
+          layer.length !== before?.length ||
+          layer.some((cloud, i) => cloud !== before[i])
+        )
+          fills[rank]?.(layer);
+      }
+      drawn = next.layers;
+      return next.falls;
     },
     /** Also shapes the mist of the falls. */
     texture,

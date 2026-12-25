@@ -81,7 +81,7 @@ export const skyLooks: Record<LookName, SkyLook> = {
       [-0.02, 0.8, 0.62, 0.62],
       [0.08, 0.36, 0.54, 0.88],
     ],
-    glow: { colour: [2.6, 1.45, 0.4], width: 0.6, strength: 0.9 },
+    glow: { colour: [2.6, 1.45, 0.4], width: 0.15, strength: 0.9 },
     stars: { bright: 0, haze: STAR_HAZE },
     clouds: {
       lit: [1.95, 1.5, 1.1],
@@ -162,7 +162,7 @@ export const skyLooks: Record<LookName, SkyLook> = {
       [-0.03, 0.5, 0.22, 0.42],
       [0.08, 0.2, 0.14, 0.42],
     ],
-    glow: { colour: [4, 1.15, 0.1], width: 0.5, strength: 1 },
+    glow: { colour: [4, 1.15, 0.1], width: 0.12, strength: 1 },
     stars: { bright: 0.35, haze: [0.1, 0.3] },
     clouds: {
       lit: [2.0, 0.9, 0.56],

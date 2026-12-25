@@ -11,6 +11,8 @@ import { shortTurn } from "./closed-path";
 import { createRide, parseRoad, type Ride, WHEEL_RADIUS } from "./ride";
 
 const FRAME = 1 / 60;
+/** Metres per second while no answer streams. */
+const SPEED = 6;
 const road = parseRoad(layout);
 let file: Buffer<ArrayBuffer>;
 let rider: Object3D;
@@ -39,41 +41,22 @@ function offCentre(point: { x: number; z: number }) {
 }
 
 describe("createRide", () => {
-  it("starts exactly as the rider was parked", () => {
-    const parked = {
-      position: rider.position.clone(),
-      turn: rider.quaternion.clone(),
-      wheel: nodeNamed(rider, "rider-wheel-front").quaternion.clone(),
-    };
-    for (let frame = 0; frame < 60; frame++) ride.update(0, FRAME, 0);
-    expect(rider.position.distanceTo(parked.position)).toBeLessThan(1e-6);
-    expect(rider.quaternion.angleTo(parked.turn)).toBeLessThan(1e-6);
-    expect(
-      nodeNamed(rider, "rider-wheel-front").quaternion.angleTo(parked.wheel),
-    ).toBeLessThan(1e-6);
-  });
-
-  it("drives in and is beside its parked spot after the given time", () => {
-    const parked = rider.position.clone();
-    const seconds = 8.5;
-    ride.driveIn(seconds);
+  it("rides at full speed from the first frame, on the lane beside its place in the model", async () => {
+    const model = nodeNamed(await modelIn(new Response(file)), "rider");
+    const start = rider.position.clone();
+    expect(start.distanceTo(model.position)).toBeLessThan(1.5);
     ride.update(0, FRAME, 0);
-    expect(rider.position.distanceTo(parked)).toBeGreaterThan(10);
-    for (let frame = 1; frame < seconds / FRAME; frame++)
-      ride.update(frame * FRAME, FRAME, 0);
-    expect(rider.position.distanceTo(parked)).toBeLessThan(1);
-    const before = rider.position.clone();
-    ride.update(seconds, FRAME, 0);
-    expect(rider.position.distanceTo(before) / FRAME).toBeCloseTo(3, 0);
+    expect(rider.position.distanceTo(start) / FRAME).toBeCloseTo(SPEED, 0);
   });
 
   it("drives once around without a jump, facing where it goes, wheels rolling by the distance", () => {
     const wheel = nodeNamed(rider, "rider-wheel-rear");
     const radius = WHEEL_RADIUS * rider.scale.x;
-    const parked = rider.position.clone();
-    let time = 0;
-    let driven = 0;
-    let steady = 0;
+    const start = rider.position.clone();
+    // The first frame turns it from how it stood into the lane.
+    ride.update(0, FRAME, 0);
+    let time = FRAME;
+    let driven = SPEED * FRAME;
     while (driven < ride.lap) {
       const before = {
         position: rider.position.clone(),
@@ -85,33 +68,28 @@ describe("createRide", () => {
       const step = rider.position.clone().sub(before.position);
       const moved = step.length();
       driven += moved;
-      expect(moved).toBeLessThan(3.2 * FRAME);
+      expect(moved).toBeLessThan(1.05 * SPEED * FRAME);
       expect(wheel.rotation.x - before.roll).toBeCloseTo(moved / radius, 6);
       expect(
         Math.abs(shortTurn(rider.rotation.y - before.heading)),
-      ).toBeLessThan(0.05);
-      if (driven < 0.5) continue;
+      ).toBeLessThan(0.1);
       const heading = Math.atan2(step.x, step.z);
       expect(Math.abs(shortTurn(rider.rotation.y - heading))).toBeLessThan(
         0.12,
       );
-      if (driven > 10) {
-        steady += 1;
-        expect(moved / FRAME).toBeCloseTo(3, 0);
-      }
+      expect(moved / FRAME).toBeCloseTo(SPEED, 0);
     }
-    expect(steady).toBeGreaterThan(0);
-    expect(time).toBeCloseTo(ride.lap / 3, -1);
-    expect(rider.position.distanceTo(parked)).toBeLessThan(0.3);
+    expect(time).toBeCloseTo(ride.lap / SPEED, 0);
+    expect(rider.position.distanceTo(start)).toBeLessThan(0.3);
   });
 
   it("keeps all three wheels on the sand, all the way round", () => {
     const wheels = ["front", "rear", "sidecar"].map((name) =>
       nodeNamed(rider, `rider-wheel-${name}`),
     );
-    for (let frame = 0; frame < 60 * 48; frame++) {
+    for (let frame = 0; frame < 60 * 24; frame++) {
       ride.update(frame * FRAME, FRAME, 0);
-      if (frame % 20) continue;
+      if (frame % 10) continue;
       rider.updateWorldMatrix(true, true);
       for (const wheel of wheels) {
         const at = wheel.getWorldPosition(rider.position.clone());
@@ -124,7 +102,10 @@ describe("createRide", () => {
     for (let frame = 0; frame < 600; frame++) ride.update(0, FRAME, 1);
     const before = rider.position.clone();
     ride.update(0, FRAME, 1);
-    expect(rider.position.distanceTo(before) / FRAME).toBeCloseTo(5.4, 0);
+    expect(rider.position.distanceTo(before) / FRAME).toBeCloseTo(
+      1.8 * SPEED,
+      0,
+    );
   });
 });
 

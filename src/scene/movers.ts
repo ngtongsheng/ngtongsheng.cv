@@ -173,8 +173,6 @@ export interface Movers {
   /** The baked meshes under `model` that are called ground or solid show the rider's shadow from now on. */
   shade(model: Object3D): void;
   setShadowSize(size: number): void;
-  /** The rider comes along the road and is beside the cafe in `seconds`. */
-  driveIn(seconds: number): void;
   /** Frees the shadow map; geometry and materials go with the rest of the scene. */
   dispose(): void;
   /** `focus` is what the camera looks at: the lamps round it stay lit. */
@@ -261,7 +259,6 @@ export function createMovers({
       key.shadow.map?.dispose();
       key.shadow.map = null;
     },
-    driveIn: ride.driveIn,
     dispose() {
       key.dispose();
     },

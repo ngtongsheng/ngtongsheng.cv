@@ -278,6 +278,7 @@ export async function createScene(
 
   let cast: Cast | null = null;
   let clouds: ReturnType<typeof createClouds> | null = null;
+  let falls: ReturnType<typeof createFalls> | null = null;
   /** The clouds and the water, falls included. */
   const outdoors: { dispose(): void }[] = [];
   let answering = false;
@@ -324,7 +325,7 @@ export async function createScene(
     pointer.easedY += (pointer.y - pointer.easedY) * 0.04;
     aim(shot, aspect, pointer.easedX, pointer.easedY);
     sky.aim(camera);
-    clouds?.sort(shot.eye);
+    if (clouds) falls?.sort(clouds.sort(shot.eye));
     tone.focusOn(shot.focus, shot.fstop);
     tone.render(scene, camera);
     return elapsedMs;
@@ -461,7 +462,7 @@ export async function createScene(
       time,
     );
     outdoors.push(clouds, water);
-    const falls = createFalls(
+    falls = createFalls(
       loaded.falls,
       skyLook,
       water.uniforms,
@@ -473,7 +474,12 @@ export async function createScene(
       skyLook.smoke,
       time,
     );
-    const group = new Group().add(clouds.group, water.group, falls, smoke);
+    const group = new Group().add(
+      clouds.group,
+      water.group,
+      falls.group,
+      smoke,
+    );
     await compile(group);
     // Added either way, so that a scene that ended meanwhile frees it with everything else.
     scene.add(group);

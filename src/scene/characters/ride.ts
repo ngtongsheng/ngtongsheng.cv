@@ -1,4 +1,4 @@
-/** The scooter's trip round the road loop, from its parked spot onto the lane and on without a stop. */
+/** The scooter's trip round the road loop: at full speed from the first frame and on without a stop. */
 import { Group, MathUtils, type Object3D, Vector3 } from "three";
 import { z } from "zod";
 import { nodeNamed } from "../static-parts";
@@ -7,28 +7,24 @@ import {
   type ClosedPath,
   closestDistance,
   createClosedPath,
-  shortTurn,
 } from "./closed-path";
 import { LAYOUT } from "./load-characters";
 import { createScarf } from "./scarf";
 
 /** Metres per second. */
-const SPEED = 3;
+const SPEED = 6;
 /** Times the speed while an answer streams. */
 const RUSH = 1.8;
 /** The sidecar hangs to the right, so the bike keeps this far left of the road's centre. */
 const LANE = 0.38;
-/** Seconds it stands at the start, while the page fades the picture in. */
-const HOLD = 1.2;
-/** Metres from the parked spot until it follows the lane. */
-const PULL_OUT = 4;
 /** WHEEL and WHEELS in art/characters/rider.py, before the rider's own scale. */
 export const WHEEL_RADIUS = 0.25;
 const WHEELBASE = 1.3;
 const MOST_STEER = 0.45;
 /** Between the hips and the saddle: leaning about it keeps the hands on the bars. */
 const HIPS = new Vector3(0, 0.85, -0.3);
-const LEAN = { perPull: 0.05, most: 0.12 };
+/** `most` is what art/check-ride.py clears the roadside for. */
+const LEAN = { perPull: 0.017, most: 0.12 };
 
 const PARTS_ON_WHEELS = ["rider-scooter", "rider-cat", "rider-flowers"];
 const TORSO = ["rider-body", "rider-head", "rider-scarf"];
@@ -73,44 +69,18 @@ function eased(delta: number, perSecond: number): number {
   return 1 - Math.exp(-delta * perSecond);
 }
 
-/** Where the rig is after a distance on the lane, starting exactly as it was parked. */
-function createCourse(rider: Object3D, road: ClosedPath) {
-  const lane = besidePath(road, LANE);
-  const start = closestDistance(lane, rider.position);
-  const first = lane.at(start);
-  const gap = rider.position.clone().sub(first.position);
-  // It rolls out the way it stands and then swings onto the lane.
-  const aside = Math.tan(shortTurn(rider.rotation.y - first.heading));
-
-  return (distance: number) => {
-    const place = lane.at(start + distance);
-    const u = Math.min(distance / PULL_OUT, 1);
-    const left = aside * PULL_OUT * u * (1 - u) ** 2;
-    const drift = aside * (1 - u) * (1 - 3 * u);
-    const settled = MathUtils.smoothstep(u, 0, 1);
-    place.position.addScaledVector(gap, 1 - settled);
-    place.position.x += Math.cos(place.heading) * left;
-    place.position.z -= Math.sin(place.heading) * left;
-    place.heading += Math.atan(drift);
-    if (u < 1)
-      place.bend += (aside * (6 * u - 4)) / PULL_OUT / (1 + drift ** 2);
-    place.slope *= settled;
-    return place;
-  };
-}
-
 export interface Ride {
   /** Metres once around the lane it drives. */
   lap: number;
-  /** Puts it back along the lane at full speed, so far that it passes its parked spot in `seconds`. */
-  driveIn(seconds: number): void;
   update(time: number, delta: number, energy: number): void;
 }
 
+/** Puts the rider on the lane beside the place where the model has it. */
 export function createRide(rider: Object3D, road: ClosedPath): Ride {
   rider.rotation.order = "YXZ";
-  const course = createCourse(rider, road);
-  const lap = besidePath(road, LANE).length;
+  const lane = besidePath(road, LANE);
+  let distance = closestDistance(lane, rider.position);
+  rider.position.copy(lane.at(distance).position);
 
   const torso = new Group();
   torso.position.copy(HIPS);
@@ -138,28 +108,19 @@ export function createRide(rider: Object3D, road: ClosedPath): Ride {
   const wheelbase = WHEELBASE * rider.scale.x;
 
   const before = new Vector3();
-  let parked = HOLD;
-  let distance = 0;
-  let speed = 0;
+  let speed = SPEED;
   let steer = 0;
   let lean = 0;
   let idle = 0;
   let flutter = 0;
 
   return {
-    lap,
-    driveIn(seconds) {
-      parked = 0;
-      speed = SPEED;
-      // A lap short of where it was parked, so it is past the pull-out and on the lane.
-      distance = lap - SPEED * seconds;
-    },
+    lap: lane.length,
     update(time, delta, energy) {
-      parked = Math.max(0, parked - delta);
-      const pace = parked > 0 ? 0 : SPEED * (1 + energy * (RUSH - 1));
+      const pace = SPEED * (1 + energy * (RUSH - 1));
       speed += (pace - speed) * eased(delta, 1.4);
       distance += speed * delta;
-      const { position, heading, slope, bend } = course(distance);
+      const { position, heading, slope, bend } = lane.at(distance);
       before.copy(rider.position);
       rider.position.copy(position);
       rider.rotation.y = heading;
@@ -168,13 +129,12 @@ export function createRide(rider: Object3D, road: ClosedPath): Ride {
       // Rolling without slipping, by what the rig moved.
       const roll = before.distanceTo(position) / radius;
       for (const wheel of wheels) wheel.rotation.x += roll;
-      // The bars turn as it gets going, not while it stands.
       const wanted = MathUtils.clamp(
-        Math.atan(wheelbase * bend) * Math.min(1, speed),
+        Math.atan(wheelbase * bend),
         -MOST_STEER,
         MOST_STEER,
       );
-      steer += (wanted - steer) * eased(delta, 6);
+      steer += (wanted - steer) * eased(delta, 9);
       frontWheel.rotation.y = steer;
 
       const pull = MathUtils.clamp(
@@ -193,7 +153,7 @@ export function createRide(rider: Object3D, road: ClosedPath): Ride {
       head.rotation.y = headTurn + Math.sin(time * 0.5) * 0.06 + steer * 0.6;
       scarf.rotation.y =
         scarfTurn + Math.sin(time * (2.3 + energy * 2)) * 0.035;
-      flutter += delta * (2 + speed * 2.6);
+      flutter += delta * (2 + speed * 1.6);
       scarfEnd.stream(speed, flutter);
     },
   };
