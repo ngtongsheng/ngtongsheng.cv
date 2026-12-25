@@ -1,7 +1,6 @@
 /** Builds the corner from its exported files, runs it on a canvas and adds the rest of the island as it arrives. */
 import {
   type BufferGeometry,
-  Color,
   Group,
   Material,
   Mesh,
@@ -20,7 +19,7 @@ import {
   startingTierIndex,
 } from "@/island/quality";
 import { yieldToMain } from "@/island/yield-to-main";
-import { createLampGlows, createSmoke } from "./atmosphere";
+import { createLampGlows } from "./atmosphere";
 import { colourTexture } from "./baked-materials";
 import { createCafeSign } from "./cafe-sign";
 import { createCamera, viewNamed } from "./camera";
@@ -34,6 +33,8 @@ import { createClouds } from "./sky/clouds";
 import { loadSky } from "./sky/load-sky";
 import { createSky } from "./sky/sky";
 import { skyLooks } from "./sky/sky-looks";
+import { createSmoke } from "./sky/smoke";
+import { createSpecks } from "./sky/specks";
 import { dressStaticParts, nodeNamed } from "./static-parts";
 import { reflections } from "./surroundings";
 import { createTonePass } from "./tone-pass";
@@ -145,9 +146,9 @@ export async function createScene(
   const skyLook = skyLooks[look];
   const sky = createSky(skyLook, time);
   const lampGlows = createLampGlows(model, manifest.glows, viewHeight);
-  const smoke = createSmoke(new Color(...skyLook.smoke), viewHeight);
+  const specks = createSpecks(skyLook.specks, time, viewHeight);
   const scene = new Scene();
-  scene.add(sky.mesh, model, movers.lights, lampGlows.points, smoke.group);
+  scene.add(sky.mesh, model, movers.lights, lampGlows.points, specks.group);
 
   const renderer = new WebGLRenderer({
     canvas,
@@ -200,6 +201,7 @@ export async function createScene(
     movers.setShadowSize(tier.shadowMapSize);
     for (const halo of [lampGlows, ...sets.map((set) => set.halo)])
       halo.points.visible = tier.bloom;
+    specks.setFoliage(tier.foliage);
     resize();
   };
   applyTier(tier);
@@ -238,7 +240,6 @@ export async function createScene(
 
     movers.update(t, delta, energy, view.target);
     cast?.update(t);
-    smoke.update(t);
     const lift = 1 + energy * 0.4;
     const halo = 0.17 * (1 + energy * 1.8) * (1 + 0.04 * Math.sin(t * 6.1));
     for (const { glows, strength: bloom } of [
@@ -409,7 +410,12 @@ export async function createScene(
       { texture: clouds.texture, rows: loaded.clouds.rows },
       time,
     );
-    const group = new Group().add(clouds.mesh, water.group, falls);
+    const smoke = createSmoke(
+      { texture: clouds.texture, rows: loaded.clouds.rows },
+      skyLook.smoke,
+      time,
+    );
+    const group = new Group().add(clouds.mesh, water.group, falls, smoke);
     await compile(group);
     // Added either way, so that a scene that ended meanwhile frees it with everything else.
     scene.add(group);

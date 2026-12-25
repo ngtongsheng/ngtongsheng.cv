@@ -21,8 +21,14 @@ export interface SkyLook {
     clear: number;
     reach: number;
   };
-  /** Linear colour of the chimney smoke. */
-  smoke: Rgb;
+  smoke: {
+    /** Linear colour of the smoke over the chimneys; the camp fire's is greyer. */
+    colour: Rgb;
+    /** Light of the camp fire on the foot of its smoke; black while daylight drowns it. */
+    ember: Rgb;
+  };
+  /** How bright the specks in the air are, from 0 for none to 1. */
+  specks: { pollen: number; fireflies: number };
   water: {
     /** Linear colours of the water itself, over a hand of depth and over the deepest bed. */
     shallow: Rgb;
@@ -64,7 +70,8 @@ export const skyLooks: Record<LookName, SkyLook> = {
       clear: 90,
       reach: 170,
     },
-    smoke: [1.34, 1.27, 1.32],
+    smoke: { colour: [1.3, 1.24, 1.3], ember: [0, 0, 0] },
+    specks: { pollen: 1, fireflies: 0 },
     water: {
       shallow: [0.05, 0.36, 0.34],
       deep: [0.012, 0.185, 0.225],
@@ -92,7 +99,8 @@ export const skyLooks: Record<LookName, SkyLook> = {
       clear: 90,
       reach: 170,
     },
-    smoke: [0.054, 0.066, 0.159],
+    smoke: { colour: [0.1, 0.11, 0.2], ember: [2.2, 0.65, 0.1] },
+    specks: { pollen: 0, fireflies: 1 },
     water: {
       shallow: [0.02, 0.05, 0.065],
       deep: [0.004, 0.016, 0.04],
