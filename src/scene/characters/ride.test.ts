@@ -5,7 +5,6 @@ import day from "../../../public/scene/corner/day.json" with { type: "json" };
 import layout from "../../../public/scene/land/layout.json" with {
   type: "json",
 };
-import { OPENING } from "../glide";
 import { nodeNamed } from "../static-parts";
 import { modelIn } from "../unpack-model";
 import { shortTurn } from "./closed-path";
@@ -54,9 +53,9 @@ describe("createRide", () => {
     ).toBeLessThan(1e-6);
   });
 
-  it("drives in and is beside its parked spot when the opening lands", () => {
+  it("drives in and is beside its parked spot after the given time", () => {
     const parked = rider.position.clone();
-    const seconds = OPENING.rest + OPENING.glide;
+    const seconds = 8.5;
     ride.driveIn(seconds);
     ride.update(0, FRAME, 0);
     expect(rider.position.distanceTo(parked)).toBeGreaterThan(10);

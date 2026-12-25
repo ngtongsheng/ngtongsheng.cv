@@ -1,0 +1,255 @@
+import { Vector3 } from "three";
+import { describe, expect, it } from "vitest";
+import layout from "../../public/scene/land/layout.json" with { type: "json" };
+import { createCamera } from "./camera";
+import { createOrbit, MIDDLE, type Orbit } from "./orbit";
+
+const FRAME = 1 / 60;
+const DESKTOP = 16 / 9;
+const PHONE = 400 / 850;
+
+function run(orbit: Orbit, seconds: number) {
+  for (let gone = FRAME / 2; gone < seconds; gone += FRAME)
+    orbit.advance(FRAME);
+}
+
+const still = () => createOrbit({ reducedMotion: true });
+const live = () => createOrbit({ reducedMotion: false });
+
+/** Counter-clockwise from the south, seen from above. */
+function angleOf(orbit: Orbit) {
+  const { eye, target } = orbit.shot(DESKTOP);
+  return Math.atan2(eye.x - target.x, eye.z - target.z);
+}
+
+const distanceOf = (orbit: Orbit, aspect = DESKTOP) => {
+  const { eye, target } = orbit.shot(aspect);
+  return eye.distanceTo(target);
+};
+
+function isOnIsland({ x, z }: Vector3) {
+  let inside = false;
+  for (const [i, [ax = 0, , az = 0]] of layout.rim.entries()) {
+    const [bx = 0, , bz = 0] = layout.rim[(i + 1) % layout.rim.length] ?? [];
+    if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax)
+      inside = !inside;
+  }
+  return inside;
+}
+
+/** The same numbers on every run. */
+function dice(seed: number) {
+  let state = seed;
+  return () => {
+    state = (state * 48271) % 2147483647;
+    return state / 2147483647;
+  };
+}
+
+/** Where a place is in the picture, both ways from -1 to 1. */
+function seen(orbit: Orbit, place: Vector3, aspect: number, x = 0, y = 0) {
+  const { camera, aim } = createCamera();
+  aim(orbit.shot(aspect), aspect, x, y);
+  return place.clone().project(camera);
+}
+
+describe("turning", () => {
+  it("starts in the south and goes round counter-clockwise in 126 s", () => {
+    const orbit = live();
+    expect(angleOf(orbit)).toBeCloseTo(0, 6);
+    const start = orbit.shot(DESKTOP).eye;
+    run(orbit, 31.4);
+    // A quarter later it is in the east.
+    expect(angleOf(orbit)).toBeCloseTo(Math.PI / 2, 1);
+    run(orbit, 40 * Math.PI - 31.4);
+    expect(orbit.shot(DESKTOP).eye.distanceTo(start)).toBeLessThan(0.5);
+  });
+
+  it("pauses for a gesture and comes back softly about 4 s later", () => {
+    const orbit = live();
+    run(orbit, 1);
+    orbit.turnBy(0.3);
+    run(orbit, 1.5);
+    const rested = angleOf(orbit);
+    run(orbit, 2);
+    expect(angleOf(orbit)).toBeCloseTo(rested, 3);
+    run(orbit, 1);
+    const speed = () => {
+      const before = angleOf(orbit);
+      run(orbit, 0.1);
+      return (angleOf(orbit) - before) / 0.1;
+    };
+    expect(speed()).toBeLessThan(0.025);
+    run(orbit, 8);
+    expect(speed()).toBeCloseTo(0.05, 3);
+  });
+
+  it("stands still while held, however long", () => {
+    const orbit = live();
+    orbit.hold(true);
+    run(orbit, 2);
+    const rested = angleOf(orbit);
+    run(orbit, 20);
+    expect(angleOf(orbit)).toBeCloseTo(rested, 4);
+    orbit.hold(false);
+    run(orbit, 10);
+    expect(angleOf(orbit)).toBeGreaterThan(rested + 0.1);
+  });
+
+  it("stays still when nearer than half way, until the visitor zooms out", () => {
+    const orbit = live();
+    orbit.zoomBy(4);
+    run(orbit, 5);
+    const rested = angleOf(orbit);
+    run(orbit, 20);
+    expect(angleOf(orbit)).toBeCloseTo(rested, 4);
+    orbit.zoomBy(-3);
+    run(orbit, 10);
+    expect(angleOf(orbit)).toBeGreaterThan(rested + 0.1);
+  });
+
+  it("does not jump after a long hidden tab", () => {
+    const orbit = live();
+    run(orbit, 1);
+    const before = orbit.shot(DESKTOP).eye;
+    orbit.advance(3600);
+    expect(orbit.shot(DESKTOP).eye.distanceTo(before)).toBeLessThan(1);
+  });
+});
+
+describe("reduced motion", () => {
+  it("never moves by itself", () => {
+    const orbit = still();
+    const before = orbit.shot(DESKTOP).eye;
+    run(orbit, 30);
+    expect(orbit.shot(DESKTOP).eye.distanceTo(before)).toBe(0);
+    orbit.zoomBy(1);
+    orbit.advance(FRAME);
+    const zoomed = orbit.shot(DESKTOP).eye;
+    expect(zoomed.distanceTo(before)).toBeGreaterThan(10);
+    run(orbit, 30);
+    expect(orbit.shot(DESKTOP).eye.distanceTo(zoomed)).toBe(0);
+  });
+});
+
+describe("zooming", () => {
+  // The record shop in the south, the cabin in the west, the meadow in the east.
+  it.each([
+    [DESKTOP, 6.6, 25.6],
+    [DESKTOP, -10, 11],
+    [DESKTOP, 26, 5],
+    [PHONE, 6.6, 25.6],
+  ])("keeps what is under the pointer there, %f, %f, %f", (aspect, x, z) => {
+    const orbit = live();
+    orbit.hold(true);
+    const place = new Vector3(x, 0, z);
+    run(orbit, 2);
+    const before = seen(orbit, place, aspect);
+    for (let step = 0; step < 6; step++) {
+      orbit.zoomBy(1, { x: before.x, y: before.y, aspect });
+      run(orbit, 0.1);
+    }
+    run(orbit, 2);
+    expect(distanceOf(orbit)).toBeCloseTo(24, 3);
+    const after = seen(orbit, place, aspect);
+    expect(Math.abs(after.x - before.x)).toBeLessThan(0.25);
+    expect(Math.abs(after.y - before.y)).toBeLessThan(0.25);
+  });
+
+  it("goes toward the edge of the island when the pointer is on the sky", () => {
+    const orbit = still();
+    for (let step = 0; step < 6; step++) {
+      orbit.zoomBy(1, { x: 0.9, y: 0.95, aspect: DESKTOP });
+      orbit.advance(FRAME);
+    }
+    const { target } = orbit.shot(DESKTOP);
+    expect(isOnIsland(target)).toBe(true);
+    expect(target.x).toBeGreaterThan(MIDDLE.x + 5);
+    expect(target.z).toBeLessThan(MIDDLE.z);
+  });
+
+  it("leads back to the middle on the way out", () => {
+    const orbit = live();
+    orbit.zoomBy(5, { x: 0.5, y: -0.3, aspect: DESKTOP });
+    run(orbit, 2);
+    const away = () => {
+      const { target } = orbit.shot(DESKTOP);
+      return Math.hypot(target.x - MIDDLE.x, target.z - MIDDLE.z);
+    };
+    let last = away();
+    expect(last).toBeGreaterThan(5);
+    for (let step = 0; step < 5; step++) {
+      orbit.zoomBy(-1, { x: -0.8, y: 0.2, aspect: DESKTOP });
+      run(orbit, 2);
+      expect(away()).toBeLessThan(last);
+      last = away();
+    }
+    expect(last).toBeCloseTo(0, 3);
+  });
+
+  it.each([1, 2, 3])("keeps its limits in 1000 random gestures, %i", (seed) => {
+    const roll = dice(seed);
+    const orbit = live();
+    const far = [DESKTOP, 0.9, PHONE].map((aspect) =>
+      distanceOf(orbit, aspect),
+    );
+    for (let gesture = 0; gesture < 1000; gesture++) {
+      const kind = roll();
+      if (kind < 0.2) orbit.turnBy((roll() - 0.5) * 4);
+      else if (kind < 0.3) orbit.hold(roll() < 0.5);
+      else if (kind < 0.4) orbit.zoomBy((roll() - 0.5) * 20);
+      else
+        orbit.zoomBy((roll() - 0.45) * 4, {
+          x: roll() * 2 - 1,
+          y: roll() * 2 - 1,
+          aspect: [DESKTOP, 0.9, PHONE][Math.floor(roll() * 3)] ?? 1,
+        });
+      orbit.advance(roll() * 0.2);
+      for (const [i, aspect] of [DESKTOP, 0.9, PHONE].entries()) {
+        const shot = orbit.shot(aspect);
+        const distance = shot.eye.distanceTo(shot.target);
+        expect(distance).toBeGreaterThan(24 - 1e-6);
+        expect(distance).toBeLessThan((far[i] ?? 0) + 1e-6);
+        expect(isOnIsland(shot.target)).toBe(true);
+        // As low as the lean toward the pointer takes it.
+        const { camera, aim } = createCamera();
+        aim(shot, aspect, 0, -0.5);
+        expect(camera.position.y).toBeGreaterThan(14.5);
+      }
+    }
+  });
+});
+
+describe("the whole island", () => {
+  const rim = layout.rim.map(([x = 0, y = 0, z = 0]) => new Vector3(x, y, z));
+  const tops = (["windmill", "great-tree"] as const).map((name) => {
+    const { at, height } = layout.places[name];
+    const [x = 0, y = 0, z = 0] = at;
+    return new Vector3(x, y + height, z);
+  });
+
+  // How low the rim may reach: the top of the chat with its first message, on a page of this size.
+  it.each([
+    { name: "a desktop", aspect: DESKTOP, chat: 1 - (2 * 824) / 1080 },
+    { name: "a phone", aspect: PHONE, chat: 1 - (2 * 512) / 850 },
+    { name: "a narrow phone", aspect: 360 / 800, chat: -1 },
+    { name: "a tablet", aspect: 820 / 1180, chat: -1 },
+    { name: "a square", aspect: 0.9, chat: -1 },
+    { name: "a very wide window", aspect: 21 / 9, chat: -1 },
+  ])("fits on $name from every side", ({ aspect, chat }) => {
+    const orbit = still();
+    for (let side = 0; side < 36; side++) {
+      for (const lean of [-0.5, 0, 0.5])
+        for (const place of rim) {
+          const { x, y } = seen(orbit, place, aspect, 0, lean);
+          expect(Math.abs(x)).toBeLessThan(1);
+          expect(y).toBeLessThan(1);
+          expect(y).toBeGreaterThan(chat);
+        }
+      for (const top of tops)
+        expect(seen(orbit, top, aspect).y).toBeLessThan(1);
+      orbit.turnBy(Math.PI / 18);
+      orbit.advance(FRAME);
+    }
+  });
+});

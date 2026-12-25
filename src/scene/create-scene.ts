@@ -15,15 +15,16 @@ import {
 import { createLampGlows } from "./atmosphere";
 import { colourTexture } from "./baked-materials";
 import { createCafeSign } from "./cafe-sign";
-import { createCamera, isViewName, type ViewName } from "./camera";
+import { createCamera, isViewName, restingShot } from "./camera";
 import type { Cast } from "./characters/cast";
 import { loadCast } from "./characters/load-characters";
 import { lookHabits } from "./characters/look-habits";
 import { loadRoad } from "./characters/ride";
-import { createTour, FADE, OPENING } from "./glide";
+import { listenForGestures } from "./island-gestures";
 import { buildSet, type IslandSet } from "./island-sets";
 import { loadScene, lookForHour, SET_NAMES } from "./load-scene";
 import { createMovers } from "./movers";
+import { createOrbit } from "./orbit";
 import {
   createQualityGovernor,
   type DeviceHints,
@@ -50,7 +51,7 @@ export interface SceneOptions {
   device: DeviceHints;
   /** Local hour, fractional, that sets the look for the whole visit. */
   hour: number;
-  /** A camera of the layout to start at rest on, the cafe's for an unknown name. Null plays the opening. */
+  /** A camera of the layout to rest on. Null and unknown names circle the island. */
   start: string | null;
   /** Aborting stops the load; the returned promise then rejects. */
   signal?: AbortSignal;
@@ -61,18 +62,16 @@ export interface CornerScene {
   setAnswering(answering: boolean): void;
   /** Plain text on the cafe sign, capped at 24 characters; null shows the cafe's own name. */
   setCafeSign(text: string | null): void;
-  /** Glides to a camera of the layout, once the island is whole and no glide is running. Unknown names change nothing. */
-  show(view: string): void;
+  /** Nearer for positive steps, toward what the camera looks at. Six steps go all the way. */
+  zoomBy(steps: number): void;
+  /** Takes the camera round the island, counter-clockwise from above for positive angles. */
+  turnBy(radians: number): void;
   dispose(): void;
 }
 
 /** With reduced motion things still drift, at a fifth of the speed, and the pointer is ignored. */
 const CALM = 0.2;
 const MAX_DELTA = 0.05;
-/** The approved still of the corner, and where the opening ends. */
-const CAFE: ViewName = "cafe";
-/** How long the picture waits for the whole island before it starts at the cafe instead. */
-const OPENING_PATIENCE_MS = 12_000;
 /** On the best tier the picture is drawn at least this fine per CSS pixel, for calm edges on plain screens. */
 const FINE = 1.5;
 
@@ -86,26 +85,6 @@ async function gpuIdle(renderer: WebGLRenderer): Promise<void> {
   while (gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED)
     await new Promise((resolve) => setTimeout(resolve, 4));
   gl.deleteSync(fence);
-}
-
-/** True when the work ends in time and well. Rejects when the signal aborts. */
-async function endsInTime(
-  work: Promise<boolean>,
-  patienceMs: number,
-  signal?: AbortSignal,
-): Promise<boolean> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const tooLate = new Promise<boolean>((resolve, reject) => {
-    timer = setTimeout(() => resolve(false), patienceMs);
-    signal?.addEventListener("abort", () => reject(signal.reason), {
-      once: true,
-    });
-  });
-  try {
-    return await Promise.race([work, tooLate]);
-  } finally {
-    clearTimeout(timer);
-  }
 }
 
 function disposeAll(scene: Scene) {
@@ -131,9 +110,9 @@ function disposeAll(scene: Scene) {
 }
 
 /**
- * Resolves once the first frame has been drawn, with shaders compiled and buffers uploaded. With the opening that is
- * the whole island, or the cafe if the rest of the island takes too long. Without it the rest joins later.
- * Rejects when WebGL 2 is unavailable, a file cannot be read or the signal aborts.
+ * Resolves once the first frame has been drawn, with shaders compiled and buffers uploaded: the whole island, however
+ * long it takes. At a fixed camera that is the cafe corner, and the rest joins later.
+ * Rejects when WebGL 2 is unavailable, a file of the corner or the land cannot be read or the signal aborts.
  */
 export async function createScene(
   canvas: HTMLCanvasElement,
@@ -214,14 +193,14 @@ export async function createScene(
   scene.environment = around.texture;
 
   const { reducedMotion, start: named } = options;
-  const start = named !== null && isViewName(named) ? named : CAFE;
-  /** The rest of the island is still being put together for the opening, unseen. */
-  let preparing = named === null;
-  /** Parts of the island are still missing: a glide would lead to a gap. */
+  const fixed = named !== null && isViewName(named) ? named : null;
+  const orbit = createOrbit({ reducedMotion });
+  let gestures: ReturnType<typeof listenForGestures> | null = null;
+  /** The island is still being put together, unseen. */
+  let preparing = fixed === null;
+  /** Parts of the island are still missing. */
   let arriving = true;
-  let tour = createTour(preparing ? "wide" : start, { reducedMotion });
   let aspect = 1;
-  let fade: Animation | null = null;
   const tone = createTonePass(
     renderer,
     files.tone,
@@ -284,6 +263,8 @@ export async function createScene(
   const motion = reducedMotion ? CALM : 1;
   const pointer = { x: 0, y: 0, easedX: 0, easedY: 0 };
   const onPointerMove = (event: PointerEvent) => {
+    // A finger only touches the island to move it, and a drag must not pull the camera two ways.
+    if (event.pointerType === "touch" || gestures?.moving()) return;
     pointer.x = event.clientX / window.innerWidth - 0.5;
     pointer.y = event.clientY / window.innerHeight - 0.5;
   };
@@ -313,17 +294,8 @@ export async function createScene(
     time.value += delta;
     const t = time.value;
 
-    const wasLeaving = tour.leaving();
-    if (!arriving) tour.advance(realDelta);
-    if (tour.leaving() !== wasLeaving) {
-      const next = canvas.animate(
-        { opacity: wasLeaving ? [0, 1] : [1, 0] },
-        { duration: FADE * 1000, fill: "forwards" },
-      );
-      fade?.cancel();
-      fade = next;
-    }
-    const shot = tour.shot(aspect);
+    if (!preparing) orbit.advance(realDelta);
+    const shot = fixed ? restingShot(fixed, aspect) : orbit.shot(aspect);
 
     // Unseen frames must not use up any of the ride.
     movers.update(t, preparing ? 0 : delta, energy, shot.target);
@@ -345,8 +317,7 @@ export async function createScene(
     for (const { turning } of sets) turning.update(delta, energy);
     pointer.easedX += (pointer.x - pointer.easedX) * 0.04;
     pointer.easedY += (pointer.y - pointer.easedY) * 0.04;
-    const lean = tour.lean();
-    aim(shot, aspect, pointer.easedX * lean, pointer.easedY * lean);
+    aim(shot, aspect, pointer.easedX, pointer.easedY);
     sky.aim(camera);
     clouds?.sort(shot.eye);
     tone.focusOn(shot.focus, shot.fstop);
@@ -381,7 +352,7 @@ export async function createScene(
   const dispose = () => {
     disposed = true;
     renderer.setAnimationLoop(null);
-    fade?.cancel();
+    gestures?.dispose();
     document.removeEventListener("visibilitychange", onVisibility);
     window.removeEventListener("pointermove", onPointerMove);
     window.removeEventListener("resize", onResize);
@@ -421,7 +392,7 @@ export async function createScene(
       { time, viewHeight },
       signal,
     );
-    if (!set) return;
+    if (!set) return false;
     set.halo.points.visible = tier.bloom;
     movers.shade(set.group);
     if (!disposed) await compile(set.group);
@@ -432,23 +403,24 @@ export async function createScene(
       set.dispose();
       disposeAll(scene);
     }
+    return true;
   };
-  /** One after the other, so that no frame has to take in more than one of them. True when none is broken. */
+  /** One after the other, so that no frame has to take in more than one of them. True when the land is there. */
   const addSets = async () => {
-    let whole = true;
+    let landed = false;
     for (const name of SET_NAMES) {
       try {
-        await addSet(name);
+        const added = await addSet(name);
+        if (name === "land") landed = added;
         // Nobody sees this frame: it hands the set to the graphics card before the next one comes.
         if (preparing && !disposed) draw();
       } catch (error) {
         if (disposed || signal?.aborted) return false;
         // The island stays usable without this part.
         console.error(`The part ${name} of the island is broken`, error);
-        whole = false;
       }
     }
-    return whole;
+    return landed;
   };
 
   /** The characters join when their files and shaders are ready. */
@@ -504,12 +476,12 @@ export async function createScene(
   };
 
   const admitRest = async () => {
-    const [whole] = await Promise.all([
+    const [landed] = await Promise.all([
       addSets(),
       admitCast(),
       admitOutdoors(),
     ]);
-    return whole;
+    return landed;
   };
 
   try {
@@ -526,13 +498,10 @@ export async function createScene(
       arriving = false;
     });
     if (preparing) {
-      const whole = await endsInTime(rest, OPENING_PATIENCE_MS, signal);
+      const landed = await rest;
       signal?.throwIfAborted();
+      if (!landed) throw new Error("The land of the island is missing");
       preparing = false;
-      tour = whole
-        ? createTour("wide", { opening: CAFE, reducedMotion })
-        : createTour(CAFE, { reducedMotion });
-      if (whole && !reducedMotion) movers.driveIn(OPENING.rest + OPENING.glide);
       draw();
     }
   } catch (error) {
@@ -540,6 +509,7 @@ export async function createScene(
     throw error;
   }
 
+  if (!fixed) gestures = listenForGestures(canvas, orbit);
   document.addEventListener("visibilitychange", onVisibility);
   if (!document.hidden) run();
 
@@ -548,8 +518,11 @@ export async function createScene(
       answering = next;
     },
     setCafeSign: sign.set,
-    show(view) {
-      if (isViewName(view)) tour.show(view);
+    zoomBy(steps) {
+      orbit.zoomBy(steps);
+    },
+    turnBy(radians) {
+      orbit.turnBy(radians);
     },
     dispose,
   };

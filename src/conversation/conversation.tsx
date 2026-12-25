@@ -2,9 +2,7 @@
 
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { siteConfig } from "@/config/site";
-import type { ViewName } from "@/scene/camera";
 import { SceneCanvas } from "@/scene/scene-canvas";
-import { viewForMessage } from "@/scene/topics";
 import { JobPostUpload } from "./job-post-upload";
 import { MessageText } from "./message-text";
 import { runBotCheck } from "./turnstile";
@@ -170,8 +168,6 @@ export function Conversation({
   ]);
   const [draft, setDraft] = useState("");
   const [answering, setAnswering] = useState(false);
-  // Where the camera was last sent; null until a question names a place, so the opening plays out.
-  const [view, setView] = useState<ViewName | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const botCheckRef = useRef<HTMLDivElement>(null);
@@ -241,9 +237,6 @@ export function Conversation({
     const question = draft.trim();
     if (question === "" || !startTurn(question, sendQuestion(question))) return;
     setDraft("");
-    // Moves on sending, not on the answer, so it moves when the server refuses too.
-    const topic = viewForMessage(question);
-    if (topic) setView(topic);
     // Closes a screen keyboard. A fine pointer keeps the focus, so keyboard users keep their place.
     if (window.matchMedia("(pointer: coarse)").matches) {
       inputRef.current?.blur();
@@ -251,18 +244,12 @@ export function Conversation({
   }
 
   function uploadJobPost(file: File) {
-    if (startTurn(`Job post: ${file.name}`, sendJobPost(file))) {
-      setView("workshop");
-    }
+    startTurn(`Job post: ${file.name}`, sendJobPost(file));
   }
 
   return (
     <>
-      <SceneCanvas
-        answering={answering}
-        cafeSign={company?.company ?? null}
-        view={view}
-      />
+      <SceneCanvas answering={answering} cafeSign={company?.company ?? null} />
       <section className="talk">
         <div
           ref={listRef}

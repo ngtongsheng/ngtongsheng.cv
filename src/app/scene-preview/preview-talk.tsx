@@ -2,26 +2,22 @@
 
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { SceneCanvas } from "@/scene/scene-canvas";
-import { viewForMessage } from "@/scene/topics";
 
 /** How long the scene behaves as if an answer were streaming. */
 const PRETEND_ANSWER_MS = 5000;
 
 /**
  * The chat box as the home page lays it out, with the same class names. It sends nothing: Enter
- * only shows the answering motion and takes the camera to the place the question is about. It imports
- * nothing from the conversation, so that the workbench changes nothing the home page downloads.
+ * only shows the answering motion. It imports nothing from the conversation, so that the workbench changes nothing the home page downloads.
  */
 export function PreviewTalk({
   cafeSign,
-  view: start,
+  view,
 }: {
   cafeSign: string | null;
   view: string | null;
 }) {
   const [answering, setAnswering] = useState(false);
-  const [view, setView] = useState<string | null>(null);
-
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -35,19 +31,12 @@ export function PreviewTalk({
     const input = inputRef.current;
     if (!input) return;
     setAnswering(true);
-    const topic = viewForMessage(input.value);
-    if (topic) setView(topic);
     input.value = "";
   }
 
   return (
     <>
-      <SceneCanvas
-        answering={answering}
-        cafeSign={cafeSign}
-        start={start}
-        view={view}
-      />
+      <SceneCanvas answering={answering} cafeSign={cafeSign} start={view} />
       <section className="talk">
         <div className="messages">
           <div className="bubble">

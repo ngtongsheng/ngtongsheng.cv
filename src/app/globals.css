@@ -118,13 +118,15 @@ body {
   height: 100%;
   opacity: 0;
   transition: opacity 600ms ease;
+  /* Drag and pinch turn and zoom the island. Elsewhere the page keeps its own zoom. */
+  touch-action: none;
 }
 
 .island canvas[data-ready] {
   opacity: 1;
 }
 
-/* The island steps back while there is text in the box, so the glide after sending is sharp. */
+/* The island steps back while there is text in the box, and is sharp again after sending. */
 body:has(.talk input:focus:not(:placeholder-shown)) .island {
   filter: blur(3px) saturate(0.65);
 }

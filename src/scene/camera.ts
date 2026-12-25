@@ -1,11 +1,11 @@
-/** The cameras of art/land/layout.py, with a small lean toward the pointer. */
+/** What a camera sees: the fixed ones of art/land/layout.py, and the live one with its small lean toward the pointer. */
 import { MathUtils, PerspectiveCamera, Spherical, Vector3 } from "three";
 import layout from "../../public/scene/land/layout.json";
 
 export type ViewName = keyof typeof layout.views;
 
 /** Half the frame of the layout's lenses in millimetres: across in the usual pictures, up in the upright ones. */
-const HALF_FRAME = 18;
+export const HALF_FRAME = 18;
 const DESIGN_ASPECT = 16 / 9;
 /** Narrower than this, the sides are cropped instead of the picture shrinking further. */
 const NARROWEST = 1.2;
@@ -36,18 +36,18 @@ export function uprightShare(aspect: number): number {
   return 1 - MathUtils.smoothstep(aspect, UPRIGHT.until, UPRIGHT.gone);
 }
 
+/** Wide windows see more at the sides, tall ones more above and below, down to `narrowest`. */
+export function heldAspect(aspect: number, narrowest = NARROWEST_WIDE): number {
+  return MathUtils.clamp(aspect, narrowest, DESIGN_ASPECT);
+}
+
 /** One of the two cameras of a view, for a window of this shape. */
-export function shotOf(view: ViewName, upright: boolean, aspect: number): Shot {
+function shotOf(view: ViewName, upright: boolean, aspect: number): Shot {
   const usual = layout.views[view];
   const { position, target, focus, fstop, lens } = upright
     ? usual.portrait
     : usual;
-  // Wide windows see more at the sides, tall ones more above and below.
-  const held = MathUtils.clamp(
-    aspect,
-    view === "wide" ? NARROWEST_WIDE : NARROWEST,
-    DESIGN_ASPECT,
-  );
+  const held = heldAspect(aspect, view === "wide" ? NARROWEST_WIDE : NARROWEST);
   return {
     eye: new Vector3().fromArray(position),
     target: new Vector3().fromArray(target),
@@ -57,15 +57,11 @@ export function shotOf(view: ViewName, upright: boolean, aspect: number): Shot {
   };
 }
 
-/** A shot between two others. `eye` is given where the camera does not go in a straight line. */
-export function mixed(
-  a: Shot,
-  b: Shot,
-  share: number,
-  eye = a.eye.clone().lerp(b.eye, share),
-): Shot {
+/** A shot between two others. */
+function mixed(a: Shot, b: Shot, share: number): Shot {
+  const eye = a.eye.clone().lerp(b.eye, share);
   const target = a.target.clone().lerp(b.target, share);
-  // Sharp stays what the camera looks at, however far away the route takes it.
+  // Sharp stays what the camera looks at, however far away the mix is.
   const beyond = ({ eye, target, focus }: Shot) =>
     focus - eye.distanceTo(target);
   return {

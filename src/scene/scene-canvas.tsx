@@ -9,10 +9,8 @@ interface SceneCanvasProps {
   answering?: boolean;
   /** Company name for the cafe sign; null shows the cafe's own name. */
   cafeSign?: string | null;
-  /** A camera of the layout to start at rest on; null plays the opening. */
+  /** A camera of the layout to rest on; null and unknown names circle the island. */
   start?: string | null;
-  /** The camera to glide to; null and unknown names keep the camera where it is. */
-  view?: string | null;
 }
 
 /** The scene is drawn in light, not in screen colours, so WebGL 2 alone is not enough: some devices show only black. */
@@ -70,7 +68,6 @@ export function SceneCanvas({
   answering = false,
   cafeSign = null,
   start = null,
-  view = null,
 }: SceneCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [scene, setScene] = useState<CornerScene | null>(null);
@@ -127,10 +124,6 @@ export function SceneCanvas({
   useEffect(() => {
     scene?.setCafeSign(cafeSign);
   }, [scene, cafeSign]);
-
-  useEffect(() => {
-    if (view !== null) scene?.show(view);
-  }, [scene, view]);
 
   return (
     // The backdrop gradient lives in globals.css, keyed on <html data-phase>.
