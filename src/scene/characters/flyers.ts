@@ -23,6 +23,7 @@ import type { Cast } from "./cast";
 import { type ClosedPath, createClosedPath } from "./closed-path";
 import { createFlock, type Flock } from "./flock";
 import type { CastList } from "./load-characters";
+import { lookHabits } from "./look-habits";
 
 type Look = Pick<Manifest, "look" | "shadow">;
 
@@ -270,14 +271,14 @@ function createRotorDiscs(): InstancedMesh {
   return discs;
 }
 
-function lightUp(model: Object3D, night: boolean): void {
+function lightUp(model: Object3D, lampsLit: boolean): void {
   nodeNamed(model, "drone-light").traverse((object) => {
     if (!(object instanceof Mesh)) return;
     const { material } = object;
     if (!(material instanceof MeshStandardMaterial))
       throw new Error("The drone's light has no material to glow with");
     material.emissive.set(CYAN);
-    material.emissiveIntensity = night ? 4 : 1.2;
+    material.emissiveIntensity = lampsLit ? 4 : 1.2;
   });
 }
 
@@ -288,7 +289,6 @@ function createDrone(
   look: Look,
 ) {
   const route = createClosedPath(path);
-  const night = look.look === "night";
   const still = ["drone-shell", "drone-frame", "drone-light"].map((name) =>
     flock.copy(name),
   );
@@ -298,7 +298,7 @@ function createDrone(
     rotor: flock.copy("drone-rotor"),
   }));
   const discs = createRotorDiscs();
-  const halo = night ? createHalo(0.6) : null;
+  const halo = lookHabits[look.look].lampsLit ? createHalo(0.6) : null;
   const lamp = places("drone-light");
   const patch: Patch = {
     at: new Vector3(),
@@ -356,7 +356,7 @@ function createDrone(
   return { extras: [discs, shadow, ...(halo ? [halo] : [])], update };
 }
 
-/** The butterflies rest at night. */
+/** The butterflies rest from dusk to dawn. */
 export function createFlyers(
   model: Object3D,
   {
@@ -370,12 +370,12 @@ export function createFlyers(
     const node = nodeNamed(model, name);
     return node.position.clone();
   };
-  const night = look.look === "night";
-  lightUp(model, night);
+  const { lampsLit, butterfliesAsleep } = lookHabits[look.look];
+  lightUp(model, lampsLit);
 
   const flock = createFlock(model);
   const flyBirds = createBirds(flock, places("bird-shoulder"), birds);
-  const flyButterflies = night
+  const flyButterflies = butterfliesAsleep
     ? null
     : createButterflies(flock, places("butterfly-root"), butterflies);
   const flyDrone = createDrone(flock, places, drone, look);

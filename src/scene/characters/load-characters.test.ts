@@ -8,7 +8,7 @@ import day from "../../../public/scene/corner/day.json" with { type: "json" };
 import night from "../../../public/scene/corner/night.json" with {
   type: "json",
 };
-import { parseManifest } from "../load-scene";
+import { type LookName, parseManifest } from "../load-scene";
 import castList from "./cast.json" with { type: "json" };
 import {
   loadCast,
@@ -85,9 +85,12 @@ describe("the island's animals", () => {
 });
 
 describe("what flies and swims", () => {
-  const drawn = async (name: "day" | "night") => {
+  const drawn = async (name: LookName) => {
     serve(everySeat);
-    const cast = await loadCast(parseManifest(name === "day" ? day : night));
+    const cast = await loadCast({
+      ...parseManifest(name === "night" ? night : day),
+      look: name,
+    });
     cast?.update(3);
     return new Map(
       cast?.group.children.map((child) => [
@@ -109,11 +112,20 @@ describe("what flies and swims", () => {
     expect(counts.get("drone-rotor")).toBe(4);
   });
 
-  it("lets the butterflies rest at night and lights the drone", async () => {
-    const counts = await drawn("night");
-    expect(counts.has("butterfly-wing")).toBe(false);
-    expect(counts.has("drone-halo")).toBe(true);
-    expect(counts.get("bird-body")).toBe(9);
+  it.each(["dusk", "night"] as const)(
+    "lets the butterflies rest and lights the drone at %s",
+    async (look) => {
+      const counts = await drawn(look);
+      expect(counts.has("butterfly-wing")).toBe(false);
+      expect(counts.has("drone-halo")).toBe(true);
+      expect(counts.get("bird-body")).toBe(9);
+    },
+  );
+
+  it("wakes the butterflies at dawn", async () => {
+    const counts = await drawn("dawn");
+    expect(counts.get("butterfly-wing")).toBe(40);
+    expect(counts.has("drone-halo")).toBe(false);
   });
 });
 

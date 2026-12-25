@@ -1,6 +1,5 @@
 /** What lives in the pond: three ducks paddling and a fish that leaps, each with its ripples. */
 import {
-  Color,
   Group,
   InstancedBufferAttribute,
   InstancedMesh,
@@ -12,6 +11,7 @@ import {
   Vector3,
 } from "three";
 import type { Manifest } from "../load-scene";
+import { type SkyLook, skyLooks } from "../sky/sky-looks";
 import { createBlobShadows, layPatch, type Patch } from "./blob-shadows";
 import type { Cast } from "./cast";
 import { type ClosedPath, createClosedPath } from "./closed-path";
@@ -48,7 +48,7 @@ export function sinceLeap(time: number): number {
 }
 
 /** Flat rings on the water, each with its own width and strength. */
-function createRipples(count: number, night: boolean) {
+function createRipples(count: number, colour: SkyLook["water"]["ring"]) {
   const geometry = new PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
   const strength = new InstancedBufferAttribute(new Float32Array(count), 1);
   geometry.setAttribute("strength", strength);
@@ -57,9 +57,7 @@ function createRipples(count: number, night: boolean) {
     depthWrite: false,
     uniforms: {
       // Linear light: the tone pass turns it into screen colour.
-      colour: {
-        value: night ? new Color(0.09, 0.14, 0.24) : new Color(0.95, 1.1, 1.15),
-      },
+      colour: { value: new Vector3(...colour) },
     },
     vertexShader: `
       attribute float strength;
@@ -137,7 +135,10 @@ export function createPondLife(
   shadows.name = "duck-shadows";
   shadows.frustumCulled = false;
   // The rings behind the ducks, then one where the fish leaves and one where it lands.
-  const ripples = createRipples(ducks.count * WAKE + 2, look.look === "night");
+  const ripples = createRipples(
+    ducks.count * WAKE + 2,
+    skyLooks[look.look].water.ring,
+  );
 
   const from = new Vector3(x + fish.from[0], level, z + fish.from[1]);
   const to = new Vector3(x + fish.to[0], level, z + fish.to[1]);

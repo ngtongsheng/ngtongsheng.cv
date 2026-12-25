@@ -12,10 +12,11 @@ import {
   RedFormat,
   ShaderMaterial,
   Texture,
+  Vector2,
   Vector3,
 } from "three";
 import type { CloudShape, SkyFiles } from "./load-sky";
-import { SKY_GRADIENT, skyStops } from "./sky";
+import { SKY_GRADIENT, skyUniforms } from "./sky";
 import type { SkyLook } from "./sky-looks";
 
 export interface CloudPlace {
@@ -126,21 +127,23 @@ export function createClouds(
   texture.magFilter = LinearFilter;
   texture.needsUpdate = true;
 
-  const { lit, shade, cover, clear, reach } = look.clouds;
+  const { stops, glow, clouds } = look;
+  const { lit, shade, cover, clear, reach, fade, rim } = clouds;
   const material = new ShaderMaterial({
     transparent: true,
     depthWrite: false,
     uniforms: {
-      stops: { value: skyStops(look) },
+      ...skyUniforms({ stops: clouds.haze ?? stops, glow }, sun),
       sheet: { value: texture },
       rows: { value: Object.keys(rows).length },
       time,
-      toSun: { value: sun.clone().normalize().negate() },
       lit: { value: new Vector3(...lit) },
       shade: { value: new Vector3(...shade) },
       cover: { value: cover },
       clear: { value: clear },
       reach: { value: reach },
+      fade: { value: new Vector2(...fade) },
+      rim: { value: new Vector3(...rim) },
     },
     vertexShader: `
       uniform float time;
@@ -151,6 +154,7 @@ export function createClouds(
       varying vec2 vAt;
       varying float vRow;
       varying float vLeft;
+      varying vec2 vSunSide;
       void main() {
         vec3 middle = place.xyz;
         middle.x += ${CLOUD_DRIFT.toFixed(1)} * sin(time * 0.02 + place.x + place.z);
@@ -164,9 +168,12 @@ export function createClouds(
         vRow = kind.x;
         // How far the light comes from the left of the picture, before it is mirrored.
         vLeft = clamp(0.5 - 0.65 * dot(right, toSun), 0.0, 1.0);
+        // Where on the picture the sun is, from its middle.
+        vSunSide = normalize(vec2(dot(right, toSun), dot(up, toSun)) + 1e-4);
         if (kind.y > 0.5) {
           vAt.x = 1.0 - vAt.x;
           vLeft = 1.0 - vLeft;
+          vSunSide.x = -vSunSide.x;
         }
         gl_Position = projectionMatrix * viewMatrix * vec4(world, 1.0);
       }`,
@@ -180,25 +187,32 @@ export function createClouds(
       uniform float cover;
       uniform float clear;
       uniform float reach;
+      uniform vec2 fade;
+      uniform vec3 rim;
       varying vec3 vAim;
       varying vec2 vAt;
       varying float vRow;
       varying float vLeft;
-      float grey(float column) {
+      varying vec2 vSunSide;
+      float grey(float column, vec2 at) {
         // The outermost pixels are empty; staying off them keeps the picture next door out.
-        float across = clamp(vAt.x, 0.01, 0.99);
-        return texture2D(sheet, vec2((column + across) / 3.0, (vRow + 1.0 - vAt.y) / rows)).r;
+        vec2 inside = clamp(at, 0.01, 0.99);
+        return texture2D(sheet, vec2((column + inside.x) / 3.0, (vRow + 1.0 - inside.y) / rows)).r;
       }
       void main() {
-        float thick = grey(2.0);
+        float thick = grey(2.0, vAt);
         if (thick < 0.004) discard;
-        float light = mix(grey(1.0), grey(0.0), vLeft);
+        float light = mix(grey(1.0, vAt), grey(0.0, vAt), vLeft);
         vec3 colour = mix(shade, lit, smoothstep(0.05, 0.85, light * light));
         float away = length(vAim);
+        vec3 aim = vAim / away;
+        // The edge toward the sun is where the cloud thins out a little further that way.
+        float edge = clamp(thick - grey(2.0, vAt + vSunSide * vec2(0.02, 0.04)), 0.0, 1.0);
+        colour += rim * edge * sunward(aim);
         float haze = 1.0 - exp(-max(away - clear, 0.0) / reach);
         // A cloud that the camera flies into thins out instead of being cut.
-        float near = smoothstep(6.0, 18.0, away);
-        gl_FragColor = vec4(mix(colour, skyColour(vAim / away), haze), thick * cover * near);
+        float near = smoothstep(fade.x, fade.y, away);
+        gl_FragColor = vec4(mix(colour, skyColour(aim), haze), thick * cover * near);
       }`,
   });
   const group = new Group();

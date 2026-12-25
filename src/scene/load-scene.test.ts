@@ -25,11 +25,13 @@ describe("parseManifest", () => {
 
 describe("lookForHour", () => {
   it.each([
-    [13, "day"],
-    [7, "day"],
+    [5.5, "dawn"],
+    [8, "dawn"],
+    [8.5, "day"],
     [16.9, "day"],
-    [18, "night"],
-    [22, "night"],
+    [17.1, "dusk"],
+    [20, "dusk"],
+    [21, "night"],
     [3, "night"],
   ] as const)("hour %d uses the %s set", (hour, look) => {
     expect(lookForHour(hour)).toBe(look);

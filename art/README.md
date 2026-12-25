@@ -38,11 +38,13 @@ the 300 kB for the folder.
 Clouds have a share of 120 kB, `water` and `ripples` 60 kB together, `falls` 40 kB. Stars, wind, pollen and fireflies are shader code and
 download nothing.
 
-**A new look** (dawn, dusk) is one more record in `src/scene/sky/sky-looks.ts`: sky stops, stars, and the colours of clouds, smoke, water
-and falls. The type names each value that is missing. Its rig is a row of `LOOKS` in `art/scenes/cafe-corner.py`, the one list
-of looks for the bake, and it needs a `RANGE` and a `GROUND_QUALITY` in `art/export.py` and its name in `scripts/scene-size.mjs`. Add the name to `LookName`, `lookForHour` and the manifest schema in
-`src/scene/load-scene.ts`; the sets need their baked files for it. Where the light comes from is not in the record: it is the
-direction of the light `sun` in the corner's manifest. No new sky file and no shader change.
+**A look** is one record in `src/scene/sky/sky-looks.ts`: sky stops, the glow toward a low sun, stars, and the colours of clouds,
+smoke, water and falls. The type names each value that is missing. Its rig is a row of `LOOKS` in `art/scenes/cafe-corner.py`, the
+one list of looks for the bake; the record's stops follow the seen ones there and may reach lower. It also needs a `RANGE` and a
+`GROUND_QUALITY` in `art/export.py`, its name in `scripts/scene-size.mjs` and in `lookSchema` of `src/scene/load-scene.ts`, a row in
+`src/scene/characters/look-habits.ts` (lamps lit, moonlight, butterflies asleep) and its baked files. Where the light comes from is
+not in the record: it is the direction of the light `sun` in the corner's manifest. `clouds.haze` gives the haze on clouds its own
+stops where the sky's would spoil them: by day the pale sky near the horizon turned the clouds of the wide view grey.
 
 `node art/run-blender.mjs art/sky/export-sky.py` renders the clouds of `art/sky/clouds.py` on the GPU in about a minute and
 writes `public/scene/sky/`: `sky.json` and one file per kind, shared by all looks. Shares and `--share` work as for the
@@ -89,10 +91,12 @@ group and `characters.json` with files and sizes. It prints kB per group and exi
   `turn` and `look`; the two walks are the only coordinates in the cast.
 - **Shelter.** Live light passes through roofs. `shelter` in the cast says from which height a roof shades someone, how much
   sky they see and how much window light reaches them.
-- **Night.** `moonlight.ts` takes some red and a little blue out of every character, or white coats read pink.
+- **Night.** White coats read pink between warm lamps and a blue sky. So `surroundings.ts` takes most of the colour out of the
+  light from all round, `moonlight.ts` takes some red out of everything that moves, the rider included, and `PALE_LAMP` in
+  `art/export.py` makes the live lamps paler than the baked ones.
 - **Sheep.** Each shuffles round a circle through its seat. `turn` lays the circle away from neighbours, the road and
   dips in the ground; `sheep.test.ts` keeps it half a metre from every other seat.
-- **Road and lamps.** The rider follows `road.line` of the layout. By night the lamps in its `lamps` list stand in the
+- **Road and lamps.** The rider follows `road.line` of the layout. While the lamps burn, those in its `lamps` list stand in the
   pool of live lights with the corner's own. A set's baked `ground` and `solid` show the rider's shadow once
   `movers.shade` has the set.
 

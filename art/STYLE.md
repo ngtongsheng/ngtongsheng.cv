@@ -86,7 +86,7 @@ Two neighbouring surfaces should differ in roughness, not only in colour.
   rock: where a picture cuts into it, a hard line shows.
 - Lens blur stays under 2 pixels at 1080 lines. It is there to part the cafe from the distance, not to be noticed.
 - Lamps get a small bright halo and a wide faint one. No full-screen bloom: it washes out the sign.
-- A mover sees lamps without their housings. If it looks too warm at night, lower that lamp's share or pale its colour in `SHADED`
+- A mover sees lamps without their housings. If it looks too warm at night, lower that lamp's share in `SHADED` or make `PALE_LAMP` paler
   (`art/export.py`), not the lamp in the scene.
 - Small white things fade into the day sky: flying ones need a mid-tone underside and dark wing tips.
 - Characters are lit live, so at night their colours lean pink. Check cream and white coats in the night look.

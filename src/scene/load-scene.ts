@@ -16,12 +16,13 @@ export const SET_NAMES = [
   "yards",
 ] as const;
 
-export type LookName = "day" | "night";
+const lookSchema = z.enum(["dawn", "day", "dusk", "night"]);
 
-/** Dawn and dusk get their own sets later; until then they follow the chat box's light or dark theme. */
+export type LookName = z.infer<typeof lookSchema>;
+
+/** The look changes at the same hours as the chat box. */
 export function lookForHour(hour: number): LookName {
-  const phase = phaseFor(hour);
-  return phase === "day" || phase === "dawn" ? "day" : "night";
+  return phaseFor(hour);
 }
 
 /** One exported file as every manifest lists it. */
@@ -53,7 +54,7 @@ const lamp = {
 };
 
 const manifestSchema = z.object({
-  look: z.enum(["day", "night"]),
+  look: lookSchema,
   files: z.object({
     model: fileSchema,
     solid: fileSchema,
@@ -93,7 +94,7 @@ export type Manifest = z.infer<typeof manifestSchema>;
 
 /** A set brings only what it has; sky, lamps and tone are the corner's. */
 const setManifestSchema = z.object({
-  look: z.enum(["day", "night"]),
+  look: lookSchema,
   files: z.object({
     model: fileSchema,
     solid: fileSchema.optional(),

@@ -7,41 +7,64 @@ import {
   Mesh,
   type PerspectiveCamera,
   ShaderMaterial,
+  Vector2,
+  Vector3,
   Vector4,
 } from "three";
 import type { SkyLook } from "./sky-looks";
 
 /**
  * `skyColour(aim)`, the colour of the sky in the unit direction `aim`, for any shader that shows or reflects it.
- * Its uniform `stops` comes from `skyStops`.
+ * Its uniforms come from `skyUniforms`.
  */
 export const SKY_GRADIENT = `
   uniform vec4 stops[8];
+  uniform vec3 toSun;
+  uniform vec3 glow;
+  uniform float glowWidth;
+  uniform float glowShare;
+  // 1 toward the sun, 0 on the far side of the sky.
+  float sunward(vec3 aim) {
+    return pow(clamp(0.5 + 0.5 * dot(aim, toSun), 0.0, 1.0), 1.0 / glowWidth);
+  }
   vec3 skyColour(vec3 aim) {
     vec3 colour = stops[0].yzw;
     for (int i = 1; i < 8; i++) {
       float gap = max(stops[i].x - stops[i - 1].x, 1e-4);
       colour = mix(colour, stops[i].yzw, clamp((aim.y - stops[i - 1].x) / gap, 0.0, 1.0));
     }
-    return colour;
+    return mix(colour, glow, glowShare * sunward(aim));
   }`;
 
-/** The shader reads eight rows, so the last stop fills what a look leaves free. */
-export function skyStops({ stops }: SkyLook): Vector4[] {
-  return Array.from({ length: 8 }, (_, i) => {
-    const row = stops[Math.min(i, stops.length - 1)] ?? [0, 0, 0, 0];
-    return new Vector4(...row);
-  });
+/** `sun` is the direction in which the look's sun or moon shines. */
+export function skyUniforms(
+  { stops, glow }: Pick<SkyLook, "stops" | "glow">,
+  sun: Vector3,
+) {
+  return {
+    // The shader reads eight rows, so the last stop fills what a look leaves free.
+    stops: {
+      value: Array.from({ length: 8 }, (_, i) => {
+        const row = stops[Math.min(i, stops.length - 1)] ?? [0, 0, 0, 0];
+        return new Vector4(...row);
+      }),
+    },
+    toSun: { value: sun.clone().normalize().negate() },
+    glow: { value: new Vector3(...glow.colour) },
+    glowWidth: { value: glow.width },
+    glowShare: { value: glow.strength },
+  };
 }
 
-export function createSky(look: SkyLook, time: IUniform<number>) {
+export function createSky(look: SkyLook, sun: Vector3, time: IUniform<number>) {
   const geometry = new BufferGeometry().setAttribute(
     "position",
     new Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3),
   );
   const uniforms = {
-    stops: { value: skyStops(look) },
-    stars: { value: look.stars },
+    ...skyUniforms(look, sun),
+    stars: { value: look.stars.bright },
+    starHaze: { value: new Vector2(...look.stars.haze) },
     time,
     unproject: { value: new Matrix4() },
     turn: { value: new Matrix4() },
@@ -61,6 +84,7 @@ export function createSky(look: SkyLook, time: IUniform<number>) {
     fragmentShader: `
       ${SKY_GRADIENT}
       uniform float stars;
+      uniform vec2 starHaze;
       uniform float time;
       varying vec3 vAim;
       vec3 hash(vec3 p) {
@@ -79,7 +103,7 @@ export function createSky(look: SkyLook, time: IUniform<number>) {
         vec3 which = vec3(cell, float(axis) * 2.0 + step(0.0, aim[axis]));
         vec3 place = hash(which);
         // Few show through a pale haze.
-        if (place.z > 0.3 * mix(1.0, 0.15, smoothstep(0.02, 0.12, haze))) return vec3(0.0);
+        if (place.z > 0.3 * mix(1.0, 0.15, smoothstep(starHaze.x, starHaze.y, haze))) return vec3(0.0);
         vec3 kind = hash(which + 41.0);
         vec2 spot = (cell + 0.25 + 0.5 * place.xy) / 90.0;
         vec3 star = face;

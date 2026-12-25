@@ -21,6 +21,8 @@ import { multiplied } from "./baked-materials";
 import { createBlobShadows, type Patch } from "./characters/blob-shadows";
 import type { ClosedPath } from "./characters/closed-path";
 import { createLampPool, type Lamp } from "./characters/lamp-pool";
+import { lookHabits } from "./characters/look-habits";
+import { moonlit } from "./characters/moonlight";
 import { createRide } from "./characters/ride";
 import type { Manifest } from "./load-scene";
 import { nodeNamed } from "./static-parts";
@@ -77,7 +79,9 @@ function paint(
   });
 }
 
-/** A glass this near the shadow lamp is that lamp's own. */
+/** What the corner's own street lamp is called in the manifest. It is missing while the lamps are off. */
+const STREET_LAMP = "street-light";
+/** A glass this near the corner's street lamp is that lamp's own. */
 const SAME_LAMP = 0.5;
 
 function lampsOf(manifest: Manifest, streetLamps: readonly Vector3[]) {
@@ -107,11 +111,15 @@ function lampsOf(manifest: Manifest, streetLamps: readonly Vector3[]) {
       });
   }
   if (!key) throw new Error("The manifest names no light for the shadows");
-  // By night the shadow lamp is a street lamp, and the others along the road burn like it.
-  if (key instanceof PointLight)
+  // The other lamps along the road burn like the corner's.
+  const street = manifest.lights.find(({ name }) => name === STREET_LAMP);
+  if (street?.type === "point") {
+    const own = new Vector3(...street.position);
+    const colour = new Color().setRGB(...street.color);
     for (const position of streetLamps)
-      if (position.distanceTo(key.position) > SAME_LAMP)
-        lamps.push({ position, colour: key.color, strength: key.intensity });
+      if (position.distanceTo(own) > SAME_LAMP)
+        lamps.push({ position, colour, strength: street.intensity });
+  }
   return { group, lamps, key };
 }
 
@@ -194,6 +202,7 @@ export function createMovers({
   // The cafe cat casts nothing: the table under it is baked and blocks no live light, so the
   // cat's shadow would land on the ground beneath.
   paint(cafeCat, colours, headlight, false);
+  if (lookHabits[manifest.look].moonlit) moonlit(rider, cafeCat);
 
   const { group, lamps, key } = lampsOf(manifest, streetLamps);
   const pool = createLampPool(lamps);

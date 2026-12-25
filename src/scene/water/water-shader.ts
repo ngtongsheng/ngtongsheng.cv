@@ -6,7 +6,7 @@ import {
   Vector2,
   Vector3,
 } from "three";
-import { SKY_GRADIENT, skyStops } from "../sky/sky";
+import { SKY_GRADIENT, skyUniforms } from "../sky/sky";
 import type { SkyLook } from "../sky/sky-looks";
 
 /** Metres per second where the water runs fastest, and seconds until the ripples it carries start anew. */
@@ -29,10 +29,9 @@ export function waterUniforms(
 ) {
   const { shallow, deep, clear, line, glint, lamps: lampLight } = look.water;
   return {
-    stops: { value: skyStops(look) },
+    ...skyUniforms(look, sun),
     ripples: { value: ripples },
     time,
-    toSun: { value: sun.clone().normalize().negate() },
     lamps: { value: lamps },
     shallow: { value: new Vector3(...shallow) },
     deep: { value: new Vector3(...deep) },
@@ -54,7 +53,6 @@ export function waterColourGlsl(lamps: number) {
       ${SKY_GRADIENT}
       uniform sampler2D ripples;
       uniform float time;
-      uniform vec3 toSun;
       uniform vec3 lamps[${lamps}];
       uniform vec3 shallow;
       uniform vec3 deep;

@@ -7,6 +7,7 @@ import { createAnimals } from "./animals";
 import { type Cast, createCast } from "./cast";
 import castList from "./cast.json" with { type: "json" };
 import { createFlyers } from "./flyers";
+import { lookHabits } from "./look-habits";
 import { moonlit } from "./moonlight";
 import { createPondLife } from "./pond-life";
 
@@ -201,7 +202,7 @@ export async function loadCast(
           )
         : null,
     );
-    if (joined && look.look === "night") moonlit(joined.group);
+    if (joined && lookHabits[look.look].moonlit) moonlit(joined.group);
     return joined;
   } catch (error) {
     if (!signal?.aborted)

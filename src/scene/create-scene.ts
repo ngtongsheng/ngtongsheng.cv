@@ -25,6 +25,7 @@ import { createCafeSign } from "./cafe-sign";
 import { createCamera, isViewName, type ViewName } from "./camera";
 import type { Cast } from "./characters/cast";
 import { loadCast } from "./characters/load-characters";
+import { lookHabits } from "./characters/look-habits";
 import { loadRoad } from "./characters/ride";
 import { createTour, FADE } from "./glide";
 import { buildSet, type IslandSet } from "./island-sets";
@@ -172,7 +173,12 @@ export async function createScene(
   signal?.throwIfAborted();
 
   const skyLook = skyLooks[look];
-  const sky = createSky(skyLook, time);
+  // The moon goes by the same name.
+  const sun = manifest.lights.find(({ name }) => name === "sun");
+  const sunlight = new Vector3().fromArray(
+    sun?.type === "directional" ? sun.direction : [0, -1, 0],
+  );
+  const sky = createSky(skyLook, sunlight, time);
   const lampGlows = createLampGlows(model, manifest.glows, viewHeight);
   const specks = createSpecks(skyLook.specks, time, viewHeight);
   const scene = new Scene();
@@ -189,6 +195,7 @@ export async function createScene(
     renderer,
     files.surroundings,
     manifest.encoding.range,
+    lookHabits[look].moonlit,
   );
   scene.environment = around.texture;
 
@@ -424,22 +431,17 @@ export async function createScene(
       loaded.water.ripples.close();
       return;
     }
-    // The moon goes by the same name.
-    const sun = manifest.lights.find(({ name }) => name === "sun");
-    const direction = new Vector3().fromArray(
-      sun?.type === "directional" ? sun.direction : [0, -1, 0],
-    );
     clouds = createClouds(
       loaded.clouds,
       skyLook,
-      direction,
+      sunlight,
       loaded.falls.ends.map(({ lip }) => lip),
       time,
     );
     const water = createWater(
       loaded.water,
       skyLook,
-      direction,
+      sunlight,
       streetLamps,
       time,
     );

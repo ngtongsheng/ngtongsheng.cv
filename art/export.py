@@ -40,9 +40,10 @@ LUT_SIZE, LUT_STOPS = 32, (-10.0, 6.0)
 SIGN = (2.8, 0.46)
 # Height of the flower crate's soil on the scooter, in the rider's own frame (art/characters/rider.py).
 BOUQUET_FOOT = 0.85
-# The lantern's own iron base shades what stands under it. The browser's lamp has no base, so the movers get less of it,
-# and a paler light, or the white helmet turns pink.
-SHADED = {"street-light": (0.45, (1.0, 0.76, 0.54))}
+# The lantern's own iron base shades what stands under it. The browser's lamp has no base, so the movers get less of it.
+SHADED = {"street-light": 0.45}
+# Lamps shine paler on the movers than on the baked scene, or white coats and the white helmet turn pink.
+PALE_LAMP = (1.0, 0.84, 0.8)
 # What the movers are made of: (material kinds, base roughness, metalness, clear coat).
 FINISHES = {
     "coat": (("paint", "gloss", "ceramic", "tile"), 0.32, 0.0, 1.0),
@@ -431,12 +432,13 @@ def light_rows(lamps, key_light):
         x, y, z, ax, ay, az, red, green, blue, energy, size = map(float, numbers)
         if name in ("bulb-light", "sign-light"):
             continue
-        share, colour = SHADED.get(name, (1.0, (red, green, blue)))
+        is_sun = kind == "SUN"
+        colour = (red, green, blue) if is_sun else PALE_LAMP
         row = {"name": name, "color": list(colour), "castShadow": name == key_light}
-        if kind == "SUN":
+        if is_sun:
             row |= {"type": "directional", "direction": [ax, az, -ay], "intensity": energy}
         else:
-            row |= {"type": "point", "position": [x, z, -y], "intensity": share * energy / (4 * np.pi), "radius": size}
+            row |= {"type": "point", "position": [x, z, -y], "intensity": SHADED.get(name, 1.0) * energy / (4 * np.pi), "radius": size}
         out.append(row)
     return out
 
