@@ -28,6 +28,7 @@ Every model or texture in the scene has a line here (loop decision P4). Licences
 | Villagers' shared parts and belongings  | own work, `art/characters/`                          | own output | 2026-12-24 |                                 |
 | Shared cats and sheep                   | own work, `art/characters/`                          | own output | 2026-12-25 |                                 |
 | Ducks, fish, birds, butterflies, drone  | own work, `art/characters/`                          | own output | 2026-12-25 |                                 |
+| Clouds round the island                 | own work, `art/sky/clouds.py`                        | own output | 2026-12-25 |                                 |
 | All surface materials                   | own work, `art/kit/materials.py`, no image textures  | own output | 2026-12-24 |                                 |
 
 The cafe corner uses no downloaded model or texture and no AI-generated piece. The words on the sign in the stills use

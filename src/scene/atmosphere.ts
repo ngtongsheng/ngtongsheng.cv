@@ -120,7 +120,7 @@ export function createLampGlows(
 }
 
 /** A thin plume that climbs, widens, leans with the wind and fades. */
-export function createSmoke(light: Color, viewHeight: IUniform<number>) {
+export function createSmoke(colour: Color, viewHeight: IUniform<number>) {
   const position = new Float32BufferAttribute(new Float32Array(PUFFS * 3), 3);
   const size = new Float32BufferAttribute(new Float32Array(PUFFS), 1);
   const alpha = new Float32BufferAttribute(new Float32Array(PUFFS), 1);
@@ -128,15 +128,7 @@ export function createSmoke(light: Color, viewHeight: IUniform<number>) {
     .setAttribute("position", position)
     .setAttribute("aSize", size)
     .setAttribute("aAlpha", alpha);
-  // Thicker than one cloud lump catches the light, so a little brighter.
-  const smoke = softPoints(
-    geometry,
-    viewHeight,
-    light.clone().multiplyScalar(1.5),
-    {
-      glow: false,
-    },
-  );
+  const smoke = softPoints(geometry, viewHeight, colour, { glow: false });
   smoke.points.renderOrder = 2;
   const group = new Group().add(smoke.points);
   return {

@@ -71,7 +71,8 @@ Two neighbouring surfaces should differ in roughness, not only in colour.
 
 - Judge edges at 100 % on a plain 1x screen. The best tier draws at 1.5 times the size and averages tone-held colours; without
   that, white trim against dark wood shows steps that the stills do not have.
-- Clouds: soft light from the bake, frayed edges from the sky shader. Do not add puffs to the mesh to make them softer.
+- Clouds: soft pictures from `art/sky/clouds.py`, coloured per look in `src/scene/sky/sky-looks.ts`. Keep them clear of the
+  rock: where a picture cuts into it, a hard line shows.
 - Lens blur stays under 2 pixels at 1080 lines. It is there to part the cafe from the distance, not to be noticed.
 - Lamps get a small bright halo and a wide faint one. No full-screen bloom: it washes out the sign.
 - A mover sees lamps without their housings. If it looks too warm at night, lower that lamp's share or pale its colour in `SHADED`

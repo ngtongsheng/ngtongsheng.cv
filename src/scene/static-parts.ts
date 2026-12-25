@@ -1,7 +1,6 @@
 /** Puts the baked light of one look on everything in the model that stands still. */
 import {
   AdditiveBlending,
-  Color,
   DoubleSide,
   Float32BufferAttribute,
   InstancedBufferAttribute,
@@ -79,8 +78,6 @@ export function glowMaterial(strength: number): MeshBasicMaterial {
 }
 
 export interface StaticParts {
-  /** Mean colour of the lit clouds, which the chimney smoke borrows. */
-  cloudLight: Color;
   /** Lamp glass of each kind, unscaled, so it can flicker. */
   glows: { material: MeshBasicMaterial; strength: number }[];
 }
@@ -110,22 +107,19 @@ export function dressStaticParts(
       bakedMaterial(textures.ground, range, time),
     );
 
-  const cloudLight = new Color();
   for (const entry of table) {
     const mesh = meshNamed(model, entry.node);
     if (!Array.isArray(mesh.material)) originals.add(mesh.material);
+    // The sky draws its own clouds; the corner's files still hold the old ones (docs/debt.md).
+    if (entry.node === "clouds") {
+      mesh.removeFromParent();
+      mesh.geometry.dispose();
+      continue;
+    }
     const colours = Float32Array.from(
       tints.subarray(entry.offset, entry.offset + entry.count * 3),
       (byte) => decoded(byte, range),
     );
-    if (entry.node === "clouds") {
-      for (let i = 0; i < colours.length; i += 3) {
-        cloudLight.r += colours[i] ?? 0;
-        cloudLight.g += colours[i + 1] ?? 0;
-        cloudLight.b += colours[i + 2] ?? 0;
-      }
-      cloudLight.multiplyScalar(1 / entry.count);
-    }
     const { slotOffset, slots, slotTop } = entry;
     if (
       slotOffset === undefined ||
@@ -170,5 +164,5 @@ export function dressStaticParts(
       }),
     );
   for (const material of originals) material.dispose();
-  return { cloudLight, glows };
+  return { glows };
 }

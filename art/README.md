@@ -23,6 +23,13 @@ The smoke script renders a cube with Cycles on OptiX to `art/out/smoke.png`.
 Check `nvidia-smi` before a render or bake. The local AI server is off by the owner's decision and stays off: do not
 start it, also not after a GPU job. Never stop another session's training or bake; wait for it. One bake at a time.
 
+## Sky
+
+`node art/run-blender.mjs art/sky/export-sky.py` renders the clouds of `art/sky/clouds.py` on the GPU in about a minute and
+writes `public/scene/sky/`: `sky.json` and one file per kind, shared by all looks. Shares and `--share` work as for the
+characters. The picture `clouds` has a row per shape with three grey tiles: light from the left, light from the right (both as
+square roots) and cover. Two runs differ in the last bits, so the file gets a new name each time.
+
 ## Characters
 
 ```sh
@@ -178,8 +185,7 @@ it, movers too, instead of a three.js tone mapping.
 `surroundings` with the default. There is one texture layout per node (`uv`), so no second `channel` is needed.
 
 - `solid`, `ground`: unlit, decoded texture.
-- `cores` (dark insides of crowns), `clouds`: unlit, one tint per vertex. The browser draws the clouds into a picture of
-  their own and frays their edges, so they need shape and light but no fine detail.
+- `cores` (dark insides of crowns): unlit, one tint per vertex. `clouds` is the same, but the browser no longer draws it.
 - `leaves`, `grass-*`, `flowers-*` and repeats: instanced, unlit: vertex colour x tint of the copy x its brightness step.
   Steps are `slots` bytes per copy at `slotOffset`, scaled by `slotTop` / 255; the vertex attribute `_slot` says which one to
   use. Repeats have `still` in the manifest, so the wind leaves them alone.

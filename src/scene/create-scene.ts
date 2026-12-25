@@ -1,6 +1,7 @@
 /** Builds the corner from its exported files, runs it on a canvas and adds the rest of the island as it arrives. */
 import {
   type BufferGeometry,
+  Color,
   Material,
   Mesh,
   type Object3D,
@@ -8,6 +9,7 @@ import {
   Points,
   Scene,
   Texture,
+  Vector3,
   WebGLRenderer,
 } from "three";
 import {
@@ -27,9 +29,11 @@ import { loadRoad } from "./characters/ride";
 import { buildSet, type IslandSet } from "./island-sets";
 import { loadScene, lookForHour, SET_NAMES } from "./load-scene";
 import { createMovers } from "./movers";
+import { createClouds } from "./sky/clouds";
+import { loadSky } from "./sky/load-sky";
 import { createSky } from "./sky/sky";
 import { skyLooks } from "./sky/sky-looks";
-import { dressStaticParts, meshNamed, nodeNamed } from "./static-parts";
+import { dressStaticParts, nodeNamed } from "./static-parts";
 import { reflections } from "./surroundings";
 import { createTonePass } from "./tone-pass";
 
@@ -135,9 +139,10 @@ export async function createScene(
   const sign = await createCafeSign(nodeNamed(model, "cafe-sign"));
   signal?.throwIfAborted();
 
-  const sky = createSky(skyLooks[look], meshNamed(model, "clouds"), time);
+  const skyLook = skyLooks[look];
+  const sky = createSky(skyLook, time);
   const lampGlows = createLampGlows(model, manifest.glows, viewHeight);
-  const smoke = createSmoke(parts.cloudLight, viewHeight);
+  const smoke = createSmoke(new Color(...skyLook.smoke), viewHeight);
   const scene = new Scene();
   scene.add(sky.mesh, model, movers.lights, lampGlows.points, smoke.group);
 
@@ -175,7 +180,6 @@ export async function createScene(
     const ratio = renderer.getPixelRatio();
     const scale = tier.name === "high" ? Math.max(1, FINE / ratio) : 1;
     viewHeight.value = Math.floor(height * ratio * scale);
-    sky.setSize(width * ratio * scale, height * ratio * scale);
     tone.setSize(
       Math.floor(width * ratio),
       Math.floor(height * ratio),
@@ -208,6 +212,7 @@ export async function createScene(
   window.addEventListener("resize", resize);
 
   let cast: Cast | null = null;
+  let clouds: ReturnType<typeof createClouds> | null = null;
   let answering = false;
   let energy = 0;
   let last = performance.now();
@@ -248,7 +253,7 @@ export async function createScene(
     pointer.easedX += (pointer.x - pointer.easedX) * 0.04;
     pointer.easedY += (pointer.y - pointer.easedY) * 0.04;
     view.aim(pointer.easedX, pointer.easedY);
-    sky.prepare(renderer, view.camera);
+    sky.aim(view.camera);
     tone.render(scene, view.camera);
     return elapsedMs;
   };
@@ -283,7 +288,7 @@ export async function createScene(
     tone.dispose();
     around.dispose();
     movers.dispose();
-    sky.dispose();
+    clouds?.dispose();
     for (const set of sets) set.dispose();
     disposeAll(scene);
     // These two sit in shader uniforms, which the walk over materials does not reach.
@@ -364,6 +369,27 @@ export async function createScene(
     cast = loaded;
   };
   void admitCast();
+
+  const admitClouds = async () => {
+    const loaded = await loadSky(signal);
+    if (!loaded) return;
+    if (disposed) return loaded.clouds.sheet.close();
+    // The moon goes by the same name.
+    const sun = manifest.lights.find(({ name }) => name === "sun");
+    const direction = sun?.type === "directional" ? sun.direction : [0, -1, 0];
+    clouds = createClouds(
+      loaded.clouds,
+      skyLook,
+      new Vector3().fromArray(direction),
+      from.eye,
+      time,
+    );
+    await compile(clouds.mesh);
+    // Added either way, so that a scene that ended meanwhile frees it with everything else.
+    scene.add(clouds.mesh);
+    if (disposed) disposeAll(scene);
+  };
+  void admitClouds();
 
   return {
     setAnswering(next) {

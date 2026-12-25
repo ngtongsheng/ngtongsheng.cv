@@ -1,0 +1,19 @@
+{
+  "bytes": 46531,
+  "files": {
+    "clouds": {
+      "file": "clouds.231480a0ad.avif",
+      "bytes": 46531
+    }
+  },
+  "clouds": {
+    "rows": {
+      "heap": 0,
+      "tower": 1,
+      "bank": 2,
+      "saddle": 3,
+      "slope": 4,
+      "puff": 5
+    }
+  }
+}

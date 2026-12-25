@@ -152,7 +152,7 @@ export async function gunzipped(response: Response): Promise<ArrayBuffer> {
 }
 
 /** The stored bytes reach the shader as they are: no colour profile, no premultiplying. */
-async function picture(
+export async function picture(
   path: string,
   signal?: AbortSignal,
 ): Promise<ImageBitmap> {

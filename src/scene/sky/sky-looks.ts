@@ -4,11 +4,25 @@ import type { LookName } from "../load-scene";
 /** Sine of the elevation, then linear red, green and blue, before the tone pass. */
 export type SkyStop = readonly [number, number, number, number];
 
+type Rgb = readonly [number, number, number];
+
 export interface SkyLook {
   /** Two to eight, lowest first. */
   stops: readonly SkyStop[];
   /** How bright the stars are: 0 by day, 1 on a full night. */
   stars: number;
+  clouds: {
+    /** Linear colours of the side toward the sun or moon and of the side away from it. */
+    lit: Rgb;
+    shade: Rgb;
+    /** How much the thickest part hides: 1 is all. */
+    cover: number;
+    /** Metres without haze, and how many more until it takes two thirds of the colour. */
+    clear: number;
+    reach: number;
+  };
+  /** Linear colour of the chimney smoke. */
+  smoke: Rgb;
 }
 
 export const skyLooks: Record<LookName, SkyLook> = {
@@ -25,6 +39,14 @@ export const skyLooks: Record<LookName, SkyLook> = {
       [0.3, 0.06, 0.34, 0.9],
     ],
     stars: 0,
+    clouds: {
+      lit: [1.75, 1.5, 1.3],
+      shade: [0.4, 0.5, 0.78],
+      cover: 1,
+      clear: 90,
+      reach: 170,
+    },
+    smoke: [1.34, 1.27, 1.32],
   },
   night: {
     stops: [
@@ -36,5 +58,13 @@ export const skyLooks: Record<LookName, SkyLook> = {
       [0.4, 0.004, 0.006, 0.03],
     ],
     stars: 1,
+    clouds: {
+      lit: [0.075, 0.09, 0.19],
+      shade: [0.024, 0.026, 0.076],
+      cover: 0.85,
+      clear: 90,
+      reach: 170,
+    },
+    smoke: [0.054, 0.066, 0.159],
   },
 };
