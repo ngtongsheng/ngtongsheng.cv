@@ -1,11 +1,12 @@
 import { type PerspectiveCamera, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import layout from "../../../public/scene/land/layout.json";
-import { createCamera, viewNamed } from "../camera";
+import { createCamera, isViewName, restingShot } from "../camera";
 import {
   CLOUD_ASPECT,
   CLOUD_DRIFT,
   type CloudPlace,
+  cloudOrder,
   cloudPlaces,
 } from "./clouds";
 
@@ -59,22 +60,34 @@ function cloudsInFront(camera: PerspectiveCamera, cloud: CloudPlace) {
 }
 
 describe("cloudPlaces", () => {
-  it.each(Object.keys(layout.views))(
+  it.each(Object.keys(layout.views).filter(isViewName))(
     "puts no cloud in front of a building in the view %s",
     (name) => {
-      const view = createCamera(viewNamed(name));
+      const { camera, aim } = createCamera();
       for (const aspect of [16 / 9, 0.5]) {
-        view.resize(aspect);
+        const shot = restingShot(name, aspect);
         for (const x of [-0.5, 0, 0.5])
           for (const y of [-0.5, 0, 0.5]) {
-            view.aim(x, y);
+            aim(shot, aspect, x, y);
             for (const cloud of cloudPlaces)
               expect(
-                cloudsInFront(view.camera, cloud),
+                cloudsInFront(camera, cloud),
                 `${cloud.shape} at ${cloud.at}`,
               ).toEqual([]);
           }
       }
     },
   );
+});
+
+describe("cloudOrder", () => {
+  it("puts far clouds first and splits them at the nearer waterfall", () => {
+    const eye = new Vector3(8, 36, 90);
+    const falls = [new Vector3(27, -0.18, 31.3), new Vector3(35.3, 3.5, -2)];
+    const { order, behind } = cloudOrder(eye, falls);
+    const away = order.map(({ at }) => eye.distanceTo(new Vector3(...at)));
+    expect(away).toEqual([...away].sort((a, b) => b - a));
+    const fall = eye.distanceTo(new Vector3(27, -0.18, 31.3));
+    expect(away.filter((metres) => metres >= fall)).toHaveLength(behind);
+  });
 });

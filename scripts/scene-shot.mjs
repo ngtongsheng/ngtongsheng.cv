@@ -1,11 +1,12 @@
 // Usage: pnpm scene:shot <url> <out.jpg|out.png> [--hour 13] [--width 1920] [--height 1080]
-//        [--wait 14000] [--hide-chat] [--uncapped]
+//        [--wait 14000] [--ask "text"] [--series 20 --every 400] [--hide-chat] [--uncapped]
 // Screenshots a page in headless Chrome on the real GPU and reports fps, draw calls, the quality tier and console
-// errors. --uncapped lifts the 60 Hz limit, so the milliseconds per frame show what a frame really costs.
+// errors. --ask types into the chat box after the wait and submits. --series writes numbered frames, out-01.jpg and so
+// on, before it measures. --uncapped lifts the 60 Hz limit, so the milliseconds per frame show what a frame really costs.
 import { spawn } from "node:child_process";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, parse } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { parseArgs } from "node:util";
 
@@ -18,6 +19,9 @@ const { values, positionals } = parseArgs({
     width: { type: "string", default: "1920" },
     height: { type: "string", default: "1080" },
     wait: { type: "string", default: "14000" },
+    ask: { type: "string" },
+    series: { type: "string", default: "1" },
+    every: { type: "string", default: "400" },
     "hide-chat": { type: "boolean", default: false },
     uncapped: { type: "boolean", default: false },
   },
@@ -25,7 +29,7 @@ const { values, positionals } = parseArgs({
 const [url, out] = positionals;
 if (url === undefined || out === undefined) {
   console.error(
-    "Usage: pnpm scene:shot <url> <out> [--hour h] [--width px] [--height px] [--wait ms] [--hide-chat] [--uncapped]",
+    "Usage: pnpm scene:shot <url> <out> [--hour h] [--width px] [--height px] [--wait ms] [--ask text] [--series n --every ms] [--hide-chat] [--uncapped]",
   );
   process.exit(2);
 }
@@ -143,7 +147,44 @@ function collectErrors(method, params) {
 const width = numberOption("width");
 const height = numberOption("height");
 const wait = numberOption("wait");
+const series = numberOption("series");
+const every = numberOption("every");
 const hour = values.hour === undefined ? undefined : numberOption("hour");
+
+async function writePicture(path) {
+  const { data } = await send("Page.captureScreenshot", {
+    format: path.endsWith(".png") ? "png" : "jpeg",
+    ...(path.endsWith(".png") ? {} : { quality: 88 }),
+  });
+  await writeFile(path, Buffer.from(data, "base64"));
+}
+
+async function writeSeries() {
+  const { dir, name, ext } = parse(out);
+  const start = performance.now();
+  for (let frame = 0; frame < series; frame++) {
+    await sleep(Math.max(0, start + frame * every - performance.now()));
+    const number = String(frame + 1).padStart(2, "0");
+    await writePicture(join(dir, `${name}-${number}${ext}`));
+  }
+}
+
+async function ask(text) {
+  const { result } = await send("Runtime.evaluate", {
+    expression: `document.querySelector(".talk form input:not([type=file])")?.focus();
+      document.activeElement?.tagName === "INPUT"`,
+    returnByValue: true,
+  });
+  if (!result.value) throw new Error("The page has no chat box");
+  await send("Input.insertText", { text });
+  const enter = { key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 };
+  await send("Input.dispatchKeyEvent", {
+    type: "keyDown",
+    text: "\r",
+    ...enter,
+  });
+  await send("Input.dispatchKeyEvent", { type: "keyUp", ...enter });
+}
 
 const profileDir = await mkdtemp(join(tmpdir(), "scene-shot-"));
 const chrome = spawn(
@@ -183,6 +224,7 @@ try {
   const { errorText } = await send("Page.navigate", { url });
   if (errorText) throw new Error(`Cannot open ${url}: ${errorText}`);
   await sleep(wait);
+  if (values.ask !== undefined) await ask(values.ask);
   if (values["hide-chat"]) {
     // Set through the CSSOM, which the page's Content-Security-Policy allows.
     await send("Runtime.evaluate", {
@@ -190,16 +232,13 @@ try {
     });
     await sleep(500);
   }
+  if (series > 1) await writeSeries();
   const { result } = await send("Runtime.evaluate", {
     expression: MEASURE,
     awaitPromise: true,
     returnByValue: true,
   });
-  const { data } = await send("Page.captureScreenshot", {
-    format: out.endsWith(".png") ? "png" : "jpeg",
-    ...(out.endsWith(".png") ? {} : { quality: 88 }),
-  });
-  await writeFile(out, Buffer.from(data, "base64"));
+  if (series <= 1) await writePicture(out);
   console.log(JSON.stringify({ ...result.value, errors }, null, 2));
 } finally {
   // Chrome drops the socket as it closes, so the reply may never come.

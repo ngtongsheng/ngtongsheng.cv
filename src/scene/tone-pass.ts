@@ -45,7 +45,6 @@ export function createTonePass(
   strip: ImageBitmap,
   tone: Manifest["tone"],
   samples: number,
-  focus: { focus: number; fstop: number },
 ) {
   const table = new Texture(strip);
   table.flipY = false;
@@ -58,9 +57,10 @@ export function createTonePass(
   const depth = { value: target.depthTexture };
   const screen = { value: new Vector2(1, 1) };
   const lens = { value: 0 };
+  const sharp = { value: LENS_AT.focus };
   const range = { value: new Vector2(1, 2) };
-  const openness =
-    (LENS * LENS_AT.focus * LENS_AT.fstop) / (focus.focus * focus.fstop);
+  /** How high the picture is where the lens blurs, 0 where it does not. */
+  let softHeight = 0;
   const material = new ShaderMaterial({
     depthTest: false,
     depthWrite: false,
@@ -69,7 +69,7 @@ export function createTonePass(
       depth,
       screen,
       lens,
-      sharp: { value: focus.focus },
+      sharp,
       range,
       table: { value: table },
       size: { value: tone.size },
@@ -162,7 +162,13 @@ export function createTonePass(
       }
       target.setSize(Math.floor(width * scale), Math.floor(height * scale));
       screen.value.set(width, height);
-      lens.value = soft ? openness * height : 0;
+      softHeight = soft ? height : 0;
+    },
+    /** Metres to what is sharp, and how far open the lens is there. */
+    focusOn(focus: number, fstop: number) {
+      sharp.value = focus;
+      lens.value =
+        (softHeight * LENS * LENS_AT.focus * LENS_AT.fstop) / (focus * fstop);
     },
     render(scene: Scene, camera: PerspectiveCamera) {
       range.value.set(camera.near, camera.far);

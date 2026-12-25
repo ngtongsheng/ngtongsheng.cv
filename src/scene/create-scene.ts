@@ -22,10 +22,11 @@ import { yieldToMain } from "@/island/yield-to-main";
 import { createLampGlows } from "./atmosphere";
 import { colourTexture } from "./baked-materials";
 import { createCafeSign } from "./cafe-sign";
-import { createCamera, viewNamed } from "./camera";
+import { createCamera, isViewName, type ViewName } from "./camera";
 import type { Cast } from "./characters/cast";
 import { loadCast } from "./characters/load-characters";
 import { loadRoad } from "./characters/ride";
+import { createTour, FADE } from "./glide";
 import { buildSet, type IslandSet } from "./island-sets";
 import { loadScene, lookForHour, SET_NAMES } from "./load-scene";
 import { createMovers } from "./movers";
@@ -46,8 +47,8 @@ export interface SceneOptions {
   device: DeviceHints;
   /** Local hour, fractional, that sets the look for the whole visit. */
   hour: number;
-  /** A camera of the layout; null or an unknown name shows the cafe. */
-  view: string | null;
+  /** A camera of the layout to start at rest on, the cafe's for an unknown name. Null plays the opening. */
+  start: string | null;
   /** Aborting stops the load; the returned promise then rejects. */
   signal?: AbortSignal;
 }
@@ -57,12 +58,18 @@ export interface CornerScene {
   setAnswering(answering: boolean): void;
   /** Plain text on the cafe sign, capped at 24 characters; null shows the cafe's own name. */
   setCafeSign(text: string | null): void;
+  /** Glides to a camera of the layout, once the island is whole and no glide is running. Unknown names change nothing. */
+  show(view: string): void;
   dispose(): void;
 }
 
 /** With reduced motion things still drift, at a fifth of the speed, and the pointer is ignored. */
 const CALM = 0.2;
 const MAX_DELTA = 0.05;
+/** The approved still of the corner, and where the opening ends. */
+const CAFE: ViewName = "cafe";
+/** How long the picture waits for the whole island before it starts at the cafe instead. */
+const OPENING_PATIENCE_MS = 12_000;
 /** On the best tier the picture is drawn at least this fine per CSS pixel, for calm edges on plain screens. */
 const FINE = 1.5;
 
@@ -76,6 +83,26 @@ async function gpuIdle(renderer: WebGLRenderer): Promise<void> {
   while (gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED)
     await new Promise((resolve) => setTimeout(resolve, 4));
   gl.deleteSync(fence);
+}
+
+/** True when the work ends in time and well. Rejects when the signal aborts. */
+async function endsInTime(
+  work: Promise<boolean>,
+  patienceMs: number,
+  signal?: AbortSignal,
+): Promise<boolean> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const tooLate = new Promise<boolean>((resolve, reject) => {
+    timer = setTimeout(() => resolve(false), patienceMs);
+    signal?.addEventListener("abort", () => reject(signal.reason), {
+      once: true,
+    });
+  });
+  try {
+    return await Promise.race([work, tooLate]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 function disposeAll(scene: Scene) {
@@ -101,7 +128,8 @@ function disposeAll(scene: Scene) {
 }
 
 /**
- * Resolves once the first frame has been drawn, with shaders compiled and buffers uploaded.
+ * Resolves once the first frame has been drawn, with shaders compiled and buffers uploaded. With the opening that is
+ * the whole island, or the cafe if the rest of the island takes too long. Without it the rest joins later.
  * Rejects when WebGL 2 is unavailable, a file cannot be read or the signal aborts.
  */
 export async function createScene(
@@ -164,15 +192,22 @@ export async function createScene(
   );
   scene.environment = around.texture;
 
-  const from = viewNamed(options.view);
+  const { reducedMotion, start: named } = options;
+  const start = named !== null && isViewName(named) ? named : CAFE;
+  /** The rest of the island is still being put together for the opening, unseen. */
+  let preparing = named === null;
+  /** Parts of the island are still missing: a glide would lead to a gap. */
+  let arriving = true;
+  let tour = createTour(preparing ? "wide" : start, { reducedMotion });
+  let aspect = 1;
+  let fade: Animation | null = null;
   const tone = createTonePass(
     renderer,
     files.tone,
     manifest.tone,
     governor.tier.samples,
-    from,
   );
-  const view = createCamera(from);
+  const { camera, aim } = createCamera();
   const sets: IslandSet[] = [];
 
   let tier = governor.tier;
@@ -191,7 +226,7 @@ export async function createScene(
       tier.samples,
       tier.miniature,
     );
-    view.resize(width / height);
+    aspect = width / height;
   };
   const applyTier = (next: QualityTier) => {
     tier = next;
@@ -206,17 +241,17 @@ export async function createScene(
   };
   applyTier(tier);
 
-  const motion = options.reducedMotion ? CALM : 1;
+  const motion = reducedMotion ? CALM : 1;
   const pointer = { x: 0, y: 0, easedX: 0, easedY: 0 };
   const onPointerMove = (event: PointerEvent) => {
     pointer.x = event.clientX / window.innerWidth - 0.5;
     pointer.y = event.clientY / window.innerHeight - 0.5;
   };
-  if (!options.reducedMotion)
-    window.addEventListener("pointermove", onPointerMove);
+  if (!reducedMotion) window.addEventListener("pointermove", onPointerMove);
   window.addEventListener("resize", resize);
 
   let cast: Cast | null = null;
+  let clouds: ReturnType<typeof createClouds> | null = null;
   /** The clouds and the water, falls included. */
   const outdoors: { dispose(): void }[] = [];
   let answering = false;
@@ -238,7 +273,19 @@ export async function createScene(
     time.value += delta;
     const t = time.value;
 
-    movers.update(t, delta, energy, view.target);
+    const wasLeaving = tour.leaving();
+    if (!arriving) tour.advance(realDelta);
+    if (tour.leaving() !== wasLeaving) {
+      const next = canvas.animate(
+        { opacity: wasLeaving ? [0, 1] : [1, 0] },
+        { duration: FADE * 1000, fill: "forwards" },
+      );
+      fade?.cancel();
+      fade = next;
+    }
+    const shot = tour.shot(aspect);
+
+    movers.update(t, delta, energy, shot.target);
     cast?.update(t);
     const lift = 1 + energy * 0.4;
     const halo = 0.17 * (1 + energy * 1.8) * (1 + 0.04 * Math.sin(t * 6.1));
@@ -257,9 +304,12 @@ export async function createScene(
     for (const { turning } of sets) turning.update(delta, energy);
     pointer.easedX += (pointer.x - pointer.easedX) * 0.04;
     pointer.easedY += (pointer.y - pointer.easedY) * 0.04;
-    view.aim(pointer.easedX, pointer.easedY);
-    sky.aim(view.camera);
-    tone.render(scene, view.camera);
+    const lean = tour.lean();
+    aim(shot, aspect, pointer.easedX * lean, pointer.easedY * lean);
+    sky.aim(camera);
+    clouds?.sort(shot.eye);
+    tone.focusOn(shot.focus, shot.fstop);
+    tone.render(scene, camera);
     return elapsedMs;
   };
 
@@ -269,24 +319,25 @@ export async function createScene(
     await gpuIdle(renderer);
     if (disposed) return;
     applyTier(next);
-    if (!document.hidden) start();
+    if (!document.hidden) run();
   };
   const frame = () => {
     const stepped = governor.record(draw());
     if (stepped) void stepTo(stepped);
   };
-  const start = () => {
+  const run = () => {
     last = performance.now();
     governor.reset();
     renderer.setAnimationLoop(frame);
   };
   const onVisibility = () => {
     if (document.hidden) renderer.setAnimationLoop(null);
-    else start();
+    else run();
   };
   const dispose = () => {
     disposed = true;
     renderer.setAnimationLoop(null);
+    fade?.cancel();
     document.removeEventListener("visibilitychange", onVisibility);
     window.removeEventListener("pointermove", onPointerMove);
     window.removeEventListener("resize", resize);
@@ -313,7 +364,7 @@ export async function createScene(
   /** Off the main thread where the browser can, for the target the scene is drawn into. */
   const compile = async (object: Object3D) => {
     renderer.setRenderTarget(tone.target);
-    const compiled = renderer.compileAsync(object, view.camera, scene);
+    const compiled = renderer.compileAsync(object, camera, scene);
     renderer.setRenderTarget(null);
     await compiled;
   };
@@ -337,34 +388,25 @@ export async function createScene(
       disposeAll(scene);
     }
   };
-  /** One after the other, so that no frame has to take in more than one of them. */
+  /** One after the other, so that no frame has to take in more than one of them. True when none is broken. */
   const addSets = async () => {
+    let whole = true;
     for (const name of SET_NAMES) {
       try {
         await addSet(name);
+        // Nobody sees this frame: it hands the set to the graphics card before the next one comes.
+        if (preparing && !disposed) draw();
       } catch (error) {
-        if (disposed || signal?.aborted) return;
+        if (disposed || signal?.aborted) return false;
         // The island stays usable without this part.
         console.error(`The part ${name} of the island is broken`, error);
+        whole = false;
       }
     }
+    return whole;
   };
 
-  try {
-    await compile(scene);
-    await yieldToMain(signal);
-    draw();
-    signal?.throwIfAborted();
-  } catch (error) {
-    dispose();
-    throw error;
-  }
-
-  document.addEventListener("visibilitychange", onVisibility);
-  if (!document.hidden) start();
-  void addSets();
-
-  /** The corner is on screen by now; the characters join when their files and shaders are ready. */
+  /** The characters join when their files and shaders are ready. */
   const admitCast = async () => {
     const loaded = await loadCast(manifest, signal);
     if (!loaded || disposed) return;
@@ -373,7 +415,6 @@ export async function createScene(
     scene.add(loaded.group);
     cast = loaded;
   };
-  void admitCast();
 
   const admitOutdoors = async () => {
     const loaded = await loadSky(signal);
@@ -388,12 +429,11 @@ export async function createScene(
     const direction = new Vector3().fromArray(
       sun?.type === "directional" ? sun.direction : [0, -1, 0],
     );
-    const clouds = createClouds(
+    clouds = createClouds(
       loaded.clouds,
       skyLook,
       direction,
-      from.eye,
-      Math.min(...loaded.falls.ends.map(({ lip }) => lip.distanceTo(from.eye))),
+      loaded.falls.ends.map(({ lip }) => lip),
       time,
     );
     const water = createWater(
@@ -422,13 +462,49 @@ export async function createScene(
     scene.add(group);
     if (disposed) disposeAll(scene);
   };
-  void admitOutdoors();
+
+  const admitRest = async () => {
+    const [whole] = await Promise.all([
+      addSets(),
+      admitCast(),
+      admitOutdoors(),
+    ]);
+    return whole;
+  };
+
+  try {
+    await compile(scene);
+    await yieldToMain(signal);
+    draw();
+    signal?.throwIfAborted();
+    const rest = admitRest().finally(() => {
+      arriving = false;
+    });
+    if (preparing) {
+      const whole = await endsInTime(rest, OPENING_PATIENCE_MS, signal);
+      signal?.throwIfAborted();
+      preparing = false;
+      tour = whole
+        ? createTour("wide", { opening: CAFE, reducedMotion })
+        : createTour(CAFE, { reducedMotion });
+      draw();
+    }
+  } catch (error) {
+    dispose();
+    throw error;
+  }
+
+  document.addEventListener("visibilitychange", onVisibility);
+  if (!document.hidden) run();
 
   return {
     setAnswering(next) {
       answering = next;
     },
     setCafeSign: sign.set,
+    show(view) {
+      if (isViewName(view)) tour.show(view);
+    },
     dispose,
   };
 }

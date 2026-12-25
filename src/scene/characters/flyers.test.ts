@@ -3,7 +3,7 @@ import { gunzipSync } from "node:zlib";
 import { Box2, Matrix4, Quaternion, Vector2, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import day from "../../../public/scene/corner/day.json" with { type: "json" };
-import { createCamera, viewNamed } from "../camera";
+import { createCamera, restingShot } from "../camera";
 import castList from "./cast.json" with { type: "json" };
 import { createClosedPath } from "./closed-path";
 import { birdPlace, droneDistance, flutter } from "./flyers";
@@ -113,7 +113,7 @@ describe("the drone", () => {
         ),
       ),
     );
-    const view = createCamera(viewNamed(null));
+    const { camera, aim } = createCamera();
     const corners = [-1, 1].flatMap((x) =>
       [-1, 1].flatMap((y) =>
         [-1, 1].map((z) => new Vector3(x, y * 0.5, z).multiplyScalar(0.7)),
@@ -123,7 +123,7 @@ describe("the drone", () => {
     const onScreen = (points: Vector3[]) =>
       new Box2().setFromPoints(
         points.map((spot) => {
-          point.copy(spot).project(view.camera);
+          point.copy(spot).project(camera);
           return new Vector2(point.x, point.y);
         }),
       );
@@ -135,15 +135,14 @@ describe("the drone", () => {
         [-0.5, 0.5],
         [0.5, -0.5],
       ] as const) {
-        view.resize(aspect);
-        view.aim(x, y);
-        const eye = view.camera.position;
+        aim(restingShot("cafe", aspect), aspect, x, y);
+        const eye = camera.position;
         const signBox = onScreen(board);
         const reach = eye.distanceTo(new Vector3().setFromMatrixPosition(sign));
         for (const position of along) {
           if (position.distanceTo(eye) > reach) continue;
           // Behind the eye there is nothing to see.
-          point.copy(position).applyMatrix4(view.camera.matrixWorldInverse);
+          point.copy(position).applyMatrix4(camera.matrixWorldInverse);
           if (point.z > -1) continue;
           const box = onScreen(
             corners.map((corner) => corner.clone().add(position)),

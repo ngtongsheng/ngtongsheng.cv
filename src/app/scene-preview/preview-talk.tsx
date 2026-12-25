@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { SceneCanvas } from "@/scene/scene-canvas";
 import styles from "./preview-talk.module.css";
 
@@ -9,17 +9,20 @@ const PRETEND_ANSWER_MS = 5000;
 
 /**
  * The chat box as the home page lays it out, with the same class names. It sends nothing: Enter
- * only shows the answering motion. It imports nothing from the conversation, so that the home
+ * only shows the answering motion, and the name of a view takes the camera there. It imports nothing from the conversation, so that the home
  * page's script files stay as they are.
  */
 export function PreviewTalk({
   cafeSign,
-  view,
+  view: start,
 }: {
   cafeSign: string | null;
   view: string | null;
 }) {
   const [answering, setAnswering] = useState(false);
+  const [view, setView] = useState<string | null>(null);
+
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!answering) return;
@@ -29,12 +32,23 @@ export function PreviewTalk({
 
   function ask(event: FormEvent) {
     event.preventDefault();
+    const input = inputRef.current;
+    if (!input) return;
     setAnswering(true);
+    setView(input.value.trim().toLowerCase().replaceAll(" ", "-"));
+    input.value = "";
+    // The backdrop stays blurred while the box has the focus.
+    input.blur();
   }
 
   return (
     <>
-      <SceneCanvas answering={answering} cafeSign={cafeSign} view={view} />
+      <SceneCanvas
+        answering={answering}
+        cafeSign={cafeSign}
+        start={start}
+        view={view}
+      />
       <section className="talk">
         <div className="messages">
           <div className="bubble">
@@ -57,6 +71,7 @@ export function PreviewTalk({
             </svg>
           </button>
           <input
+            ref={inputRef}
             placeholder="Ask anything about Tong Sheng"
             aria-label="Your question"
             autoComplete="off"

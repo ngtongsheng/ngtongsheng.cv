@@ -1,5 +1,6 @@
 /** Soft pictures of clouds behind, beside and below the island, always facing the camera. */
 import {
+  DynamicDrawUsage,
   Group,
   InstancedBufferAttribute,
   InstancedBufferGeometry,
@@ -58,45 +59,63 @@ export const cloudPlaces: readonly CloudPlace[] = [
   { shape: "tower", at: [29, 2.4, 47], width: 15, flip: true },
 ];
 
-/** One quad per cloud, drawn in the order given. */
-function cloudGeometry(
-  places: readonly CloudPlace[],
-  rows: SkyFiles["clouds"]["rows"],
-) {
+const cloudMiddles = new Map(
+  cloudPlaces.map((cloud) => [cloud, new Vector3(...cloud.at)]),
+);
+
+/**
+ * All clouds as seen from `eye`, the farthest first, and how many of them lie behind the nearer waterfall, whose lips are
+ * at `falls`: the others are drawn over it.
+ */
+export function cloudOrder(eye: Vector3, falls: readonly Vector3[]) {
+  const away = new Map(
+    [...cloudMiddles].map(([cloud, at]) => [cloud, eye.distanceTo(at)]),
+  );
+  const distance = (cloud: CloudPlace) => away.get(cloud) ?? 0;
+  const toFalls = Math.min(...falls.map((lip) => eye.distanceTo(lip)));
+  const order = [...cloudPlaces].sort((a, b) => distance(b) - distance(a));
+  return {
+    order,
+    behind: order.filter((cloud) => distance(cloud) >= toFalls).length,
+  };
+}
+
+/** One quad per cloud, with room for all of them, drawn in the order last given. */
+function cloudGeometry(rows: SkyFiles["clouds"]["rows"]) {
   const quad = new PlaneGeometry(1, 1);
   const geometry = new InstancedBufferGeometry();
   geometry.index = quad.index;
   geometry.setAttribute("position", quad.getAttribute("position"));
-  geometry.setAttribute(
-    "place",
+  const perCloud = (width: number) =>
     new InstancedBufferAttribute(
-      new Float32Array(places.flatMap(({ at, width }) => [...at, width])),
-      4,
-    ),
-  );
-  geometry.setAttribute(
-    "kind",
-    new InstancedBufferAttribute(
-      new Float32Array(
-        places.flatMap(({ shape, flip }) => [rows[shape], flip ? 1 : 0]),
-      ),
-      2,
-    ),
-  );
-  geometry.instanceCount = places.length;
-  return geometry;
+      new Float32Array(cloudPlaces.length * width),
+      width,
+    ).setUsage(DynamicDrawUsage);
+  const place = perCloud(4);
+  const kind = perCloud(2);
+  geometry.setAttribute("place", place);
+  geometry.setAttribute("kind", kind);
+  return {
+    geometry,
+    fill(clouds: readonly CloudPlace[]) {
+      for (const [i, { at, width, shape, flip }] of clouds.entries()) {
+        place.setXYZW(i, ...at, width);
+        kind.setXY(i, rows[shape], flip ? 1 : 0);
+      }
+      place.needsUpdate = true;
+      kind.needsUpdate = true;
+      // Without a cloud the layer costs no draw call.
+      geometry.instanceCount = clouds.length;
+    },
+  };
 }
 
-/**
- * `sun` is the direction in which the look's sun or moon shines, `eye` where the camera rests and `falls` how many metres
- * from there the nearer waterfall is: closer clouds are drawn over it.
- */
+/** `sun` is the direction in which the look's sun or moon shines, `falls` holds the lips of the waterfalls. */
 export function createClouds(
   { sheet, rows }: SkyFiles["clouds"],
   look: SkyLook,
   sun: Vector3,
-  eye: Vector3,
-  falls: number,
+  falls: readonly Vector3[],
   time: IUniform<number>,
 ) {
   const texture = new Texture(sheet);
@@ -107,9 +126,6 @@ export function createClouds(
   texture.magFilter = LinearFilter;
   texture.needsUpdate = true;
 
-  // Far ones first, once: every camera looks the same way, so leaning never changes the order.
-  const away = ({ at }: CloudPlace) => eye.distanceTo(new Vector3(...at));
-  const sorted = [...cloudPlaces].sort((a, b) => away(b) - away(a));
   const { lit, shade, cover, clear, reach } = look.clouds;
   const material = new ShaderMaterial({
     transparent: true,
@@ -185,26 +201,35 @@ export function createClouds(
         gl_FragColor = vec4(mix(colour, skyColour(vAim / away), haze), thick * cover * near);
       }`,
   });
-  const layer = (places: readonly CloudPlace[], order: number) => {
-    const mesh = new Mesh(cloudGeometry(places, rows), material);
+  const group = new Group();
+  const layer = (renderOrder: number) => {
+    const { geometry, fill } = cloudGeometry(rows);
+    const mesh = new Mesh(geometry, material);
     mesh.name = "clouds";
     mesh.frustumCulled = false;
-    mesh.renderOrder = order;
-    return mesh;
+    mesh.renderOrder = renderOrder;
+    group.add(mesh);
+    return fill;
   };
-  const group = new Group();
   // Before everything else one can see through: smoke, glass and lamp light lie in front of them.
-  group.add(
-    layer(
-      sorted.filter((cloud) => away(cloud) >= falls),
-      -1,
-    ),
-  );
-  const near = sorted.filter((cloud) => away(cloud) < falls);
+  const fillFar = layer(-1);
   // Over the falls and their mist.
-  if (near.length > 0) group.add(layer(near, -0.3));
+  const fillNear = layer(-0.3);
+  let drawn: ReturnType<typeof cloudOrder> = { order: [], behind: 0 };
   return {
     group,
+    /** Far ones first. `eye` is the camera without its lean, so that the pointer never changes the order. */
+    sort(eye: Vector3) {
+      const next = cloudOrder(eye, falls);
+      if (
+        next.behind === drawn.behind &&
+        next.order.every((cloud, i) => cloud === drawn.order[i])
+      )
+        return;
+      drawn = next;
+      fillFar(next.order.slice(0, next.behind));
+      fillNear(next.order.slice(next.behind));
+    },
     /** Also shapes the mist of the falls. */
     texture,
     /** The picture; geometry and material go with the rest of the scene. */
