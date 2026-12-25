@@ -34,7 +34,8 @@ export default async function RootLayout({
     <html lang="en" className={inter.variable} suppressHydrationWarning>
       <head>
         <script nonce={nonce}>
-          {phaseScript(process.env.NODE_ENV === "development")}
+          {/* ?hour= picks a look, so that a preview shows all four; the live site keeps the visitor's clock. */}
+          {phaseScript(process.env.VERCEL_ENV !== "production")}
         </script>
       </head>
       <body>{children}</body>

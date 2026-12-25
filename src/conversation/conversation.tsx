@@ -2,7 +2,9 @@
 
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { siteConfig } from "@/config/site";
-import { IslandCanvas } from "@/island/island-canvas";
+import type { ViewName } from "@/scene/camera";
+import { SceneCanvas } from "@/scene/scene-canvas";
+import { viewForMessage } from "@/scene/topics";
 import { JobPostUpload } from "./job-post-upload";
 import { MessageText } from "./message-text";
 import { runBotCheck } from "./turnstile";
@@ -168,6 +170,9 @@ export function Conversation({
   ]);
   const [draft, setDraft] = useState("");
   const [answering, setAnswering] = useState(false);
+  // Where the camera was last sent; null until a question names a place, so the opening plays out.
+  const [view, setView] = useState<ViewName | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const botCheckRef = useRef<HTMLDivElement>(null);
   const stopStream = useRef<AbortController | null>(null);
@@ -234,18 +239,30 @@ export function Conversation({
   function ask(event: FormEvent) {
     event.preventDefault();
     const question = draft.trim();
-    if (question !== "" && startTurn(question, sendQuestion(question))) {
-      setDraft("");
+    if (question === "" || !startTurn(question, sendQuestion(question))) return;
+    setDraft("");
+    // Moves on sending, not on the answer, so it moves when the server refuses too.
+    const topic = viewForMessage(question);
+    if (topic) setView(topic);
+    // Closes a screen keyboard. A fine pointer keeps the focus, so keyboard users keep their place.
+    if (window.matchMedia("(pointer: coarse)").matches) {
+      inputRef.current?.blur();
     }
   }
 
   function uploadJobPost(file: File) {
-    startTurn(`Job post: ${file.name}`, sendJobPost(file));
+    if (startTurn(`Job post: ${file.name}`, sendJobPost(file))) {
+      setView("workshop");
+    }
   }
 
   return (
     <>
-      <IslandCanvas answering={answering} cafeSign={company?.company ?? null} />
+      <SceneCanvas
+        answering={answering}
+        cafeSign={company?.company ?? null}
+        view={view}
+      />
       <section className="talk">
         <div
           ref={listRef}
@@ -275,6 +292,7 @@ export function Conversation({
             />
           )}
           <input
+            ref={inputRef}
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             maxLength={MAX_MESSAGE_LENGTH}

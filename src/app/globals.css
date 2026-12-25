@@ -57,27 +57,55 @@ body {
   color: var(--ink);
 }
 
-/* Same colours as the 3D sky in src/island/time-of-day.ts, so the page looks finished before and
-   without WebGL. <html data-phase> is set before first paint by the script in layout.tsx; without
-   it the backdrop is dusk. The island steps back while the visitor types. */
+/* The sky of the scene's wide view, taken from a picture of each look, so that the page looks finished
+   before and without WebGL and the scene fades in without a jump. <html data-phase> is set before
+   first paint by the script in layout.tsx; without it the backdrop is dusk. */
 .island {
   position: fixed;
   inset: 0;
   z-index: 0;
-  background: linear-gradient(180deg, #8ea0dc 0%, #f9c9a8 55%, #d9a6c4 100%);
+  background: linear-gradient(
+    180deg,
+    #ebc0a7 0%,
+    #e6b8ab 25%,
+    #d2a2b0 50%,
+    #b48ab3 70%,
+    #8a73ae 100%
+  );
   transition: filter 240ms ease-out;
 }
 
 [data-phase="dawn"] .island {
-  background: linear-gradient(180deg, #8fb4e6 0%, #ffe2b0 55%, #bcc8e8 100%);
+  background: linear-gradient(
+    180deg,
+    #e1caae 0%,
+    #e0ccc1 25%,
+    #d2cacd 50%,
+    #bac1d3 75%,
+    #b0b9d3 100%
+  );
 }
 
 [data-phase="day"] .island {
-  background: linear-gradient(180deg, #5fa8ea 0%, #bfe0f2 55%, #94c4dc 100%);
+  background: linear-gradient(
+    180deg,
+    #ced2d4 0%,
+    #b6ccda 20%,
+    #96bcdb 50%,
+    #73a4d4 80%,
+    #6595ce 100%
+  );
 }
 
 [data-phase="night"] .island {
-  background: linear-gradient(180deg, #0a1030 0%, #2a3470 55%, #1a1f4a 100%);
+  background: linear-gradient(
+    180deg,
+    #383f77 0%,
+    #46437b 30%,
+    #434076 50%,
+    #37396b 70%,
+    #2a3561 100%
+  );
 }
 
 /* Fades in once the first frame is drawn. */
@@ -93,7 +121,8 @@ body {
   opacity: 1;
 }
 
-body:has(.talk input:focus) .island {
+/* The island steps back while there is text in the box, so the glide after sending is sharp. */
+body:has(.talk input:focus:not(:placeholder-shown)) .island {
   filter: blur(3px) saturate(0.65);
 }
 
