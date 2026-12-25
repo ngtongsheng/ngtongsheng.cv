@@ -87,7 +87,10 @@ export function waterColourGlsl(lamps: number) {
 
         float mirror = 0.03 + 0.97 * pow(1.0 - max(dot(up, toEye), 0.0), 4.5);
         vec3 aim = reflect(-toEye, up);
-        colour = mix(colour, skyColour(vec3(aim.x, abs(aim.y), aim.z)), mirror);
+        aim.y = abs(aim.y);
+        // All of a low sun's orange glow on blue water makes it grey, so only the crests catch it.
+        float crest = smoothstep(0.15, 0.6, swell);
+        colour = mix(colour, mix(plainSky(aim), skyColour(aim), 0.5 * crest), mirror);
         float cover = mix(thick, 1.0, mirror);
 
         // Only the steepest ripples turn toward a sun that stands behind the viewer.
@@ -95,6 +98,9 @@ export function waterColourGlsl(lamps: number) {
         float flash = max(dot(steep, normalize(toEye + toSun)), 0.0);
         // Soft and never white: small bright spots read as flecks that float on the water.
         vec3 light = glint * thick * (0.07 * pow(flash, 60.0) + 0.09 * pow(flash, 400.0));
+        // Toward a low sun even level water flashes, so there only the crests do.
+        float into = smoothstep(0.1, -0.5, dot(normalize(toEye.xz), normalize(toSun.xz)));
+        light *= mix(1.0, crest, into);
         for (int i = 0; i < ${lamps}; i++) {
           vec3 gap = lamps[i] - place;
           float away = dot(gap, gap);

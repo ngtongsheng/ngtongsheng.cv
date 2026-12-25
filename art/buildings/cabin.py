@@ -23,8 +23,8 @@ NAME = "cabin"
 WIDTH, DEPTH, WALL = 3.2, 2.6, 2.1
 FRONT = -DEPTH / 2
 EAVE_X, EAVE_Y, RISE = WIDTH / 2 + 0.34, DEPTH / 2 + 0.36, 1.45
-PLANK, FRAME = 0x6B4636, 0x8A5E44
-GREENS = (0x3C7A64, 0x357058, 0x488A70)
+PLANK, FRAME = 0x7E5642, 0x96684C
+GREENS = (0x5AA287, 0x50957A, 0x68B395)
 PANE = (-1.25, -0.25, 0.75, 1.6)
 DOOR_X = 0.68
 # Behind the cabin, in the frame of its back wall.

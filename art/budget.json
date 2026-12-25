@@ -1,9 +1,9 @@
 {
   "sets": {
-    "corner": 3220,
+    "corner": 3240,
     "land": 1110,
-    "landmarks": 850,
-    "shops": 820,
+    "landmarks": 860,
+    "shops": 830,
     "crafts": 870,
     "yards": 780,
     "characters": 310,

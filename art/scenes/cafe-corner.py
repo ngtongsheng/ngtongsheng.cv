@@ -162,12 +162,14 @@ def model():
 
 
 # What each look sets apart. `lamps` is what everything that burns outdoors gives, as a share of its light at night; `room` is
-# in watts and `key` names the light that throws the movers' shadow. The sky has two gradients, see studio.sky; what the
+# in watts and `key` names the light that throws the movers' shadow. `counter` is a weak, very wide light from the other side of
+# a low sun, so that the walls that face away from it do not sink to black. The sky has two gradients, see studio.sky; what the
 # camera sees of it has to match src/scene/sky/sky-looks.ts.
 LOOKS = {
     "dawn": {
         "key": "sun",
         "sun": ((-0.87, 0.5, -0.325), (1.0, 0.7, 0.36), 6.5, math.radians(4.0)),
+        "counter": ((0.8, -0.45, -0.4), (0.66, 0.78, 1.0), 1.1, math.radians(70.0)),
         "sky": (
             [(-1, (0.36, 0.32, 0.4)), (0.0, (0.86, 0.78, 0.88)), (0.25, (0.5, 0.66, 1.0)), (1, (0.28, 0.46, 0.95))],
             [
@@ -179,7 +181,7 @@ LOOKS = {
                 (-0.02, (0.8, 0.62, 0.62)),
                 (0.08, (0.36, 0.54, 0.88)),
             ],
-            0.7,
+            0.72,
         ),
         "glows": {"lamp": 0.6, "string": 0.7, "room": 3.5, "headlight": 1.6},
         "room": 90,
@@ -207,6 +209,7 @@ LOOKS = {
     "dusk": {
         "key": "sun",
         "sun": ((0.88, 0.47, -0.287), (1.0, 0.46, 0.2), 5.5, math.radians(3.0)),
+        "counter": ((-0.75, -0.5, -0.4), (0.74, 0.66, 1.0), 1.0, math.radians(70.0)),
         "sky": (
             [(-1, (0.26, 0.14, 0.2)), (0.0, (0.8, 0.46, 0.5)), (0.25, (0.42, 0.36, 0.74)), (1, (0.2, 0.2, 0.56))],
             [
@@ -218,7 +221,7 @@ LOOKS = {
                 (-0.03, (0.5, 0.22, 0.42)),
                 (0.08, (0.2, 0.14, 0.42)),
             ],
-            0.65,
+            0.7,
         ),
         "glows": {"lamp": 7.0, "string": 8.0, "room": 4.0, "headlight": 1.8},
         "room": 60,
@@ -237,7 +240,7 @@ LOOKS = {
                 (0.05, (0.009, 0.014, 0.062)),
                 (0.4, (0.004, 0.006, 0.03)),
             ],
-            0.6,
+            0.72,
             True,
         ),
         "glows": {"lamp": 14.0, "string": 16.0, "room": 6.0, "headlight": 2.0},
@@ -253,6 +256,8 @@ def light(points, look):
     """Lights the corner for one of LOOKS. Returns how its light becomes screen colour, for studio.film."""
     chosen, rig, placed = LOOKS[look], group("light"), points["placed"]
     studio.sun(rig, *chosen["sun"])
+    if counter := chosen.get("counter"):
+        studio.sun(rig, *counter, name="counter")
     studio.sky(*chosen["sky"])
     studio.glows(**chosen["glows"])
     for x in (-1.45, 1.45):
@@ -260,7 +265,7 @@ def light(points, look):
     if share := chosen["lamps"]:
         studio.lamp(rig, "street-light", points["lamp"] - Vector((0, 0, 0.02)), WARM, 420 * share, 0.07)
         studio.lamp(rig, "door-light", placed @ Vector((0.71, -2.06, 1.55)), WARM, 45 * share, 0.05)
-        studio.lamp(rig, "kitchen-light", points["kitchen"], WARM, 14 * share, 0.05)
+        studio.lamp(rig, "kitchen-light", points["kitchen"], WARM, 40 * share, 0.05)
         for spot in points["sign"]:
             studio.lamp(rig, "sign-light", spot, WARM, 9 * share, 0.05)
         for spot in points["bulbs"]:

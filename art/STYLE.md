@@ -71,7 +71,8 @@ Two neighbouring surfaces should differ in roughness, not only in colour.
 - All four are records in `LOOKS` of `art/scenes/cafe-corner.py`.
 - A low sun nearer to 85 degrees leaves the south fronts to the fill, and the cafe looks overcast. Near 60 it still grazes them. At dawn
   the great tree shades the cafe if the sun is lower than about 15 degrees.
-- A low sun needs a weak fill (0.65 to 0.7) to show its colour. With 1.0 dawn was grey.
+- A low sun needs a weak fill (0.65 to 0.7) to show its colour. With 1.0 dawn was grey. The walls that face away from it
+  get `counter` instead: a very wide, cool light of 1.0 from the other side, too soft to throw a shadow one would notice.
 - AgX pales the sky too. For pale gold on screen the sky needs a clear amber, about (1.05, 0.64, 0.28). Between gold and blue goes a
   pink or lavender stop, or the middle turns grey.
 - The wide view sees only sky below the horizon, down to a sine of -0.64. The look's mood has to be in those stops.

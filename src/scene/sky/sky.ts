@@ -27,13 +27,17 @@ export const SKY_GRADIENT = `
   float sunward(vec3 aim) {
     return pow(clamp(0.5 + 0.5 * dot(aim, toSun), 0.0, 1.0), 1.0 / glowWidth);
   }
-  vec3 skyColour(vec3 aim) {
+  /** The sky without the glow. */
+  vec3 plainSky(vec3 aim) {
     vec3 colour = stops[0].yzw;
     for (int i = 1; i < 8; i++) {
       float gap = max(stops[i].x - stops[i - 1].x, 1e-4);
       colour = mix(colour, stops[i].yzw, clamp((aim.y - stops[i - 1].x) / gap, 0.0, 1.0));
     }
-    return mix(colour, glow, glowShare * sunward(aim));
+    return colour;
+  }
+  vec3 skyColour(vec3 aim) {
+    return mix(plainSky(aim), glow, glowShare * sunward(aim));
   }`;
 
 /** `sun` is the direction in which the look's sun or moon shines. */

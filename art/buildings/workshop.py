@@ -192,10 +192,10 @@ def _roof(shape):
             y = ROOF_FRONT + 0.12 + k * (ROOF_BACK - ROOF_FRONT - 0.2) / 6.4
             z = _lift(y) + 0.105
             shape.tube([(x0 + 0.03, y, low + z), (x1 - 0.02, y, high + z)], 0.038, "satin", shape.vary(ROOF_RIB, 0.07), detail=4)
-        # The upright face of the tooth, glazed: the skylight.
+        # The upright face of the tooth, glazed: the skylight. Painted dark, or by dusk and night it burns out to white.
         face = [(x1 - 0.01, ROOF_FRONT + 0.12, high - RISE + 0.2 + _lift(ROOF_FRONT)), (x1 - 0.01, ROOF_BACK - 0.12, high - RISE + 0.2 + TILT),
                 (x1 - 0.01, ROOF_BACK - 0.12, high - 0.08 + TILT), (x1 - 0.01, ROOF_FRONT + 0.12, high - 0.08)]
-        shape.add(face, [[0, 1, 2, 3]], "glow-room", srgb(WARM_LIGHT))
+        shape.add(face, [[0, 1, 2, 3]], "glow-room", srgb(0xC08C48))
         for k in range(5):
             y = ROOF_FRONT + 0.14 + k * (ROOF_BACK - ROOF_FRONT - 0.28) / 4
             shape.box((0.07, 0.06, RISE - 0.2), (x1 + 0.01, y, WALL + RISE / 2 + 0.08 + _lift(y)), "wood", srgb(FASCIA), bevel=0.012)

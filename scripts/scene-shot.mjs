@@ -47,6 +47,8 @@ if (url === undefined || out === undefined) {
   process.exit(2);
 }
 
+/** Pixels that turn a press into a drag; src/scene/island-gestures.ts asks for 4. */
+const START_DRAG = 6;
 const PHONE = { width: 412, height: 915, ratio: 2.625, slowdown: 4 };
 const DESKTOP = { width: 1920, height: 1080, ratio: 1 };
 const screen = values.phone ? PHONE : DESKTOP;
@@ -255,7 +257,9 @@ async function move() {
         buttons: type === "mouseReleased" ? 0 : 1,
         clickCount: 1,
       });
-    await mouse("mousePressed", from);
+    await mouse("mousePressed", from - START_DRAG * Math.sign(across));
+    // The first move only tells the page that this is a drag and not a click.
+    await mouse("mouseMoved", from);
     await mouse("mouseMoved", from + across);
     await mouse("mouseReleased", from + across);
   }

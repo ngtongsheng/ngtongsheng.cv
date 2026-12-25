@@ -35,10 +35,10 @@ def camera(position, target, lens, focus, fstop):
     return body
 
 
-def sun(collection, aim, colour, strength, softness):
-    light = bpy.data.lights.new("sun", "SUN")
+def sun(collection, aim, colour, strength, softness, name="sun"):
+    light = bpy.data.lights.new(name, "SUN")
     light.color, light.energy, light.angle = colour, strength, softness
-    body = bpy.data.objects.new("sun", light)
+    body = bpy.data.objects.new(name, light)
     body.rotation_euler = Vector(aim).to_track_quat("-Z", "Y").to_euler()
     collection.objects.link(body)
 

@@ -60,7 +60,7 @@ body {
   color: var(--ink);
 }
 
-/* The sky of the scene's wide view, taken from a picture of each look, so that the page looks finished
+/* The sky of the scene's first frame, taken from a picture of each look, so that the page looks finished
    before and without WebGL and the scene fades in without a jump. <html data-phase> is set before
    first paint by the script in layout.tsx; without it the backdrop is dusk. */
 .island {
@@ -69,11 +69,11 @@ body {
   z-index: 0;
   background: linear-gradient(
     180deg,
-    #ebc0a7 0%,
-    #e6b8ab 25%,
-    #d2a2b0 50%,
-    #b48ab3 70%,
-    #8a73ae 100%
+    #e2b5a8 0%,
+    #d5a3ae 20%,
+    #b186b3 50%,
+    #816ab1 70%,
+    #5654a4 100%
   );
   transition: filter 240ms ease-out;
 }
@@ -81,33 +81,33 @@ body {
 [data-phase="dawn"] .island {
   background: linear-gradient(
     180deg,
-    #e1caae 0%,
-    #e0ccc1 25%,
-    #d2cacd 50%,
-    #bac1d3 75%,
-    #b0b9d3 100%
+    #dac6ba 0%,
+    #d0c5ca 25%,
+    #b5c0d6 50%,
+    #a2b6d4 75%,
+    #90add3 100%
   );
 }
 
 [data-phase="day"] .island {
   background: linear-gradient(
     180deg,
-    #ced2d4 0%,
-    #b6ccda 20%,
-    #96bcdb 50%,
-    #73a4d4 80%,
-    #6595ce 100%
+    #b6ccd9 0%,
+    #9fc3de 20%,
+    #85b1d9 50%,
+    #6596cf 80%,
+    #5c8dca 100%
   );
 }
 
 [data-phase="night"] .island {
   background: linear-gradient(
     180deg,
-    #383f77 0%,
-    #46437b 30%,
-    #434076 50%,
-    #37396b 70%,
-    #2a3561 100%
+    #42417a 0%,
+    #48437b 20%,
+    #393a6e 50%,
+    #2d3363 70%,
+    #222c5a 100%
   );
 }
 
