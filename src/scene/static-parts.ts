@@ -17,6 +17,7 @@ import {
 } from "three";
 import { bakedMaterial, copiesMaterial } from "./baked-materials";
 import type { Manifest } from "./load-scene";
+import { type WindAnswer, windAnswer } from "./wind";
 
 export function nodeNamed(model: Object3D, name: string): Object3D {
   const found = model.getObjectByName(name);
@@ -54,7 +55,7 @@ function colourCopies(
   mesh: InstancedMesh,
   colours: Float32Array,
   steps: Float32Array,
-  still: boolean,
+  wind: WindAnswer,
   time: IUniform<number>,
 ) {
   const geometry = mesh.geometry;
@@ -62,9 +63,11 @@ function colourCopies(
   const rows = new InstancedInterleavedBuffer(steps, 9);
   for (const [i, name] of ["stepsA", "stepsB", "stepsC"].entries())
     geometry.setAttribute(name, new InterleavedBufferAttribute(rows, 3, i * 3));
+  geometry.computeBoundingBox();
   mesh.material = copiesMaterial(time, {
     coloured: geometry.hasAttribute("color"),
-    sway: still ? "still" : mesh.name === "leaves" ? "flutter" : "bend",
+    wind,
+    top: geometry.boundingBox?.max.y ?? 1,
   });
 }
 
@@ -137,7 +140,8 @@ export function dressStaticParts(
       for (let slot = 0; slot < slots; slot++)
         steps[copy * 9 + slot] =
           ((tints[slotOffset + copy * slots + slot] ?? 0) / 255) * slotTop;
-    colourCopies(mesh, colours, steps, entry.still === true, time);
+    const wind = windAnswer(entry.node, entry.still === true);
+    colourCopies(mesh, colours, steps, wind, time);
   }
 
   const glows: StaticParts["glows"] = [];

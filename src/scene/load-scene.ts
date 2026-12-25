@@ -38,7 +38,7 @@ const tint = z.object({
   slotOffset: count.optional(),
   slots: z.number().int().min(1).max(9).optional(),
   slotTop: z.number().positive().optional(),
-  /** Copies of something solid: the wind does not move them. */
+  /** Copies of something solid. The wind moves them only if wind.ts names them. */
   still: z.boolean().optional(),
 });
 const encoding = z.object({

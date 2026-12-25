@@ -11,6 +11,7 @@ import {
   SRGBColorSpace,
   Texture,
 } from "three";
+import { swayGlsl, WIND_GLSL, type WindAnswer } from "./wind";
 
 /**
  * Multiplies what is already drawn by the material colour, as far as its alpha says. Used where
@@ -82,26 +83,28 @@ export function bakedMaterial(
   });
 }
 
-/** How far the wind moves a copy, in metres: not at all, a flutter, or the tips more than the foot. */
-const SWAY = {
-  still: "0.0",
-  flutter: "0.009",
-  bend: "0.022 * clamp(position.y, 0.0, 1.0)",
-} as const;
-
 /**
  * Copies of one mesh, a plant or something solid: vertex colour x the copy's tint x the
- * brightness step that the vertex's _slot picks.
+ * brightness step that the vertex's _slot picks. A plant moves with the wind; `top` is the
+ * highest stored y of its mesh.
  */
 export function copiesMaterial(
   time: IUniform<number>,
-  { coloured, sway }: { coloured: boolean; sway: keyof typeof SWAY },
+  { coloured, wind, top }: { coloured: boolean; wind: WindAnswer; top: number },
 ): ShaderMaterial {
   return new ShaderMaterial({
     side: DoubleSide,
-    uniforms: { time },
+    uniforms: {
+      time,
+      reach: { value: wind.reach },
+      sheen: { value: wind.sheen ?? 0 },
+      top: { value: top },
+    },
     vertexShader: `
       uniform float time;
+      uniform float reach;
+      uniform float sheen;
+      uniform float top;
       attribute float _slot;
       attribute vec3 plantTint;
       attribute vec3 stepsA;
@@ -109,15 +112,13 @@ export function copiesMaterial(
       attribute vec3 stepsC;
       ${coloured ? "attribute vec3 color;" : ""}
       varying vec3 vColour;
+      ${WIND_GLSL}
       void main() {
         int slot = int(_slot + 0.5);
         mat3 steps = mat3(stepsA, stepsB, stepsC);
         vColour = plantTint * steps[slot / 3][slot % 3]${coloured ? " * color" : ""};
         vec4 world = modelMatrix * instanceMatrix * vec4(position, 1.0);
-        float gust = sin(time * 1.6 + world.x * 1.3 + world.z * 0.9)
-          + 0.4 * sin(time * 3.1 + world.x * 2.7);
-        float reach = ${SWAY[sway]};
-        world.xz += vec2(1.0, 0.35) * gust * reach;
+        ${swayGlsl(wind.manner)}
         gl_Position = projectionMatrix * viewMatrix * world;
       }`,
     fragmentShader: `
