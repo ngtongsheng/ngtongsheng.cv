@@ -54,8 +54,8 @@ def planter(shape, collection, frame, at, width, rng):
         blooms(collection, Matrix.Translation(spot), rng, size=0.62, spread=0.07, count=3)
 
 
-def road_pots(collection, rng, doors, count=14, start=-6.2, end=9.4):
-    """Terracotta pots on the shops' side of the road, with a gap in front of each door in `doors` (x of the door)."""
+def road_pots(collection, rng, kept_free, count=14, start=-6.2, end=9.4):
+    """Terracotta pots on the shops' side of the road, with a gap at each x in `kept_free`: doors, and feet."""
     pot = plants.pot()
     line = [p for p in layout.ROAD_LINE if start - 1 < p.x < end + 1 and -36 < p.y < -20]
     line.sort(key=lambda p: p.x)
@@ -65,7 +65,7 @@ def road_pots(collection, rng, doors, count=14, start=-6.2, end=9.4):
         north = Vector((-along.y, along.x))
         for k in range(max(1, round((b - a).length / step))):
             spot = a.lerp(b, k * step / (b - a).length) + north * (layout.ROAD_HALF + 0.42)
-            if start <= spot.x <= end and all(abs(spot.x - x) > 0.75 for x in doors):
+            if start <= spot.x <= end and all(abs(spot.x - x) > 0.75 for x in kept_free):
                 if all(math.dist(spot, lamp[:2]) > 0.55 for lamp in layout.LAMPS):
                     spots.append(spot)
     lengths = [0.0]

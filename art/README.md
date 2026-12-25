@@ -178,10 +178,24 @@ visitor loads one look only, so one texture is half the download at the same sha
 cloth and skin and the soft reflections. Highlights are baked for the still camera, so they do not follow the camera.
 
 Faces that no allowed camera can see are left out (`art/kit/sight.py`). For the corner: up to 52 degrees either side of the
-front, 4 to 32 degrees up (`ARC` and `RISES`), and the `VIEWS` of the scene. For the other sets: the seven `VIEWS` of
-`art/land/layout.py` with their pointer lean, and five stops on the straight glide from `wide` to each. Faces within 20 m of a
-resting camera get the full texture; those only seen from afar or on a glide get a fifth of it. Change the cameras in the
+front, 4 to 32 degrees up (`ARC` and `RISES`), the `VIEWS` of the scene, and what the other sets use: the seven `VIEWS` of
+`art/land/layout.py` with their pointer lean, for usual windows and in portrait, and two stops on every glide. Faces within 20 m
+of a resting camera get the full texture; those only seen from afar or on a glide get a fifth of it. Change the cameras in the
 layout before the bake, not after.
+
+### Cameras and glides
+
+`layout.json` holds both. A view has `position`, `target`, `lens`, `focus` and `fstop`, and the same again under `portrait` for
+windows that are higher than wide. The lens is for a picture 36 mm wide; in `portrait` for one 36 mm high, so there the vertical
+field of view is `2 * atan(18 / lens)`, laid out for a page of 400x850 with the chat below 610.
+
+`glides.landscape` and `glides.portrait` have each pair of views once. `eye` is the four points of a cubic Bezier curve, which
+runs the other way with `t` from 1 to 0. At the same `t` the camera looks at the point that far along the straight line between
+the two targets. `node art/run-blender.mjs art/land/layout.py` stops when a glide runs into something, and `art/land/island.py`
+when a tree stands in one.
+
+`node art/run-blender.mjs art/check-ride.py` drives the rider's real outline round the road and lists what it touches. Run it
+after moving anything beside the road.
 
 ## Exported files
 

@@ -7,19 +7,36 @@ from mathutils import Vector
 
 # The cafe corner: this far round from the front and up, in degrees, and this many metres away.
 ARC, RISES, REACH = (-52, -26, 0, 26, 52), (4, 32), 15
+SAME_SIDE = math.radians(5)
 # The browser's camera leans this far to each side with the pointer (LEAN in src/scene/camera.ts, there from edge to edge).
 LEAN_ROUND, LEAN_UP = math.radians(3), math.radians(1.5)
-GLIDE_STOPS = 5
+# Places on each glide from which the island is looked at, ends left out.
+GLIDE_STOPS = 2
+# Metres between two of them.
+APART = 4.0
 # What counts as in the picture, as tangents: wide windows and the lean see a little past the still's frame.
 FRAME = (0.65, 0.4)
+# In portrait: the shape of the widest upright window, and how far the lean sees past the frame.
+UPRIGHT, PAST = 0.8, 0.05
 # Faces this near, in metres, get the full share of texture; faces only seen from afar get the least.
 NEAR, LEAST = 20.0, 0.2
 
 
-class CornerCameras:
-    """Any place on an arc in front of the cafe. The first spot is the still camera."""
+def glide_stops(paths, views):
+    """The places on the glides, given as in `layout.glide_paths(GLIDE_STOPS + 1)`, without those close to a view or to another
+    stop: they show no face that is not seen from there."""
+    resting = [Vector(camera["position"]) for view in views.values() for camera in (view, view["portrait"])]
+    stops = []
+    for place in (place for _, places, _ in paths for place in places[1:-1]):
+        if all((place - other).length > APART for other in resting + stops):
+            stops.append(place)
+    return stops
 
-    def __init__(self, views):
+
+class CornerCameras:
+    """Any place on an arc in front of the cafe, then `afar`, the island's cameras. The first spot is the still camera."""
+
+    def __init__(self, views, afar):
         self.main = views["still"]
         self.focus, self.fstop = (0.5, -1.2, 1.0), 2.0
         self.spots = [Vector(self.main[0])]
@@ -29,33 +46,44 @@ class CornerCameras:
                 out = Vector((math.sin(a) * math.cos(b), -math.cos(a) * math.cos(b), math.sin(b)))
                 self.spots.append(Vector((0, 0, 1.2)) + out * REACH)
         self.spots += [Vector(place) for name, (place, _, _) in views.items() if name != "still"]
+        self.near = len(self.spots)
+        # From the cafe, most of the island's cameras stand in nearly the same direction and show the same faces.
+        sides = []
+        for spot in afar:
+            side = (spot - Vector((0, 0, 1.2))).normalized()
+            if all(side.angle(other) > SAME_SIDE for other in sides):
+                sides.append(side)
+                self.spots.append(spot)
 
     def order(self, centres):
         return None
 
     def shares(self, centres, seen):
         """How much texture each face deserves."""
-        return np.where(seen == 0, 1.0, 0.45)
+        return np.where(seen == 0, 1.0, np.where(seen < self.near, 0.45, LEAST))
 
 
 class IslandCameras:
-    """The seven views of the layout with their lean, and stops on the straight glides from the wide view."""
+    """The seven views of the layout with their lean, for usual windows and in portrait, and stops on the glides between them."""
 
-    def __init__(self, views, main):
+    def __init__(self, views, stops, main):
         view = views[main]
         ahead = (Vector(view["target"]) - Vector(view["position"])).normalized()
         self.main = (view["position"], view["target"], view["lens"])
         self.focus, self.fstop = Vector(view["position"]) + ahead * view["focus"], view["fstop"]
-        self.spots, self.frames = [Vector(view["position"])], [self._frame(view)]
+        self.spots, self.frames = [Vector(view["position"])], [(self._axes(view), FRAME)]
         for view in views.values():
-            for spot in self._leaning(view):
-                self.spots.append(spot)
-                self.frames.append(self._frame(view))
-        wide = Vector(views["wide"]["position"])
-        for name, view in views.items():
-            for k in range(1, GLIDE_STOPS + 1) if name != "wide" else ():
-                self.spots.append(wide.lerp(Vector(view["position"]), k / (GLIDE_STOPS + 1)))
-                self.frames.append(None)
+            for camera, frame in ((view, FRAME), (view["portrait"], self._upright(view["portrait"]))):
+                for spot in self._leaning(camera):
+                    self.spots.append(spot)
+                    self.frames.append((self._axes(camera), frame))
+        self.spots += stops
+        self.frames += [None] * len(stops)
+
+    @staticmethod
+    def _upright(camera):
+        tall = 18 / camera["lens"]
+        return tall * UPRIGHT + PAST, tall + PAST
 
     @staticmethod
     def _leaning(view):
@@ -67,7 +95,7 @@ class IslandCameras:
             yield target + Vector((math.cos(t) * math.cos(r), math.sin(t) * math.cos(r), math.sin(r))) * far
 
     @staticmethod
-    def _frame(view):
+    def _axes(view):
         ahead = (Vector(view["target"]) - Vector(view["position"])).normalized()
         right = ahead.cross(Vector((0, 0, 1))).normalized()
         return np.array([right, right.cross(ahead), ahead])
@@ -78,8 +106,9 @@ class IslandCameras:
         shown = np.zeros(gaps.shape[:2], bool)
         for k, frame in enumerate(self.frames):
             if frame is not None:
-                across, up, deep = np.moveaxis(gaps[:, k] @ frame.T, -1, 0)
-                shown[:, k] = (deep > 0.5) & (abs(across) < FRAME[0] * deep) & (abs(up) < FRAME[1] * deep)
+                axes, (wide, tall) = frame
+                across, up, deep = np.moveaxis(gaps[:, k] @ axes.T, -1, 0)
+                shown[:, k] = (deep > 0.5) & (abs(across) < wide * deep) & (abs(up) < tall * deep)
         return np.linalg.norm(gaps, axis=2), shown
 
     def order(self, centres):

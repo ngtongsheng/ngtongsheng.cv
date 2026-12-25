@@ -15,12 +15,12 @@ SPOKES, RINGS = 360, 70
 # (x, y, size, how wide for its height). Those beside the western road are slim, so that the scooter clears their boughs.
 PINES = [
     (-12.8, -10.0, 0.65, 1), (-18.0, -8.6, 1.0, 0.7), (-18.05, -12.2, 1.25, 0.56), (-12.4, -12.6, 1.0, 1), (-7.0, -12.6, 0.95, 1),
-    (-5.6, -13.4, 0.75, 1), (-12.6, -9.0, 0.6, 1), (-9.0, -22.4, 0.7, 1), (-17.4, -16.0, 0.7, 1), (33.0, -9.6, 0.8, 1),
-    (32.0, -13.0, 1.0, 1), (18.6, 10.6, 0.8, 1),
+    (-5.6, -13.4, 0.75, 1), (-12.6, -9.0, 0.6, 1), (-9.0, -22.4, 0.7, 1), (-17.4, -16.0, 0.7, 1), (29.8, -10.4, 0.6, 1),
+    (30.2, -12.9, 0.95, 0.85), (18.6, 10.6, 0.8, 1),
 ]  # fmt: skip
 # (x, y, size, colour, turn)
 ROUND_TREES = [
-    (9.6, -9.4, 1.1, "peach", 0.0), (18.4, -9.8, 0.8, "teal", 1.7), (22.8, -7.2, 0.9, "pink", 3.4), (31.0, -18.2, 1.0, "peach", 5.1),
+    (9.6, -9.4, 1.1, "peach", 0.0), (18.4, -9.8, 0.8, "teal", 1.7), (22.8, -7.2, 0.9, "pink", 3.4), (31.0, -18.2, 0.7, "peach", 5.1),
     (-8.6, -30.6, 0.85, "teal", 0.6), (29.6, -21.4, 0.8, "pink", 2.2), (-4.4, -17.4, 0.75, "peach", 4.0),
 ]  # fmt: skip
 SHRUBS = [
@@ -41,6 +41,8 @@ DRIFTS = [
     (-9.6, -28.6, 1.0, "white", 10), (10.6, -26.0, 0.7, "coral", 9), (-5.6, -26.2, 0.8, "mustard", 9), (12.0, -9.4, 1.0, "mustard", 10),
 ]  # fmt: skip
 GRASS = 3600
+# Metres from one lily pad to the next one on top of it: as thick as a pad at its largest.
+PAD_LAYER = 0.045
 # Places that people walk through rather than build on: grass grows under them.
 OPEN = {"hammock": 0.15, "laundry": 0.1, "picnic": 0.8, "pond": 1.0, "scarecrow": 0.3, "beehives": 0.7}
 
@@ -228,25 +230,21 @@ def rocks(collection):
     shape.finish(collection)
 
 
-def _blocks_a_glide(x, y, radius, tall):
-    """Whether something upright stands in the way of a camera that glides from the wide view to another one."""
-    top, wide = height(x, y) + tall, Vector(layout.VIEWS["wide"]["position"])
-    for view in layout.VIEWS.values():
-        for k in range(201):
-            point = wide.lerp(Vector(view["position"]), k / 200)
-            if point.z < top + 0.3 and math.dist(point.xy, (x, y)) < radius + 0.3:
-                return True
-    return False
+def _blocks_a_glide(x, y, radius, tall, paths):
+    """Whether something upright stands in the way of a camera on one of the glides."""
+    top = height(x, y) + tall + 0.3
+    return any(point.z < top and math.dist(point.xy, (x, y)) < radius + 0.3 for _, path, _ in paths for point in path)
 
 
 def wood(collection):
     """Pines, round trees and shrubs."""
     trunk, pine, shrubs = trees.trunk(), trees.pine(), trees.shrub_kinds()
+    paths = layout.glide_paths()
 
     def check(name, x, y, radius, tall):
         if layout.in_cafe_picture((x, y), radius, tall):
             raise ValueError(f"{name} at {x}, {y} shows in the cafe picture")
-        if _blocks_a_glide(x, y, radius, tall):
+        if _blocks_a_glide(x, y, radius, tall, paths):
             raise ValueError(f"{name} at {x}, {y} stands in the way of a camera")
         if not _free(x, y, 0.3) or abs(layout.road_offset(x, y)) < ROAD_HALF + 0.4 or inland(x, y) < 0.4:
             raise ValueError(f"{name} at {x}, {y} stands on something")
@@ -321,9 +319,15 @@ def water_plants(collection):
             size = rng.uniform(0.75, 1.15)
             ground_here = max(height(x, y), WATER - 0.35)
             copy_of(reeds, collection, transform((x, y, ground_here), (0, 0, rng.uniform(0, TAU)), size))
+    laid = []
     for k, (x, y) in enumerate(
         [(-2.6, -1.1), (-2.1, -1.6), (-1.5, -1.2), (-2.9, -0.4), (-1.9, -0.6), (2.5, -1.2), (2.9, -0.6), (2.2, -0.5), (0.4, 2.7), (1.0, 2.9),
          (-0.3, 2.9), (1.5, 2.4), (2.9, 0.1), (-1.0, -2.2)]
     ):  # fmt: skip
-        spot = (x0 + x, y0 + y, WATER + 0.01)
-        copy_of(flowering if k % 3 == 0 else pad, collection, transform(spot, (0, 0, k * 2.4), rng.uniform(0.8, 1.35)))
+        size = rng.uniform(0.8, 1.35)
+        # Overlapping pads lie on each other: each takes the lowest layer that no pad under it has.
+        taken = {layer for at, wide, layer in laid if math.dist(at, (x, y)) < undergrowth.PAD_RADIUS * (wide + size)}
+        layer = next(i for i in range(len(laid) + 1) if i not in taken)
+        laid.append(((x, y), size, layer))
+        spot = (x0 + x, y0 + y, WATER + 0.01 + layer * PAD_LAYER)
+        copy_of(flowering if k % 3 == 0 else pad, collection, transform(spot, (0, 0, k * 2.4), size))

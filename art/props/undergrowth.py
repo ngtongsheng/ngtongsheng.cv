@@ -9,6 +9,8 @@ from kit.palette import BLOSSOM, CORAL, CREAM, WHITE
 from kit.shaping import TAU, Shape, mix, source, srgb
 from props.plants import leaf_card
 
+PAD_RADIUS = 0.36
+
 
 @functools.cache
 def mushroom():
@@ -50,10 +52,10 @@ def lily_pads():
     for name in ("lily-pad", "lily-pad-flower"):
         pad = Shape(name, seed=82)
         ring = [0.35 + k / 11 * (TAU - 0.5) for k in range(12)]
-        verts = [(0, 0, 0.02), *[(math.cos(a) * 0.36, math.sin(a) * 0.36, 0.035) for a in ring]]
+        verts = [(0, 0, 0.02), *[(math.cos(a) * PAD_RADIUS, math.sin(a) * PAD_RADIUS, 0.035) for a in ring]]
         verts += [(math.cos(a) * 0.35, math.sin(a) * 0.35, 0.0) for a in ring]
         faces = [[0, k, k + 1] for k in range(1, 12)] + [[k + 12, k + 13, k + 1, k] for k in range(1, 12)]
-        pad.add(verts, faces, "satin", lambda v: mix(srgb(0x4E9A58), srgb(0x8CCB72), min(1, Vector(v).length / 0.36)))
+        pad.add(verts, faces, "satin", lambda v: mix(srgb(0x4E9A58), srgb(0x8CCB72), min(1, Vector(v).length / PAD_RADIUS)))
         if name.endswith("flower"):
             for tier, (count, reach, rise) in enumerate(((8, 0.17, 0.07), (6, 0.12, 0.13))):
                 for k in range(count):

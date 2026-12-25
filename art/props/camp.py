@@ -132,11 +132,12 @@ def _flames(shape):
 
 
 def _seats(shape):
-    """Logs to sit on, round the fire. The first is the camper's, the top of it 0.45 high."""
-    for (x, y), turn, long in (((-1.1, -0.9), 0.7, 1.15), ((0.25, 1.32), 1.62, 1.25)):
+    """Logs to sit on, round the fire. The first is the camper's: the layout seats them on top of it."""
+    top = layout.SEATS["camper"][3]
+    for (x, y), high, turn, long in (((-1.1, -0.9), top, 0.7, 1.15), ((0.25, 1.32), 0.45, 1.62, 1.25)):
         # A sitter faces `turn`; the log lies across.
         along = Vector((math.cos(turn), math.sin(turn), 0)) * long / 2
-        middle = Vector((x, y, 0.23))
+        middle = Vector((x, y, high - 0.22))
         _log(shape, middle - along, middle + along, 0.22, 0x6B4A36)
         for k in (-0.6, 0.6):
             shape.ball(0.05, tuple(middle + along * k + Vector((0, 0, 0.21))), "wood", srgb(BARK), detail=8)

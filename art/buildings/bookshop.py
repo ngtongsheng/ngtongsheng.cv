@@ -205,7 +205,9 @@ def build(collection):
     _windows(shape, collection, frame)
     door(shape, (DOOR_X, FRONT, 0.02), 0.95, 2.0, 0x3E9088, frame=FRAME)
     wall_lantern(shape, (1.45, FRONT - 0.04, 1.95))
-    _bench(shape)
+    # Low enough that the reader's feet reach the ground.
+    with shape.placed((0, 0, layout.SEATS["bench-reader"][3] - 0.75)):
+        _bench(shape)
     bulb = _reading_lamp(shape)
     _outside(shape, collection, frame)
     shape.finish(collection, at=base, turn=(0, 0, turn))

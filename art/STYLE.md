@@ -101,5 +101,5 @@ For the loops that add water, sky, glides and the final bakes:
 - Copies of one soft picture need a turn of their own, or their flat undersides line up to a ledge.
 - A few centimetres of sway do not show in the wide view. What shows a gust there is the grass turning lighter (`sheen` in `src/scene/wind.ts`).
 - Clouds nearer than the waterfalls are drawn after them, sorted once from the resting camera. Check that order along each glide.
-- The highland fall is seen in the wide view only; from the pond two trees stand before it.
+- The highland fall is seen in the wide view and behind the pond. Keep the ground right of the two pines free of tall trees.
 - A moved building leaves its old shadow in the `land` and `corner` textures. Bake both again after any move.

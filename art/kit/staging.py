@@ -160,10 +160,16 @@ def stage(found, around, cameras, ground_eye):
         near_seen[ground.tris[seen_ground >= 0]] = True
         seen_ground = np.where(near_seen[ground.tris].any(axis=1), 0, -1)
     if len(ground.tris):
-        # Ground that hides behind a crest from the layout's own camera would land on top of the crest in the texture.
+        # Ground that hides behind a crest from the layout's own camera would land on top of the crest in the texture. A
+        # triangle that is only partly hidden has to stay, or the sky shows through beside the crest. It goes first: where two
+        # triangles share pixels the later one is baked over the earlier, so the crest keeps its own light.
         land = BVHTree.FromPolygons(ground.verts.tolist(), ground.tris.tolist())
-        laid, up = first_view(ground.centres()[:, None], ground.facing(), land, [Vector(ground_eye)])
-        seen_ground[(laid < 0) | (up < 0)] = -1
+        middles, up = first_view(ground.centres()[:, None], ground.facing(), land, [Vector(ground_eye)])
+        laid, side = first_view(samples_on(ground), ground.facing(), land, [Vector(ground_eye)])
+        seen_ground[(laid < 0) | (side < 0)] = -1
+        partly = (middles < 0) | (up < 0)
+        first = np.argsort(~partly, kind="stable")
+        ground, seen_ground = ground.keep(first), seen_ground[first]
     seen_cores, _ = first_view(samples_on(cores), cores.facing(), wall, spots)
 
     cards, _ = leaf_cards(leaves)

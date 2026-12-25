@@ -80,8 +80,9 @@ def shops(collection):
     machine = Shape("vending-machine", seed=168)
     glow = vending.vending_machine(machine, collection, frame, x=-0.2)
     machine.finish(collection, at=at, turn=(0, 0, layout.PLACES["vending-machine"]["turn"]))
-    doors = [layout.placed(name, *layout.PLACES[name]["door"]).x for name in ("bookshop", "record-shop")]
-    potted.road_pots(collection, random.Random(169), doors)
+    kept_free = [layout.placed(name, *layout.PLACES[name]["door"]).x for name in ("bookshop", "record-shop")]
+    kept_free.append(layout.placed(*layout.SEATS["bench-reader"][:4]).x)
+    potted.road_pots(collection, random.Random(169), kept_free)
     return [*lamps, (glow, 6, (0.45, 0.95, 0.9), 0)]
 
 

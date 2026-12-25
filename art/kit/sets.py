@@ -12,7 +12,8 @@ from dataclasses import dataclass
 import bpy
 
 from kit.shaping import group
-from kit.sight import CornerCameras, IslandCameras
+from kit.sight import GLIDE_STOPS, CornerCameras, IslandCameras, glide_stops
+from land import layout
 
 ART = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CORNER = "corner"
@@ -57,10 +58,9 @@ class IslandSet:
         return importlib.import_module("scenes.cafe-corner" if self.name == CORNER else "scenes.island")
 
     def cameras(self):
-        scene = self.scene()
-        if self.name == CORNER:
-            return CornerCameras(scene.VIEWS)
-        return IslandCameras(scene.layout.VIEWS, MAIN_VIEWS.get(self.name, "wide"))
+        stops = glide_stops(layout.glide_paths(GLIDE_STOPS + 1), layout.VIEWS)
+        island = IslandCameras(layout.VIEWS, stops, MAIN_VIEWS.get(self.name, "wide"))
+        return CornerCameras(self.scene().VIEWS, island.spots) if self.name == CORNER else island
 
     def objects(self):
         """What is exported of the scene that stands now."""
