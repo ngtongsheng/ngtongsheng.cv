@@ -1,18 +1,18 @@
 {
   "look": "night",
-  "bytes": 510472,
+  "bytes": 645456,
   "files": {
     "model": {
-      "file": "model.f11cae7744.glb.gz",
-      "bytes": 295693
+      "file": "model.251755d26e.glb.gz",
+      "bytes": 304011
     },
     "solid": {
-      "file": "night-solid.5c3f4c8b9f.avif",
-      "bytes": 211911
+      "file": "night-solid.11f27636a4.avif",
+      "bytes": 338325
     },
     "tints": {
-      "file": "night-tints.0c3d2e51a3.bin",
-      "bytes": 2868
+      "file": "night-tints.9de9b07276.bin",
+      "bytes": 3120
     }
   },
   "encoding": {
@@ -110,35 +110,35 @@
     {
       "node": "cabin-shingle-1",
       "offset": 576,
-      "count": 65,
-      "slotOffset": 771,
+      "count": 68,
+      "slotOffset": 780,
       "slots": 9,
       "slotTop": 1.0,
       "still": true
     },
     {
       "node": "cabin-shingle-0",
-      "offset": 1356,
-      "count": 62,
-      "slotOffset": 1542,
+      "offset": 1392,
+      "count": 71,
+      "slotOffset": 1605,
       "slots": 9,
       "slotTop": 1.0,
       "still": true
     },
     {
       "node": "cabin-shingle-2",
-      "offset": 2100,
-      "count": 54,
-      "slotOffset": 2262,
+      "offset": 2244,
+      "count": 63,
+      "slotOffset": 2433,
       "slots": 9,
       "slotTop": 1.0,
       "still": true
     },
     {
       "node": "fire-stone",
-      "offset": 2748,
+      "offset": 3000,
       "count": 10,
-      "slotOffset": 2778,
+      "slotOffset": 3030,
       "slots": 9,
       "slotTop": 1.0,
       "still": true

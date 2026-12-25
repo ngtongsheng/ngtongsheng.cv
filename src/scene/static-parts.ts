@@ -113,12 +113,6 @@ export function dressStaticParts(
   for (const entry of table) {
     const mesh = meshNamed(model, entry.node);
     if (!Array.isArray(mesh.material)) originals.add(mesh.material);
-    // The sky draws its own clouds; the corner's files still hold the old ones (docs/debt.md).
-    if (entry.node === "clouds") {
-      mesh.removeFromParent();
-      mesh.geometry.dispose();
-      continue;
-    }
     const colours = Float32Array.from(
       tints.subarray(entry.offset, entry.offset + entry.count * 3),
       (byte) => decoded(byte, range),

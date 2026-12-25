@@ -1,18 +1,18 @@
 {
   "look": "day",
-  "bytes": 495172,
+  "bytes": 622041,
   "files": {
     "model": {
-      "file": "model.f11cae7744.glb.gz",
-      "bytes": 295693
+      "file": "model.251755d26e.glb.gz",
+      "bytes": 304011
     },
     "solid": {
-      "file": "day-solid.4b5147f779.avif",
-      "bytes": 196611
+      "file": "day-solid.61e1802e72.avif",
+      "bytes": 314910
     },
     "tints": {
-      "file": "day-tints.ff7f2e7b9a.bin",
-      "bytes": 2868
+      "file": "day-tints.25610b6dfe.bin",
+      "bytes": 3120
     }
   },
   "encoding": {
@@ -110,35 +110,35 @@
     {
       "node": "cabin-shingle-1",
       "offset": 576,
-      "count": 65,
-      "slotOffset": 771,
+      "count": 68,
+      "slotOffset": 780,
       "slots": 9,
       "slotTop": 1.0,
       "still": true
     },
     {
       "node": "cabin-shingle-0",
-      "offset": 1356,
-      "count": 62,
-      "slotOffset": 1542,
+      "offset": 1392,
+      "count": 71,
+      "slotOffset": 1605,
       "slots": 9,
       "slotTop": 1.0,
       "still": true
     },
     {
       "node": "cabin-shingle-2",
-      "offset": 2100,
-      "count": 54,
-      "slotOffset": 2262,
+      "offset": 2244,
+      "count": 63,
+      "slotOffset": 2433,
       "slots": 9,
       "slotTop": 1.0,
       "still": true
     },
     {
       "node": "fire-stone",
-      "offset": 2748,
+      "offset": 3000,
       "count": 10,
-      "slotOffset": 2778,
+      "slotOffset": 3030,
       "slots": 9,
       "slotTop": 1.0,
       "still": true

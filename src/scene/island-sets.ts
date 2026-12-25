@@ -5,7 +5,6 @@ import { colourTexture } from "./baked-materials";
 import { type LookName, loadSet, type Manifest } from "./load-scene";
 import { dressStaticParts, type StaticParts } from "./static-parts";
 import { createTurningParts, type TurningParts } from "./turning-parts";
-import { stackLilyPads } from "./water/lily-pads";
 
 export interface IslandSet {
   group: Group;
@@ -45,7 +44,6 @@ export async function buildSet(
     { solid, ground },
     shared.time,
   );
-  stackLilyPads(model);
   const turning = createTurningParts(
     model,
     solid,

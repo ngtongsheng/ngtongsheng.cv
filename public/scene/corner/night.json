@@ -1,30 +1,30 @@
 {
   "look": "night",
-  "bytes": 2871949,
+  "bytes": 2832277,
   "files": {
     "model": {
-      "file": "model.e7c947e493.glb.gz",
-      "bytes": 1586029
+      "file": "model.edf01e5df7.glb.gz",
+      "bytes": 1556633
     },
     "solid": {
-      "file": "night-solid.65dc7920da.avif",
-      "bytes": 632701
+      "file": "night-solid.3d08602480.avif",
+      "bytes": 630685
     },
     "ground": {
-      "file": "night-ground.360a2508ae.avif",
-      "bytes": 236717
+      "file": "night-ground.445abe1eb0.avif",
+      "bytes": 236669
     },
     "tints": {
-      "file": "night-tints.0d86f0850c.bin",
-      "bytes": 172920
+      "file": "night-tints.8d149c62be.bin",
+      "bytes": 165882
     },
     "movers": {
-      "file": "movers.7de3478ea5.avif",
-      "bytes": 217817
+      "file": "movers.607e5f8fea.avif",
+      "bytes": 216657
     },
     "surroundings": {
-      "file": "night-surroundings.dc86253190.avif",
-      "bytes": 10206
+      "file": "night-surroundings.4aa4a1b413.avif",
+      "bytes": 10192
     },
     "tone": {
       "file": "night-tone.97db5f7b6c.png",
@@ -40,90 +40,85 @@
     {
       "node": "cores",
       "offset": 0,
-      "count": 1660
-    },
-    {
-      "node": "clouds",
-      "offset": 4980,
-      "count": 2986
+      "count": 1730
     },
     {
       "node": "leaves",
-      "offset": 13938,
-      "count": 13894,
-      "slotOffset": 55620,
+      "offset": 5190,
+      "count": 14084,
+      "slotOffset": 47442,
       "slots": 6,
       "slotTop": 3.0
     },
     {
       "node": "grass-0",
-      "offset": 138984,
+      "offset": 131946,
       "count": 565,
-      "slotOffset": 140679,
+      "slotOffset": 133641,
       "slots": 9,
       "slotTop": 3.0
     },
     {
       "node": "grass-1",
-      "offset": 145764,
-      "count": 792,
-      "slotOffset": 148140,
+      "offset": 138726,
+      "count": 793,
+      "slotOffset": 141105,
       "slots": 9,
       "slotTop": 3.0
     },
     {
       "node": "grass-2",
-      "offset": 155268,
-      "count": 749,
-      "slotOffset": 157515,
+      "offset": 148242,
+      "count": 750,
+      "slotOffset": 150492,
       "slots": 9,
       "slotTop": 3.0
     },
     {
       "node": "grass-3",
-      "offset": 164256,
-      "count": 557,
-      "slotOffset": 165927,
+      "offset": 157242,
+      "count": 555,
+      "slotOffset": 158907,
       "slots": 9,
       "slotTop": 3.0
     },
     {
       "node": "flowers-coral",
-      "offset": 170940,
+      "offset": 163902,
       "count": 41,
-      "slotOffset": 171063,
+      "slotOffset": 164025,
       "slots": 9,
       "slotTop": 3.0
     },
     {
       "node": "flowers-mustard",
-      "offset": 171432,
+      "offset": 164394,
       "count": 48,
-      "slotOffset": 171576,
+      "slotOffset": 164538,
       "slots": 9,
       "slotTop": 3.0
     },
     {
       "node": "flowers-plum",
-      "offset": 172008,
+      "offset": 164970,
       "count": 7,
-      "slotOffset": 172029,
+      "slotOffset": 164991,
       "slots": 9,
       "slotTop": 3.0
     },
     {
       "node": "flowers-trailing",
-      "offset": 172092,
+      "offset": 165054,
       "count": 22,
-      "slotOffset": 172158,
+      "slotOffset": 165120,
       "slots": 9,
       "slotTop": 3.0
     },
     {
       "node": "flowers-white",
-      "offset": 172356,
+      "offset": 165318,
       "count": 47,
-      "slotOffset": 172497,
+      "slotOffset": 165459,
       "slots": 9,
       "slotTop": 3.0
     }
@@ -139,19 +134,10 @@
     "glow-room": 6.0,
     "glow-headlight": 2.0
   },
-  "sky": {
-    "stops": [
-      [-0.35, 0.05, 0.035, 0.11],
-      [-0.14, 0.03, 0.03, 0.105],
-      [0.05, 0.009, 0.014, 0.062],
-      [0.4, 0.004, 0.006, 0.03]
-    ],
-    "stars": true
-  },
   "lights": [
     {
       "name": "door-light",
-      "color": [1.0, 0.62, 0.3],
+      "color": [1.0, 0.84, 0.8],
       "castShadow": false,
       "type": "point",
       "position": [-1.4305, 1.55, 0.0778],
@@ -160,7 +146,7 @@
     },
     {
       "name": "room-light",
-      "color": [1.0, 0.62, 0.3],
+      "color": [1.0, 0.84, 0.8],
       "castShadow": false,
       "type": "point",
       "position": [-2.9887, 1.7, -2.1941],
@@ -169,7 +155,7 @@
     },
     {
       "name": "room-light",
-      "color": [1.0, 0.62, 0.3],
+      "color": [1.0, 0.84, 0.8],
       "castShadow": false,
       "type": "point",
       "position": [-0.2182, 1.7, -1.3371],
@@ -178,7 +164,7 @@
     },
     {
       "name": "street-light",
-      "color": [1.0, 0.76, 0.54],
+      "color": [1.0, 0.84, 0.8],
       "castShadow": true,
       "type": "point",
       "position": [2.8437, 2.7372, 0.0993],
@@ -196,6 +182,6 @@
   ],
   "shadow": {
     "light": "street-light",
-    "tint": [0.5356, 0.5384, 0.6867]
+    "tint": [0.5355, 0.5382, 0.6867]
   }
 }

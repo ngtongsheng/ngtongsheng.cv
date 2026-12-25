@@ -1,0 +1,187 @@
+{
+  "look": "dusk",
+  "bytes": 2920978,
+  "files": {
+    "model": {
+      "file": "model.edf01e5df7.glb.gz",
+      "bytes": 1556633
+    },
+    "solid": {
+      "file": "dusk-solid.3ce033fd03.avif",
+      "bytes": 704078
+    },
+    "ground": {
+      "file": "dusk-ground.877e4b500d.avif",
+      "bytes": 248387
+    },
+    "tints": {
+      "file": "dusk-tints.3d00559e23.bin",
+      "bytes": 165882
+    },
+    "movers": {
+      "file": "movers.607e5f8fea.avif",
+      "bytes": 216657
+    },
+    "surroundings": {
+      "file": "dusk-surroundings.1468ca633b.avif",
+      "bytes": 13996
+    },
+    "tone": {
+      "file": "dusk-tone.280f9e0ab5.png",
+      "bytes": 15345
+    }
+  },
+  "encoding": {
+    "curve": "srgb",
+    "formula": "light = range * s / (1 - s)",
+    "range": 0.7
+  },
+  "tints": [
+    {
+      "node": "cores",
+      "offset": 0,
+      "count": 1730
+    },
+    {
+      "node": "leaves",
+      "offset": 5190,
+      "count": 14084,
+      "slotOffset": 47442,
+      "slots": 6,
+      "slotTop": 3.0
+    },
+    {
+      "node": "grass-0",
+      "offset": 131946,
+      "count": 565,
+      "slotOffset": 133641,
+      "slots": 9,
+      "slotTop": 3.0
+    },
+    {
+      "node": "grass-1",
+      "offset": 138726,
+      "count": 793,
+      "slotOffset": 141105,
+      "slots": 9,
+      "slotTop": 3.0
+    },
+    {
+      "node": "grass-2",
+      "offset": 148242,
+      "count": 750,
+      "slotOffset": 150492,
+      "slots": 9,
+      "slotTop": 3.0
+    },
+    {
+      "node": "grass-3",
+      "offset": 157242,
+      "count": 555,
+      "slotOffset": 158907,
+      "slots": 9,
+      "slotTop": 3.0
+    },
+    {
+      "node": "flowers-coral",
+      "offset": 163902,
+      "count": 41,
+      "slotOffset": 164025,
+      "slots": 9,
+      "slotTop": 3.0
+    },
+    {
+      "node": "flowers-mustard",
+      "offset": 164394,
+      "count": 48,
+      "slotOffset": 164538,
+      "slots": 9,
+      "slotTop": 3.0
+    },
+    {
+      "node": "flowers-plum",
+      "offset": 164970,
+      "count": 7,
+      "slotOffset": 164991,
+      "slots": 9,
+      "slotTop": 3.0
+    },
+    {
+      "node": "flowers-trailing",
+      "offset": 165054,
+      "count": 22,
+      "slotOffset": 165120,
+      "slots": 9,
+      "slotTop": 3.0
+    },
+    {
+      "node": "flowers-white",
+      "offset": 165318,
+      "count": 47,
+      "slotOffset": 165459,
+      "slots": 9,
+      "slotTop": 3.0
+    }
+  ],
+  "tone": {
+    "size": 32,
+    "log2Min": -10.0,
+    "log2Max": 6.0
+  },
+  "glows": {
+    "glow-lamp": 7.0,
+    "glow-string": 8.0,
+    "glow-room": 4.0,
+    "glow-headlight": 1.8
+  },
+  "lights": [
+    {
+      "name": "door-light",
+      "color": [1.0, 0.84, 0.8],
+      "castShadow": false,
+      "type": "point",
+      "position": [-1.4305, 1.55, 0.0778],
+      "intensity": 1.2533,
+      "radius": 0.05
+    },
+    {
+      "name": "room-light",
+      "color": [1.0, 0.84, 0.8],
+      "castShadow": false,
+      "type": "point",
+      "position": [-2.9887, 1.7, -2.1941],
+      "intensity": 4.7746,
+      "radius": 0.1
+    },
+    {
+      "name": "room-light",
+      "color": [1.0, 0.84, 0.8],
+      "castShadow": false,
+      "type": "point",
+      "position": [-0.2182, 1.7, -1.3371],
+      "intensity": 4.7746,
+      "radius": 0.1
+    },
+    {
+      "name": "street-light",
+      "color": [1.0, 0.84, 0.8],
+      "castShadow": false,
+      "type": "point",
+      "position": [2.8437, 2.7372, 0.0993],
+      "intensity": 5.264,
+      "radius": 0.07
+    },
+    {
+      "name": "sun",
+      "color": [1.0, 0.46, 0.2],
+      "castShadow": true,
+      "type": "directional",
+      "direction": [0.8477, -0.2765, -0.4527],
+      "intensity": 5.5
+    }
+  ],
+  "shadow": {
+    "light": "sun",
+    "tint": [0.4288, 0.5034, 0.7181]
+  }
+}

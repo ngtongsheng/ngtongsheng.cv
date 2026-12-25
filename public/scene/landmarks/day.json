@@ -1,18 +1,18 @@
 {
   "look": "day",
-  "bytes": 604060,
+  "bytes": 690363,
   "files": {
     "model": {
-      "file": "model.40e31b1585.glb.gz",
-      "bytes": 340852
+      "file": "model.847d711802.glb.gz",
+      "bytes": 355775
     },
     "solid": {
-      "file": "day-solid.d3180ad020.avif",
-      "bytes": 201387
+      "file": "day-solid.9e91b2a29c.avif",
+      "bytes": 266980
     },
     "tints": {
-      "file": "day-tints.8d3594922a.bin",
-      "bytes": 61821
+      "file": "day-tints.db86bebb83.bin",
+      "bytes": 67608
     }
   },
   "encoding": {
@@ -24,107 +24,107 @@
     {
       "node": "cores",
       "offset": 0,
-      "count": 906
+      "count": 943
     },
     {
       "node": "leaves",
-      "offset": 2718,
-      "count": 6319,
-      "slotOffset": 21675,
+      "offset": 2829,
+      "count": 6943,
+      "slotOffset": 23658,
       "slots": 6,
       "slotTop": 3.0
     },
     {
       "node": "flowers-coral",
-      "offset": 59589,
+      "offset": 65316,
       "count": 2,
-      "slotOffset": 59595,
+      "slotOffset": 65322,
       "slots": 9,
       "slotTop": 3.0
     },
     {
       "node": "flowers-mustard",
-      "offset": 59613,
+      "offset": 65340,
       "count": 1,
-      "slotOffset": 59616,
+      "slotOffset": 65343,
       "slots": 9,
       "slotTop": 3.0
     },
     {
       "node": "flowers-plum",
-      "offset": 59625,
+      "offset": 65352,
       "count": 2,
-      "slotOffset": 59631,
+      "slotOffset": 65358,
       "slots": 9,
       "slotTop": 3.0
     },
     {
       "node": "flowers-white",
-      "offset": 59649,
+      "offset": 65376,
       "count": 3,
-      "slotOffset": 59658,
+      "slotOffset": 65385,
       "slots": 9,
       "slotTop": 3.0
     },
     {
       "node": "paper-lantern",
-      "offset": 59685,
+      "offset": 65412,
       "count": 10,
-      "slotOffset": 59715,
+      "slotOffset": 65442,
       "slots": 9,
       "slotTop": 1.0,
       "still": true
     },
     {
       "node": "mushroom",
-      "offset": 59805,
+      "offset": 65532,
       "count": 6,
-      "slotOffset": 59823,
+      "slotOffset": 65550,
       "slots": 9,
       "slotTop": 1.0,
       "still": true
     },
     {
       "node": "fallen-petals",
-      "offset": 59877,
-      "count": 26,
-      "slotOffset": 59955,
+      "offset": 65604,
+      "count": 29,
+      "slotOffset": 65691,
       "slots": 9,
       "slotTop": 1.0,
       "still": true
     },
     {
       "node": "foot-stone-2",
-      "offset": 60189,
+      "offset": 65952,
       "count": 44,
-      "slotOffset": 60321,
+      "slotOffset": 66084,
       "slots": 9,
       "slotTop": 1.0,
       "still": true
     },
     {
       "node": "foot-stone-0",
-      "offset": 60717,
-      "count": 47,
-      "slotOffset": 60858,
+      "offset": 66480,
+      "count": 48,
+      "slotOffset": 66624,
       "slots": 9,
       "slotTop": 1.0,
       "still": true
     },
     {
       "node": "foot-stone-1",
-      "offset": 61281,
-      "count": 43,
-      "slotOffset": 61410,
+      "offset": 67056,
+      "count": 44,
+      "slotOffset": 67188,
       "slots": 9,
       "slotTop": 1.0,
       "still": true
     },
     {
       "node": "barrel",
-      "offset": 61797,
+      "offset": 67584,
       "count": 2,
-      "slotOffset": 61803,
+      "slotOffset": 67590,
       "slots": 9,
       "slotTop": 1.0,
       "still": true
