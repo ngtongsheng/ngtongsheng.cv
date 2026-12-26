@@ -15,12 +15,21 @@ figure[data-figure] > * {
     --caption-lines: 2;
   }
 }
+/* In a narrow card the caption has a row of its own, across the whole width. */
 @container (max-width: 480px) {
+  figure[data-figure] > * {
+    --controls-height: calc(var(--caption-height) + var(--size-control) + 25px);
+  }
+  figure[data-figure] .figure-controls {
+    grid-template-areas: "caption caption" "play position";
+  }
+}
+@container (max-width: 340px) {
   figure[data-figure] > * {
     --caption-lines: 3;
   }
 }
-@container (max-width: 330px) {
+@container (max-width: 280px) {
   figure[data-figure] > * {
     --caption-lines: 4;
   }
@@ -75,6 +84,10 @@ figure[data-figure] > * {
   min-width: 0;
   height: 100%;
   background-image: none;
+}
+/* Nothing to swipe while it plays. Hidden and not removed, so the page keeps its height. */
+.fig-scroll.is-playing ~ .scroll-hint {
+  visibility: hidden;
 }
 
 @media print {

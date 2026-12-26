@@ -1,3 +1,4 @@
+import { progress } from "./easing.ts";
 import { svgElement } from "./svg.ts";
 
 type Look = {
@@ -24,5 +25,6 @@ export function letter(parent: SVGElement, words: string, look: Look): SVGTextEl
 
 /** Shows as much of a line as has been typed at `time`. */
 export function typeOut(text: SVGTextElement, words: string, time: number, start: number, perSecond = 24): void {
-  text.textContent = words.slice(0, Math.max(0, Math.floor((time - start) * perSecond)));
+  const share = progress(time, start, words.length / perSecond);
+  text.textContent = words.slice(0, Math.floor(share * words.length));
 }

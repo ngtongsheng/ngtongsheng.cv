@@ -1,4 +1,4 @@
-import { easeInOut, lerp, overshoot, progress } from "../easing.ts";
+import { easeInOut, isStepping, lerp, overshoot, progress } from "../easing.ts";
 import { keyFob } from "../key.ts";
 import { letter, typeOut } from "../lettering.ts";
 import { hide, place } from "../place.ts";
@@ -41,7 +41,7 @@ export function drawCall(parent: SVGGElement): (time: number) => void {
     if (time <= call.born || time >= call.gone) return hide(slip);
     const { x, y, scale } = travel(callLegs, time);
     // Paper leans into its way and shakes when something lands on it.
-    const speed = x - travel(callLegs, time - 0.07).x;
+    const speed = isStepping() ? 0 : x - travel(callLegs, time - 0.07).x;
     const shake = landings.reduce((sum, landing) => sum + shakeAfter(time - landing), 0);
     const turn = -1.6 + Math.min(Math.max(speed * 1.1, -9), 9) + shake;
     place(slip, { x, y, turn, scale: scale * size, opacity: 1 - progress(time, call.gone - 0.25, 0.25) });
@@ -68,7 +68,7 @@ export function drawCall(parent: SVGGElement): (time: number) => void {
 }
 
 function shakeAfter(seconds: number): number {
-  return seconds < 0 ? 0 : 3.2 * Math.exp(-seconds * 8) * Math.cos(seconds * 26);
+  return seconds < 0 || isStepping() ? 0 : 3.2 * Math.exp(-seconds * 8) * Math.cos(seconds * 26);
 }
 
 function tokenTag(parent: SVGGElement): SVGGElement {

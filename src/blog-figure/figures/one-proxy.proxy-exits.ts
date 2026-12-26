@@ -1,4 +1,4 @@
-import { lerp, linear, overshoot, progress } from "../easing.ts";
+import { isStepping, lerp, linear, overshoot, progress } from "../easing.ts";
 import { leasedKey } from "../key.ts";
 import { letter } from "../lettering.ts";
 import { hide, place } from "../place.ts";
@@ -49,7 +49,9 @@ export function drawLeases(parent: SVGGElement): (time: number) => void {
       const drop = index === 0 ? progress(time, leases.out, 0.4) : 0;
       const scale = 0.85 * progress(time, from, 0.35, overshoot);
       place(group, { x: LEASE.x, y: LEASE.y + 50 * drop ** 2, turn: 40 * drop, scale, opacity: 1 - drop });
-      showLease(1 - progress(time, runs, seconds, linear));
+      // In steps the ring is full until the lease is out, then empty.
+      const left = isStepping() ? Number(time < runs + seconds) : 1 - progress(time, runs, seconds, linear);
+      showLease(left);
     });
   };
 }
@@ -69,10 +71,12 @@ export function drawDenials(parent: SVGGElement): (time: number) => void {
         continue;
       }
       const flight = progress(time, lands - FLIGHT, FLIGHT, (share) => share ** 2);
+      // In steps a stamped slip stays where it is until it goes.
+      const fallen = isStepping() ? 0 : falling;
       place(slip, {
-        x: lerp(DENIED.x - 150, DENIED.x, flight) - 80 * falling,
-        y: DENIED.y + 500 * falling ** 2,
-        turn: lerp(-5, 2, flight) + 55 * falling * side,
+        x: lerp(DENIED.x - 150, DENIED.x, flight) - 80 * fallen,
+        y: DENIED.y + 500 * fallen ** 2,
+        turn: lerp(-5, 2, flight) + 55 * fallen * side,
       });
       slam(stamp, { x: 0, y: 13, turn: -6 }, time, stamped);
     }

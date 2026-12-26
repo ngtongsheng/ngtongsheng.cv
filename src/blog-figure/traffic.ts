@@ -1,4 +1,4 @@
-import { progress } from "./easing.ts";
+import { isStepping, progress } from "./easing.ts";
 import { hide, place } from "./place.ts";
 import { pointOn, type Route } from "./route.ts";
 import { svgElement } from "./svg.ts";
@@ -27,7 +27,8 @@ export function runTraffic(parent: SVGElement, { route, from, to, seconds, slips
     return group;
   });
   return (time: number) => {
-    const shown = progress(time, from, FADE) * (1 - progress(time, to, FADE));
+    // Nothing runs for a reader who asks for less motion.
+    const shown = isStepping() ? 0 : progress(time, from, FADE) * (1 - progress(time, to, FADE));
     groups.forEach((group, index) => {
       if (shown === 0) {
         hide(group);
