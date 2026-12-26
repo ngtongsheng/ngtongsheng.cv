@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { siteConfig } from "@/config/site";
 
 // Background only: barely there under reading and chatting.
@@ -21,20 +21,49 @@ function playTrack(audioRef: { current: HTMLAudioElement | null }) {
 /**
  * Browsers block sound until the visitor interacts, so the music starts on their first click or key press anywhere.
  * The button only mutes. A first press on the button itself counts as muting, so the music never starts.
+ * It gives way to every sound or video that plays on the page, and goes on afterwards.
  */
 export function MusicButton() {
   const [muted, setMuted] = useState(false);
   const mutedRef = useRef(false);
+  const startedRef = useRef(false);
+  const othersRef = useRef(new Set<EventTarget>());
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
+
+  /** Plays or pauses, whichever fits now. */
+  const settle = useCallback(() => {
+    if (startedRef.current && !mutedRef.current && othersRef.current.size === 0) playTrack(audioRef);
+    else audioRef.current?.pause();
+  }, []);
+
+  useEffect(() => {
+    const others = othersRef.current;
+    // Media events do not bubble, but the document can catch them on the way down. The music itself is not in it.
+    function giveWay({ target }: Event) {
+      if (!(target instanceof HTMLMediaElement) || others.has(target)) return;
+      others.add(target);
+      // On the element, because one that leaves the page with its article still tells that it stopped.
+      const done = new AbortController();
+      const goOn = () => {
+        done.abort();
+        others.delete(target);
+        settle();
+      };
+      for (const type of ["pause", "ended"]) target.addEventListener(type, goOn, { signal: done.signal });
+      settle();
+    }
+    document.addEventListener("play", giveWay, { capture: true });
+    return () => document.removeEventListener("play", giveWay, { capture: true });
+  }, [settle]);
 
   useEffect(() => {
     if (siteConfig.musicTrack === "") return;
     function start(event: Event) {
       stopListening();
-      if (mutedRef.current) return;
+      startedRef.current = true;
       if (event.target instanceof Node && buttonRef.current?.contains(event.target)) return;
-      playTrack(audioRef);
+      settle();
     }
     function stopListening() {
       for (const type of FIRST_TOUCH) window.removeEventListener(type, start);
@@ -44,7 +73,7 @@ export function MusicButton() {
       stopListening();
       audioRef.current?.pause();
     };
-  }, []);
+  }, [settle]);
 
   if (siteConfig.musicTrack === "") return null;
 
@@ -52,8 +81,7 @@ export function MusicButton() {
     const next = !muted;
     mutedRef.current = next;
     setMuted(next);
-    if (next) audioRef.current?.pause();
-    else playTrack(audioRef);
+    settle();
   }
 
   return (

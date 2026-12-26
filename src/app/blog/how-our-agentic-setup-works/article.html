@@ -43,9 +43,8 @@ Internal figures are left out; the blocks describe the design only.
 
 <section class="sec" id="overview">
   <h2>One proxy sits between every user and every company system</h2>
-  <video class="chap-video" controls preload="none" playsinline poster="/blog/video/setup-01-one-proxy.jpg" aria-label="Video: One proxy sits between every user and every company system"><source src="/blog/video/setup-01-one-proxy.mp4" type="video/mp4"><track kind="captions" src="/blog/video/setup-01-one-proxy.vtt" srclang="en" label="English" default></video>
   <p class="prose">Here is how it works for any user, developer or not. A person works through an agent host on a laptop. The agent calls an internal CLI with a short-lived token. Every call goes through one credential proxy, and the reply is scrubbed on the way back. The same proxy fronts the LLM gateway.</p>
-  <figure class="fig">
+  <figure class="fig" data-figure="one-proxy">
     <div class="fig-scroll">
 <svg class="dg" viewBox="0 0 1200 660" role="img" aria-label="Overview. A user on a laptop, developer or not, asks an agent host in plain words. The host runs skills and guard hooks. The internal CLI sends a short-lived token to the credential proxy. The proxy checks the scope, then checks the method, then adds the upstream credential, and a call it cannot place is denied. It reaches company systems and the LLM gateway. The reply returns through the PII scrubber, which swaps customer data for typed placeholders, and the scrubbed reply goes back to the CLI.">
   <defs>

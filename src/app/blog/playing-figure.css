@@ -1,0 +1,84 @@
+/* A figure that plays itself: its controls, and its frame while a drawn copy stands in for the SVG.
+   The player in src/blog-figure/ adds the controls below the frame, and the two look like one card. */
+
+figure[data-figure] {
+  container-type: inline-size;
+}
+/* The caption line keeps the height of its longest line of the script, about 85 characters, so nothing jumps. */
+figure[data-figure] > * {
+  --caption-lines: 1;
+  --caption-height: calc(var(--caption-lines) * 22px);
+  --controls-height: calc(max(var(--size-control), var(--caption-height) + 12px) + 25px);
+}
+@container (max-width: 800px) {
+  figure[data-figure] > * {
+    --caption-lines: 2;
+  }
+}
+@container (max-width: 480px) {
+  figure[data-figure] > * {
+    --caption-lines: 3;
+  }
+}
+@container (max-width: 330px) {
+  figure[data-figure] > * {
+    --caption-lines: 4;
+  }
+}
+
+/* The controls come with the script. Until then their place is kept free. */
+@media screen and (scripting: enabled) {
+  figure[data-figure] .fig-scroll:not(:has(+ .figure-controls)) {
+    margin-bottom: var(--controls-height);
+  }
+}
+.fig-scroll:has(+ .figure-controls),
+.fig .fig-scroll:has(+ .figure-controls) svg.dg {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.figure-controls {
+  --track: var(--line);
+
+  display: grid;
+  grid-template: "play caption" auto "play position" auto / auto 1fr;
+  align-content: center;
+  align-items: center;
+  gap: var(--space-8) var(--space-16);
+  height: var(--controls-height);
+  padding: 0 var(--space-16);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 0;
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+}
+.figure-controls .ds-button {
+  grid-area: play;
+}
+.figure-controls .ds-slider {
+  grid-area: position;
+}
+.figure-caption {
+  grid-area: caption;
+  max-width: none;
+  min-height: var(--caption-height);
+  margin: 0;
+  font: var(--weight-label) 16px / 22px var(--font-app);
+}
+
+.fig-scroll.is-playing {
+  overflow: hidden;
+}
+.fig .fig-scroll.is-playing svg.dg {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  background-image: none;
+}
+
+@media print {
+  .figure-controls {
+    display: none;
+  }
+}
