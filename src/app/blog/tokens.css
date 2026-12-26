@@ -1,0 +1,68 @@
+/* The site's own values for the blog: cream paper, figure colours, reading text. All else comes from the design library.
+   :root:has(.blog-page) weighs more than :root and [data-phase], so these win over the library's --page and --surface
+   and over the home page's --line and --accent in globals.css, whatever the order of the files. */
+
+@font-face {
+  font-family: "Hanken Grotesk";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/blog/fonts/hanken-grotesk-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/blog/fonts/jetbrains-mono-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root:has(.blog-page) {
+  --font-body: "Hanken Grotesk", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --text-reading: 17px;
+  --text-section-title: clamp(22px, 2.6vw, 30px);
+  --text-page-title: clamp(30px, 4.6vw, 56px);
+
+  /* One stroke weight for every diagram box border and every arrow; highlights change colour, never weight. */
+  --dg-stroke: 1.6;
+
+  --bg: #faf6ee;
+  --page: var(--bg); /* the library paints the page with this one */
+  --surface: #fffdf9;
+  --surface-2: #f0eadc;
+  --ink-3: #5b6864; /* the quietest text; --ink and --ink-soft are the library's */
+  --line: #ddd5c3;
+  --line-strong: #a39a85;
+  --grid: #eae3d2;
+
+  /* structure: headings, nav, gates. Not a meaning hue. */
+  --accent: #2d3b63;
+  --accent-ink: #ffffff;
+  --accent-soft: #e1e6f2;
+
+  /* meaning hues: ok = teal (acts alone, passes), warn = mustard (reminder), bad = pink (blocked, denied) */
+  --ok: #0d6b66;
+  --ok-soft: #d3eeea;
+  --warn: #7f5d00;
+  --warn-soft: #f6e9bb;
+  --bad: #ad2358;
+  --bad-soft: #f8dbe5;
+  /* sky = company layer, sage = personal layer, peach = drafts for me to approve, purple = learning and memory */
+  --sky: #28668f;
+  --sky-soft: #d9eaf6;
+  --sage: #476a36;
+  --sage-soft: #dfecd8;
+  --peach: #9c4a17;
+  --peach-soft: #fbe3d1;
+  --purple: #5b3e96;
+  --purple-soft: #e5def2;
+
+  --bar-muted: #c9c1ad;
+  --lane: #f5f0e4;
+  --radius: 8px;
+}

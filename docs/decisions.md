@@ -33,3 +33,14 @@ Why: owner's wish.
 The repo takes its shared files and checks from `project-template`. Work lands on `dev`; `main` moves only at a release and is what Vercel deploys. A release merges with `--no-ff`. Checks run with dummy values. Lines are wider, from the template's format. The repo is not an "app" in the template's sense, because it is a Next.js site.
 Why: shared files stay the same across repos, and the live site changes only when a release is meant. `--no-ff` gives `main` a commit of its own, so Vercel does not reuse the preview of `dev`. With dummy values the build never depends on a local env file. An "app" there is a Vite app with its own tokens, gallery and picture script.
 Rejected: fast-forward releases; local lines in template-owned files; answering that the repo is an app, which brings Vite files that cannot run here.
+
+## 2026-12-26 · Blog on the design library
+The blog takes its display font, control and label sizes, spacing, control corners, buttons, focus ring and the two main
+ink colours from `@ngtongsheng/design-system`, pinned to a tag. Its own stay in `src/app/blog/tokens.css`: cream paper,
+the figure colours and strokes, the 8 px figure corner, Hanken Grotesk at 17 px for reading, JetBrains Mono for code, and
+the sizes of page and section titles. Where both use a name, such as `--surface`, the blog's value wins on blog pages.
+The home page does not load the library yet.
+Why: controls look the same as in the owner's apps, while a long read needs larger text than an app, and the figures'
+colours each carry a meaning that the library does not know.
+Rejected: everything from the library, which has no reading text or meaning colours; nothing from it, which keeps two sets
+of controls.

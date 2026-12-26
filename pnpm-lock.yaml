@@ -14,6 +14,9 @@ importers:
       '@neondatabase/serverless':
         specifier: ^1.2.0
         version: 1.2.0
+      '@ngtongsheng/design-system':
+        specifier: github:ngtongsheng/design-system#v0.6.0
+        version: https://codeload.github.com/ngtongsheng/design-system/tar.gz/555c42b293582b17fc8e278b32bcb5d22122aad1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@react-pdf/renderer':
         specifier: ^4.9.0
         version: 4.9.0(react@19.3.1)
@@ -175,6 +178,9 @@ packages:
 
   '@emnapi/runtime@1.11.3':
     resolution: {integrity: sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA==}
+
+  '@fontsource-variable/bricolage-grotesque@5.3.2':
+    resolution: {integrity: sha512-Q4zdPkiFwxUc4xSvYU5fUrmBErcyiB/Il1ovE91Esz5GG/IzVHRK5GJsYmc/TINqlWnoM8UVqJkpjP7x2awYIQ==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -406,6 +412,14 @@ packages:
     engines: {node: '>= 10'}
     cpu: [x64]
     os: [win32]
+
+  '@ngtongsheng/design-system@https://codeload.github.com/ngtongsheng/design-system/tar.gz/555c42b293582b17fc8e278b32bcb5d22122aad1':
+    resolution: {gitHosted: true, integrity: sha512-zIERJZvXoPDQ+vvioUOExEKJlNmNnZym7Z8QRDukc//hqkcoWi9NJtbKrvxlGirU/E/vOFst4KaE+rYz7CjELw==, tarball: https://codeload.github.com/ngtongsheng/design-system/tar.gz/555c42b293582b17fc8e278b32bcb5d22122aad1}
+    version: 0.6.0
+    hasBin: true
+    peerDependencies:
+      react: ^19.3.1
+      react-dom: ^19.3.1
 
   '@noble/ciphers@1.3.0':
     resolution: {integrity: sha512-2I0gnIVPtfnMw9ee9h1dJG7tp81+8Ob3OJb3Mv37rx5L40/b0i7djjCVvGOVqc9AEIQyvyu1i6ypKdFw8R8gQw==}
@@ -1600,6 +1614,8 @@ snapshots:
       tslib: 2.9.1
     optional: true
 
+  '@fontsource-variable/bricolage-grotesque@5.3.2': {}
+
   '@img/colour@1.1.0':
     optional: true
 
@@ -1743,6 +1759,12 @@ snapshots:
 
   '@next/swc-win32-x64-msvc@16.4.5':
     optional: true
+
+  '@ngtongsheng/design-system@https://codeload.github.com/ngtongsheng/design-system/tar.gz/555c42b293582b17fc8e278b32bcb5d22122aad1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@fontsource-variable/bricolage-grotesque': 5.3.2
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
 
   '@noble/ciphers@1.3.0': {}
 

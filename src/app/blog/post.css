@@ -1,94 +1,16 @@
-@font-face {
-  font-family: "Bricolage Grotesque";
-  font-style: normal;
-  font-weight: 500 800;
-  font-stretch: 100%;
-  font-display: swap;
-  src: url("/blog/fonts/bricolage-grotesque-latin.woff2") format("woff2");
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "Hanken Grotesk";
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
-  src: url("/blog/fonts/hanken-grotesk-latin.woff2") format("woff2");
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "JetBrains Mono";
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
-  src: url("/blog/fonts/jetbrains-mono-latin.woff2") format("woff2");
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
+/* Shared look of every blog page: the post list and the posts. Imported by layout.tsx.
+   Layout: one full-width column (max 1200) of sections, each led by one figure. Light only, no JS.
+   Variables come from the design library (base.css) and from tokens.css beside this file. */
 
-/* kit.css: shared look for every showcase page. Imported by the post's page.tsx.
-   Layout: one full-width column (max 1200) of sections, each led by one figure.
-   Theme: light only. The tokens sit on the .post wrapper, not :root, because globals.css defines
-   --ink, --line and --accent on :root and [data-phase]; the nearest definition wins in every phase.
-   No JS; fonts are self-hosted under /blog/fonts.
-   Palette: cream ground and deep-ink text, with seven hues that each carry one meaning (see KIT.md "Colour meanings"). */
-
+/* Layout sizes that change with the width of the page. */
 .post {
-  /* One stroke weight for every diagram box border and every arrow; highlights change colour, never weight. */
-  --dg-stroke: 1.6;
-  --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
-  --font-body: "Hanken Grotesk", "Avenir Next", "Segoe UI", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-
-  --bg: #faf6ee;
-  --surface: #fffdf9;
-  --surface-2: #f0eadc;
-  --ink: #1e1a2b;
-  --ink-2: #4a4560;
-  --ink-3: #625d73;
-  --line: #ddd5c3;
-  --line-strong: #a39a85;
-  --grid: #eae3d2;
-
-  /* structure: headings, nav, gates, focus. Not a meaning hue. */
-  --accent: #2d3b63;
-  --accent-ink: #ffffff;
-  --accent-soft: #e1e6f2;
-
-  /* meaning hues: ok = teal (acts alone, passes), warn = mustard (reminder), bad = pink (blocked, denied) */
-  --ok: #0d6b66;
-  --ok-soft: #d3eeea;
-  --warn: #7f5d00;
-  --warn-soft: #f6e9bb;
-  --bad: #ad2358;
-  --bad-soft: #f8dbe5;
-  /* sky = company layer, sage = personal layer, peach = drafts for me to approve, purple = learning and memory */
-  --sky: #28668f;
-  --sky-soft: #d9eaf6;
-  --sage: #476a36;
-  --sage-soft: #dfecd8;
-  --peach: #9c4a17;
-  --peach-soft: #fbe3d1;
-  --purple: #5b3e96;
-  --purple-soft: #e5def2;
-
-  --bar-muted: #c9c1ad;
-  --lane: #f5f0e4;
-  --radius: 8px;
   --pad: clamp(16px, 4vw, 40px);
   --side: 220px;
   --side-gap: 32px;
   --bar-h: 52px; /* height of the top bar; 0 once the side nav replaces it */
-  color-scheme: light;
 }
 
 /* ---------- base ---------- */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
 html {
   -webkit-text-size-adjust: 100%;
 }
@@ -100,19 +22,17 @@ html {
 /* globals.css pins html and body to the viewport for the island; the post scrolls the document instead. */
 html:has(.post) {
   height: auto;
-  color-scheme: light;
 }
 body:has(.post) {
   height: auto;
   overflow: visible;
-  /* Same as --bg, which lives on .post and so can't reach body; shows on overscroll. */
-  background: #faf6ee;
+  background: var(--bg);
 }
 .post {
   min-height: 100vh;
   background: var(--bg);
   color: var(--ink);
-  font: 16px / 1.6 var(--font-body);
+  font: var(--text-reading) / 1.6 var(--font-body);
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
 }
@@ -129,9 +49,10 @@ body:has(.post) {
   --mark: #16181d;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 24px max(24px, env(safe-area-inset-right, 0px)) 24px max(24px, env(safe-area-inset-left, 0px));
-  background: #faf6ee; /* same as the post ground */
+  gap: var(--space-8);
+  padding: var(--space-24) max(var(--space-24), env(safe-area-inset-right, 0px)) var(--space-24)
+    max(var(--space-24), env(safe-area-inset-left, 0px));
+  background: var(--bg);
 }
 .blog-page .identity > * {
   position: static;
@@ -147,10 +68,6 @@ body:has(.post) {
   display: block;
   filter: none;
 }
-.blog-page .identity > .logo-link:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
 
 .wrap {
   width: 100%;
@@ -161,25 +78,25 @@ body:has(.post) {
 h1,
 h2,
 h3 {
-  font-family: var(--font-display);
+  font-family: var(--font-app);
   text-wrap: balance;
   margin: 0;
   color: var(--ink);
 }
 h1 {
-  font-size: clamp(30px, 4.6vw, 56px);
+  font-size: var(--text-page-title);
   line-height: 1.06;
   letter-spacing: -0.025em;
   font-weight: 700;
 }
 h2 {
-  font-size: clamp(22px, 2.6vw, 30px);
-  line-height: 1.2;
+  font-size: var(--text-section-title);
+  line-height: var(--leading-heading);
   letter-spacing: -0.015em;
   font-weight: 650;
 }
 h3 {
-  font-size: 18px;
+  font-size: var(--text-large);
   line-height: 1.3;
   font-weight: 600;
 }
@@ -198,13 +115,8 @@ code,
 }
 code {
   background: var(--surface-2);
-  border-radius: 4px;
+  border-radius: var(--radius-bar);
   padding: 1px 5px;
-}
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: 4px;
 }
 
 /* ---------- hero ---------- */
@@ -251,7 +163,7 @@ code {
 .lede {
   margin: 18px 0 0;
   font-size: 18px;
-  color: var(--ink-2);
+  color: var(--ink-soft);
   max-width: 62ch;
 }
 .leverage {
@@ -293,13 +205,13 @@ code {
   padding: 14px 18px 16px;
 }
 .tile-n {
-  font: 700 38px / 1.05 var(--font-display);
+  font: 700 38px / 1.05 var(--font-app);
   letter-spacing: -0.02em;
 }
 .tile-n small {
   font-size: 18px;
   font-weight: 600;
-  color: var(--ink-2);
+  color: var(--ink-soft);
   margin-left: 3px;
 }
 .tile-l {
@@ -354,25 +266,25 @@ code {
 .snav-title {
   flex: none;
   margin-right: 14px;
-  font: 700 15px / 1 var(--font-display);
+  font: 700 15px / 1 var(--font-app);
   letter-spacing: -0.01em;
   white-space: nowrap;
 }
 .snav a {
   flex: none;
   display: flex;
-  gap: 8px;
+  gap: var(--space-8);
   align-items: baseline;
   padding: 14px 10px 12px;
   white-space: nowrap;
-  font-size: 14px;
+  font-size: var(--text-body);
   font-weight: 500;
-  color: var(--ink-2);
+  color: var(--ink-soft);
   text-decoration: none;
   border-bottom: 2px solid transparent;
 }
 .snav a i {
-  font: 500 12px var(--font-mono);
+  font: 500 var(--text-small) var(--font-mono);
   font-style: normal;
   color: var(--ink-3);
 }
@@ -513,7 +425,7 @@ figcaption {
   max-width: 68ch;
   font-size: 14.5px;
   line-height: 1.5;
-  color: var(--ink-2);
+  color: var(--ink-soft);
 }
 figcaption b {
   color: var(--ink);
@@ -521,12 +433,12 @@ figcaption b {
 }
 .sec p.prose,
 .prose {
-  color: var(--ink-2);
+  color: var(--ink-soft);
 }
 .cols-2 {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 24px;
+  gap: var(--space-24);
   margin-bottom: 20px;
 }
 .callout {
@@ -549,7 +461,7 @@ footer.foot {
 
 /* ---------- decision cards ---------- */
 
-/* ---------- SVG diagram primitives (see KIT.md) ---------- */
+/* ---------- SVG diagram primitives ---------- */
 svg.dg {
   display: block;
   width: 100%;
@@ -573,7 +485,7 @@ svg.dg {
 .dg .m {
   font-family: var(--font-mono);
   font-size: 13px;
-  fill: var(--ink-2);
+  fill: var(--ink-soft);
 }
 .dg .h {
   font: 600 12.5px var(--font-mono);
@@ -591,7 +503,7 @@ svg.dg {
   font-size: 17px;
 }
 .dg .lbl {
-  fill: var(--ink-2);
+  fill: var(--ink-soft);
   font-size: 13px;
 }
 .dg .acc-t {
@@ -651,7 +563,7 @@ svg.dg {
 
 .dg .a {
   fill: none;
-  stroke: var(--ink-2);
+  stroke: var(--ink-soft);
   stroke-width: var(--dg-stroke);
 }
 .dg .a.gate {
@@ -667,7 +579,7 @@ svg.dg {
   stroke: var(--bad);
 }
 .dg .mk {
-  fill: var(--ink-2);
+  fill: var(--ink-soft);
 }
 .dg .mk.acc {
   fill: var(--accent);
@@ -783,9 +695,9 @@ svg.dg {
   display: flex;
   align-items: center;
   gap: 9px;
-  font-size: 14px;
+  font-size: var(--text-body);
   line-height: 1.3;
-  color: var(--ink-2);
+  color: var(--ink-soft);
 }
 .legend li b {
   color: var(--ink);
@@ -795,7 +707,7 @@ svg.dg {
   flex: none;
   width: 26px;
   height: 16px;
-  border-radius: 4px;
+  border-radius: var(--radius-bar);
   border: 1.5px solid var(--line-strong);
   background: var(--surface);
 }
@@ -841,8 +753,8 @@ svg.dg {
   stroke-width: var(--dg-stroke);
 }
 .dg .cap {
-  fill: #1e1a2b;
-  stroke: #1e1a2b;
+  fill: var(--ink);
+  stroke: var(--ink);
   stroke-width: var(--dg-stroke);
 }
 .dg .cap.hi {
@@ -1060,7 +972,7 @@ svg.dg {
 }
 .chap-n {
   flex: none;
-  font: 700 clamp(64px, 11vw, 120px) / 0.8 var(--font-display);
+  font: 700 clamp(64px, 11vw, 120px) / 0.8 var(--font-app);
   letter-spacing: -0.05em;
   color: var(--accent);
 }
@@ -1073,7 +985,7 @@ svg.dg {
   margin: 10px 0 0;
   max-width: 62ch;
   font-size: 17px;
-  color: var(--ink-2);
+  color: var(--ink-soft);
 }
 .sub-head {
   display: flex;
@@ -1102,7 +1014,7 @@ svg.dg {
 .scroll-hint {
   display: none;
   margin: 6px 0 0;
-  font: 500 12px / 1.4 var(--font-mono);
+  font: 500 var(--text-small) / 1.4 var(--font-mono);
   color: var(--ink-3);
 }
 @media (max-width: 959px), (min-width: 1100px) and (max-width: 1219px) {
@@ -1125,6 +1037,7 @@ svg.dg {
     display: block;
     padding: 0;
   }
+  html:has(.post),
   body:has(.post),
   .post {
     background: #fff;
@@ -1248,7 +1161,7 @@ svg.dg {
 .legend-card p {
   margin: 0 0 14px;
   font-size: 16px;
-  color: var(--ink-2);
+  color: var(--ink-soft);
 }
 .legend-card .legend {
   display: grid;
@@ -1287,7 +1200,7 @@ svg.dg {
   border-radius: var(--radius);
   font-size: 15px;
   line-height: 1.35;
-  color: var(--ink-2);
+  color: var(--ink-soft);
 }
 .spine li::before {
   counter-increment: spine;
@@ -1401,10 +1314,6 @@ figure.fig-narrow {
   border-color: var(--line-strong);
   border-left-color: var(--accent);
 }
-.post-card:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
 .post-card-meta {
   display: flex;
   align-items: baseline;
@@ -1427,7 +1336,7 @@ figure.fig-narrow {
 }
 .post-card-desc {
   margin: 0;
-  color: var(--ink-2);
+  color: var(--ink-soft);
   font-size: 16px;
   line-height: 1.65;
   max-width: 68ch;

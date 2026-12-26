@@ -26,6 +26,7 @@
   "dependencies": {
     "@ai-sdk/deepseek": "^3.0.80",
     "@neondatabase/serverless": "^1.2.0",
+    "@ngtongsheng/design-system": "github:ngtongsheng/design-system#v0.6.0",
     "@react-pdf/renderer": "^4.9.0",
     "ai": "^7.0.164",
     "next": "^16.4.5",

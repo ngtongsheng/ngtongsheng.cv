@@ -5,6 +5,8 @@ const config: NextConfig = {
   productionBrowserSourceMaps: false,
   // The strict CSP blocks the dev badge's inline styles, so it renders as a blank box over the logo.
   devIndicators: false,
+  // The design library ships its parts as TSX source, which Next only compiles for packages named here.
+  transpilePackages: ["@ngtongsheng/design-system"],
   // The blog page reads its article from disk at runtime; make sure the file ships with the route.
   outputFileTracingIncludes: {
     "/blog/how-i-automate-my-work": ["./src/app/blog/how-i-automate-my-work/article.html"],

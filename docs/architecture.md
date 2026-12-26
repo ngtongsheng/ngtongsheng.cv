@@ -9,6 +9,10 @@ Private company links tailor the answers, the cafe sign and the CV.
 - `src/app/`: the routes. The page, company pages (`[company]/[role]/`), the blog, `scene-preview/` (the island
   workbench, 404 on the live site), `robots.ts`, `sitemap.ts` and the API: session, conversation, job post, CV, company
   logo and retention. `src/proxy.ts` sets the Content Security Policy.
+- `src/app/blog/`: `layout.tsx` loads three stylesheets in this order: `base.css` of the design library
+  (`@ngtongsheng/design-system`), `tokens.css` with the site's own values, and `post.css` with the rules. The first and
+  the last also style bare elements and `:root`, so they must never reach the island: links between the blog and the home
+  page are plain `<a>`, and the full page load drops them.
 - `src/config/`: server environment, checked on first use (`env.ts`), and the site's own values (`site.ts`).
 - `src/conversation/`: the chat in the browser: welcome, messages, job post upload and the bot check widget.
 - `src/cv/`: the CV PDF: its lines, the plan that tailors them and the download button.
