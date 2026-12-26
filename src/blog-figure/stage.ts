@@ -29,7 +29,8 @@ export function openStage(frame: HTMLElement, draw: Draw): Stage {
     frame.classList.add("is-playing");
     frame.style.height = `${height}px`;
     frame.scrollLeft = 0;
-    box = { width: frame.clientWidth, height: frame.clientHeight };
+    // Not the rounded client size: the last picture has to lie exactly on the still figure.
+    box = copy.getBoundingClientRect();
     width = frame.clientWidth;
   }
 

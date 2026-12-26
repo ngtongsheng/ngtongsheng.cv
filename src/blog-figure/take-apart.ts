@@ -9,11 +9,13 @@ export type FigureBox = {
   contents: SVGElement[];
   centre: { x: number; y: number };
   dashed: boolean;
+  /** A wide area that other boxes stand on. */
+  layer: boolean;
 };
 export type FigureArrow = { line: SVGElement; marker: string; labels: SVGElement[]; dashed: boolean };
 export type FigureParts = {
-  /** Everything the camera looks at, from back to front: paper, layers, arrows, boxes, labels. */
-  world: Record<"paper" | "layers" | "arrows" | "boxes" | "labels", SVGGElement>;
+  /** Everything the camera looks at, from back to front. `between` and `front` are empty, for parts that move. */
+  world: Record<"paper" | "layers" | "arrows" | "between" | "boxes" | "labels" | "front", SVGGElement>;
   box(name: string): FigureBox;
   /** By the order in the figure, from 0. */
   arrow(index: number): FigureArrow;
@@ -26,7 +28,15 @@ export type FigureParts = {
 export function takeApart(svg: SVGSVGElement): FigureParts {
   const pieces = [...svg.children].filter((child) => child instanceof SVGElement && child.tagName !== "defs");
   const layer = () => svgElement("g", {}, svg);
-  const world = { paper: layer(), layers: layer(), arrows: layer(), boxes: layer(), labels: layer() };
+  const world = {
+    paper: layer(),
+    layers: layer(),
+    arrows: layer(),
+    between: layer(),
+    boxes: layer(),
+    labels: layer(),
+    front: layer(),
+  };
   const boxes = new Map<string, FigureBox>();
   const arrows: FigureArrow[] = [];
   let owner: FigureBox | FigureArrow | undefined;
@@ -68,7 +78,8 @@ function takeBox(rect: SVGRectElement, parent: SVGGElement): FigureBox {
   group.append(rect);
   const { x, y, width, height } = rect;
   const centre = { x: x.baseVal.value + width.baseVal.value / 2, y: y.baseVal.value + height.baseVal.value / 2 };
-  return { group, fill, outline: rect, contents: [], centre, dashed: rect.classList.contains("ext") };
+  const [dashed, layer] = [rect.classList.contains("ext"), rect.classList.contains("d-layer")];
+  return { group, fill, outline: rect, contents: [], centre, dashed, layer };
 }
 
 function takeArrow(line: SVGElement, parent: SVGGElement): FigureArrow {
