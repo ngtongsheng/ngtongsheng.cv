@@ -40,6 +40,4 @@ export const profileFiles: readonly { path: string; text: string }[] = [
   },
 ];
 
-export const profile: string = profileFiles
-  .map(({ path, text }) => `=== ${path} ===\n\n${text}`)
-  .join("\n\n");
+export const profile: string = profileFiles.map(({ path, text }) => `=== ${path} ===\n\n${text}`).join("\n\n");

@@ -1,12 +1,4 @@
-import {
-  Document,
-  Font,
-  Link,
-  Page,
-  StyleSheet,
-  Text,
-  View,
-} from "@react-pdf/renderer";
+import { Document, Font, Link, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import { siteConfig } from "@/config/site";
 import { cvEducation, cvHeader, cvSkills } from "./cv-bank";
 import { type CvPlan, resolvePlan } from "./cv-plan";
@@ -89,11 +81,7 @@ function CvBullet({ text }: { text: string }) {
 export function CvDocument({ summary, lineIds }: CvPlan) {
   const resolved = resolvePlan({ summary, lineIds });
   return (
-    <Document
-      title={`${cvHeader.name} CV`}
-      author={cvHeader.name}
-      subject="Curriculum vitae"
-    >
+    <Document title={`${cvHeader.name} CV`} author={cvHeader.name} subject="Curriculum vitae">
       <Page size="A4" style={styles.page}>
         <View style={styles.headerRow}>
           <View>
@@ -101,10 +89,7 @@ export function CvDocument({ summary, lineIds }: CvPlan) {
             <Text style={styles.title}>{cvHeader.title}</Text>
             <View style={styles.contact}>
               <Text style={styles.contactItem}>{cvHeader.location}</Text>
-              <Link
-                src={`mailto:${siteConfig.contactEmail}`}
-                style={styles.contactItem}
-              >
+              <Link src={`mailto:${siteConfig.contactEmail}`} style={styles.contactItem}>
                 {siteConfig.contactEmail}
               </Link>
               <Link src={siteConfig.linkedinUrl} style={styles.contactItem}>

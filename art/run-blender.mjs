@@ -4,9 +4,7 @@ import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
-const blender =
-  process.env.BLENDER ??
-  join(homedir(), "tools/blender/blender-5.3.1-windows-x64/blender.exe");
+const blender = process.env.BLENDER ?? join(homedir(), "tools/blender/blender-5.3.1-windows-x64/blender.exe");
 const [script, ...args] = process.argv.slice(2);
 
 if (script === undefined) {
@@ -22,16 +20,7 @@ if (!existsSync(blender)) {
 const { PYTHONPATH, ...env } = process.env;
 const run = spawnSync(
   blender,
-  [
-    "--background",
-    "--factory-startup",
-    "--python-exit-code",
-    "1",
-    "--python",
-    script,
-    "--",
-    ...args,
-  ],
+  ["--background", "--factory-startup", "--python-exit-code", "1", "--python", script, "--", ...args],
   { env, stdio: "inherit" },
 );
 if (run.error) throw run.error;

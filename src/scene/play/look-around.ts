@@ -30,10 +30,7 @@ export interface LookAround {
   listen(): () => void;
 }
 
-export function createLookAround(
-  canvas: HTMLElement,
-  reducedMotion: boolean,
-): LookAround {
+export function createLookAround(canvas: HTMLElement, reducedMotion: boolean): LookAround {
   const look = { round: 0, up: 0, distance: DISTANCE.usual };
   /** Only the first pointer counts: a pinch does nothing. */
   let held: { id: number; x: number; y: number } | null = null;
@@ -41,8 +38,7 @@ export function createLookAround(
 
   // The stick lies over the lower half of the island wherever there is a touch screen, also for a mouse.
   const onIsland = ({ target }: Event) =>
-    target === canvas ||
-    (target instanceof Element && target.closest(".drive-stick") !== null);
+    target === canvas || (target instanceof Element && target.closest(".drive-stick") !== null);
   const letGo = () => {
     held = null;
   };
@@ -51,22 +47,14 @@ export function createLookAround(
     if (event.target !== canvas && event.pointerType !== "mouse") return;
     held = { id: event.pointerId, x: event.clientX, y: event.clientY };
     // So that the end of the drag is heard of outside the window too.
-    if (event.target instanceof Element)
-      event.target.setPointerCapture(event.pointerId);
+    if (event.target instanceof Element) event.target.setPointerCapture(event.pointerId);
   };
   const onMove = (event: PointerEvent) => {
     if (held?.id !== event.pointerId) return;
     const scale = ACROSS / canvas.clientWidth;
-    look.round = MathUtils.euclideanModulo(
-      look.round - (event.clientX - held.x) * scale + Math.PI,
-      2 * Math.PI,
-    );
+    look.round = MathUtils.euclideanModulo(look.round - (event.clientX - held.x) * scale + Math.PI, 2 * Math.PI);
     look.round -= Math.PI;
-    look.up = MathUtils.clamp(
-      look.up + (event.clientY - held.y) * scale,
-      UP.least,
-      UP.most,
-    );
+    look.up = MathUtils.clamp(look.up + (event.clientY - held.y) * scale, UP.least, UP.most);
     held = { id: held.id, x: event.clientX, y: event.clientY };
     quiet = 0;
   };

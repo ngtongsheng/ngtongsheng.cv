@@ -6,9 +6,7 @@ import { visiblePosts } from "../page";
 
 // Also called from the metadata: without that, the 404 reply would still carry the title of a draft.
 function requirePost() {
-  const post = visiblePosts().find(
-    ({ slug }) => slug === "from-singing-to-rust-apps",
-  );
+  const post = visiblePosts().find(({ slug }) => slug === "from-singing-to-rust-apps");
   if (!post) notFound();
   return post;
 }
@@ -19,10 +17,7 @@ export function generateMetadata(): Metadata {
 }
 
 // Read once per server process; the file ships with the deploy through file tracing.
-const article = readFileSync(
-  join(process.cwd(), "src/app/blog/from-singing-to-rust-apps/article.html"),
-  "utf8",
-);
+const article = readFileSync(join(process.cwd(), "src/app/blog/from-singing-to-rust-apps/article.html"), "utf8");
 
 export default function Page() {
   requirePost();

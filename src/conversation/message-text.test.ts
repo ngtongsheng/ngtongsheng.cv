@@ -9,15 +9,11 @@ function render(text: string): string {
 
 describe("MessageText", () => {
   it("renders basic markdown", () => {
-    expect(render("**bold** and *soft*")).toBe(
-      "<p><strong>bold</strong> and <em>soft</em></p>",
-    );
+    expect(render("**bold** and *soft*")).toBe("<p><strong>bold</strong> and <em>soft</em></p>");
   });
 
   it("drops raw HTML", () => {
-    const html = render(
-      'hello <script>alert(1)</script> <b onclick="x()">hi</b>',
-    );
+    const html = render('hello <script>alert(1)</script> <b onclick="x()">hi</b>');
     expect(html).not.toContain("<script");
     expect(html).not.toContain("onclick");
     expect(html).not.toContain("<b");
@@ -25,9 +21,7 @@ describe("MessageText", () => {
 
   it("removes images, inline and by reference", () => {
     expect(render("![x](https://evil.example/a.png)")).not.toContain("<img");
-    expect(render("![x][r]\n\n[r]: https://evil.example/a.png")).not.toContain(
-      "<img",
-    );
+    expect(render("![x][r]\n\n[r]: https://evil.example/a.png")).not.toContain("<img");
   });
 
   it("keeps only the contact email as a link", () => {

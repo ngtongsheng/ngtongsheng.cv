@@ -46,34 +46,14 @@
     const w = cam.offsetWidth;
     const h = cam.offsetHeight;
     const pad = (side) => Number.parseFloat(box[`padding${side}`]);
-    const x = shiftFor(
-      p.x,
-      w / 2,
-      scale,
-      pull,
-      pad("Left"),
-      w - pad("Right"),
-      SAFE_X,
-    );
-    const y = shiftFor(
-      p.y,
-      h / 2,
-      scale,
-      pull,
-      pad("Top"),
-      h - pad("Bottom"),
-      SAFE_Y,
-    );
+    const x = shiftFor(p.x, w / 2, scale, pull, pad("Left"), w - pad("Right"), SAFE_X);
+    const y = shiftFor(p.y, h / 2, scale, pull, pad("Top"), h - pad("Bottom"), SAFE_Y);
     tl.to(cam, { scale, x, y, duration: 1.1, ease: "power2.inOut" }, at);
   };
 
   // Pull back to the whole picture and bring every part to full strength.
   const unify = (tl, camSel, partsSel, at) => {
-    tl.to(
-      camSel,
-      { scale: 1, x: 0, y: 0, duration: 1.0, ease: "power2.inOut" },
-      at,
-    );
+    tl.to(camSel, { scale: 1, x: 0, y: 0, duration: 1.0, ease: "power2.inOut" }, at);
     tl.to(partsSel, { opacity: 1, duration: 0.5, ease: "power2.inOut" }, at);
   };
 
@@ -81,11 +61,7 @@
   const travel = (tl, tokenSel, targetSel, at) => {
     const token = $(tokenSel);
     const rail = token.offsetParent;
-    const x =
-      centreIn($(targetSel), null).x -
-      offsetIn(rail, null).x -
-      token.offsetLeft -
-      token.offsetWidth / 2;
+    const x = centreIn($(targetSel), null).x - offsetIn(rail, null).x - token.offsetLeft - token.offsetWidth / 2;
     tl.to(token, { x, opacity: 1, duration: 0.7, ease: "power3.inOut" }, at);
   };
 
@@ -97,12 +73,7 @@
     const show = () => {
       el.textContent = String(Math.round(state.v));
     };
-    tl.fromTo(
-      state,
-      { v: 0 },
-      { v: to, duration: 0.9, ease: "power2.out", onUpdate: show },
-      at,
-    );
+    tl.fromTo(state, { v: 0 }, { v: to, duration: 0.9, ease: "power2.out", onUpdate: show }, at);
   };
 
   /* Words enter from the right while the phrase so far shifts left, so every
@@ -112,8 +83,7 @@
     const words = [...stage.querySelectorAll(".kcb-word")];
     const gap = Number.parseFloat(getComputedStyle(stage).fontSize) * 0.28;
     let widths = words.map((w) => w.offsetWidth);
-    const total = (n) =>
-      widths.slice(0, n).reduce((a, b) => a + b, 0) + gap * (n - 1);
+    const total = (n) => widths.slice(0, n).reduce((a, b) => a + b, 0) + gap * (n - 1);
     const room = stage.offsetWidth;
     if (total(words.length) > room) {
       const ratio = room / total(words.length);

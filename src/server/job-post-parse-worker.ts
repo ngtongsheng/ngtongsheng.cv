@@ -18,10 +18,7 @@ export type JobPostParseInput = z.infer<typeof jobPostParseInput>;
 // logging keeps document content out of the server log.
 const PARSE_OPTIONS = { verbosity: 0 } as const;
 
-export type JobPostParseReply =
-  | { kind: "text"; raw: string }
-  | { kind: "too-many-pages" }
-  | { kind: "failed" };
+export type JobPostParseReply = { kind: "text"; raw: string } | { kind: "too-many-pages" } | { kind: "failed" };
 
 async function parse({ bytes, maxPages, maxCharacters }: JobPostParseInput) {
   const pdf = await getDocumentProxy(bytes, PARSE_OPTIONS);

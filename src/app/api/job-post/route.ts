@@ -1,11 +1,6 @@
 import { getEnv } from "@/config/env";
 import { siteConfig } from "@/config/site";
-import {
-  answerResponse,
-  FAILURE_TEXT,
-  NO_IP_TEXT,
-  VERIFY_TEXT,
-} from "@/server/answer-response";
+import { answerResponse, FAILURE_TEXT, NO_IP_TEXT, VERIFY_TEXT } from "@/server/answer-response";
 import { answerMessage, isCompanyConversation } from "@/server/conversation";
 import { getDatabase } from "@/server/database";
 import { getAnswerModel } from "@/server/deepseek";
@@ -22,10 +17,7 @@ import { visitorKeyFor } from "@/server/visitor";
 
 const NOT_PDF_TEXT = "That file is not a PDF. Please choose a PDF job post.";
 
-const fileRefusals: Record<
-  JobPostFileFailure,
-  { status: number; text: string }
-> = {
+const fileRefusals: Record<JobPostFileFailure, { status: number; text: string }> = {
   "too-large": {
     status: 413,
     text: "That PDF is over 2 MB. Please choose a smaller file or paste the job post instead.",
@@ -71,10 +63,7 @@ export async function POST(request: Request): Promise<Response> {
 
   try {
     const env = getEnv();
-    const conversationId = verifySession(
-      readSessionCookie(request),
-      env.SESSION_SECRET,
-    );
+    const conversationId = verifySession(readSessionCookie(request), env.SESSION_SECRET);
     if (conversationId === null) {
       return reply(401, VERIFY_TEXT, { verify: true });
     }
@@ -107,10 +96,7 @@ export async function POST(request: Request): Promise<Response> {
     );
   } catch (error) {
     // Name only: provider and database messages can echo prompt text or query values.
-    console.error(
-      "job post failed",
-      error instanceof Error ? error.name : "unknown",
-    );
+    console.error("job post failed", error instanceof Error ? error.name : "unknown");
     return reply(500, FAILURE_TEXT);
   }
 }

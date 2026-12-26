@@ -2,10 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { cvRoles } from "../src/cv/cv-bank";
 import { createConversation } from "../src/server/conversation";
 import { type CvDownload, recordCvDownload } from "../src/server/cv-download";
-import {
-  createTestDatabase,
-  type TestDatabase,
-} from "../src/server/test-database";
+import { createTestDatabase, type TestDatabase } from "../src/server/test-database";
 import { neonReader, showCompanyCvs } from "./company-cvs";
 
 const LINK = "/acme/engineer-a1b2";
@@ -52,10 +49,12 @@ async function addMessage(
   content: string,
   at: string,
 ): Promise<void> {
-  await test.db.query(
-    "INSERT INTO message (conversation_id, role, content, created_at) VALUES ($1, $2, $3, $4)",
-    [conversationId, role, content, at],
-  );
+  await test.db.query("INSERT INTO message (conversation_id, role, content, created_at) VALUES ($1, $2, $3, $4)", [
+    conversationId,
+    role,
+    content,
+    at,
+  ]);
 }
 
 function bankLine(roleIndex: number, lineIndex: number) {
@@ -74,24 +73,10 @@ const show = (input = LINK) => showCompanyCvs(neonReader(test.pglite), input);
 describe("company:cvs", () => {
   it("prints each download newest first, with roles in bank order and the chat", async () => {
     const companyPageId = await addPage();
-    const conversationId = await createConversation(
-      test.db,
-      "visitor",
-      companyPageId,
-    );
+    const conversationId = await createConversation(test.db, "visitor", companyPageId);
     // Inserted out of order: the chat follows the message times.
-    await addMessage(
-      conversationId,
-      "assistant",
-      "Yes.\nvisitor: not a real turn",
-      "2026-03-02T09:11:00Z",
-    );
-    await addMessage(
-      conversationId,
-      "user",
-      "Has he led teams?",
-      "2026-03-02T09:10:00Z",
-    );
+    await addMessage(conversationId, "assistant", "Yes.\nvisitor: not a real turn", "2026-03-02T09:11:00Z");
+    await addMessage(conversationId, "user", "Has he led teams?", "2026-03-02T09:10:00Z");
     const first = bankLine(0, 0);
     const second = bankLine(0, 1);
     const older = bankLine(1, 0);
@@ -201,9 +186,7 @@ describe("company:cvs", () => {
   it("reads a switched-off page by its full link", async () => {
     await addPage("engineer", false);
 
-    expect(await show(`https://example.test${LINK}`)).toBe(
-      "No CV downloads for Acme · Engineer.",
-    );
+    expect(await show(`https://example.test${LINK}`)).toBe("No CV downloads for Acme · Engineer.");
   });
 
   it.each([
@@ -212,8 +195,6 @@ describe("company:cvs", () => {
   ])("rejects %s", async (_name, input) => {
     await addPage();
 
-    await expect(show(input)).rejects.toThrow(
-      "No company page matches that link.",
-    );
+    await expect(show(input)).rejects.toThrow("No company page matches that link.");
   });
 });

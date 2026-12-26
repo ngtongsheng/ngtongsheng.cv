@@ -4,11 +4,7 @@ import { createLampGlows } from "./atmosphere";
 import { colourTexture } from "./baked-materials";
 import { type LookName, loadSet, type Manifest } from "./load-scene";
 import type { SceneFileKind } from "./quality";
-import {
-  type PicturedPart,
-  picturedPart,
-  type SoftPicture,
-} from "./sharp-pictures";
+import { type PicturedPart, picturedPart, type SoftPicture } from "./sharp-pictures";
 import { dressStaticParts, type StaticParts } from "./static-parts";
 import { createTurningParts, type TurningParts } from "./turning-parts";
 
@@ -38,25 +34,10 @@ export async function buildSet(
   const ground = files.ground && colourTexture(files.ground);
   const textures = [solid, ground].filter((texture) => texture !== null);
   const soft: SoftPicture[] = [];
-  if (solid && files.sharp.solid)
-    soft.push({ texture: solid, sharp: files.sharp.solid });
-  if (ground && files.sharp.ground)
-    soft.push({ texture: ground, sharp: files.sharp.ground });
-  const { glows } = dressStaticParts(
-    model,
-    manifest,
-    glowOf,
-    files.tints,
-    { solid, ground },
-    shared.time,
-  );
-  const turning = createTurningParts(
-    model,
-    solid,
-    manifest.encoding.range,
-    glowOf,
-    shared.time,
-  );
+  if (solid && files.sharp.solid) soft.push({ texture: solid, sharp: files.sharp.solid });
+  if (ground && files.sharp.ground) soft.push({ texture: ground, sharp: files.sharp.ground });
+  const { glows } = dressStaticParts(model, manifest, glowOf, files.tints, { solid, ground }, shared.time);
+  const turning = createTurningParts(model, solid, manifest.encoding.range, glowOf, shared.time);
   const halo = createLampGlows(model, glowOf, shared.viewHeight);
   return {
     group: new Group().add(model, halo.points),

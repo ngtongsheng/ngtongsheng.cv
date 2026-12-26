@@ -1,9 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  extractJobPostText,
-  MAX_JOB_POST_BYTES,
-  MAX_JOB_POST_CHARACTERS,
-} from "./job-post-file";
+import { extractJobPostText, MAX_JOB_POST_BYTES, MAX_JOB_POST_CHARACTERS } from "./job-post-file";
 import { buildDeflateBombPdf, buildPdf } from "./test-pdf";
 
 const parser = vi.hoisted(() => ({ calls: 0 }));
@@ -25,9 +21,7 @@ afterEach(() => {
 
 describe("extractJobPostText", () => {
   it("returns the text of a job post", async () => {
-    const result = await extractJobPostText(
-      buildPdf(["Senior Engineer", "Remote, Kuala Lumpur"]),
-    );
+    const result = await extractJobPostText(buildPdf(["Senior Engineer", "Remote, Kuala Lumpur"]));
     expect(result.kind).toBe("text");
     if (result.kind === "text") {
       expect(result.text).toContain("Senior Engineer");

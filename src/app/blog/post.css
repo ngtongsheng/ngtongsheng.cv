@@ -37,12 +37,9 @@
 .post {
   /* One stroke weight for every diagram box border and every arrow; highlights change colour, never weight. */
   --dg-stroke: 1.6;
-  --font-display:
-    "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
-  --font-body:
-    "Hanken Grotesk", "Avenir Next", "Segoe UI", system-ui, sans-serif;
-  --font-mono:
-    "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Hanken Grotesk", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   --bg: #faf6ee;
   --surface: #fffdf9;
@@ -133,8 +130,7 @@ body:has(.post) {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 24px max(24px, env(safe-area-inset-right, 0px)) 24px
-    max(24px, env(safe-area-inset-left, 0px));
+  padding: 24px max(24px, env(safe-area-inset-right, 0px)) 24px max(24px, env(safe-area-inset-left, 0px));
   background: #faf6ee; /* same as the post ground */
 }
 .blog-page .identity > * {
@@ -224,8 +220,7 @@ code {
   inset: 0;
   pointer-events: none;
   background-image:
-    linear-gradient(var(--grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
   background-size: 32px 32px;
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 85%);
   mask-image: linear-gradient(to bottom, #000 0%, transparent 85%);

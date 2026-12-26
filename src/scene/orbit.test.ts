@@ -10,8 +10,7 @@ const DESKTOP = 16 / 9;
 const PHONE = 400 / 850;
 
 function run(orbit: Orbit, seconds: number) {
-  for (let gone = FRAME / 2; gone < seconds; gone += FRAME)
-    orbit.advance(FRAME);
+  for (let gone = FRAME / 2; gone < seconds; gone += FRAME) orbit.advance(FRAME);
 }
 
 const still = () => createOrbit({ reducedMotion: true });
@@ -39,8 +38,7 @@ function isOnIsland({ x, z }: Vector3) {
   let inside = false;
   for (const [i, [ax = 0, , az = 0]] of layout.rim.entries()) {
     const [bx = 0, , bz = 0] = layout.rim[(i + 1) % layout.rim.length] ?? [];
-    if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax)
-      inside = !inside;
+    if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) inside = !inside;
   }
   return inside;
 }
@@ -175,25 +173,22 @@ describe("zooming", () => {
     [DESKTOP, 48],
     [DESKTOP, 90],
     [PHONE, 30],
-  ])(
-    "keeps what is under the pointer there, %f, road point %i",
-    (aspect, i) => {
-      const orbit = live();
-      orbit.hold(true);
-      const place = new Vector3().fromArray(layout.road.line[i] ?? []);
-      run(orbit, 2);
-      const before = seen(orbit, place, aspect);
-      for (let step = 0; step < 9; step++) {
-        orbit.zoomBy(1, { x: before.x, y: before.y, aspect });
-        run(orbit, 0.1);
-      }
-      run(orbit, 2);
-      expect(distanceOf(orbit)).toBeLessThan(20);
-      const after = seen(orbit, place, aspect);
-      expect(Math.abs(after.x - before.x)).toBeLessThan(0.1);
-      expect(Math.abs(after.y - before.y)).toBeLessThan(0.1);
-    },
-  );
+  ])("keeps what is under the pointer there, %f, road point %i", (aspect, i) => {
+    const orbit = live();
+    orbit.hold(true);
+    const place = new Vector3().fromArray(layout.road.line[i] ?? []);
+    run(orbit, 2);
+    const before = seen(orbit, place, aspect);
+    for (let step = 0; step < 9; step++) {
+      orbit.zoomBy(1, { x: before.x, y: before.y, aspect });
+      run(orbit, 0.1);
+    }
+    run(orbit, 2);
+    expect(distanceOf(orbit)).toBeLessThan(20);
+    const after = seen(orbit, place, aspect);
+    expect(Math.abs(after.x - before.x)).toBeLessThan(0.1);
+    expect(Math.abs(after.y - before.y)).toBeLessThan(0.1);
+  });
 
   it("goes to the thing under the pointer, not to the ground behind it", () => {
     const orbit = still();
@@ -300,9 +295,7 @@ describe("zooming", () => {
   it.each([1, 2, 3])("keeps its limits in 1000 random gestures, %i", (seed) => {
     const roll = dice(seed);
     const orbit = fromAfar(live());
-    const far = [DESKTOP, 0.9, PHONE].map((aspect) =>
-      distanceOf(orbit, aspect),
-    );
+    const far = [DESKTOP, 0.9, PHONE].map((aspect) => distanceOf(orbit, aspect));
     for (let gesture = 0; gesture < 1000; gesture++) {
       const kind = roll();
       if (kind < 0.2) orbit.turnBy((roll() - 0.5) * 4);
@@ -339,12 +332,8 @@ function allowedAt(x: number, z: number) {
   for (let east = -2; east <= 2; east++)
     for (let south = -2; south <= 2; south++) {
       const [cx, cz] = [Math.floor(x) + east, Math.floor(z) + south];
-      const gap = Math.hypot(
-        Math.max(cx - x, 0, x - cx - 1),
-        Math.max(cz - z, 0, z - cz - 1),
-      );
-      if (gap <= 1.5)
-        highest = Math.max(highest, thingHeight(cx + 0.5, cz + 0.5));
+      const gap = Math.hypot(Math.max(cx - x, 0, x - cx - 1), Math.max(cz - z, 0, z - cz - 1));
+      if (gap <= 1.5) highest = Math.max(highest, thingHeight(cx + 0.5, cz + 0.5));
     }
   return highest + 1.5;
 }
@@ -436,8 +425,7 @@ describe("the whole island", () => {
           expect(y).toBeLessThan(1);
           expect(y).toBeGreaterThan(chat);
         }
-      for (const top of tops)
-        expect(seen(orbit, top, aspect).y).toBeLessThan(1);
+      for (const top of tops) expect(seen(orbit, top, aspect).y).toBeLessThan(1);
       orbit.turnBy(Math.PI / 18);
       orbit.advance(FRAME);
     }

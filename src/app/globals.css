@@ -67,48 +67,20 @@ body {
   position: fixed;
   inset: 0;
   z-index: 0;
-  background: linear-gradient(
-    180deg,
-    #e2b5a8 0%,
-    #d5a3ae 20%,
-    #b186b3 50%,
-    #816ab1 70%,
-    #5654a4 100%
-  );
+  background: linear-gradient(180deg, #e2b5a8 0%, #d5a3ae 20%, #b186b3 50%, #816ab1 70%, #5654a4 100%);
   transition: filter 240ms ease-out;
 }
 
 [data-phase="dawn"] .island {
-  background: linear-gradient(
-    180deg,
-    #dac6ba 0%,
-    #d0c5ca 25%,
-    #b5c0d6 50%,
-    #a2b6d4 75%,
-    #90add3 100%
-  );
+  background: linear-gradient(180deg, #dac6ba 0%, #d0c5ca 25%, #b5c0d6 50%, #a2b6d4 75%, #90add3 100%);
 }
 
 [data-phase="day"] .island {
-  background: linear-gradient(
-    180deg,
-    #b6ccd9 0%,
-    #9fc3de 20%,
-    #85b1d9 50%,
-    #6596cf 80%,
-    #5c8dca 100%
-  );
+  background: linear-gradient(180deg, #b6ccd9 0%, #9fc3de 20%, #85b1d9 50%, #6596cf 80%, #5c8dca 100%);
 }
 
 [data-phase="night"] .island {
-  background: linear-gradient(
-    180deg,
-    #42417a 0%,
-    #48437b 20%,
-    #393a6e 50%,
-    #2d3363 70%,
-    #222c5a 100%
-  );
+  background: linear-gradient(180deg, #42417a 0%, #48437b 20%, #393a6e 50%, #2d3363 70%, #222c5a 100%);
 }
 
 /* Fades in once the first frame is drawn. */
@@ -509,8 +481,7 @@ body:has(.talk input:focus:not(:placeholder-shown)) .island {
 }
 
 /* Only the logo, the music and the way out stay while the visitor drives. `visibility` keeps the chat's scroll place. */
-body:has(.talk[inert])
-  :is(.talk, .notice, .zoom, .blog-link, .cv-download, .linkedin) {
+body:has(.talk[inert]) :is(.talk, .notice, .zoom, .blog-link, .cv-download, .linkedin) {
   visibility: hidden;
 }
 

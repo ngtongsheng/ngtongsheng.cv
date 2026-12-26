@@ -25,10 +25,7 @@ function track(file: string, content: string | Buffer = "ok"): void {
 describe("findOffenders", () => {
   it("passes a clean tree", () => {
     track("README.md", "hello");
-    track(
-      "chat-review/reports/2026-12-15.md",
-      "kept local, ignored in real repo",
-    );
+    track("chat-review/reports/2026-12-15.md", "kept local, ignored in real repo");
     expect(findOffenders(root)).toEqual([]);
   });
 
@@ -54,16 +51,12 @@ describe("findOffenders", () => {
 
   it("flags a denied term in content regardless of case", () => {
     track("docs/notes.md", "worked at FinAgo once");
-    expect(findOffenders(root)).toEqual([
-      expect.stringContaining("docs/notes.md"),
-    ]);
+    expect(findOffenders(root)).toEqual([expect.stringContaining("docs/notes.md")]);
   });
 
   it("flags a denied term in a file name", () => {
     track("docs/finago.txt");
-    expect(findOffenders(root)).toEqual([
-      expect.stringContaining("docs/finago.txt"),
-    ]);
+    expect(findOffenders(root)).toEqual([expect.stringContaining("docs/finago.txt")]);
   });
 
   it("skips binary files", () => {
@@ -74,9 +67,7 @@ describe("findOffenders", () => {
   it("flags untracked files that are not gitignored", () => {
     mkdirSync(join(root, "docs/chat-reviews"), { recursive: true });
     writeFileSync(join(root, "docs/chat-reviews/x.md"), "ok");
-    expect(findOffenders(root)).toEqual([
-      expect.stringContaining("docs/chat-reviews/x.md"),
-    ]);
+    expect(findOffenders(root)).toEqual([expect.stringContaining("docs/chat-reviews/x.md")]);
   });
 
   it("ignores gitignored files such as chat-review/reports", () => {

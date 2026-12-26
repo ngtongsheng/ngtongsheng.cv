@@ -3,10 +3,7 @@ import { readJsonPost, readPostBody } from "./request-guard";
 
 const URL_ = "https://site.test/api/conversation";
 
-function post(
-  body: BodyInit | null,
-  headers: Record<string, string> = {},
-): Request {
+function post(body: BodyInit | null, headers: Record<string, string> = {}): Request {
   return new Request(URL_, {
     method: "POST",
     headers: {
@@ -43,10 +40,7 @@ describe("readJsonPost", () => {
   });
 
   it("refuses a body that is not JSON", async () => {
-    const result = await readJsonPost(
-      post("{}", { "content-type": "text/plain" }),
-      100,
-    );
+    const result = await readJsonPost(post("{}", { "content-type": "text/plain" }), 100);
     expect(await statusOf(result)).toBe(415);
   });
 
@@ -92,17 +86,11 @@ describe("readPostBody", () => {
     expect("refusal" in wrong && (await wrong.refusal.json())).toMatchObject({
       error: "PDF only",
     });
-    const large = await readPostBody(
-      post("%PDF-1", { "content-type": "application/pdf" }),
-      rules,
-    );
+    const large = await readPostBody(post("%PDF-1", { "content-type": "application/pdf" }), rules);
     expect("refusal" in large && (await large.refusal.json())).toMatchObject({
       error: "Too big",
     });
-    const ok = await readPostBody(
-      post("%PDF", { "content-type": "application/pdf" }),
-      rules,
-    );
+    const ok = await readPostBody(post("%PDF", { "content-type": "application/pdf" }), rules);
     expect("bytes" in ok && ok.bytes.byteLength).toBe(4);
   });
 });

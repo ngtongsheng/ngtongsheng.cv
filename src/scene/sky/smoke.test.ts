@@ -11,18 +11,13 @@ function starts(mouths: Record<string, readonly number[]>) {
 }
 
 describe("plumeGeometry", () => {
-  it.each(Object.entries(layout.smoke))(
-    "starts a plume at the mouth of %s",
-    (_, at) => {
-      const mouth = at.map((v) => v.toFixed(3)).join();
-      const own = starts(layout.smoke).filter((from) => from.join() === mouth);
-      expect(own).toHaveLength(PUFFS);
-    },
-  );
+  it.each(Object.entries(layout.smoke))("starts a plume at the mouth of %s", (_, at) => {
+    const mouth = at.map((v) => v.toFixed(3)).join();
+    const own = starts(layout.smoke).filter((from) => from.join() === mouth);
+    expect(own).toHaveLength(PUFFS);
+  });
 
   it("takes its plumes from the layout alone", () => {
-    expect(starts({ forge: [1, 2, 3] })).toEqual(
-      Array.from({ length: PUFFS }, () => ["1.000", "2.000", "3.000"]),
-    );
+    expect(starts({ forge: [1, 2, 3] })).toEqual(Array.from({ length: PUFFS }, () => ["1.000", "2.000", "3.000"]));
   });
 });

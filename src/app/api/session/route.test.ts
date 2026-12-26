@@ -1,10 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Env } from "@/config/env";
-import {
-  FAILING_SECRET,
-  fakeSiteverify,
-  PASSING_SECRET,
-} from "@/server/fake-turnstile";
+import { FAILING_SECRET, fakeSiteverify, PASSING_SECRET } from "@/server/fake-turnstile";
 import { signSession, verifySession } from "@/server/session";
 import { createTestDatabase, type TestDatabase } from "@/server/test-database";
 import { POST } from "./route";
@@ -49,16 +45,12 @@ function request(cookie?: string, newConversation?: boolean): Request {
 }
 
 function sessionFrom(response: Response): string | null {
-  const value = response.headers
-    .get("set-cookie")
-    ?.match(/^session=([^;]+)/)?.[1];
+  const value = response.headers.get("set-cookie")?.match(/^session=([^;]+)/)?.[1];
   return verifySession(value, env.SESSION_SECRET);
 }
 
 async function conversations(): Promise<number> {
-  const [row] = await database.db.query<{ n: number }>(
-    "SELECT count(*)::int AS n FROM conversation",
-  );
+  const [row] = await database.db.query<{ n: number }>("SELECT count(*)::int AS n FROM conversation");
   return row?.n ?? 0;
 }
 
@@ -81,10 +73,7 @@ describe("POST /api/session", () => {
   it("keeps the conversation and resets the count on a fresh check", async () => {
     const first = sessionFrom(await POST(request()));
     if (first === null) throw new Error("expected a session");
-    await database.db.query(
-      "UPDATE conversation SET messages_since_check = 10 WHERE id = $1",
-      [first],
-    );
+    await database.db.query("UPDATE conversation SET messages_since_check = 10 WHERE id = $1", [first]);
 
     const again = await POST(request(signSession(first, env.SESSION_SECRET)));
 
@@ -101,9 +90,7 @@ describe("POST /api/session", () => {
     const first = sessionFrom(await POST(request()));
     if (first === null) throw new Error("expected a session");
 
-    const next = await POST(
-      request(signSession(first, env.SESSION_SECRET), true),
-    );
+    const next = await POST(request(signSession(first, env.SESSION_SECRET), true));
 
     expect(sessionFrom(next)).not.toBe(first);
     expect(await conversations()).toBe(2);
@@ -117,8 +104,7 @@ describe("POST /api/session", () => {
   });
 
   it("allows 10 sessions per visitor per hour", async () => {
-    for (let i = 0; i < 10; i++)
-      expect((await POST(request())).status).toBe(204);
+    for (let i = 0; i < 10; i++) expect((await POST(request())).status).toBe(204);
     expect((await POST(request())).status).toBe(429);
   });
 

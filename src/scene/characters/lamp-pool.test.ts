@@ -20,15 +20,11 @@ describe("createLampPool", () => {
     const pool = createLampPool([lampAt(1, 3), lampAt(2, 5)]);
     pool.update(0, [new Vector3(), new Vector3()], 1);
     expect(burning(pool)).toEqual([1, 2]);
-    expect(lightsOf(pool).map(({ intensity }) => intensity)).toEqual(
-      expect.arrayContaining([3, 5]),
-    );
+    expect(lightsOf(pool).map(({ intensity }) => intensity)).toEqual(expect.arrayContaining([3, 5]));
   });
 
   it("keeps the number of lights while the rider passes many lamps, and never pops one", () => {
-    const pool = createLampPool(
-      Array.from({ length: 60 }, (_, i) => lampAt(i * 3)),
-    );
+    const pool = createLampPool(Array.from({ length: 60 }, (_, i) => lampAt(i * 3)));
     const count = lightsOf(createLampPool([])).length;
     const rider = new Vector3();
     const home = new Vector3();

@@ -13,9 +13,7 @@ const DOCK = { from: -1.45, to: 3.55, half: 0.75 };
 
 describe("the pond", () => {
   it("keeps the ducks and the fish in the water, clear of the dock and the boat", async () => {
-    const layout = JSON.parse(
-      await readFile("public/scene/land/layout.json", "utf8"),
-    );
+    const layout = JSON.parse(await readFile("public/scene/land/layout.json", "utf8"));
     const { pond } = parseLayout(layout);
     if (!pond) throw new Error("The layout has no pond to check");
     const [x, level, z] = pond.at;
@@ -28,19 +26,11 @@ describe("the pond", () => {
     const planks = new Line3(along(DOCK.from), along(DOCK.to));
     const hull = new Vector3(boat.at[0], level, boat.at[2]);
     const nearest = new Vector3();
-    const route = createClosedPath(
-      ducks.loop.map(([right, front]) => [x + right, level, z + front]),
-    );
-    const swum = Array.from(
-      { length: Math.ceil(route.length / 0.1) },
-      (_, i) => route.at(i * 0.1).position,
-    );
-    for (const [right, front] of [fish.from, fish.to])
-      swum.push(new Vector3(x + right, level, z + front));
+    const route = createClosedPath(ducks.loop.map(([right, front]) => [x + right, level, z + front]));
+    const swum = Array.from({ length: Math.ceil(route.length / 0.1) }, (_, i) => route.at(i * 0.1).position);
+    for (const [right, front] of [fish.from, fish.to]) swum.push(new Vector3(x + right, level, z + front));
     for (const spot of swum) {
-      expect(Math.hypot(spot.x - x, spot.z - z)).toBeLessThan(
-        pond.radius - DUCK,
-      );
+      expect(Math.hypot(spot.x - x, spot.z - z)).toBeLessThan(pond.radius - DUCK);
       planks.closestPointToPoint(spot, true, nearest);
       expect(spot.distanceTo(nearest)).toBeGreaterThan(DOCK.half + DUCK);
       expect(spot.distanceTo(hull)).toBeGreaterThan(boat.radius + DUCK);

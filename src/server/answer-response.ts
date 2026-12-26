@@ -5,15 +5,11 @@ import type { AnswerOutcome, Refusal } from "./conversation";
 import { reply } from "./request-guard";
 
 export const VERIFY_TEXT = "Please confirm you are a person to keep talking.";
-export const NO_IP_TEXT =
-  "I could not check your connection. Please try again in a moment.";
+export const NO_IP_TEXT = "I could not check your connection. Please try again in a moment.";
 export const FAILURE_TEXT = `Something went wrong and I could not answer. Please try again in a moment, or write to ${siteConfig.contactEmail}.`;
 
 // `verify` tells the client to run the bot check and send the message again.
-const refusals: Record<
-  Refusal,
-  { status: number; text: string; verify?: true }
-> = {
+const refusals: Record<Refusal, { status: number; text: string; verify?: true }> = {
   "verify-again": { status: 401, text: VERIFY_TEXT, verify: true },
   "conversation-full": {
     status: 429,

@@ -1,9 +1,6 @@
 import { pathToFileURL } from "node:url";
 import { Pool } from "@neondatabase/serverless";
-import {
-  type CompanyLink,
-  parseCompanyLink,
-} from "../src/server/company-link.ts";
+import { type CompanyLink, parseCompanyLink } from "../src/server/company-link.ts";
 import type { SqlClient } from "./company-list.ts";
 
 export const NO_MATCH = "No company page matches that link.";
@@ -24,10 +21,7 @@ export function linkFrom(input: string): CompanyLink | null {
 }
 
 /** Switches off the page behind the owner's link and says what happened. */
-export async function switchCompanyPageOff(
-  writer: Writer,
-  input: string,
-): Promise<string> {
+export async function switchCompanyPageOff(writer: Writer, input: string): Promise<string> {
   const link = linkFrom(input);
   if (link === null) throw new Error(NO_MATCH);
   const page = await writer.find(link);
@@ -41,11 +35,7 @@ export async function switchCompanyPageOff(
 const MATCHES_LINK = "company_slug = $1 AND role_slug = $2 AND code = $3";
 
 export function neonWriter(client: SqlClient): Writer {
-  const values = ({ companySlug, roleSlug, code }: CompanyLink) => [
-    companySlug,
-    roleSlug,
-    code,
-  ];
+  const values = ({ companySlug, roleSlug, code }: CompanyLink) => [companySlug, roleSlug, code];
   return {
     async find(link) {
       const { rows } = await client.query(
@@ -56,10 +46,7 @@ export function neonWriter(client: SqlClient): Writer {
       return (rows as FoundPage[])[0] ?? null;
     },
     async switchOff(link) {
-      await client.query(
-        `UPDATE company_page SET active = false WHERE ${MATCHES_LINK}`,
-        values(link),
-      );
+      await client.query(`UPDATE company_page SET active = false WHERE ${MATCHES_LINK}`, values(link));
     },
   };
 }

@@ -53,8 +53,7 @@ async function addPage(company: string, createdAt = "2026-03-01T12:00:00Z") {
 }
 
 const list = () => listCompanyPages(neonReader(test.pglite), `${SITE}/`);
-const switchOff = (input: string) =>
-  switchCompanyPageOff(neonWriter(test.pglite), input);
+const switchOff = (input: string) => switchCompanyPageOff(neonWriter(test.pglite), input);
 
 describe("company:list", () => {
   it("says when there are no pages", async () => {
@@ -79,17 +78,12 @@ describe("company:off", () => {
   it.each([
     ["full URL", (page: { url: string; path: string }) => page.url],
     ["path", (page: { url: string; path: string }) => page.path],
-    [
-      "URL with a trailing slash and query",
-      (page: { url: string; path: string }) => `${page.url}/?from=mail`,
-    ],
+    ["URL with a trailing slash and query", (page: { url: string; path: string }) => `${page.url}/?from=mail`],
   ])("switches a page off by %s", async (_name, inputFor) => {
     const page = await addPage("Gone Co");
     const kept = await addPage("Kept Co");
 
-    expect(await switchOff(inputFor(page))).toBe(
-      "Switched off: Gone Co · Engineer",
-    );
+    expect(await switchOff(inputFor(page))).toBe("Switched off: Gone Co · Engineer");
     expect(await findCompanyPage(test.db, page.link)).toBeNull();
     expect(await findCompanyPage(test.db, kept.link)).not.toBeNull();
   });

@@ -1,13 +1,5 @@
 /** Shared parts drawn as copies: every animal asks for its own copies and moves them each frame. */
-import {
-  Color,
-  Group,
-  InstancedMesh,
-  Matrix4,
-  Mesh,
-  MeshStandardMaterial,
-  type Object3D,
-} from "three";
+import { Color, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, type Object3D } from "three";
 import { nodeNamed } from "../static-parts";
 import { coated, isMarking } from "./coat";
 
@@ -32,10 +24,7 @@ const TINTED = new Set(["coat", "wing", "cloth"]);
 const GONE = new Matrix4().makeScale(0, 0, 0);
 
 export function createFlock(model: Object3D): Flock {
-  const parts = new Map<
-    string,
-    { colours: (string | undefined)[]; meshes: InstancedMesh[] }
-  >();
+  const parts = new Map<string, { colours: (string | undefined)[]; meshes: InstancedMesh[] }>();
   const group = new Group();
   const matrix = new Matrix4();
   const coats = new Set<MeshStandardMaterial>();
@@ -76,16 +65,14 @@ export function createFlock(model: Object3D): Flock {
           // The copies move, and the bounds three keeps for culling would not.
           mesh.frustumCulled = false;
           if (TINTED.has(material.name))
-            for (const [i, colour] of colours.entries())
-              mesh.setColorAt(i, new Color(colour ?? "#ffffff"));
+            for (const [i, colour] of colours.entries()) mesh.setColorAt(i, new Color(colour ?? "#ffffff"));
           meshes.push(mesh);
           group.add(mesh);
         });
       }
     },
     commit() {
-      for (const { meshes } of parts.values())
-        for (const mesh of meshes) mesh.instanceMatrix.needsUpdate = true;
+      for (const { meshes } of parts.values()) for (const mesh of meshes) mesh.instanceMatrix.needsUpdate = true;
     },
   };
 }

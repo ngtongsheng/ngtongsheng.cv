@@ -1,11 +1,4 @@
-import {
-  BufferAttribute,
-  BufferGeometry,
-  Group,
-  Mesh,
-  MeshBasicMaterial,
-  Texture,
-} from "three";
+import { BufferAttribute, BufferGeometry, Group, Mesh, MeshBasicMaterial, Texture } from "three";
 import { describe, expect, it } from "vitest";
 import { createTurningParts } from "./turning-parts";
 
@@ -18,8 +11,7 @@ const GLOWS = {
 
 function piece(extras: object, material: string) {
   const geometry = new BufferGeometry();
-  if (material === "baked")
-    geometry.setAttribute("uv", new BufferAttribute(new Float32Array(6), 2));
+  if (material === "baked") geometry.setAttribute("uv", new BufferAttribute(new Float32Array(6), 2));
   const mesh = new Mesh(geometry, new MeshBasicMaterial({ name: material }));
   const node = new Group().add(mesh);
   node.userData = extras;
@@ -42,10 +34,7 @@ describe("createTurningParts", () => {
   });
 
   it("sways no further than its reach", () => {
-    const { node, parts } = piece(
-      { motion: "sway", reach: 0.1, ...about },
-      "baked",
-    );
+    const { node, parts } = piece({ motion: "sway", reach: 0.1, ...about }, "baked");
     let far = 0;
     for (let i = 0; i < 200; i++) {
       parts.update(0.1, 0);
@@ -55,12 +44,8 @@ describe("createTurningParts", () => {
   });
 
   it("dims a blinking lamp without moving it", () => {
-    const { node, mesh, parts } = piece(
-      { motion: "blink", ...about },
-      "glow-lamp",
-    );
-    const strength = () =>
-      mesh.material instanceof MeshBasicMaterial ? mesh.material.color.r : 0;
+    const { node, mesh, parts } = piece({ motion: "blink", ...about }, "glow-lamp");
+    const strength = () => (mesh.material instanceof MeshBasicMaterial ? mesh.material.color.r : 0);
     parts.update(0, 0);
     expect(strength()).toBeCloseTo(8);
     parts.update(Math.PI / about.speed, 0);

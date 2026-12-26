@@ -4,8 +4,7 @@ import { type ChangeEvent, useRef } from "react";
 
 // Mirrors the server limit so an oversized file is refused without uploading it; the server still checks.
 const MAX_JOB_POST_BYTES = 2 * 1024 * 1024;
-const TOO_LARGE_TEXT =
-  "That PDF is over 2 MB. Please choose a smaller file or paste the job post instead.";
+const TOO_LARGE_TEXT = "That PDF is over 2 MB. Please choose a smaller file or paste the job post instead.";
 
 /** Small icon button beside the question box that picks a PDF job post. */
 export function JobPostUpload({
@@ -30,13 +29,7 @@ export function JobPostUpload({
 
   return (
     <>
-      <input
-        ref={fileInput}
-        type="file"
-        accept="application/pdf,.pdf"
-        onChange={choose}
-        hidden
-      />
+      <input ref={fileInput} type="file" accept="application/pdf,.pdf" onChange={choose} hidden />
       <button
         type="button"
         className="job-post-upload"

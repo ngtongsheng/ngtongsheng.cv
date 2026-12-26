@@ -29,13 +29,7 @@ import { loadScene, lookForHour, SET_NAMES } from "./load-scene";
 import { createMovers } from "./movers";
 import { createOrbit, type ZoomLimit } from "./orbit";
 import type { Play } from "./play/play";
-import {
-  createQualityGovernor,
-  type DeviceHints,
-  fileKindFor,
-  type QualityTier,
-  qualityPlan,
-} from "./quality";
+import { createQualityGovernor, type DeviceHints, fileKindFor, type QualityTier, qualityPlan } from "./quality";
 import { createKeyboardGuard } from "./screen-keyboard";
 import { picturedPart, replacePicture, sharpenParts } from "./sharp-pictures";
 import { createClouds } from "./sky/clouds";
@@ -103,8 +97,7 @@ async function gpuIdle(renderer: WebGLRenderer): Promise<void> {
   const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
   if (!fence) return;
   gl.flush();
-  while (gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED)
-    await new Promise((resolve) => setTimeout(resolve, 4));
+  while (gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED) await new Promise((resolve) => setTimeout(resolve, 4));
   gl.deleteSync(fence);
 }
 
@@ -114,16 +107,12 @@ function disposeAll(scene: Scene) {
   scene.traverse((object) => {
     if (!(object instanceof Mesh || object instanceof Points)) return;
     geometries.add(object.geometry);
-    const list: unknown[] = Array.isArray(object.material)
-      ? object.material
-      : [object.material];
-    for (const material of list)
-      if (material instanceof Material) materials.add(material);
+    const list: unknown[] = Array.isArray(object.material) ? object.material : [object.material];
+    for (const material of list) if (material instanceof Material) materials.add(material);
   });
   const textures = new Set<Texture>();
   for (const material of materials) {
-    for (const value of Object.values(material))
-      if (value instanceof Texture) textures.add(value);
+    for (const value of Object.values(material)) if (value instanceof Texture) textures.add(value);
     material.dispose();
   }
   for (const geometry of geometries) geometry.dispose();
@@ -135,10 +124,7 @@ function disposeAll(scene: Scene) {
  * long it takes. At a fixed camera that is the cafe corner, and the rest joins later.
  * Rejects when WebGL 2 is unavailable, a file of the corner or the land cannot be read or the signal aborts.
  */
-export async function createScene(
-  canvas: HTMLCanvasElement,
-  options: SceneOptions,
-): Promise<CornerScene> {
+export async function createScene(canvas: HTMLCanvasElement, options: SceneOptions): Promise<CornerScene> {
   const { signal } = options;
   const look = lookForHour(options.hour);
   const fileKind = fileKindFor(options.device);
@@ -154,14 +140,7 @@ export async function createScene(
   };
   const time = { value: 0 };
   const viewHeight = { value: 1 };
-  const parts = dressStaticParts(
-    model,
-    manifest,
-    manifest.glows,
-    files.tints,
-    textures,
-    time,
-  );
+  const parts = dressStaticParts(model, manifest, manifest.glows, files.tints, textures, time);
   const movers = createMovers({
     model,
     manifest,
@@ -177,9 +156,7 @@ export async function createScene(
   const skyLook = skyLooks[look];
   // The moon goes by the same name.
   const sun = manifest.lights.find(({ name }) => name === "sun");
-  const sunlight = new Vector3().fromArray(
-    sun?.type === "directional" ? sun.direction : [0, -1, 0],
-  );
+  const sunlight = new Vector3().fromArray(sun?.type === "directional" ? sun.direction : [0, -1, 0]);
   const sky = createSky(skyLook, sunlight, time);
   const lampGlows = createLampGlows(model, manifest.glows, viewHeight);
   const specks = createSpecks(skyLook.specks, time, viewHeight);
@@ -198,12 +175,7 @@ export async function createScene(
   let around: ReturnType<typeof reflections> | undefined;
   try {
     await yieldToMain(signal);
-    around = reflections(
-      renderer,
-      files.surroundings,
-      manifest.encoding.range,
-      lookHabits[look].moonlit,
-    );
+    around = reflections(renderer, files.surroundings, manifest.encoding.range, lookHabits[look].moonlit);
     await yieldToMain(signal);
   } catch (error) {
     around?.dispose();
@@ -234,12 +206,7 @@ export async function createScene(
   /** Sharp pictures are taking the place of the soft ones. */
   let sharpening = false;
   let aspect = 1;
-  const tone = createTonePass(
-    renderer,
-    files.tone,
-    manifest.tone,
-    governor.tier.samples,
-  );
+  const tone = createTonePass(renderer, files.tone, manifest.tone, governor.tier.samples);
   const { camera, aim } = createCamera();
   const sets: IslandSet[] = [];
 
@@ -253,11 +220,7 @@ export async function createScene(
     canvas.style.height = "";
     const room = canvas.clientHeight;
     width = canvas.clientWidth;
-    height = keyboard.heightFor(
-      width,
-      room,
-      document.activeElement instanceof HTMLInputElement,
-    );
+    height = keyboard.heightFor(width, room, document.activeElement instanceof HTMLInputElement);
     if (height > room) canvas.style.height = `${height}px`;
     return width !== before.width || height !== before.height;
   };
@@ -267,13 +230,7 @@ export async function createScene(
     const ratio = renderer.getPixelRatio();
     const scale = tier.name === "high" ? Math.max(1, FINE / ratio) : 1;
     viewHeight.value = Math.floor(height * ratio * scale);
-    tone.setSize(
-      Math.floor(width * ratio),
-      Math.floor(height * ratio),
-      scale,
-      tier.samples,
-      tier.miniature,
-    );
+    tone.setSize(Math.floor(width * ratio), Math.floor(height * ratio), scale, tier.samples, tier.miniature);
     aspect = width / height;
   };
   const applyTier = (next: QualityTier) => {
@@ -282,8 +239,7 @@ export async function createScene(
     canvas.dataset.tier = tier.name;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, tier.pixelRatio));
     movers.setShadowSize(tier.shadowMapSize);
-    for (const halo of [lampGlows, ...sets.map((set) => set.halo)])
-      halo.points.visible = tier.bloom;
+    for (const halo of [lampGlows, ...sets.map((set) => set.halo)]) halo.points.visible = tier.bloom;
     specks.setFoliage(tier.foliage);
     resize();
   };
@@ -322,10 +278,7 @@ export async function createScene(
     last = now;
     const realDelta = Math.min(elapsedMs / 1000, MAX_DELTA);
     // Eases toward the target at one full swing per second, independent of reduced motion.
-    energy += Math.max(
-      -realDelta,
-      Math.min(realDelta, (answering ? 1 : 0) - energy),
-    );
+    energy += Math.max(-realDelta, Math.min(realDelta, (answering ? 1 : 0) - energy));
     const delta = realDelta * motion;
     time.value += delta;
     const t = time.value;
@@ -345,8 +298,7 @@ export async function createScene(
 
     // Neighbours notice him while the visitor is with him, and on his way back.
     const { position, heading } = movers.riderPose;
-    const visitor =
-      playing || driven ? { x: position.x, z: position.z, heading } : null;
+    const visitor = playing || driven ? { x: position.x, z: position.z, heading } : null;
     cast?.update(t, visitor, realDelta);
     const lift = 1 + energy * 0.4;
     const halo = 0.17 * (1 + energy * 1.8) * (1 + 0.04 * Math.sin(t * 6.1));
@@ -356,9 +308,7 @@ export async function createScene(
     ]) {
       bloom.value = halo;
       for (const [i, { material, strength }] of glows.entries()) {
-        const flicker =
-          0.035 * Math.sin(t * (5.3 + i) + i * 2) +
-          0.025 * Math.sin(t * (11.7 + i * 1.9));
+        const flicker = 0.035 * Math.sin(t * (5.3 + i) + i * 2) + 0.025 * Math.sin(t * (11.7 + i * 1.9));
         material.color.setScalar(strength * lift * (1 + flicker));
       }
     }
@@ -432,14 +382,7 @@ export async function createScene(
     await compiled;
   };
   const addSet = async (name: string) => {
-    const set = await buildSet(
-      name,
-      look,
-      fileKind,
-      manifest.glows,
-      { time, viewHeight },
-      signal,
-    );
+    const set = await buildSet(name, look, fileKind, manifest.glows, { time, viewHeight }, signal);
     if (!set) return false;
     set.halo.points.visible = tier.bloom;
     movers.shade(set.group);
@@ -496,13 +439,7 @@ export async function createScene(
       loaded.falls.ends.map(({ lip }) => lip),
       time,
     );
-    const water = createWater(
-      loaded.water,
-      skyLook,
-      sunlight,
-      streetLamps,
-      time,
-    );
+    const water = createWater(loaded.water, skyLook, sunlight, streetLamps, time);
     outdoors.push(clouds, water);
     falls = createFalls(
       loaded.falls,
@@ -511,17 +448,8 @@ export async function createScene(
       { texture: clouds.texture, rows: loaded.clouds.rows },
       time,
     );
-    const smoke = createSmoke(
-      { texture: clouds.texture, rows: loaded.clouds.rows },
-      skyLook.smoke,
-      time,
-    );
-    const group = new Group().add(
-      clouds.group,
-      water.group,
-      falls.group,
-      smoke,
-    );
+    const smoke = createSmoke({ texture: clouds.texture, rows: loaded.clouds.rows }, skyLook.smoke, time);
+    const group = new Group().add(clouds.group, water.group, falls.group, smoke);
     await compile(group);
     // Added either way, so that a scene that ended meanwhile frees it with everything else.
     scene.add(group);
@@ -529,11 +457,7 @@ export async function createScene(
   };
 
   const admitRest = async () => {
-    const [landed] = await Promise.all([
-      addSets(),
-      admitCast(),
-      admitOutdoors(),
-    ]);
+    const [landed] = await Promise.all([addSets(), admitCast(), admitOutdoors()]);
     return landed;
   };
 
@@ -550,16 +474,11 @@ export async function createScene(
     });
     void new Promise((resolve) => setTimeout(resolve, ON_THE_WAY))
       .then(() =>
-        sharpenParts(
-          [picturedPart(model, corner), ...sets.map((set) => set.pictured)],
-          {
-            target: () =>
-              playing ? movers.riderPose.position : orbit.shot(aspect).target,
-            replace: (texture, image) =>
-              replacePicture(renderer, texture, image, ended.signal),
-            signal: ended.signal,
-          },
-        ),
+        sharpenParts([picturedPart(model, corner), ...sets.map((set) => set.pictured)], {
+          target: () => (playing ? movers.riderPose.position : orbit.shot(aspect).target),
+          replace: (texture, image) => replacePicture(renderer, texture, image, ended.signal),
+          signal: ended.signal,
+        }),
       )
       .then(() => {
         sharpening = false;
@@ -611,9 +530,7 @@ export async function createScene(
     pointer.x = pointer.y = 0;
     sharpen();
     try {
-      loadingPlay ??= import("./play/play").then(({ loadPlay }) =>
-        loadPlay(canvas, reducedMotion, look, ended.signal),
-      );
+      loadingPlay ??= import("./play/play").then(({ loadPlay }) => loadPlay(canvas, reducedMotion, look, ended.signal));
       play = await loadingPlay;
       movers.shadeBy(play.sunAt);
     } catch (error) {

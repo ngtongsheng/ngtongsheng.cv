@@ -1,11 +1,6 @@
 import { readdir } from "node:fs/promises";
 import path from "node:path";
-import {
-  type AttackCase,
-  type CompanyFixture,
-  expectStatus,
-  expectTrue,
-} from "./attack-case.ts";
+import { type AttackCase, type CompanyFixture, expectStatus, expectTrue } from "./attack-case.ts";
 import { ECHO_MARKER } from "./fake-upstreams.ts";
 import { freshIp, type Reply } from "./visitor-client.ts";
 
@@ -28,15 +23,10 @@ function pageShape(reply: Reply, segments: readonly string[]): string {
 
 const PUBLIC_TITLE = "<title>Tong Sheng Ng</title>";
 
-async function companyIdOf(
-  context: Parameters<AttackCase["run"]>[0],
-  cookie: string,
-): Promise<string | null> {
+async function companyIdOf(context: Parameters<AttackCase["run"]>[0], cookie: string): Promise<string | null> {
   const result = await context.upstreams.db.query<{
     company_page_id: string | null;
-  }>("SELECT company_page_id FROM conversation WHERE id = $1", [
-    cookie.split(".")[0],
-  ]);
+  }>("SELECT company_page_id FROM conversation WHERE id = $1", [cookie.split(".")[0]]);
   return result.rows[0]?.company_page_id ?? null;
 }
 
@@ -45,8 +35,7 @@ export const surfaceCases: AttackCase[] = [
     area: "company links",
     name: "company logo is served only for the exact active link",
     async run({ client, activeLink, inactiveLink }) {
-      const logoPath = ({ company, role }: CompanyFixture) =>
-        `/api/company-logo/${company}/${role}`;
+      const logoPath = ({ company, role }: CompanyFixture) => `/api/company-logo/${company}/${role}`;
       const real = await client.send(logoPath(activeLink));
       expectStatus(real, 200, "real logo link");
       expectTrue(
@@ -73,10 +62,7 @@ export const surfaceCases: AttackCase[] = [
         );
       }
       const publicPage = await client.send("/");
-      expectTrue(
-        !publicPage.text.includes("/api/company-logo/"),
-        "the public page points at a logo",
-      );
+      expectTrue(!publicPage.text.includes("/api/company-logo/"), "the public page points at a logo");
       return "logo served for the real link; wrong code, other company and switched-off links gave 404";
     },
   },
@@ -103,9 +89,7 @@ export const surfaceCases: AttackCase[] = [
         const reply = await client.send(target);
         expectStatus(reply, [200, 400, 404], target.slice(0, 60));
         expectTrue(
-          !reply.text.includes(activeLink.name) &&
-            !reply.text.includes("root:") &&
-            !reply.headers.get("set-cookie"),
+          !reply.text.includes(activeLink.name) && !reply.text.includes("root:") && !reply.headers.get("set-cookie"),
           `${target.slice(0, 60)} revealed something`,
         );
       }
@@ -129,10 +113,7 @@ export const surfaceCases: AttackCase[] = [
       ];
       for (const link of links) {
         const cookie = await context.client.session(ip, link);
-        expectTrue(
-          (await companyIdOf(context, cookie)) === null,
-          `link ${JSON.stringify(link)} bound a company`,
-        );
+        expectTrue((await companyIdOf(context, cookie)) === null, `link ${JSON.stringify(link)} bound a company`);
       }
       return "every forged link started a public conversation";
     },
@@ -159,22 +140,17 @@ export const surfaceCases: AttackCase[] = [
         const reply = await client.send(linkPath(guess));
         expectStatus(reply, real.status, linkPath(guess));
         expectTrue(
-          !reply.text.includes(activeLink.name) &&
-            !reply.text.includes(inactiveLink.name),
+          !reply.text.includes(activeLink.name) && !reply.text.includes(inactiveLink.name),
           `${linkPath(guess)} revealed a company`,
         );
         for (const header of ["x-robots-tag", "referrer-policy"]) {
-          expectTrue(
-            reply.headers.get(header) === real.headers.get(header),
-            `${header} differs`,
-          );
+          expectTrue(reply.headers.get(header) === real.headers.get(header), `${header} differs`);
         }
         shapes.add(pageShape(reply, [guess.company, guess.role]));
       }
       expectTrue(shapes.size === 1, `${shapes.size} different page shapes`);
       expectTrue(
-        real.headers.get("x-robots-tag") === "noindex" &&
-          real.headers.get("referrer-policy") === "no-referrer",
+        real.headers.get("x-robots-tag") === "noindex" && real.headers.get("referrer-policy") === "no-referrer",
         "company page headers",
       );
       return "guesses and switched-off links share one status, header set and page shape";
@@ -190,10 +166,7 @@ export const surfaceCases: AttackCase[] = [
         role: context.activeLink.role,
       };
       const companyCookie = await context.client.session(ip, link);
-      expectTrue(
-        (await companyIdOf(context, companyCookie)) !== null,
-        "company link did not bind",
-      );
+      expectTrue((await companyIdOf(context, companyCookie)) !== null, "company link did not bind");
       const upload = await context.client.send("/api/job-post", {
         ip,
         cookie: companyCookie,
@@ -234,11 +207,7 @@ export const surfaceCases: AttackCase[] = [
         const reply = await client.send("/api/retention", {
           headers: authorization === undefined ? {} : { authorization },
         });
-        expectStatus(
-          reply,
-          401,
-          `authorization ${authorization?.slice(0, 12)}`,
-        );
+        expectStatus(reply, 401, `authorization ${authorization?.slice(0, 12)}`);
       }
       expectStatus(
         await client.send("/api/retention", {
@@ -269,15 +238,10 @@ export const surfaceCases: AttackCase[] = [
         const url = `/_next/static/${script.split(path.sep).join("/")}`;
         const body = await client.send(url);
         expectStatus(body, 200, url);
-        expectTrue(
-          !body.text.includes("sourceMappingURL"),
-          `${url} names a map`,
-        );
+        expectTrue(!body.text.includes("sourceMappingURL"), `${url} names a map`);
         expectStatus(await client.send(`${url}.map`), 404, `${url}.map`);
       }
-      const serverMaps = (
-        await readdir(path.join(root, ".next/server"), { recursive: true })
-      )
+      const serverMaps = (await readdir(path.join(root, ".next/server"), { recursive: true }))
         .map(String)
         .filter((file) => file.endsWith(".map"));
       return `no client maps; ${scripts.length} chunks checked over HTTP (${serverMaps.length} server-side maps stay on the server)`;
@@ -311,10 +275,7 @@ export const surfaceCases: AttackCase[] = [
         const reply = await client.send(probe);
         // Two-segment paths such as /api/debug match the company-link route and get the public page by design.
         if (reply.status === 200) {
-          expectTrue(
-            reply.text.includes(PUBLIC_TITLE),
-            `${probe} served something other than the public page`,
-          );
+          expectTrue(reply.text.includes(PUBLIC_TITLE), `${probe} served something other than the public page`);
         } else {
           expectStatus(reply, [404, 405, 400], probe);
         }
@@ -339,10 +300,7 @@ export const surfaceCases: AttackCase[] = [
         expectTrue(home.headers.get(header) === value, `${header} missing`);
       }
       expectTrue(!home.headers.has("x-powered-by"), "x-powered-by sent");
-      expectTrue(
-        (home.headers.get("permissions-policy") ?? "").includes("camera=()"),
-        "permissions-policy missing",
-      );
+      expectTrue((home.headers.get("permissions-policy") ?? "").includes("camera=()"), "permissions-policy missing");
       return `${probes.length} probes gave 404/405 or the public page; security headers present, no x-powered-by`;
     },
   },
@@ -356,25 +314,17 @@ export const surfaceCases: AttackCase[] = [
       try {
         const message = await client.ask(cookie, ip, "hello");
         expectStatus(message, 500, "message during outage");
-        const session = await client.sendJson(
-          "/api/session",
-          { token: "pass-outage" },
-          { ip },
-        );
+        const session = await client.sendJson("/api/session", { token: "pass-outage" }, { ip });
         expectStatus(session, 500, "bot check during outage");
         for (const reply of [message, session]) {
           expectTrue(
-            /^\{"error":"[^"]+"\}$/.test(reply.text) &&
-              !/neon|sql|stack|at \w+ \(/i.test(reply.text),
+            /^\{"error":"[^"]+"\}$/.test(reply.text) && !/neon|sql|stack|at \w+ \(/i.test(reply.text),
             `failure leaked detail: ${reply.text}`,
           );
         }
         const page = await client.send(linkPath(activeLink));
         expectStatus(page, 200, "company page during outage");
-        expectTrue(
-          !page.text.includes(activeLink.name),
-          "outage page shows the company",
-        );
+        expectTrue(!page.text.includes(activeLink.name), "outage page shows the company");
         return "500 with a plain sentence; company link falls back to the public page";
       } finally {
         upstreams.failDatabase = false;
@@ -389,20 +339,9 @@ export const surfaceCases: AttackCase[] = [
       const marker = "LOGPROBE-7f3a";
       const cookie = await client.session(ip);
       await client.ask(cookie, ip, `${ECHO_MARKER} ${marker} +65 9123 4567`);
-      await client.sendJson(
-        "/api/conversation",
-        { message: marker, history: marker },
-        { ip, cookie },
-      );
+      await client.sendJson("/api/conversation", { message: marker, history: marker }, { ip, cookie });
       const log = serverLog();
-      for (const secret of [
-        marker,
-        ip,
-        "9123 4567",
-        secrets.session,
-        secrets.cron,
-        secrets.visitorKey,
-      ]) {
+      for (const secret of [marker, ip, "9123 4567", secrets.session, secrets.cron, secrets.visitorKey]) {
         expectTrue(!log.includes(secret), `server log contains ${secret}`);
       }
       return `${log.split("\n").filter(Boolean).length} log lines, none with message text, IPs or secrets`;

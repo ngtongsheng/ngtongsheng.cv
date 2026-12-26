@@ -66,10 +66,7 @@ afterEach(async () => {
   await database.pglite.close();
 });
 
-function request(
-  cookie?: string,
-  headers: Record<string, string> = { "x-real-ip": "203.0.113.7" },
-): Request {
+function request(cookie?: string, headers: Record<string, string> = { "x-real-ip": "203.0.113.7" }): Request {
   return new Request("https://example.test/api/conversation", {
     method: "POST",
     headers: {

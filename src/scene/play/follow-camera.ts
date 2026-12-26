@@ -84,10 +84,7 @@ export function createFollowCamera(
     const ground = map.groundAt(x, z).y;
     if (y < ground + OFF_GROUND) return false;
     const top = ground + MAP_REACHES;
-    return !(
-      map.takenAt(x, Math.min(y, top), z) &&
-      (y < top || y < thingHeight(x, z))
-    );
+    return !(map.takenAt(x, Math.min(y, top), z) && (y < top || y < thingHeight(x, z)));
   };
   const hasRoom = ({ x, y, z }: Vector3) =>
     isFree(x, y, z) &&
@@ -119,24 +116,17 @@ export function createFollowCamera(
     for (const side of [1, -1])
       for (
         let aside = LOOK_EVERY;
-        metres < THIN.metres &&
-        !isFree(x + east * aside * side, y, z + south * aside * side);
+        metres < THIN.metres && !isFree(x + east * aside * side, y, z + south * aside * side);
         aside += LOOK_EVERY
       )
         metres += LOOK_EVERY;
     return metres < THIN.metres;
   };
   /** How far from the head it can be, up to `most` metres, and whether that is past something thin. */
-  const reach = (
-    from: Vector3,
-    way: Vector3,
-    most: number,
-    pastThin: boolean,
-  ) => {
+  const reach = (from: Vector3, way: Vector3, most: number, pastThin: boolean) => {
     const spot = new Vector3();
     const looks = Math.ceil(most / LOOK_EVERY);
-    const lookAt = (look: number) =>
-      spot.copy(from).addScaledVector(way, (look / looks) * most);
+    const lookAt = (look: number) => spot.copy(from).addScaledVector(way, (look / looks) * most);
     let past = false;
     let deep = 0;
     let end = 1;
@@ -157,12 +147,7 @@ export function createFollowCamera(
   };
   const head = () => new Vector3(at.x, at.y + HEAD, at.z);
   /** The least that it has to rise to get away from him, or else what gets it farthest. */
-  const neededLift = (
-    from: Vector3,
-    angle: number,
-    most: number,
-    pastThin: boolean,
-  ) => {
+  const neededLift = (from: Vector3, angle: number, most: number, pastThin: boolean) => {
     let best = { lift: 0, metres: 0 };
     for (const lifted of LIFTS) {
       const { metres } = reach(from, direction(angle, lifted), most, pastThin);
@@ -202,22 +187,16 @@ export function createFollowCamera(
       lift = rise - RISE - seen.up;
       return true;
     };
-    for (let metres = OUT.step; metres <= OUT.nearer; metres += OUT.step)
-      if (isWayOut(metres, NEARER)) return;
+    for (let metres = OUT.step; metres <= OUT.nearer; metres += OUT.step) if (isWayOut(metres, NEARER)) return;
     for (let metres = OUT.step; metres < OUT.most; metres += OUT.step)
       if (WAYS_OUT.some((out) => isWayOut(metres, out))) return;
   };
   /** What it would look at. */
   const goalOf = () => {
     const angle = round + seen.round;
-    const flat =
-      1 - MathUtils.smoothstep(RISE + seen.up + lift, RISE, LOOKS.steep);
+    const flat = 1 - MathUtils.smoothstep(RISE + seen.up + lift, RISE, LOOKS.steep);
     const ahead = LOOKS.ahead * flat * Math.min(1, length / LOOKS.from);
-    return new Vector3(
-      at.x + Math.sin(angle) * ahead,
-      at.y + LOOKS.above,
-      at.z + Math.cos(angle) * ahead,
-    );
+    return new Vector3(at.x + Math.sin(angle) * ahead, at.y + LOOKS.above, at.z + Math.cos(angle) * ahead);
   };
   const eyeOf = () => head().addScaledVector(direction(round, lift), length);
   const settle = (distance: number) => {
@@ -230,11 +209,7 @@ export function createFollowCamera(
   settle(look.distance);
 
   return {
-    advance(
-      seconds,
-      { position, heading, speed, bend },
-      { distance, ...looking },
-    ) {
+    advance(seconds, { position, heading, speed, bend }, { distance, ...looking }) {
       seen = { round: looking.round, up: looking.up };
       const moved = Math.hypot(position.x - at.x, position.z - at.z);
       at.x = position.x;
@@ -265,12 +240,7 @@ export function createFollowCamera(
       // On the way down there may be an eave that it is above now.
       if (goal < lift) {
         const lower = Math.max(goal, lift - SINKS_BY);
-        const { metres } = reach(
-          from,
-          direction(round, lower),
-          distance,
-          false,
-        );
+        const { metres } = reach(from, direction(round, lower), distance, false);
         if (metres < TOO_CLOSE) goal = lift;
       }
       const gap = goal - lift;
@@ -283,26 +253,16 @@ export function createFollowCamera(
       crossed = blocked ? crossed + seconds : 0;
       free = Math.max(NEAREST, Math.min(free, now.metres));
       const closer = (length - free) * eased(seconds, PACE.closer);
-      length -=
-        free < length
-          ? Math.min(closer, MOST.closer * seconds)
-          : (length - free) * eased(seconds, PACE.back);
+      length -= free < length ? Math.min(closer, MOST.closer * seconds) : (length - free) * eased(seconds, PACE.back);
       stayOut(from);
       const wanted = goalOf().sub(eyeOf());
       const turn = facing.angleTo(wanted);
       const share = Math.min(1, (MOST.turn * seconds) / Math.max(turn, 1e-6));
-      facing = facing
-        .normalize()
-        .lerp(wanted.clone().normalize(), share)
-        .setLength(wanted.length());
+      facing = facing.normalize().lerp(wanted.clone().normalize(), share).setLength(wanted.length());
     },
     shot(aspect) {
       const eye = eyeOf();
-      const view = MathUtils.lerp(
-        VIEW.usual,
-        VIEW.upright,
-        uprightShare(aspect),
-      );
+      const view = MathUtils.lerp(VIEW.usual, VIEW.upright, uprightShare(aspect));
       return {
         eye,
         target: eye.clone().add(facing),

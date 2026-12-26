@@ -4,9 +4,7 @@ import { useEffect } from "react";
 
 export function BlogScrollSpy() {
   useEffect(() => {
-    const links = Array.from(
-      document.querySelectorAll<HTMLAnchorElement>('.snav a[href^="#"]'),
-    );
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.snav a[href^="#"]'));
     if (links.length === 0) return;
 
     const sections = links
@@ -51,9 +49,7 @@ export function BlogScrollSpy() {
         if (top <= offset) currentId = entry.id;
       }
       // At page bottom, select the last section.
-      const atBottom =
-        window.innerHeight + window.scrollY >=
-        document.documentElement.scrollHeight - 8;
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 8;
       if (atBottom) currentId = last.id;
       setCurrent(currentId);
     };

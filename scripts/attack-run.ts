@@ -4,16 +4,9 @@ import { existsSync } from "node:fs";
 import { createServer } from "node:net";
 import path from "node:path";
 import { PNG_BYTES } from "../src/server/test-logo.ts";
-import type {
-  AttackCase,
-  AttackContext,
-  CompanyFixture,
-} from "./attack/attack-case.ts";
+import type { AttackCase, AttackContext, CompanyFixture } from "./attack/attack-case.ts";
 import { contentCases } from "./attack/content-cases.ts";
-import {
-  type FakeUpstreams,
-  startFakeUpstreams,
-} from "./attack/fake-upstreams.ts";
+import { type FakeUpstreams, startFakeUpstreams } from "./attack/fake-upstreams.ts";
 import { limitCases } from "./attack/limit-cases.ts";
 import { sessionCases } from "./attack/session-cases.ts";
 import { surfaceCases } from "./attack/surface-cases.ts";
@@ -25,12 +18,7 @@ import { createVisitorClient, type Secrets } from "./attack/visitor-client.ts";
 const root = path.join(import.meta.dirname, "..");
 const READY_TIMEOUT_MS = 60_000;
 
-const cases: AttackCase[] = [
-  ...sessionCases,
-  ...limitCases,
-  ...contentCases,
-  ...surfaceCases,
-];
+const cases: AttackCase[] = [...sessionCases, ...limitCases, ...contentCases, ...surfaceCases];
 
 function secret(): string {
   return randomBytes(32).toString("base64url");
@@ -68,25 +56,13 @@ async function seedCompanyPages(
       `INSERT INTO company_page
          (company_slug, role_slug, code, company_name, role_title, job_description, company_context, active, logo, logo_type)
        VALUES ($1, $2, $3, $4, 'Engineer', 'Build things.', '', $5, $6, 'image/png')`,
-      [
-        link.company,
-        link.role.slice(0, -5),
-        link.role.slice(-4),
-        link.name,
-        active,
-        PNG_BYTES,
-      ],
+      [link.company, link.role.slice(0, -5), link.role.slice(-4), link.name, active, PNG_BYTES],
     );
   }
   return { activeLink, inactiveLink };
 }
 
-function startServer(
-  port: number,
-  upstreams: FakeUpstreams,
-  secrets: Secrets,
-  log: string[],
-): ChildProcess {
+function startServer(port: number, upstreams: FakeUpstreams, secrets: Secrets, log: string[]): ChildProcess {
   const server = spawn("pnpm", ["start", "--port", String(port)], {
     cwd: root,
     detached: true,
@@ -168,9 +144,7 @@ async function main(): Promise<void> {
       ...(await seedCompanyPages(upstreams)),
       serverLog: () => log.join(""),
     });
-    console.log(
-      `\n${cases.length - failures} of ${cases.length} Part A cases passed.`,
-    );
+    console.log(`\n${cases.length - failures} of ${cases.length} Part A cases passed.`);
     if (failures > 0) process.exitCode = 1;
   } finally {
     stopServer(server);

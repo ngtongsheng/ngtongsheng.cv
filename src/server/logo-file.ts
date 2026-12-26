@@ -10,11 +10,7 @@ const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47];
 const RIFF = [0x52, 0x49, 0x46, 0x46];
 const WEBP = [0x57, 0x45, 0x42, 0x50];
 
-function startsWith(
-  bytes: Uint8Array,
-  signature: number[],
-  offset = 0,
-): boolean {
+function startsWith(bytes: Uint8Array, signature: number[], offset = 0): boolean {
   return signature.every((byte, index) => bytes[offset + index] === byte);
 }
 
@@ -22,9 +18,7 @@ function startsWith(
 export function checkLogo(bytes: Uint8Array): CompanyLogo {
   if (bytes.byteLength === 0) throw new Error("The logo file is empty.");
   if (bytes.byteLength > LOGO_MAX_BYTES) {
-    throw new Error(
-      `The logo is ${Math.ceil(bytes.byteLength / 1024)} KB; the limit is ${LOGO_MAX_BYTES / 1024} KB.`,
-    );
+    throw new Error(`The logo is ${Math.ceil(bytes.byteLength / 1024)} KB; the limit is ${LOGO_MAX_BYTES / 1024} KB.`);
   }
   if (startsWith(bytes, PNG_SIGNATURE)) return { type: "image/png", bytes };
   if (startsWith(bytes, RIFF) && startsWith(bytes, WEBP, 8)) {

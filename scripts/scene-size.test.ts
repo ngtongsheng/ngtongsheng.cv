@@ -29,21 +29,12 @@ function exported(name: string, looks: Record<string, number>): void {
 
 const ROOMY = { first: 1000, whole: 1000 };
 
-function check(
-  sets: Record<string, number>,
-  { computer = ROOMY, phone = ROOMY } = {},
-) {
+function check(sets: Record<string, number>, { computer = ROOMY, phone = ROOMY } = {}) {
   const budget = join(root, "budget.json");
   writeFileSync(budget, JSON.stringify({ sets, computer, phone }));
   const { status, stdout, stderr } = spawnSync(
     process.execPath,
-    [
-      "scripts/scene-size.mjs",
-      "--budget",
-      budget,
-      "--scenes",
-      join(root, "scene"),
-    ],
+    ["scripts/scene-size.mjs", "--budget", budget, "--scenes", join(root, "scene")],
     { encoding: "utf8" },
   );
   return { status, stdout, stderr };
@@ -54,17 +45,10 @@ describe("scene:size", () => {
     exported("corner", { dawn: 30, day: 30, dusk: 29, night: 29 });
     exported("land", { dawn: 8, day: 8, dusk: 9, night: 9 });
     mkdirSync(join(root, "scene", "not-made-yet"));
-    const { status, stdout } = check(
-      { corner: 30, land: 9, shops: 5 },
-      { computer: { first: 50, whole: 60 } },
-    );
+    const { status, stdout } = check({ corner: 30, land: 9, shops: 5 }, { computer: { first: 50, whole: 60 } });
     expect(status).toBe(0);
-    expect(stdout).toMatch(
-      /computer first +38 kB +38 kB +38 kB +38 kB +of 50 kB/,
-    );
-    expect(stdout).toMatch(
-      /computer whole +38 kB +38 kB +38 kB +38 kB +of 60 kB/,
-    );
+    expect(stdout).toMatch(/computer first +38 kB +38 kB +38 kB +38 kB +of 50 kB/);
+    expect(stdout).toMatch(/computer whole +38 kB +38 kB +38 kB +38 kB +of 60 kB/);
   });
 
   it("fails when one look of a set is over its share", () => {
@@ -81,10 +65,7 @@ describe("scene:size", () => {
     const folder = join(root, "scene", name);
     mkdirSync(folder, { recursive: true });
     writeFileSync(join(folder, "all.bin"), Buffer.alloc(size * 1000));
-    writeFileSync(
-      join(folder, `${name}.json`),
-      JSON.stringify({ files: { all: { file: "all.bin" } } }),
-    );
+    writeFileSync(join(folder, `${name}.json`), JSON.stringify({ files: { all: { file: "all.bin" } } }));
     const { status, stdout } = check({ characters: 25, sky: 300 });
     expect(status).toBe(code);
     expect(stdout).toMatch(new RegExp(`${name}( +${size} kB){4}`));
@@ -136,9 +117,7 @@ describe("scene:size", () => {
       expect(check({ land: 57 }, limits(size)).status).toBe(0);
       const { status, stderr } = check({ land: 57 }, limits(size - 1));
       expect(status).toBe(1);
-      expect(stderr).toBe(
-        `Problem: The ${step} download of a ${kind} is too big by night\n`,
-      );
+      expect(stderr).toBe(`Problem: The ${step} download of a ${kind} is too big by night\n`);
     });
   });
 

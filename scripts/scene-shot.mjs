@@ -157,12 +157,8 @@ async function pageSocketUrl(profileDir) {
     await sleep(200);
     try {
       // Chrome writes the port it picked into the profile once it is listening.
-      const [port] = (
-        await readFile(join(profileDir, "DevToolsActivePort"), "utf8")
-      ).split("\n");
-      const targets = await (
-        await fetch(`http://127.0.0.1:${port}/json`)
-      ).json();
+      const [port] = (await readFile(join(profileDir, "DevToolsActivePort"), "utf8")).split("\n");
+      const targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
       const page = targets.find((target) => target.type === "page");
       if (page) return page.webSocketDebuggerUrl;
     } catch (error) {
@@ -198,9 +194,7 @@ async function connect(socketUrl, onEvent) {
 const errors = [];
 function collectErrors(method, params) {
   if (method === "Runtime.consoleAPICalled" && params.type === "error") {
-    errors.push(
-      params.args.map((arg) => arg.description ?? arg.value).join(" "),
-    );
+    errors.push(params.args.map((arg) => arg.description ?? arg.value).join(" "));
   } else if (method === "Runtime.exceptionThrown") {
     const { exception, text } = params.exceptionDetails;
     errors.push(exception?.description ?? text);
@@ -235,8 +229,7 @@ function driveParts(text) {
     const [names = "", seconds] = part.split(":");
     const keys = names === "none" ? [] : names.split("+");
     const ms = Number(seconds) * 1000;
-    if (keys.some((key) => !Object.hasOwn(ARROWS, key)) || !(ms > 0))
-      throw new Error(`--play cannot read "${part}"`);
+    if (keys.some((key) => !Object.hasOwn(ARROWS, key)) || !(ms > 0)) throw new Error(`--play cannot read "${part}"`);
     return { keys, ms };
   });
 }
@@ -336,8 +329,7 @@ async function holdKeys(parts) {
   let held = [];
   for (const { keys, ms } of parts) {
     for (const key of held) if (!keys.includes(key)) await press("keyUp", key);
-    for (const key of keys)
-      if (!held.includes(key)) await press("rawKeyDown", key);
+    for (const key of keys) if (!held.includes(key)) await press("rawKeyDown", key);
     held = keys;
     await sleep(ms);
   }
@@ -372,9 +364,7 @@ const chrome = spawn(
     "--enable-gpu",
     "--ignore-gpu-blocklist",
     "--hide-scrollbars",
-    ...(values.uncapped
-      ? ["--disable-gpu-vsync", "--disable-frame-rate-limit"]
-      : []),
+    ...(values.uncapped ? ["--disable-gpu-vsync", "--disable-frame-rate-limit"] : []),
     "about:blank",
   ],
   { stdio: "ignore" },
@@ -421,10 +411,7 @@ try {
     await sleep(500);
   }
   if (drive) await startPlaying();
-  await Promise.all([
-    drive ? holdKeys(drive) : null,
-    series > 1 ? writeSeries() : null,
-  ]);
+  await Promise.all([drive ? holdKeys(drive) : null, series > 1 ? writeSeries() : null]);
   if (drive && series <= 1) await writePicture(out);
   const { result } = await send("Runtime.evaluate", {
     expression: MEASURE,
@@ -437,9 +424,7 @@ try {
     returnByValue: true,
   });
   const scene = loaded.result.value;
-  console.log(
-    JSON.stringify({ ...result.value, scene, sharpened, errors }, null, 2),
-  );
+  console.log(JSON.stringify({ ...result.value, scene, sharpened, errors }, null, 2));
 } finally {
   // Chrome drops the socket as it closes, so the reply may never come.
   send?.("Browser.close");

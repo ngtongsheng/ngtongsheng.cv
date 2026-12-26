@@ -34,10 +34,7 @@ export function meshNamed(model: Object3D, name: string): Mesh {
 /** The light stored in a byte: the sRGB curve on top of light / (light + range). */
 function decoded(byte: number, range: number): number {
   const value = byte / 255;
-  const share = Math.min(
-    value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4,
-    254.5 / 255,
-  );
+  const share = Math.min(value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4, 254.5 / 255);
   return (range * share) / (1 - share);
 }
 
@@ -102,27 +99,17 @@ export function dressStaticParts(
   };
   // The awning's sway goes by place, so the solids of no other set catch it.
   const solid = model.getObjectByName("solid");
-  if (textures.solid && solid instanceof Mesh)
-    replace(solid, bakedMaterial(textures.solid, range, time, true));
-  if (textures.ground)
-    replace(
-      meshNamed(model, "ground"),
-      bakedMaterial(textures.ground, range, time),
-    );
+  if (textures.solid && solid instanceof Mesh) replace(solid, bakedMaterial(textures.solid, range, time, true));
+  if (textures.ground) replace(meshNamed(model, "ground"), bakedMaterial(textures.ground, range, time));
 
   for (const entry of table) {
     const mesh = meshNamed(model, entry.node);
     if (!Array.isArray(mesh.material)) originals.add(mesh.material);
-    const colours = Float32Array.from(
-      tints.subarray(entry.offset, entry.offset + entry.count * 3),
-      (byte) => decoded(byte, range),
+    const colours = Float32Array.from(tints.subarray(entry.offset, entry.offset + entry.count * 3), (byte) =>
+      decoded(byte, range),
     );
     const { slotOffset, slots, slotTop } = entry;
-    if (
-      slotOffset === undefined ||
-      slots === undefined ||
-      slotTop === undefined
-    ) {
+    if (slotOffset === undefined || slots === undefined || slotTop === undefined) {
       colourPoints(mesh, colours);
       continue;
     }
@@ -132,8 +119,7 @@ export function dressStaticParts(
     const steps = new Float32Array(entry.count * 9);
     for (let copy = 0; copy < entry.count; copy++)
       for (let slot = 0; slot < slots; slot++)
-        steps[copy * 9 + slot] =
-          ((tints[slotOffset + copy * slots + slot] ?? 0) / 255) * slotTop;
+        steps[copy * 9 + slot] = ((tints[slotOffset + copy * slots + slot] ?? 0) / 255) * slotTop;
     const wind = windAnswer(entry.node, entry.still === true);
     colourCopies(mesh, colours, steps, wind, time);
   }

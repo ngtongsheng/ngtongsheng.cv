@@ -44,16 +44,11 @@ export function createAnimals(
   flock.group.add(shadows);
 
   const bodies = [...seated.bodies, ...strollers.bodies, ...grazing.bodies];
-  const update = (
-    time: number,
-    visitor: Visitor | null = null,
-    seconds = 0,
-  ) => {
+  const update = (time: number, visitor: Visitor | null = null, seconds = 0) => {
     seated.update(time, visitor, seconds);
     strollers.update(time, visitor);
     grazing.update(time, visitor, seconds);
-    for (const [i, patch] of moving.entries())
-      layPatch(shadows, seated.patches.length + i, patch);
+    for (const [i, patch] of moving.entries()) layPatch(shadows, seated.patches.length + i, patch);
     shadows.instanceMatrix.needsUpdate = true;
     flock.commit();
   };

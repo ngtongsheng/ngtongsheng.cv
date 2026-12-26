@@ -1,9 +1,7 @@
 /** The real island as the tests of play drive on it. */
 import { readFileSync } from "node:fs";
 import { vi } from "vitest";
-import layout from "../../../public/scene/land/layout.json" with {
-  type: "json",
-};
+import layout from "../../../public/scene/land/layout.json" with { type: "json" };
 import { besidePath } from "../characters/closed-path";
 import { loadCast } from "../characters/load-characters";
 import { LANE, parseRoad } from "../characters/ride";
@@ -25,10 +23,7 @@ export const lane = besidePath(parseRoad(layout), LANE);
 /** The people and animals as the browser loads them. Call with `fetch` free to be stubbed. */
 export async function loadNeighbours() {
   const look = JSON.parse(readFileSync("public/scene/corner/day.json", "utf8"));
-  vi.stubGlobal(
-    "fetch",
-    async (path: string) => new Response(readFileSync(`public${path}`)),
-  );
+  vi.stubGlobal("fetch", async (path: string) => new Response(readFileSync(`public${path}`)));
   const cast = await loadCast(look);
   vi.unstubAllGlobals();
   if (!cast) throw new Error("The characters did not load");
@@ -43,9 +38,7 @@ export function random(seed: number) {
 }
 
 export function fits(place: ScooterPlace): boolean {
-  return outlineAt(place).every(
-    ({ x, z, radius }) => map.roomAt(x, z).metres > radius,
-  );
+  return outlineAt(place).every(({ x, z, radius }) => map.roomAt(x, z).metres > radius);
 }
 
 /** Places where he fits, turned any way. */

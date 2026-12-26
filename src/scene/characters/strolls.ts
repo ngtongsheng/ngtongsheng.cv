@@ -20,11 +20,7 @@ const SETTLE = 0.8;
 const SAT = 0.66;
 
 /** How far a stroller has walked, how much it is moving and how far it has sat down, both 0 to 1. */
-export function strollAt(
-  time: number,
-  { speed, walk, rest }: Pick<Stroll, "speed" | "walk" | "rest">,
-  size = SIZE,
-) {
+export function strollAt(time: number, { speed, walk, rest }: Pick<Stroll, "speed" | "walk" | "rest">, size = SIZE) {
   // Whole strides, so that it stops with all four paws down.
   const far = Math.max(1, Math.round(walk / (STRIDE * size))) * STRIDE * size;
   const walking = far / speed + EASE;
@@ -44,8 +40,7 @@ export function strollAt(
     pace = (walking - u) / EASE;
   }
   const sit =
-    MathUtils.smoothstep(u, walking, walking + SETTLE) *
-    (1 - MathUtils.smoothstep(u, period - SETTLE, period));
+    MathUtils.smoothstep(u, walking, walking + SETTLE) * (1 - MathUtils.smoothstep(u, period - SETTLE, period));
   return { distance: round * far + along, pace, sit };
 }
 
@@ -56,11 +51,7 @@ export function strollAt(
 const WARY = { ahead: 0.45, metres: 1.15, side: 0.3, pace: 8 };
 
 /** Whether a cat at `distance` of its path would walk into him. */
-export function walksInto(
-  path: ClosedPath,
-  distance: number,
-  { x, z, heading }: Visitor,
-): boolean {
+export function walksInto(path: ClosedPath, distance: number, { x, z, heading }: Visitor): boolean {
   const middle = {
     x: x - Math.cos(heading) * WARY.side,
     z: z + Math.sin(heading) * WARY.side,
@@ -77,14 +68,8 @@ const UP = new Vector3(0, 1, 0);
 const AHEAD = new Vector3(0, 0, 1);
 const RIGHT = new Vector3(1, 0, 0);
 
-export function createStrollers(
-  flock: Flock,
-  places: (name: string) => Matrix4,
-  strolls: Stroll[],
-) {
-  const hips = [0, 1, 2, 3].map((leg) =>
-    new Vector3().setFromMatrixPosition(places(`walk-hip-${leg}`)),
-  );
+export function createStrollers(flock: Flock, places: (name: string) => Matrix4, strolls: Stroll[]) {
+  const hips = [0, 1, 2, 3].map((leg) => new Vector3().setFromMatrixPosition(places(`walk-hip-${leg}`)));
   const [first = new Vector3()] = hips;
   // The body tips about the line through the front hips.
   const pivot = new Vector3(0, first.y, first.z);
@@ -144,8 +129,7 @@ export function createStrollers(
     last = time;
     for (const [i, cat] of cats.entries()) {
       const { stroll, path, phase } = cat;
-      const blocked =
-        visitor !== null && walksInto(path, cat.distance, visitor);
+      const blocked = visitor !== null && walksInto(path, cat.distance, visitor);
       cat.going += ((blocked ? 0 : 1) - cat.going) * eased(passed, WARY.pace);
       cat.lag += passed * (1 - cat.going);
       const { distance, pace, sit } = strollAt(time + phase - cat.lag, stroll);
@@ -161,11 +145,7 @@ export function createStrollers(
       });
       const strides = distance / SIZE;
       // Paws come down while it waits.
-      const bob =
-        Math.abs(Math.sin((strides / STRIDE) * Math.PI * 2)) *
-        0.008 *
-        pace *
-        cat.going;
+      const bob = Math.abs(Math.sin((strides / STRIDE) * Math.PI * 2)) * 0.008 * pace * cat.going;
       body
         .copy(root)
         .multiply(move.makeTranslation(pivot.x, pivot.y + bob, pivot.z))
@@ -188,9 +168,7 @@ export function createStrollers(
           hip.x *= 1 + sit * 0.4;
         }
         hip.y += bob;
-        cat.legs[leg]?.put(
-          part.multiplyMatrices(root, legFrame(move, hip, foot, rest.y)),
-        );
+        cat.legs[leg]?.put(part.multiplyMatrices(root, legFrame(move, hip, foot, rest.y)));
       }
 
       // The head stays level on the neck, wherever the body takes it.

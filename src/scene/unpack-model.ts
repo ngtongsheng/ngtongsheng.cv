@@ -16,12 +16,7 @@ const TOP = 65535;
 
 const aligned = (offset: number) => (offset + 3) & ~3;
 
-function numbersAt(
-  buffer: ArrayBuffer,
-  offset: number,
-  count: number,
-  width: number,
-) {
+function numbersAt(buffer: ArrayBuffer, offset: number, count: number, width: number) {
   if (width === 1) return new Uint8Array(buffer, offset, count);
   if (width === 2) return new Uint16Array(buffer, offset, count);
   if (width === 4) return new Uint32Array(buffer, offset, count);
@@ -31,11 +26,7 @@ function numbersAt(
 /** Turns a packed model back into the GLB it was made from, byte for byte. Throws on anything else. */
 export function unpackModel(packed: ArrayBuffer): ArrayBuffer {
   const head = new DataView(packed);
-  if (
-    packed.byteLength < HEAD_BYTES ||
-    head.getUint32(0, true) !== MARK ||
-    head.getUint32(4, true) !== VERSION
-  )
+  if (packed.byteLength < HEAD_BYTES || head.getUint32(0, true) !== MARK || head.getUint32(4, true) !== VERSION)
     throw new Error(`Not a packed model of version ${VERSION}`);
   const textBytes = head.getUint32(8, true);
   const blobBytes = head.getUint32(12, true);
@@ -74,9 +65,7 @@ export function unpackModel(packed: ArrayBuffer): ArrayBuffer {
       for (let row = 0; row < rows; row++) {
         let number = 0;
         for (let byte = 0; byte < width; byte++)
-          number |=
-            (bytes[from + (byte * columns + column) * rows + row] ?? 0) <<
-            (8 * byte);
+          number |= (bytes[from + (byte * columns + column) * rows + row] ?? 0) << (8 * byte);
         if (method === DIFFERENCE) {
           known = (known + ((number >>> 1) ^ -(number & 1))) & wrap;
           number = known;
@@ -84,15 +73,13 @@ export function unpackModel(packed: ArrayBuffer): ArrayBuffer {
           number = known - number;
           if (number === known) known++;
         }
-        numbers[row * columns + column] =
-          step > 1 ? Math.min(number * step, TOP) : number;
+        numbers[row * columns + column] = step > 1 ? Math.min(number * step, TOP) : number;
       }
     }
     from += rows * columns * width;
     to += rows * columns * width;
   }
-  if (from !== packed.byteLength || aligned(to) !== glb.byteLength)
-    throw new Error("The packed model is damaged");
+  if (from !== packed.byteLength || aligned(to) !== glb.byteLength) throw new Error("The packed model is damaged");
   return glb;
 }
 
@@ -101,17 +88,12 @@ async function gunzipped(response: Response): Promise<ArrayBuffer> {
   const raw = await response.arrayBuffer();
   const [first, second] = new Uint8Array(raw, 0, 2);
   if (first !== 0x1f || second !== 0x8b) return raw;
-  const unzipped = new Blob([raw])
-    .stream()
-    .pipeThrough(new DecompressionStream("gzip"));
+  const unzipped = new Blob([raw]).stream().pipeThrough(new DecompressionStream("gzip"));
   return new Response(unzipped).arrayBuffer();
 }
 
 /** The model in a downloaded file. Unpacking and parsing are tasks of their own, so that neither holds up a frame. */
-export async function modelIn(
-  response: Response,
-  signal?: AbortSignal,
-): Promise<Group> {
+export async function modelIn(response: Response, signal?: AbortSignal): Promise<Group> {
   const packed = await gunzipped(response);
   await yieldToMain(signal);
   const glb = unpackModel(packed);

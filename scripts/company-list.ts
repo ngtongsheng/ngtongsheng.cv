@@ -21,10 +21,7 @@ interface Reader {
 }
 
 /** One line per page with its status, names, full link and creation date (UTC). */
-export async function listCompanyPages(
-  reader: Reader,
-  siteUrl: string,
-): Promise<string> {
+export async function listCompanyPages(reader: Reader, siteUrl: string): Promise<string> {
   const pages = await reader.pages();
   if (pages.length === 0) return "No company pages yet.";
   return pages

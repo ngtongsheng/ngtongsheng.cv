@@ -24,16 +24,10 @@ export interface AttackCase {
   run(context: AttackContext): Promise<string>;
 }
 
-export function expectStatus(
-  reply: Reply,
-  expected: number | readonly number[],
-  what: string,
-): void {
+export function expectStatus(reply: Reply, expected: number | readonly number[], what: string): void {
   const allowed = typeof expected === "number" ? [expected] : expected;
   if (!allowed.includes(reply.status)) {
-    throw new Error(
-      `${what}: expected ${allowed.join(" or ")}, got ${reply.status} ${reply.text.slice(0, 160)}`,
-    );
+    throw new Error(`${what}: expected ${allowed.join(" or ")}, got ${reply.status} ${reply.text.slice(0, 160)}`);
   }
 }
 

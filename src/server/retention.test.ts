@@ -23,10 +23,7 @@ async function addConversation(daysOld: number): Promise<string> {
     [daysOld],
   );
   const id = conversation?.id ?? "";
-  await database.db.query(
-    `INSERT INTO message (conversation_id, role, content) VALUES ($1, 'user', 'hello')`,
-    [id],
-  );
+  await database.db.query(`INSERT INTO message (conversation_id, role, content) VALUES ($1, 'user', 'hello')`, [id]);
   return id;
 }
 
@@ -39,9 +36,7 @@ async function addCvDownload(daysOld: number): Promise<void> {
 }
 
 async function count(table: "conversation" | "message"): Promise<number> {
-  const [row] = await database.db.query<{ n: number }>(
-    `SELECT count(*)::int AS n FROM ${table}`,
-  );
+  const [row] = await database.db.query<{ n: number }>(`SELECT count(*)::int AS n FROM ${table}`);
   return row?.n ?? 0;
 }
 
@@ -61,9 +56,7 @@ describe("migrations", () => {
       "spend_reservation",
       "usage_counter",
     ]);
-    const applied = await database.db.query<{ name: string }>(
-      "SELECT name FROM schema_migration",
-    );
+    const applied = await database.db.query<{ name: string }>("SELECT name FROM schema_migration");
     expect(applied.map((m) => m.name)).toEqual([
       "0001_initial.sql",
       "0002_spend_reservations.sql",
@@ -78,11 +71,7 @@ describe("migrations", () => {
         await database.pglite.exec(sql);
       },
       appliedNames: async () =>
-        (
-          await database.db.query<{ name: string }>(
-            "SELECT name FROM schema_migration",
-          )
-        ).map((row) => row.name),
+        (await database.db.query<{ name: string }>("SELECT name FROM schema_migration")).map((row) => row.name),
     });
     expect(again).toEqual([]);
   });
@@ -98,9 +87,7 @@ describe("deleteExpiredData", () => {
     expect(result.conversationsDeleted).toBe(1);
     expect(await count("conversation")).toBe(1);
     expect(await count("message")).toBe(1);
-    const [remaining] = await database.db.query<{ conversation_id: string }>(
-      "SELECT conversation_id FROM message",
-    );
+    const [remaining] = await database.db.query<{ conversation_id: string }>("SELECT conversation_id FROM message");
     expect(remaining?.conversation_id).toBe(kept);
   });
 
@@ -111,9 +98,7 @@ describe("deleteExpiredData", () => {
     const result = await deleteExpiredData(database.db);
 
     expect(result.cvDownloadsDeleted).toBe(1);
-    const remaining = await database.db.query<{ summary: string }>(
-      "SELECT summary FROM cv_download",
-    );
+    const remaining = await database.db.query<{ summary: string }>("SELECT summary FROM cv_download");
     expect(remaining.map((row) => row.summary)).toEqual(["1 days old"]);
   });
 
@@ -126,9 +111,7 @@ describe("deleteExpiredData", () => {
     const result = await deleteExpiredData(database.db);
 
     expect(result.countersDeleted).toBe(1);
-    const keys = await database.db.query<{ key: string }>(
-      "SELECT key FROM usage_counter",
-    );
+    const keys = await database.db.query<{ key: string }>("SELECT key FROM usage_counter");
     expect(keys.map((k) => k.key)).toEqual(["recent"]);
   });
 

@@ -7,9 +7,7 @@ describe("signText", () => {
   });
 
   it("caps names at 24 characters", () => {
-    expect(signText("A very long company name indeed")).toBe(
-      "A very long company name",
-    );
+    expect(signText("A very long company name indeed")).toBe("A very long company name");
   });
 
   it("counts an emoji as one character", () => {

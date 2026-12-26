@@ -29,8 +29,7 @@ describe("clearance", () => {
           [-1, -1],
         ] as const) {
           const top = thingHeight(x + east, z + south);
-          if (top > 0)
-            expect(lowestEye(x, z)).toBeGreaterThanOrEqual(top + 1.5);
+          if (top > 0) expect(lowestEye(x, z)).toBeGreaterThanOrEqual(top + 1.5);
         }
   });
 });

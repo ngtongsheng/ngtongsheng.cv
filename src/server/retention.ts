@@ -14,9 +14,7 @@ export interface RetentionResult {
 type DeletedCount = { deleted: number };
 
 // Messages go with their conversation through ON DELETE CASCADE.
-export async function deleteExpiredData(
-  db: Database,
-): Promise<RetentionResult> {
+export async function deleteExpiredData(db: Database): Promise<RetentionResult> {
   const [conversations] = await db.query<DeletedCount>(
     `WITH removed AS (
        DELETE FROM conversation

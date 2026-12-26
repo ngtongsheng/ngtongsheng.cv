@@ -58,10 +58,7 @@ export async function findCompanyLogo(
 }
 
 /** The company a conversation was started from. Only the server-stored row decides, never the request. */
-export async function companyPageOfConversation(
-  db: Database,
-  conversationId: string,
-): Promise<CompanyPage | null> {
+export async function companyPageOfConversation(db: Database, conversationId: string): Promise<CompanyPage | null> {
   const [row] = await db.query<CompanyRow>(
     `SELECT ${COLUMNS} FROM conversation c
      JOIN company_page cp ON cp.id = c.company_page_id

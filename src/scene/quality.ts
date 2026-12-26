@@ -79,8 +79,7 @@ export function fileKindFor(hints: DeviceHints): SceneFileKind {
 
 function isModest(hints: DeviceHints): boolean {
   return (
-    (hints.hardwareConcurrency !== undefined &&
-      hints.hardwareConcurrency <= 4) ||
+    (hints.hardwareConcurrency !== undefined && hints.hardwareConcurrency <= 4) ||
     (hints.deviceMemory !== undefined && hints.deviceMemory <= 4)
   );
 }

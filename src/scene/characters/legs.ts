@@ -17,12 +17,7 @@ export interface Step {
  * Foot `leg` (0 to 3) after walking `distance` metres. At a whole number of strides all four feet are on the
  * ground, so that is where to stop.
  */
-export function footStep(
-  leg: number,
-  distance: number,
-  stride: number,
-  raise: number,
-): Step {
+export function footStep(leg: number, distance: number, stride: number, raise: number): Step {
   const phase = (((distance / stride + (BEAT[leg] ?? 0)) % 1) + 1) % 1;
   const reach = stride * GROUNDED;
   // On the ground it goes back as fast as the body goes forward.
@@ -43,12 +38,7 @@ const sized = new Vector3();
  * The frame of a leg that hangs `length` below its own origin, turned and stretched so that it goes from the hip to
  * the foot. Both points are in the animal's frame.
  */
-export function legFrame(
-  out: Matrix4,
-  hip: Vector3,
-  foot: Vector3,
-  length: number,
-): Matrix4 {
+export function legFrame(out: Matrix4, hip: Vector3, foot: Vector3, length: number): Matrix4 {
   reachOut.subVectors(foot, hip);
   const long = reachOut.length();
   swung.setFromUnitVectors(DOWN, reachOut.divideScalar(long));

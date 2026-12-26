@@ -15,21 +15,15 @@ const STEEPEST = Math.tan(Math.PI / 3);
 
 const { cell, step, base, rows } = map;
 const WIDE = rows[0]?.length ?? 0;
-const tops = rows.map((row) =>
-  Array.from(row, (mark) => (mark.charCodeAt(0) - base) * step),
-);
+const tops = rows.map((row) => Array.from(row, (mark) => (mark.charCodeAt(0) - base) * step));
 
 /** Metres to the highest thing in the cell of a place, 0 off the island. */
 export function thingHeight(x: number, z: number): number {
-  return (
-    tops[Math.floor((z - map.z) / cell)]?.[Math.floor((x - map.x) / cell)] ?? 0
-  );
+  return tops[Math.floor((z - map.z) / cell)]?.[Math.floor((x - map.x) / cell)] ?? 0;
 }
 
 /** Cells around the island in which the allowed height comes down to nothing. */
-const AROUND = Math.ceil(
-  (Math.max(0, ...tops.map((row) => Math.max(...row))) + ROOM) / SLOPE / cell,
-);
+const AROUND = Math.ceil((Math.max(0, ...tops.map((row) => Math.max(...row))) + ROOM) / SLOPE / cell);
 const COLUMNS = WIDE + 2 * AROUND;
 const ROWS = rows.length + 2 * AROUND;
 
@@ -61,8 +55,7 @@ function lowest(): Float32Array {
         [COLUMNS + 1, cell * Math.SQRT2],
       ] as const) {
         const from = out[at - way * back];
-        if (from !== undefined)
-          out[at] = Math.max(out[at] ?? 0, from - SLOPE * metres);
+        if (from !== undefined) out[at] = Math.max(out[at] ?? 0, from - SLOPE * metres);
       }
     }
   return out;
@@ -77,27 +70,19 @@ export function lowestEye(x: number, z: number): number {
   const [i, j] = [Math.floor(u), Math.floor(v)];
   if (i < 0 || j < 0 || i >= COLUMNS - 1 || j >= ROWS - 1) return 0;
   const [right, down] = [u - i, v - j];
-  const at = (column: number, row: number) =>
-    allowed[row * COLUMNS + column] ?? 0;
+  const at = (column: number, row: number) => allowed[row * COLUMNS + column] ?? 0;
   const north = at(i, j) * (1 - right) + at(i + 1, j) * right;
   const south = at(i, j + 1) * (1 - right) + at(i + 1, j + 1) * right;
   return north * (1 - down) + south * down;
 }
 
 /** The lowest height at a place from which the eye also sees the target over what stands close in front of the eye. */
-export function lowestEyeSeeing(
-  eye: { x: number; z: number },
-  target: { x: number; y: number; z: number },
-): number {
+export function lowestEyeSeeing(eye: { x: number; z: number }, target: { x: number; y: number; z: number }): number {
   const [east, south] = [eye.x - target.x, eye.z - target.z];
   let above = 0;
   for (let share = IN_FRONT.from; share < 1; share += IN_FRONT.step) {
-    const pass =
-      lowestEye(target.x + east * share, target.z + south * share) - LOWER;
+    const pass = lowestEye(target.x + east * share, target.z + south * share) - LOWER;
     above = Math.max(above, (pass - target.y) / share);
   }
-  return Math.max(
-    lowestEye(eye.x, eye.z),
-    target.y + Math.min(above, Math.hypot(east, south) * STEEPEST),
-  );
+  return Math.max(lowestEye(eye.x, eye.z), target.y + Math.min(above, Math.hypot(east, south) * STEEPEST));
 }

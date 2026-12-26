@@ -12,15 +12,9 @@ export interface MigrationTarget {
 
 const migrationFile = /^\d{4}_[a-z0-9_]+\.sql$/;
 
-export const migrationsDirectory = path.join(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "../db/migrations",
-);
+export const migrationsDirectory = path.join(path.dirname(fileURLToPath(import.meta.url)), "../db/migrations");
 
-export async function applyMigrations(
-  target: MigrationTarget,
-  directory = migrationsDirectory,
-): Promise<string[]> {
+export async function applyMigrations(target: MigrationTarget, directory = migrationsDirectory): Promise<string[]> {
   await target.exec(
     "CREATE TABLE IF NOT EXISTS schema_migration (name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())",
   );
@@ -31,9 +25,7 @@ export async function applyMigrations(
   for (const file of pending) {
     const sql = await readFile(path.join(directory, file), "utf8");
     // The filename passed the pattern above, so it holds no quote characters.
-    await target.exec(
-      `${sql}\nINSERT INTO schema_migration (name) VALUES ('${file}');`,
-    );
+    await target.exec(`${sql}\nINSERT INTO schema_migration (name) VALUES ('${file}');`);
   }
   return pending;
 }
@@ -50,17 +42,11 @@ async function main(): Promise<void> {
         await pool.query(sql);
       },
       appliedNames: async () => {
-        const result = await pool.query<{ name: string }>(
-          "SELECT name FROM schema_migration",
-        );
+        const result = await pool.query<{ name: string }>("SELECT name FROM schema_migration");
         return result.rows.map((row) => row.name);
       },
     });
-    console.log(
-      applied.length
-        ? `Applied: ${applied.join(", ")}`
-        : "No pending migrations",
-    );
+    console.log(applied.length ? `Applied: ${applied.join(", ")}` : "No pending migrations");
   } finally {
     await pool.end();
   }

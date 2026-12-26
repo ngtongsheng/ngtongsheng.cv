@@ -17,7 +17,6 @@ export function holdThumb(steering: Readonly<Steering>): void {
 
 /** What the keys and the thumb want together. */
 export function withThumb(keys: Readonly<Steering>): Steering {
-  const sum = (axis: keyof Steering) =>
-    Math.max(-1, Math.min(1, keys[axis] + thumb[axis]));
+  const sum = (axis: keyof Steering) => Math.max(-1, Math.min(1, keys[axis] + thumb[axis]));
   return { ahead: sum("ahead"), turn: sum("turn") };
 }

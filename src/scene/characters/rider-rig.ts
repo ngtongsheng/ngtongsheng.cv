@@ -50,14 +50,7 @@ export interface RiderRig {
    * Without `leaning` everyone sits upright in a bend and in a stop. A rider who is `driven` by the visitor tips forward as
    * he brakes, looks around while he stands, and his cat looks where he steers.
    */
-  show(
-    pose: RigPose,
-    time: number,
-    delta: number,
-    energy: number,
-    leaning?: boolean,
-    driven?: boolean,
-  ): void;
+  show(pose: RigPose, time: number, delta: number, energy: number, leaning?: boolean, driven?: boolean): void;
 }
 
 export function createRiderRig(rider: Object3D): RiderRig {
@@ -67,10 +60,10 @@ export function createRiderRig(rider: Object3D): RiderRig {
   rider.add(torso);
   rider.updateWorldMatrix(true, true);
   for (const name of TORSO) torso.attach(nodeNamed(rider, name));
-  const shaken = [
-    ...PARTS_ON_WHEELS.map((name) => nodeNamed(rider, name)),
-    torso,
-  ].map((part) => ({ part, rest: part.position.y }));
+  const shaken = [...PARTS_ON_WHEELS.map((name) => nodeNamed(rider, name)), torso].map((part) => ({
+    part,
+    rest: part.position.y,
+  }));
 
   const wheels = WHEELS.map((name) => {
     const wheel = nodeNamed(rider, name);
@@ -111,45 +104,29 @@ export function createRiderRig(rider: Object3D): RiderRig {
     },
     show(pose, time, delta, energy, leaning = true, driven = false) {
       const { position, heading, pitch, roll, speed, bend } = pose;
-      const braked =
-        delta > 0 ? (Math.abs(shown.speed) - Math.abs(speed)) / delta : 0;
+      const braked = delta > 0 ? (Math.abs(shown.speed) - Math.abs(speed)) / delta : 0;
       shown = { ...pose, position: position.clone() };
       before.copy(rider.position);
       rider.position.copy(position);
       rider.rotation.set(-pitch, heading, roll);
 
       // Rolling without slipping, by what the rig moved.
-      const rolled =
-        (before.distanceTo(position) / radius) * (speed < 0 ? -1 : 1);
+      const rolled = (before.distanceTo(position) / radius) * (speed < 0 ? -1 : 1);
       for (const wheel of wheels) wheel.rotation.x += rolled;
-      const wanted = MathUtils.clamp(
-        Math.atan(wheelbase * bend),
-        -MOST_STEER,
-        MOST_STEER,
-      );
+      const wanted = MathUtils.clamp(Math.atan(wheelbase * bend), -MOST_STEER, MOST_STEER);
       steer += (wanted - steer) * eased(delta, 9);
       frontWheel.rotation.y = steer;
 
-      const pull = leaning
-        ? MathUtils.clamp(
-            LEAN.perPull * speed ** 2 * bend,
-            -LEAN.most,
-            LEAN.most,
-          )
-        : 0;
+      const pull = leaning ? MathUtils.clamp(LEAN.perPull * speed ** 2 * bend, -LEAN.most, LEAN.most) : 0;
       lean += (pull - lean) * eased(delta, 3);
       torso.rotation.z = -lean;
       cat.rotation.z = -lean * 0.7;
-      const forward =
-        driven && leaning
-          ? MathUtils.clamp((braked - TIP.from) * TIP.per, 0, TIP.most)
-          : 0;
+      const forward = driven && leaning ? MathUtils.clamp((braked - TIP.from) * TIP.per, 0, TIP.most) : 0;
       tip += (forward - tip) * eased(delta, 8);
       torso.rotation.x = tip;
       const stands = driven && Math.abs(speed) < STILL.speed;
       still += ((stands ? 1 : 0) - still) * eased(delta, 1);
-      catLooks +=
-        ((driven ? steer * CAT_TURN : 0) - catLooks) * eased(delta, 6);
+      catLooks += ((driven ? steer * CAT_TURN : 0) - catLooks) * eased(delta, 6);
       cat.rotation.y = catTurn + catLooks;
 
       // The engine shakes everything that sits on the wheels, more while an answer streams.
@@ -158,14 +135,9 @@ export function createRiderRig(rider: Object3D): RiderRig {
       for (const { part, rest } of shaken) part.position.y = rest + lift;
       head.rotation.y =
         headTurn +
-        MathUtils.lerp(
-          Math.sin(time * 0.5) * 0.06,
-          Math.sin(time * 0.45) * STILL.turns,
-          still,
-        ) +
+        MathUtils.lerp(Math.sin(time * 0.5) * 0.06, Math.sin(time * 0.45) * STILL.turns, still) +
         steer * 0.6;
-      scarf.rotation.y =
-        scarfTurn + Math.sin(time * (2.3 + energy * 2)) * 0.035;
+      scarf.rotation.y = scarfTurn + Math.sin(time * (2.3 + energy * 2)) * 0.035;
       const wind = Math.abs(speed);
       flutter += delta * (2 + wind * 1.6);
       scarfEnd.stream(wind, flutter);

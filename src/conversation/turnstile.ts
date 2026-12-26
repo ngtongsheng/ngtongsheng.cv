@@ -1,6 +1,5 @@
 // Cloudflare Turnstile through its plain script, loaded only when the visitor first sends a message.
-const SCRIPT_URL =
-  "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+const SCRIPT_URL = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 
 type RenderOptions = {
   sitekey: string;
@@ -29,10 +28,7 @@ function loadTurnstile(): Promise<Turnstile> {
     const script = document.createElement("script");
     script.src = SCRIPT_URL;
     script.async = true;
-    script.onload = () =>
-      window.turnstile
-        ? resolve(window.turnstile)
-        : reject(new Error("Turnstile missing"));
+    script.onload = () => (window.turnstile ? resolve(window.turnstile) : reject(new Error("Turnstile missing")));
     script.onerror = () => reject(new Error("Turnstile did not load"));
     document.head.append(script);
   }).catch((error: unknown) => {
@@ -47,9 +43,7 @@ function loadTurnstile(): Promise<Turnstile> {
  * Runs the check in the container (it only shows itself if Cloudflare wants the visitor to click).
  * Resolves with a single-use token, or null when the check failed or could not run.
  */
-export async function runBotCheck(
-  container: HTMLElement,
-): Promise<string | null> {
+export async function runBotCheck(container: HTMLElement): Promise<string | null> {
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
   if (!siteKey) return null;
   let turnstile: Turnstile;

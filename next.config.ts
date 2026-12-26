@@ -7,15 +7,9 @@ const config: NextConfig = {
   devIndicators: false,
   // The blog page reads its article from disk at runtime; make sure the file ships with the route.
   outputFileTracingIncludes: {
-    "/blog/how-i-automate-my-work": [
-      "./src/app/blog/how-i-automate-my-work/article.html",
-    ],
-    "/blog/how-our-agentic-setup-works": [
-      "./src/app/blog/how-our-agentic-setup-works/article.html",
-    ],
-    "/blog/from-singing-to-rust-apps": [
-      "./src/app/blog/from-singing-to-rust-apps/article.html",
-    ],
+    "/blog/how-i-automate-my-work": ["./src/app/blog/how-i-automate-my-work/article.html"],
+    "/blog/how-our-agentic-setup-works": ["./src/app/blog/how-our-agentic-setup-works/article.html"],
+    "/blog/from-singing-to-rust-apps": ["./src/app/blog/from-singing-to-rust-apps/article.html"],
   },
   async headers() {
     return [
@@ -31,8 +25,7 @@ const config: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           {
             key: "Permissions-Policy",
-            value:
-              "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+            value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
           },
         ],
       },

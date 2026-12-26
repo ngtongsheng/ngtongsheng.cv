@@ -62,8 +62,7 @@ function softPoints(geometry: BufferGeometry, viewHeight: IUniform<number>) {
 /** One entry per lamp: its middle and how far its glass reaches from there. */
 function lampSpots(mesh: Mesh) {
   const position = mesh.geometry.getAttribute("position");
-  const spots: { seed: Vector3; sum: Vector3; count: number; reach: number }[] =
-    [];
+  const spots: { seed: Vector3; sum: Vector3; count: number; reach: number }[] = [];
   const point = new Vector3();
   for (let i = 0; i < position.count; i++) {
     point.fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld);
@@ -82,11 +81,7 @@ function lampSpots(mesh: Mesh) {
   }));
 }
 
-export function createLampGlows(
-  model: Object3D,
-  glows: Manifest["glows"],
-  viewHeight: IUniform<number>,
-) {
+export function createLampGlows(model: Object3D, glows: Manifest["glows"], viewHeight: IUniform<number>) {
   model.updateMatrixWorld(true);
   const places: number[] = [];
   const sizes: number[] = [];

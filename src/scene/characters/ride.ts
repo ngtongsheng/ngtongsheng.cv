@@ -2,13 +2,7 @@
 import { type Object3D, Vector3 } from "three";
 import { z } from "zod";
 import layout from "../../../public/scene/land/layout.json";
-import {
-  besidePath,
-  type ClosedPath,
-  closestDistance,
-  createClosedPath,
-  shortTurn,
-} from "./closed-path";
+import { besidePath, type ClosedPath, closestDistance, createClosedPath, shortTurn } from "./closed-path";
 import { createRiderRig, eased, type RiderRig } from "./rider-rig";
 
 /** Metres per second. */

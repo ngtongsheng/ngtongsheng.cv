@@ -51,23 +51,16 @@ export interface WayHome {
   steer(seconds: number, motion: Readonly<ScooterMotion>): Steering;
 }
 
-export function createWayHome(
-  map: Pick<DriveMap, "wayToRoad">,
-  lane: ClosedPath,
-): WayHome {
-  const points = Array.from(
-    { length: Math.ceil(lane.length / EVERY) },
-    (_, i) => {
-      const { position, heading } = lane.at(i * EVERY);
-      return { x: position.x, z: position.z, heading };
-    },
-  );
+export function createWayHome(map: Pick<DriveMap, "wayToRoad">, lane: ClosedPath): WayHome {
+  const points = Array.from({ length: Math.ceil(lane.length / EVERY) }, (_, i) => {
+    const { position, heading } = lane.at(i * EVERY);
+    return { x: position.x, z: position.z, heading };
+  });
   const nearest = (x: number, z: number) => {
     let best = { along: 0, metres: Number.POSITIVE_INFINITY, heading: 0 };
     for (const [i, point] of points.entries()) {
       const metres = Math.hypot(point.x - x, point.z - z);
-      if (metres < best.metres)
-        best = { along: i * EVERY, metres, heading: point.heading };
+      if (metres < best.metres) best = { along: i * EVERY, metres, heading: point.heading };
     }
     return best;
   };
@@ -95,12 +88,7 @@ export function createWayHome(
   let backing = 0;
   let held = 0;
 
-  const isBacking = (
-    passed: number,
-    off: number,
-    away: number,
-    speed: number,
-  ) => {
+  const isBacking = (passed: number, off: number, away: number, speed: number) => {
     const free = backing > 0 ? BACKING.free : BACKING.freeAhead;
     held = Math.abs(speed) < free ? held + passed : 0;
     if (backing <= 0) {
@@ -113,8 +101,7 @@ export function createWayHome(
     }
     backing += passed;
     if (backing > BACKING.least && off < BACKING.until) backing = 0;
-    else if (backing > BACKING.most || held > BACKING.held)
-      backing = -BACKING.rest;
+    else if (backing > BACKING.most || held > BACKING.held) backing = -BACKING.rest;
     if (backing <= 0) held = 0;
     return backing > 0;
   };
@@ -153,13 +140,9 @@ export function createWayHome(
       )
         state = "joined";
       else state = makesWay(motion) ? "driving" : "stuck";
-      if (isBacking(passed, Math.abs(off), away, speed))
-        return { ahead: -1, turn: -Math.sign(off) };
+      if (isBacking(passed, Math.abs(off), away, speed)) return { ahead: -1, turn: -Math.sign(off) };
       // The circle through the goal that he is on already, as bars: the turn of the scooter gets wider with speed.
-      const bend =
-        Math.abs(off) > Math.PI / 2
-          ? Math.sign(off)
-          : (2 * Math.sin(off)) / Math.max(away, 0.5);
+      const bend = Math.abs(off) > Math.PI / 2 ? Math.sign(off) : (2 * Math.sin(off)) / Math.max(away, 0.5);
       const turn = MathUtils.clamp(bend * (2 + 0.15 * speed ** 2), -1, 1);
       const slower = MathUtils.smoothstep(Math.abs(off), 0.3, 1.5);
       return { ahead: MathUtils.lerp(AHEAD, SLOWEST, slower), turn };

@@ -21,9 +21,6 @@ export interface Visitor {
   heading: number;
 }
 
-export function stillBody(
-  [x, y, z]: readonly [number, number, number],
-  radius: number,
-): Body {
+export function stillBody([x, y, z]: readonly [number, number, number], radius: number): Body {
   return { x, y, z, radius, keeps: { x, z, radius } };
 }

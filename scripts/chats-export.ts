@@ -5,10 +5,7 @@ import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { Pool } from "@neondatabase/serverless";
 import { z } from "zod";
-import {
-  filterChats,
-  type StoredConversation,
-} from "../src/eval/chat-filter.ts";
+import { filterChats, type StoredConversation } from "../src/eval/chat-filter.ts";
 import { evalConversations } from "../src/eval/questions.ts";
 import { visitorKeyOfIp } from "../src/server/visitor-key.ts";
 import { contentCaseMessages } from "./attack/content-cases.ts";
@@ -96,23 +93,16 @@ async function readOwnerKeys(): Promise<string[]> {
 /** Adds this machine's current addresses to the keys of every address the owner has exported from. */
 async function recordOwnerKeys(secret: string): Promise<Set<string>> {
   const addresses = await Promise.all(IP_SERVICES.map(publicIp));
-  const current = addresses.flatMap((ip) =>
-    ip === null ? [] : [visitorKeyOfIp(ip, secret)],
-  );
+  const current = addresses.flatMap((ip) => (ip === null ? [] : [visitorKeyOfIp(ip, secret)]));
   if (current.length === 0) {
-    console.warn(
-      "Warning: no public IP found; only owner keys recorded earlier are excluded.",
-    );
+    console.warn("Warning: no public IP found; only owner keys recorded earlier are excluded.");
   }
   const keys = new Set([...(await readOwnerKeys()), ...current]);
   await writeFile(OWNER_KEYS_FILE, `${JSON.stringify([...keys], null, 2)}\n`);
   return keys;
 }
 
-async function conversationsSince(
-  databaseUrl: string,
-  since: string | undefined,
-): Promise<StoredConversation[]> {
+async function conversationsSince(databaseUrl: string, since: string | undefined): Promise<StoredConversation[]> {
   const pool = new Pool({ connectionString: databaseUrl });
   try {
     const result = await pool.query<StoredConversation>(CONVERSATIONS_SINCE, [

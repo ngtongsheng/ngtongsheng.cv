@@ -33,8 +33,7 @@ export function PlayButton({
   const wasPlaying = useRef(playing);
   // Back where the visitor started from, however play ended.
   useEffect(() => {
-    if (wasPlaying.current && !playing)
-      playRef.current?.focus({ preventScroll: true });
+    if (wasPlaying.current && !playing) playRef.current?.focus({ preventScroll: true });
     wasPlaying.current = playing;
   }, [playing]);
 
@@ -56,13 +55,7 @@ export function PlayButton({
           </svg>
           Leave
         </button>
-        <button
-          key="back"
-          type="button"
-          className="play back"
-          aria-keyshortcuts="R"
-          onClick={() => scene.backToRoad()}
-        >
+        <button key="back" type="button" className="play back" aria-keyshortcuts="R" onClick={() => scene.backToRoad()}>
           Back to the road
         </button>
         <DriveStick key="stick" />

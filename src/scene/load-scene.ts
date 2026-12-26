@@ -9,13 +9,7 @@ const folderOf = (set: string) => `/scene/${set}/`;
 const CORNER = folderOf("corner");
 
 /** The rest of the island (art/budget.json), in the order in which it is loaded. */
-export const SET_NAMES = [
-  "land",
-  "landmarks",
-  "shops",
-  "crafts",
-  "yards",
-] as const;
+export const SET_NAMES = ["land", "landmarks", "shops", "crafts", "yards"] as const;
 
 const lookSchema = z.enum(["dawn", "day", "dusk", "night"]);
 
@@ -135,9 +129,7 @@ export function filesFor<Files, Phone extends { sharp: z.infer<typeof sharp> }>(
 ) {
   const { sharp: phoneSharp, ...phone } = manifest.phone;
   const [files, later] =
-    kind === "phone"
-      ? [{ ...manifest.files, ...phone }, phoneSharp]
-      : [manifest.files, manifest.sharp];
+    kind === "phone" ? [{ ...manifest.files, ...phone }, phoneSharp] : [manifest.files, manifest.sharp];
   const paths: SharpPaths = {};
   for (const name of pictures.keyof().options) {
     const entry = later[name];
@@ -169,8 +161,7 @@ export interface SetFiles {
 }
 
 function answered(response: Response): Response {
-  if (!response.ok)
-    throw new Error(`Scene file ${response.url} answered ${response.status}`);
+  if (!response.ok) throw new Error(`Scene file ${response.url} answered ${response.status}`);
   return response;
 }
 
@@ -179,10 +170,7 @@ async function get(path: string, signal?: AbortSignal): Promise<Response> {
 }
 
 /** The stored bytes reach the shader as they are: no colour profile, no premultiplying. */
-export async function picture(
-  path: string,
-  signal?: AbortSignal,
-): Promise<ImageBitmap> {
+export async function picture(path: string, signal?: AbortSignal): Promise<ImageBitmap> {
   const blob = await (await get(path, signal)).blob();
   return createImageBitmap(blob, {
     colorSpaceConversion: "none",
@@ -194,32 +182,22 @@ async function modelAt(path: string, signal?: AbortSignal): Promise<Group> {
   return modelIn(await get(path, signal), signal);
 }
 
-async function bytesAt(
-  path: string,
-  signal?: AbortSignal,
-): Promise<Uint8Array> {
+async function bytesAt(path: string, signal?: AbortSignal): Promise<Uint8Array> {
   return new Uint8Array(await (await get(path, signal)).arrayBuffer());
 }
 
-export async function loadScene(
-  look: LookName,
-  kind: SceneFileKind,
-  signal?: AbortSignal,
-): Promise<SceneFiles> {
-  const manifest = parseManifest(
-    await (await get(`${CORNER}${look}.json`, signal)).json(),
-  );
+export async function loadScene(look: LookName, kind: SceneFileKind, signal?: AbortSignal): Promise<SceneFiles> {
+  const manifest = parseManifest(await (await get(`${CORNER}${look}.json`, signal)).json());
   const { files, sharp } = filesFor(manifest, kind, CORNER);
-  const [model, tints, solid, ground, movers, surroundings, tone] =
-    await Promise.all([
-      modelAt(CORNER + files.model.file, signal),
-      bytesAt(CORNER + files.tints.file, signal),
-      picture(CORNER + files.solid.file, signal),
-      picture(CORNER + files.ground.file, signal),
-      picture(CORNER + files.movers.file, signal),
-      picture(CORNER + files.surroundings.file, signal),
-      picture(CORNER + files.tone.file, signal),
-    ]);
+  const [model, tints, solid, ground, movers, surroundings, tone] = await Promise.all([
+    modelAt(CORNER + files.model.file, signal),
+    bytesAt(CORNER + files.tints.file, signal),
+    picture(CORNER + files.solid.file, signal),
+    picture(CORNER + files.ground.file, signal),
+    picture(CORNER + files.movers.file, signal),
+    picture(CORNER + files.surroundings.file, signal),
+    picture(CORNER + files.tone.file, signal),
+  ]);
   signal?.throwIfAborted();
   return {
     manifest,

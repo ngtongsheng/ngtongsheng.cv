@@ -2,9 +2,7 @@ import { readFile } from "node:fs/promises";
 import type { Object3D } from "three";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import day from "../../../public/scene/corner/day.json" with { type: "json" };
-import layout from "../../../public/scene/land/layout.json" with {
-  type: "json",
-};
+import layout from "../../../public/scene/land/layout.json" with { type: "json" };
 import { nodeNamed } from "../static-parts";
 import { modelIn } from "../unpack-model";
 import { shortTurn } from "./closed-path";
@@ -33,10 +31,7 @@ function offCentre(point: { x: number; z: number }) {
   let nearest = Number.POSITIVE_INFINITY;
   for (let along = 0; along < road.length; along += 0.1) {
     const { position } = road.at(along);
-    nearest = Math.min(
-      nearest,
-      Math.hypot(position.x - point.x, position.z - point.z),
-    );
+    nearest = Math.min(nearest, Math.hypot(position.x - point.x, position.z - point.z));
   }
   return nearest;
 }
@@ -71,13 +66,9 @@ describe("createRide", () => {
       driven += moved;
       expect(moved).toBeLessThan(1.05 * SPEED * FRAME);
       expect(wheel.rotation.x - before.roll).toBeCloseTo(moved / radius, 6);
-      expect(
-        Math.abs(shortTurn(rider.rotation.y - before.heading)),
-      ).toBeLessThan(0.1);
+      expect(Math.abs(shortTurn(rider.rotation.y - before.heading))).toBeLessThan(0.1);
       const heading = Math.atan2(step.x, step.z);
-      expect(Math.abs(shortTurn(rider.rotation.y - heading))).toBeLessThan(
-        0.12,
-      );
+      expect(Math.abs(shortTurn(rider.rotation.y - heading))).toBeLessThan(0.12);
       expect(moved / FRAME).toBeCloseTo(SPEED, 0);
     }
     expect(time).toBeCloseTo(ride.lap / SPEED, 0);
@@ -85,9 +76,7 @@ describe("createRide", () => {
   });
 
   it("keeps all three wheels on the sand, all the way round", () => {
-    const wheels = ["front", "rear", "sidecar"].map((name) =>
-      nodeNamed(rider, `rider-wheel-${name}`),
-    );
+    const wheels = ["front", "rear", "sidecar"].map((name) => nodeNamed(rider, `rider-wheel-${name}`));
     for (let frame = 0; frame < 60 * 24; frame++) {
       ride.update(frame * FRAME, FRAME, 0);
       if (frame % 10) continue;
@@ -103,10 +92,7 @@ describe("createRide", () => {
     for (let frame = 0; frame < 600; frame++) ride.update(0, FRAME, 1);
     const before = rider.position.clone();
     ride.update(0, FRAME, 1);
-    expect(rider.position.distanceTo(before) / FRAME).toBeCloseTo(
-      1.8 * SPEED,
-      0,
-    );
+    expect(rider.position.distanceTo(before) / FRAME).toBeCloseTo(1.8 * SPEED, 0);
   });
 });
 

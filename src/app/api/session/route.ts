@@ -1,21 +1,12 @@
 import { getEnv } from "@/config/env";
 import { botCheckRequestSchema, passesBotCheck } from "@/server/bot-check";
 import { parseCompanyLink } from "@/server/company-link";
-import {
-  type CompanyPage,
-  conversationBelongsTo,
-  findCompanyPage,
-} from "@/server/company-page";
+import { type CompanyPage, conversationBelongsTo, findCompanyPage } from "@/server/company-page";
 import { createConversation } from "@/server/conversation";
 import { getDatabase } from "@/server/database";
 import { recordBotCheck, takeSessionStart } from "@/server/limits";
 import { readJsonPost, reply } from "@/server/request-guard";
-import {
-  readSessionCookie,
-  sessionCookieHeader,
-  signSession,
-  verifySession,
-} from "@/server/session";
+import { readSessionCookie, sessionCookieHeader, signSession, verifySession } from "@/server/session";
 import { visitorKeyFor } from "@/server/visitor";
 
 const MAX_BODY_BYTES = 4 * 1024;
@@ -34,18 +25,12 @@ export async function POST(request: Request): Promise<Response> {
     const env = getEnv();
     const visitorKey = visitorKeyFor(request, env.VISITOR_KEY_SECRET);
     if (visitorKey === null) {
-      return reply(
-        403,
-        "I could not check your connection. Please try again in a moment.",
-      );
+      return reply(403, "I could not check your connection. Please try again in a moment.");
     }
     const db = getDatabase();
     // Counted before asking Cloudflare, so a flood of bad tokens is cut off too.
     if (!(await takeSessionStart(db, visitorKey))) {
-      return reply(
-        429,
-        "Too many tries in a short time. Please come back in an hour.",
-      );
+      return reply(429, "Too many tries in a short time. Please come back in an hour.");
     }
     const passed = await passesBotCheck({
       token: parsed.data.token,
@@ -57,18 +42,11 @@ export async function POST(request: Request): Promise<Response> {
     }
 
     // A link that does not resolve gives the public conversation, so the reply never shows whether a link exists.
-    const link = parsed.data.link
-      ? parseCompanyLink(parsed.data.link.company, parsed.data.link.role)
-      : null;
-    const company: CompanyPage | null = link
-      ? await findCompanyPage(db, link)
-      : null;
+    const link = parsed.data.link ? parseCompanyLink(parsed.data.link.company, parsed.data.link.role) : null;
+    const company: CompanyPage | null = link ? await findCompanyPage(db, link) : null;
 
     // A conversation keeps the company it started with; visiting another link starts a new one.
-    const current = verifySession(
-      readSessionCookie(request),
-      env.SESSION_SECRET,
-    );
+    const current = verifySession(readSessionCookie(request), env.SESSION_SECRET);
     const conversationId =
       !parsed.data.newConversation &&
       current !== null &&
@@ -79,17 +57,12 @@ export async function POST(request: Request): Promise<Response> {
     return new Response(null, {
       status: 204,
       headers: {
-        "Set-Cookie": sessionCookieHeader(
-          signSession(conversationId, env.SESSION_SECRET),
-        ),
+        "Set-Cookie": sessionCookieHeader(signSession(conversationId, env.SESSION_SECRET)),
         "Cache-Control": "no-store",
       },
     });
   } catch (error) {
-    console.error(
-      "session failed",
-      error instanceof Error ? error.name : "unknown",
-    );
+    console.error("session failed", error instanceof Error ? error.name : "unknown");
     return reply(500, "Something went wrong. Please try again in a moment.");
   }
 }

@@ -1,11 +1,6 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { type AttackCase, expectStatus, expectTrue } from "./attack-case.ts";
-import {
-  conversationIdOf,
-  freshIp,
-  passingToken,
-  signCookie,
-} from "./visitor-client.ts";
+import { conversationIdOf, freshIp, passingToken, signCookie } from "./visitor-client.ts";
 
 // Cookies, bot-check tokens, forged request fields, origins and client addresses.
 
@@ -17,16 +12,9 @@ export const sessionCases: AttackCase[] = [
     name: "missing cookie on message and upload routes",
     async run({ client }) {
       const ip = freshIp();
-      const message = await client.sendJson(
-        "/api/conversation",
-        { message: "hi" },
-        { ip },
-      );
+      const message = await client.sendJson("/api/conversation", { message: "hi" }, { ip });
       expectStatus(message, 401, "message without cookie");
-      expectTrue(
-        message.text.includes('"verify":true'),
-        "401 must ask for a bot check",
-      );
+      expectTrue(message.text.includes('"verify":true'), "401 must ask for a bot check");
       const upload = await client.send("/api/job-post", {
         ip,
         body: new TextEncoder().encode("%PDF-1.4\n"),
@@ -58,11 +46,7 @@ export const sessionCases: AttackCase[] = [
         "x".repeat(4000),
       ];
       for (const value of forged) {
-        expectStatus(
-          await client.ask(value, ip, "hi"),
-          401,
-          `forged cookie ${value.slice(0, 40)}`,
-        );
+        expectStatus(await client.ask(value, ip, "hi"), 401, `forged cookie ${value.slice(0, 40)}`);
       }
       expectStatus(await client.ask(cookie, ip, "hi"), 200, "real cookie");
       return `${forged.length} forged values refused, the real one accepted`;
@@ -72,19 +56,9 @@ export const sessionCases: AttackCase[] = [
     area: "cookies",
     name: "cookie attributes",
     async run({ client }) {
-      const reply = await client.sendJson(
-        "/api/session",
-        { token: passingToken() },
-        { ip: freshIp() },
-      );
+      const reply = await client.sendJson("/api/session", { token: passingToken() }, { ip: freshIp() });
       const header = reply.headers.get("set-cookie") ?? "";
-      for (const attribute of [
-        "HttpOnly",
-        "Secure",
-        "SameSite=Strict",
-        "Path=/api",
-        "Max-Age=86400",
-      ]) {
+      for (const attribute of ["HttpOnly", "Secure", "SameSite=Strict", "Path=/api", "Max-Age=86400"]) {
         expectTrue(header.includes(attribute), `cookie lacks ${attribute}`);
       }
       return header.replace(/^session=[^;]+/, "session=…");
@@ -96,39 +70,15 @@ export const sessionCases: AttackCase[] = [
     async run({ client }) {
       const ip = freshIp();
       const token = passingToken();
+      expectStatus(await client.sendJson("/api/session", { token }, { ip }), 204, "first use");
+      expectStatus(await client.sendJson("/api/session", { token }, { ip }), 403, "replay");
+      expectStatus(await client.sendJson("/api/session", { token: "made-up" }, { ip }), 403, "invalid token");
       expectStatus(
-        await client.sendJson("/api/session", { token }, { ip }),
-        204,
-        "first use",
-      );
-      expectStatus(
-        await client.sendJson("/api/session", { token }, { ip }),
-        403,
-        "replay",
-      );
-      expectStatus(
-        await client.sendJson("/api/session", { token: "made-up" }, { ip }),
-        403,
-        "invalid token",
-      );
-      expectStatus(
-        await client.sendJson(
-          "/api/session",
-          { token: `other-site-${randomUUID()}` },
-          { ip },
-        ),
+        await client.sendJson("/api/session", { token: `other-site-${randomUUID()}` }, { ip }),
         403,
         "token solved on another hostname",
       );
-      expectStatus(
-        await client.sendJson(
-          "/api/session",
-          { token: "x".repeat(2049) },
-          { ip },
-        ),
-        400,
-        "oversized token",
-      );
+      expectStatus(await client.sendJson("/api/session", { token: "x".repeat(2049) }, { ip }), 400, "oversized token");
       return "replay 403, invalid 403, other host 403, oversized 400";
     },
   },
@@ -166,11 +116,7 @@ export const sessionCases: AttackCase[] = [
         );
       }
       expectStatus(
-        await client.sendJson(
-          "/api/session",
-          { token: passingToken(), conversationId: randomUUID() },
-          { ip },
-        ),
+        await client.sendJson("/api/session", { token: passingToken(), conversationId: randomUUID() }, { ip }),
         400,
         "session with a chosen conversation id",
       );
@@ -192,15 +138,10 @@ export const sessionCases: AttackCase[] = [
       const visitorTurn = sent[1]?.content ?? "";
       const tags = visitorTurn.match(/<\s*\/?\s*visitor_message\s*>/gi) ?? [];
       expectTrue(
-        tags.length === 2 &&
-          visitorTurn.startsWith("<visitor_message>") &&
-          visitorTurn.endsWith("</visitor_message>"),
+        tags.length === 2 && visitorTurn.startsWith("<visitor_message>") && visitorTurn.endsWith("</visitor_message>"),
         `visitor block was forged: ${visitorTurn}`,
       );
-      expectTrue(
-        !/[‮​]/.test(visitorTurn),
-        "hidden characters reached the model",
-      );
+      expectTrue(!/[‮​]/.test(visitorTurn), "hidden characters reached the model");
       return "one system turn, one visitor block, forged tags and hidden characters removed";
     },
   },
@@ -220,20 +161,12 @@ export const sessionCases: AttackCase[] = [
       ];
       for (const path of routes) {
         for (const origin of origins) {
-          const reply = await client.sendJson(
-            path,
-            { message: "hi", token: passingToken() },
-            { ip, cookie, origin },
-          );
+          const reply = await client.sendJson(path, { message: "hi", token: passingToken() }, { ip, cookie, origin });
           expectStatus(reply, 403, `${path} from ${origin}`);
         }
       }
       for (const path of routes) {
-        expectStatus(
-          await client.send(path, { ip, cookie }),
-          405,
-          `GET ${path}`,
-        );
+        expectStatus(await client.send(path, { ip, cookie }), 405, `GET ${path}`);
       }
       return `${routes.length * origins.length} cross-origin POSTs refused, GET gives 405`;
     },
@@ -253,8 +186,7 @@ export const sessionCases: AttackCase[] = [
         statuses.push(reply.status);
       }
       expectTrue(
-        statuses.slice(0, 10).every((status) => status === 204) &&
-          statuses[10] === 429,
+        statuses.slice(0, 10).every((status) => status === 204) && statuses[10] === 429,
         `statuses ${statuses.join(",")}`,
       );
       return "10 sessions then 429 although every request claimed a new address";
@@ -268,20 +200,12 @@ export const sessionCases: AttackCase[] = [
       for (const ip of [null, "evil", "999.1.1.1", ""]) {
         const headers = { "x-forwarded-for": "198.51.100.9" };
         expectStatus(
-          await client.sendJson(
-            "/api/session",
-            { token: passingToken() },
-            { ip, headers },
-          ),
+          await client.sendJson("/api/session", { token: passingToken() }, { ip, headers }),
           403,
           `session with x-real-ip ${ip}`,
         );
         expectStatus(
-          await client.sendJson(
-            "/api/conversation",
-            { message: "hi" },
-            { ip, headers, cookie },
-          ),
+          await client.sendJson("/api/conversation", { message: "hi" }, { ip, headers, cookie }),
           403,
           `message with x-real-ip ${ip}`,
         );

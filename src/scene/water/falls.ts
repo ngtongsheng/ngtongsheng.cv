@@ -156,20 +156,13 @@ function mistGeometry({ lip, foot, half }: Fall) {
     ["drift", drift, 3],
     ["puff", puff, 4],
   ] as const)
-    geometry.setAttribute(
-      name,
-      new InstancedBufferAttribute(new Float32Array(values), width),
-    );
+    geometry.setAttribute(name, new InstancedBufferAttribute(new Float32Array(values), width));
   geometry.instanceCount = from.length / 3;
   return geometry;
 }
 
 /** Shaped by the small puffs of the clouds' picture. */
-function mistMaterial(
-  look: SkyLook,
-  clouds: CloudPicture,
-  time: IUniform<number>,
-) {
+function mistMaterial(look: SkyLook, clouds: CloudPicture, time: IUniform<number>) {
   const { lit, shade } = look.falls;
   return new ShaderMaterial({
     transparent: true,
@@ -228,19 +221,14 @@ function sheetGeometry(sheets: Mesh, own: Fall, falls: readonly Fall[]) {
   if (!index) throw new Error("The falls have no index");
   const position = geometry.getAttribute("position");
   const corner = new Vector3();
-  const away = ({ lip }: Fall) =>
-    Math.hypot(corner.x - lip.x, corner.z - lip.z);
+  const away = ({ lip }: Fall) => Math.hypot(corner.x - lip.x, corner.z - lip.z);
   const kept: number[] = [];
   for (let i = 0; i < index.count; i += 3) {
-    corner
-      .fromBufferAttribute(position, index.getX(i))
-      .applyMatrix4(matrixWorld);
-    if (away(own) <= Math.min(...falls.map(away)))
-      kept.push(index.getX(i), index.getX(i + 1), index.getX(i + 2));
+    corner.fromBufferAttribute(position, index.getX(i)).applyMatrix4(matrixWorld);
+    if (away(own) <= Math.min(...falls.map(away))) kept.push(index.getX(i), index.getX(i + 1), index.getX(i + 2));
   }
   const part = new BufferGeometry();
-  for (const [name, attribute] of Object.entries(geometry.attributes))
-    part.setAttribute(name, attribute);
+  for (const [name, attribute] of Object.entries(geometry.attributes)) part.setAttribute(name, attribute);
   return part.setIndex(kept);
 }
 

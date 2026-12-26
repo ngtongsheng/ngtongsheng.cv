@@ -22,9 +22,7 @@ export function grazeAt(time: number, index: number) {
   const since = time + index * 4.7;
   const round = Math.floor(since / period);
   const u = since - round * period;
-  const down =
-    MathUtils.smoothstep(u, STEP + 1.6, STEP + 2.8) *
-    (1 - MathUtils.smoothstep(u, period - 1.3, period));
+  const down = MathUtils.smoothstep(u, STEP + 1.6, STEP + 2.8) * (1 - MathUtils.smoothstep(u, period - 1.3, period));
   return {
     distance: (round + MathUtils.smoothstep(u, 0, STEP)) * SHEEP_STRIDE,
     down,
@@ -32,12 +30,7 @@ export function grazeAt(time: number, index: number) {
 }
 
 /** A step along a circle of radius `roam` through the seat; positive turns left. The seat's turn gives the heading there. */
-export function roamingPlace(
-  seat: Seat,
-  roam: number,
-  along: number,
-  out: Vector3,
-): { heading: number } {
+export function roamingPlace(seat: Seat, roam: number, along: number, out: Vector3): { heading: number } {
   const heading = seat.turn + along / roam;
   out.set(
     seat.at[0] + (Math.cos(seat.turn) - Math.cos(heading)) * roam,
@@ -57,9 +50,7 @@ export function createSheep(
   spots: SheepSpot[],
   seats: ReadonlyMap<string, Seat>,
 ) {
-  const hips = [0, 1, 2, 3].map((leg) =>
-    new Vector3().setFromMatrixPosition(places(`sheep-hip-${leg}`)),
-  );
+  const hips = [0, 1, 2, 3].map((leg) => new Vector3().setFromMatrixPosition(places(`sheep-hip-${leg}`)));
   const neck = new Vector3().setFromMatrixPosition(places("sheep-neck"));
   const sheep = spots.flatMap((spot, index) => {
     const seat = seats.get(spot.seat);
@@ -106,20 +97,11 @@ export function createSheep(
   const spot = new Vector3();
   const one = new Vector3(1, 1, 1);
 
-  const update = (
-    time: number,
-    visitor: Visitor | null = null,
-    seconds = 0,
-  ) => {
+  const update = (time: number, visitor: Visitor | null = null, seconds = 0) => {
     for (const [i, animal] of sheep.entries()) {
       const { seat, size, roam, start, index } = animal;
       const { distance, down: grazing } = grazeAt(time, index);
-      const { heading } = roamingPlace(
-        seat,
-        roam,
-        start + distance * size,
-        position,
-      );
+      const { heading } = roamingPlace(seat, roam, start + distance * size, position);
       const { x, z } = position;
       const { share, yaw } = animal.gaze(seconds, x, z, heading, visitor);
       // With him about it lifts its head.
@@ -132,22 +114,16 @@ export function createSheep(
       for (const [leg, hip] of hips.entries()) {
         const { ahead, lift } = footStep(leg, distance, SHEEP_STRIDE, RAISE);
         spot.set(hip.x, lift, hip.z + ahead);
-        animal.legs[leg]?.put(
-          part.multiplyMatrices(root, legFrame(move, hip, spot, hip.y)),
-        );
+        animal.legs[leg]?.put(part.multiplyMatrices(root, legFrame(move, hip, spot, hip.y)));
       }
 
       // Chewing with the head down, looking about with it up.
       const chew = Math.sin(time * 7 + index) * 0.05 * down;
       const about = Math.sin(time * 0.6 + index * 2) * 0.45;
       const look = MathUtils.lerp(about, yaw, share) * (1 - down);
-      turn
-        .setFromAxisAngle(UP, look)
-        .multiply(nod.setFromAxisAngle(RIGHT, TIP * down + chew));
+      turn.setFromAxisAngle(UP, look).multiply(nod.setFromAxisAngle(RIGHT, TIP * down + chew));
       spot.lerpVectors(neck, GRAZING, down);
-      animal.head.put(
-        part.multiplyMatrices(root, move.compose(spot, turn, one)),
-      );
+      animal.head.put(part.multiplyMatrices(root, move.compose(spot, turn, one)));
 
       const patch = patches[i];
       if (!patch) continue;

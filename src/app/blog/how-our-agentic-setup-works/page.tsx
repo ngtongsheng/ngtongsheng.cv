@@ -9,10 +9,7 @@ export const metadata: Metadata = {
 };
 
 // Read once per server process; the file ships with the deploy through file tracing.
-const article = readFileSync(
-  join(process.cwd(), "src/app/blog/how-our-agentic-setup-works/article.html"),
-  "utf8",
-);
+const article = readFileSync(join(process.cwd(), "src/app/blog/how-our-agentic-setup-works/article.html"), "utf8");
 
 export default function Page() {
   // Raw injection, not JSX: the article's HTML comments hold design notes for readers who view

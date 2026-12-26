@@ -28,11 +28,7 @@ const laid = new Matrix4();
 const wide = new Vector3();
 
 /** Puts patch `i` somewhere else; its strength stays as it was made. */
-export function layPatch(
-  mesh: InstancedMesh,
-  i: number,
-  { at, size, turn }: Omit<Patch, "strength">,
-): void {
+export function layPatch(mesh: InstancedMesh, i: number, { at, size, turn }: Omit<Patch, "strength">): void {
   laid
     .makeRotationY(turn)
     .scale(wide.set(size[0], 1, size[1]))

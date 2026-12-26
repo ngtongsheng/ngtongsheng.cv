@@ -1,10 +1,4 @@
-import {
-  type CvLine,
-  type CvRole,
-  cvRoles,
-  defaultLineIds,
-  defaultSummary,
-} from "./cv-bank.ts";
+import { type CvLine, type CvRole, cvRoles, defaultLineIds, defaultSummary } from "./cv-bank.ts";
 
 export type CvPlan = { summary: string; lineIds: readonly string[] };
 

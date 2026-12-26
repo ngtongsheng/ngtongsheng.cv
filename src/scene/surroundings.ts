@@ -17,10 +17,7 @@ import {
 function lightTable(range: number): Float32Array {
   return Float32Array.from({ length: 256 }, (_, byte) => {
     const value = byte / 255;
-    const share = Math.min(
-      value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4,
-      254.5 / 255,
-    );
+    const share = Math.min(value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4, 254.5 / 255);
     return (range * share) / (1 - share);
   });
 }
@@ -53,24 +50,14 @@ export function reflections(
     for (let column = 0; column < width; column++) {
       const from = (row * width + column) * 4;
       const to = ((height - 1 - row) * width + column) * 4;
-      const seen = COOL_GREY.map(
-        (_, channel) => table[stored[from + channel] ?? 0] ?? 0,
-      );
+      const seen = COOL_GREY.map((_, channel) => table[stored[from + channel] ?? 0] ?? 0);
       const [red = 0, green = 0, blue = 0] = seen;
       const bright = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
       for (const [channel, grey] of COOL_GREY.entries())
-        light[to + channel] = DataUtils.toHalfFloat(
-          MathUtils.lerp(seen[channel] ?? 0, bright * grey, paled),
-        );
+        light[to + channel] = DataUtils.toHalfFloat(MathUtils.lerp(seen[channel] ?? 0, bright * grey, paled));
       light[to + 3] = one;
     }
-  const round = new DataTexture(
-    light,
-    width,
-    height,
-    RGBAFormat,
-    HalfFloatType,
-  );
+  const round = new DataTexture(light, width, height, RGBAFormat, HalfFloatType);
   round.mapping = EquirectangularReflectionMapping;
   round.colorSpace = LinearSRGBColorSpace;
   round.minFilter = round.magFilter = LinearFilter;

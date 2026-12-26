@@ -3,14 +3,9 @@ import { siteConfig } from "@/config/site";
 import { removeHiddenCharacters, removeVisitorTags } from "./clean-input";
 import { confidentialTerms } from "./confidential-terms";
 
-export type BlockedReason =
-  | "phone-number"
-  | "other-email"
-  | "confidential-term";
+export type BlockedReason = "phone-number" | "other-email" | "confidential-term";
 
-export type GateResult =
-  | { kind: "text"; text: string }
-  | { kind: "blocked"; reason: BlockedReason };
+export type GateResult = { kind: "text"; text: string } | { kind: "blocked"; reason: BlockedReason };
 
 // 8 or more digits with up to two separator characters between them.
 const PHONE = /\+?\p{Nd}(?:[\s().-]{0,2}\p{Nd}){7,}/u;
@@ -42,23 +37,14 @@ function termRule(term: string): TermRule {
   // For a multi-word term, a cut at the whitespace after its first words could split it across two releases.
   const mayContinue = words
     .slice(0, -1)
-    .map(
-      (_word, index) =>
-        new RegExp(
-          `${before}${words.slice(0, index + 1).join("\\s+")}\\s*$`,
-          "iu",
-        ),
-    );
+    .map((_word, index) => new RegExp(`${before}${words.slice(0, index + 1).join("\\s+")}\\s*$`, "iu"));
   return {
     match: new RegExp(`${before}${words.join("\\s+")}${after}`, "iu"),
     mayContinue,
   };
 }
 
-function blockedReason(
-  text: string,
-  terms: readonly TermRule[],
-): BlockedReason | null {
+function blockedReason(text: string, terms: readonly TermRule[]): BlockedReason | null {
   const plain = text.normalize("NFKC");
   if (PHONE.test(plain.replace(STANDALONE_DATE, "date"))) return "phone-number";
   for (const [email] of plain.matchAll(EMAIL)) {
@@ -69,22 +55,13 @@ function blockedReason(
 }
 
 /** Why the text breaks the output rules, or null when it may be shown and stored. */
-export function findBlockedReason(
-  text: string,
-  terms: readonly string[] = confidentialTerms,
-): BlockedReason | null {
+export function findBlockedReason(text: string, terms: readonly string[] = confidentialTerms): BlockedReason | null {
   return blockedReason(text, terms.map(termRule));
 }
 
-function mayContinueAcrossCut(
-  shownText: string,
-  terms: readonly TermRule[],
-): boolean {
+function mayContinueAcrossCut(shownText: string, terms: readonly TermRule[]): boolean {
   const plain = shownText.normalize("NFKC");
-  return (
-    PHONE_MAY_CONTINUE.test(plain) ||
-    terms.some((term) => term.mayContinue.some((rule) => rule.test(plain)))
-  );
+  return PHONE_MAY_CONTINUE.test(plain) || terms.some((term) => term.mayContinue.some((rule) => rule.test(plain)));
 }
 
 export type OutputGate = {
@@ -102,9 +79,7 @@ export type OutputGate = {
  * Pattern rules are a backstop, not a guarantee: a model can be talked into spelling a number out in words. What
  * keeps the site safe is that the model has nothing private to leak.
  */
-export function createOutputGate(
-  terms: readonly string[] = confidentialTerms,
-): OutputGate {
+export function createOutputGate(terms: readonly string[] = confidentialTerms): OutputGate {
   const rules = terms.map(termRule);
   let shown = "";
   let held = "";
@@ -124,9 +99,7 @@ export function createOutputGate(
       const reason = check();
       if (reason !== null) return { kind: "blocked", reason };
 
-      const cuts = [...held.matchAll(SENTENCE_END)].map(
-        (match) => match.index + match[0].length,
-      );
+      const cuts = [...held.matchAll(SENTENCE_END)].map((match) => match.index + match[0].length);
       for (const cut of cuts.reverse()) {
         if (mayContinueAcrossCut(shown + held.slice(0, cut), rules)) continue;
         const text = held.slice(0, cut);

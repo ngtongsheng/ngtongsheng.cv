@@ -40,8 +40,7 @@ export function listenForKeys(): DriveKeys {
   return {
     steering() {
       const wanted = [...held].flatMap((code) => KEYS.get(code) ?? []);
-      const sum = (axis: keyof Steering) =>
-        Math.sign(wanted.reduce((total, key) => total + key[axis], 0));
+      const sum = (axis: keyof Steering) => Math.sign(wanted.reduce((total, key) => total + key[axis], 0));
       return { ahead: sum("ahead"), turn: sum("turn") };
     },
     dispose() {

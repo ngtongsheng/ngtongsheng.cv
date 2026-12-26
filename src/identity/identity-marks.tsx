@@ -6,13 +6,7 @@ import { MusicButton } from "./music-button";
  * `cvLink` is the company link the visitor is on, so the CV can be tailored to that company.
  * `homeHref` makes the logo a link; only pages off the island pass it, since company pages must keep the visitor.
  */
-export function IdentityMarks({
-  cvLink,
-  homeHref,
-}: {
-  cvLink?: { company: string; role: string };
-  homeHref?: string;
-}) {
+export function IdentityMarks({ cvLink, homeHref }: { cvLink?: { company: string; role: string }; homeHref?: string }) {
   const logo = (
     <svg
       className="logo"

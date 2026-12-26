@@ -20,8 +20,7 @@ export type CvSkillGroup = { label: string; items: string };
 
 export const cvHeader = {
   name: "Tong Sheng Ng",
-  title:
-    "Staff Engineer, Agentic Engineering, AI Automation & Internal Platforms",
+  title: "Staff Engineer, Agentic Engineering, AI Automation & Internal Platforms",
   location: "Malaysia",
 } as const;
 
@@ -301,13 +300,11 @@ export const cvSkills: readonly CvSkillGroup[] = [
   },
   {
     label: "Back end and data",
-    items:
-      "Node services, REST and GraphQL, PostgreSQL, MongoDB, Redis, Kafka, Temporal",
+    items: "Node services, REST and GraphQL, PostgreSQL, MongoDB, Redis, Kafka, Temporal",
   },
   {
     label: "Automation",
-    items:
-      "n8n, Zendesk, Slack, WhatsApp Business, Excel and Google Sheets scripting",
+    items: "n8n, Zendesk, Slack, WhatsApp Business, Excel and Google Sheets scripting",
   },
   {
     label: "Cloud",

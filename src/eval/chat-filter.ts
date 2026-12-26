@@ -58,10 +58,7 @@ export function filterChats(
       result.droppedOwner += 1;
       continue;
     }
-    const isTest = messages.some(
-      ({ role, content }) =>
-        role === "user" && scripted.has(normalise(content)),
-    );
+    const isTest = messages.some(({ role, content }) => role === "user" && scripted.has(normalise(content)));
     if (isTest) {
       result.droppedTest += 1;
       continue;

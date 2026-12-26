@@ -9,12 +9,7 @@ const AHEAD = { ahead: 1, turn: 0 };
 
 /** Metres between his outline and a body, negative where they overlap. */
 const gap = (place: ScooterPlace, x: number, z: number, radius: number) =>
-  Math.min(
-    ...outlineAt(place).map(
-      (circle) =>
-        Math.hypot(circle.x - x, circle.z - z) - circle.radius - radius,
-    ),
-  );
+  Math.min(...outlineAt(place).map((circle) => Math.hypot(circle.x - x, circle.z - z) - circle.radius - radius));
 
 /** Metres that he gets away from a place by the best of holding one thing for three seconds. */
 function escapes(from: ScooterPlace, bodies: ReturnType<typeof stillBody>[]) {
@@ -66,17 +61,12 @@ describe("bodies in the scooter's way", () => {
       // Close to a wall, with a sheep on the other side of him.
       const wall = map.roomAt(place.x, place.z);
       if (wall.metres > 1.3) continue;
-      const sheep = stillBody(
-        [place.x + wall.out.x * 1.2, 0, place.z + wall.out.z * 1.2],
-        BODY.sheep,
-      );
+      const sheep = stillBody([place.x + wall.out.x * 1.2, 0, place.z + wall.out.z * 1.2], BODY.sheep);
       if (gap(place, sheep.x, sheep.z, sheep.radius) < 0) continue;
       tried++;
       expect(fits(place)).toBe(true);
       // As far as without the sheep, or a length at least.
-      expect(escapes(place, [sheep]), JSON.stringify(place)).toBeGreaterThan(
-        Math.min(1, escapes(place, [])),
-      );
+      expect(escapes(place, [sheep]), JSON.stringify(place)).toBeGreaterThan(Math.min(1, escapes(place, [])));
       if (tried === 150) break;
     }
     expect(tried).toBe(150);
@@ -86,9 +76,7 @@ describe("bodies in the scooter's way", () => {
     const next = random(5);
     for (const place of openPlaces(50, next)) {
       const cat = stillBody([place.x, 0, place.z], BODY.cat);
-      expect(escapes(place, [cat])).toBeGreaterThan(
-        Math.min(1, escapes(place, [])),
-      );
+      expect(escapes(place, [cat])).toBeGreaterThan(Math.min(1, escapes(place, [])));
     }
   });
 });

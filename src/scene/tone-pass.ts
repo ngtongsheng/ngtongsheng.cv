@@ -31,11 +31,7 @@ const LENS_AT = { focus: 17.6, fstop: 2 };
 function mostSamples(renderer: WebGLRenderer): number {
   const gl = renderer.getContext();
   if (!(gl instanceof WebGL2RenderingContext)) return 0;
-  const counts: unknown = gl.getInternalformatParameter(
-    gl.RENDERBUFFER,
-    gl.RGBA16F,
-    gl.SAMPLES,
-  );
+  const counts: unknown = gl.getInternalformatParameter(gl.RENDERBUFFER, gl.RGBA16F, gl.SAMPLES);
   return counts instanceof Int32Array ? Math.max(0, ...counts) : 0;
 }
 
@@ -52,12 +48,7 @@ function release(target: WebGLRenderTarget) {
   target.dispose();
 }
 
-export function createTonePass(
-  renderer: WebGLRenderer,
-  strip: ImageBitmap,
-  tone: Manifest["tone"],
-  samples: number,
-) {
+export function createTonePass(renderer: WebGLRenderer, strip: ImageBitmap, tone: Manifest["tone"], samples: number) {
   const table = new Texture(strip);
   table.flipY = false;
   table.generateMipmaps = false;
@@ -161,13 +152,7 @@ export function createTonePass(
       return target;
     },
     /** The picture may be larger than the screen, for smoother edges. `soft` turns the lens blur on. */
-    setSize(
-      width: number,
-      height: number,
-      scale: number,
-      nextSamples: number,
-      soft: boolean,
-    ) {
+    setSize(width: number, height: number, scale: number, nextSamples: number, soft: boolean) {
       const allowed = Math.min(nextSamples, most);
       if (allowed !== target.samples) {
         release(target);
@@ -182,8 +167,7 @@ export function createTonePass(
     /** Metres to what is sharp, and how far open the lens is there. */
     focusOn(focus: number, fstop: number) {
       sharp.value = focus;
-      lens.value =
-        (softHeight * LENS * LENS_AT.focus * LENS_AT.fstop) / (focus * fstop);
+      lens.value = (softHeight * LENS * LENS_AT.focus * LENS_AT.fstop) / (focus * fstop);
     },
     render(scene: Scene, camera: PerspectiveCamera) {
       range.value.set(camera.near, camera.far);

@@ -1,11 +1,5 @@
 /** How water that lies flat looks: its bed shows through near the shore, the sky and the lamps shine on its ripples. */
-import {
-  type IUniform,
-  ShaderMaterial,
-  type Texture,
-  Vector2,
-  Vector3,
-} from "three";
+import { type IUniform, ShaderMaterial, type Texture, Vector2, Vector3 } from "three";
 import { SKY_GRADIENT, skyUniforms } from "../sky/sky";
 import type { SkyLook } from "../sky/sky-looks";
 
@@ -21,12 +15,7 @@ export interface WaterLight {
 }
 
 /** The uniforms of `waterColour`, one set for the flat water and for the lips of the falls. */
-export function waterUniforms(
-  look: SkyLook,
-  ripples: Texture,
-  { sun, lamps }: WaterLight,
-  time: IUniform<number>,
-) {
+export function waterUniforms(look: SkyLook, ripples: Texture, { sun, lamps }: WaterLight, time: IUniform<number>) {
   const { shallow, deep, clear, line, glint, lamps: lampLight } = look.water;
   return {
     ...skyUniforms(look, sun),
@@ -123,10 +112,7 @@ export function waterColourGlsl(lamps: number) {
  * The geometry's `color` holds depth, flow to the right and flow to the front, its `uv` how close wood stands
  * (art/sky/water.py). `depth` is what the stored depth starts from and spans.
  */
-export function waterMaterial(
-  uniforms: WaterUniforms,
-  depth: { low: number; span: number },
-): ShaderMaterial {
+export function waterMaterial(uniforms: WaterUniforms, depth: { low: number; span: number }): ShaderMaterial {
   return new ShaderMaterial({
     transparent: true,
     premultipliedAlpha: true,

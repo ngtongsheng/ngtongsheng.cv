@@ -3,14 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { Shot } from "../camera";
 import type { RigPose } from "../characters/rider-rig";
 import { createFollowCamera } from "./follow-camera";
-import {
-  fits,
-  ground,
-  lane,
-  map,
-  openPlaces,
-  random,
-} from "./island-for-tests";
+import { fits, ground, lane, map, openPlaces, random } from "./island-for-tests";
 import type { Look } from "./look-around";
 import { createScooter, type ScooterMotion } from "./scooter";
 import type { Steering } from "./steering";
@@ -34,23 +27,15 @@ function watched(start: RigPose, look = USUAL) {
   const check = ({ position, heading }: RigPose) => {
     const shot = camera.shot(16 / 9);
     const { eye, target } = shot;
-    const where = [position.x, position.z, heading]
-      .map((n) => n.toFixed(2))
-      .join(", ");
+    const where = [position.x, position.z, heading].map((n) => n.toFixed(2)).join(", ");
     if (map.takenAt(eye.x, eye.y, eye.z)) throw new Error(`inside at ${where}`);
     const above = eye.y - map.groundAt(eye.x, eye.z).y;
     if (above < 0.4) throw new Error(`${above} m up at ${where}`);
-    const near = Math.hypot(
-      eye.x - position.x,
-      eye.y - position.y - HEAD,
-      eye.z - position.z,
-    );
+    const near = Math.hypot(eye.x - position.x, eye.y - position.y - HEAD, eye.z - position.z);
     if (near < 1.95) throw new Error(`${near} m near at ${where}`);
     if (before) {
       const step = eye.distanceTo(before.eye);
-      const turn = MathUtils.radToDeg(
-        target.clone().sub(eye).angleTo(before.target.clone().sub(before.eye)),
-      );
+      const turn = MathUtils.radToDeg(target.clone().sub(eye).angleTo(before.target.clone().sub(before.eye)));
       most.step = Math.max(most.step, step);
       most.turn = Math.max(most.turn, turn);
     }
@@ -124,11 +109,9 @@ describe("createFollowCamera", () => {
     const camera = createFollowCamera(flat, start, USUAL);
     const turned = { ...start, heading: Math.PI / 2 };
     const side = () => camera.shot(1).eye.x - start.position.x;
-    for (let frame = 0; frame < 60; frame++)
-      camera.advance(FRAME, { ...turned, speed: -1 }, USUAL);
+    for (let frame = 0; frame < 60; frame++) camera.advance(FRAME, { ...turned, speed: -1 }, USUAL);
     expect(side()).toBeCloseTo(0);
-    for (let frame = 0; frame < 60; frame++)
-      camera.advance(FRAME, { ...turned, speed: 1 }, USUAL);
+    for (let frame = 0; frame < 60; frame++) camera.advance(FRAME, { ...turned, speed: 1 }, USUAL);
     expect(side()).toBeLessThan(-5);
   });
 
@@ -138,8 +121,7 @@ describe("createFollowCamera", () => {
     const camera = createFollowCamera(
       {
         groundAt: () => ({ y: 0, dx: 0, dz: 0 }),
-        takenAt: (x, _, z) =>
-          Math.abs(x - post) < 0.13 && Math.abs(z + 3) < 0.13,
+        takenAt: (x, _, z) => Math.abs(x - post) < 0.13 && Math.abs(z + 3) < 0.13,
       },
       start,
       USUAL,
@@ -148,8 +130,7 @@ describe("createFollowCamera", () => {
     for (post = -1; post < 1; post += 0.06) camera.advance(FRAME, start, USUAL);
     expect(away()).toBeCloseTo(7.5);
     post = 0;
-    for (let frame = 0; frame < 60; frame++)
-      camera.advance(FRAME, start, USUAL);
+    for (let frame = 0; frame < 60; frame++) camera.advance(FRAME, start, USUAL);
     expect(away()).toBeLessThan(4);
   });
 

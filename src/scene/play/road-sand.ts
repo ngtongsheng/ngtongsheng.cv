@@ -19,13 +19,9 @@ export function createRoadSand({
   return (x, z) => {
     let nearest = Number.POSITIVE_INFINITY;
     for (const { ax, az, east, south } of pieces) {
-      const along =
-        ((x - ax) * east + (z - az) * south) / (east ** 2 + south ** 2);
+      const along = ((x - ax) * east + (z - az) * south) / (east ** 2 + south ** 2);
       const share = MathUtils.clamp(along, 0, 1);
-      nearest = Math.min(
-        nearest,
-        Math.hypot(x - ax - east * share, z - az - south * share),
-      );
+      nearest = Math.min(nearest, Math.hypot(x - ax - east * share, z - az - south * share));
     }
     return 1 - MathUtils.smoothstep(nearest, half - EDGE, half + EDGE);
   };

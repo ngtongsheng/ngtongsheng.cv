@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { passesBotCheck } from "./bot-check";
-import {
-  FAILING_SECRET,
-  fakeSiteverify,
-  PASSING_SECRET,
-} from "./fake-turnstile";
+import { FAILING_SECRET, fakeSiteverify, PASSING_SECRET } from "./fake-turnstile";
 
 const hostname = "example.test";
 

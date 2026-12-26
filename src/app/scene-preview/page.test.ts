@@ -15,11 +15,8 @@ describe("/scene-preview", () => {
     });
   });
 
-  it.each(["preview", "development", ""])(
-    "opens when VERCEL_ENV is %j",
-    async (env) => {
-      vi.stubEnv("VERCEL_ENV", env);
-      await expect(open()).resolves.toBeTruthy();
-    },
-  );
+  it.each(["preview", "development", ""])("opens when VERCEL_ENV is %j", async (env) => {
+    vi.stubEnv("VERCEL_ENV", env);
+    await expect(open()).resolves.toBeTruthy();
+  });
 });

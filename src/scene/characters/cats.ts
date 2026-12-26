@@ -66,20 +66,10 @@ const at = new Vector3();
 const where = new Matrix4();
 
 /** A tail swung by `angle` about an axis through its root, at its place on the body. */
-export function swungTail(
-  out: Matrix4,
-  body: Matrix4,
-  place: Matrix4,
-  axis: Vector3,
-  angle: number,
-): Matrix4 {
+export function swungTail(out: Matrix4, body: Matrix4, place: Matrix4, axis: Vector3, angle: number): Matrix4 {
   at.setFromMatrixPosition(place);
   where.copy(place).setPosition(0, 0, 0);
-  return out
-    .copy(body)
-    .multiply(step.makeTranslation(at))
-    .multiply(step.makeRotationAxis(axis, angle))
-    .multiply(where);
+  return out.copy(body).multiply(step.makeTranslation(at)).multiply(step.makeRotationAxis(axis, angle)).multiply(where);
 }
 
 interface Perched {
@@ -159,27 +149,16 @@ export function createSeatedCats(
   const tail = new Matrix4();
   const breathing = new Vector3();
 
-  const update = (
-    time: number,
-    visitor: Visitor | null = null,
-    seconds = 0,
-  ) => {
+  const update = (time: number, visitor: Visitor | null = null, seconds = 0) => {
     for (const [i, cat] of cats.entries()) {
       const { base, phase, chin } = cat;
       const asleep = cat.pose === "nap";
       const lungs = Math.sin(time * (asleep ? 1.5 : 2.2) + phase);
       const deep = asleep ? 1 : 0.2;
-      breathing.set(
-        1 + lungs * 0.012 * deep,
-        1 + lungs * 0.03 * deep,
-        1 + lungs * 0.012 * deep,
-      );
+      breathing.set(1 + lungs * 0.012 * deep, 1 + lungs * 0.03 * deep, 1 + lungs * 0.012 * deep);
       cat.body.put(body.copy(base).scale(breathing));
       // A tail flicks now and then.
-      const flick =
-        Math.max(0, Math.sin(time * 0.53 + phase * 1.3)) ** 8 *
-        Math.sin(time * 8) *
-        0.14;
+      const flick = Math.max(0, Math.sin(time * 0.53 + phase * 1.3)) ** 8 * Math.sin(time * 8) * 0.14;
       if (asleep) {
         const nod = lungs * 0.015 - chin;
         headFrame(head, base, places("nap-head"), cat.look, nod, 0);
@@ -188,8 +167,7 @@ export function createSeatedCats(
       } else {
         const [x, , z] = cat.at;
         const { share, yaw } = cat.gaze(seconds, x, z, cat.turn, visitor);
-        const look =
-          Math.sin(time * 0.37 + phase) * Math.sin(time * 0.13 + phase * 1.7);
+        const look = Math.sin(time * 0.37 + phase) * Math.sin(time * 0.13 + phase * 1.7);
         headFrame(
           head,
           base,

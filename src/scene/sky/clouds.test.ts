@@ -3,21 +3,10 @@ import { describe, expect, it } from "vitest";
 import layout from "../../../public/scene/land/layout.json";
 import { createCamera } from "../camera";
 import { createOrbit } from "../orbit";
-import {
-  CLOUD_ASPECT,
-  CLOUD_DRIFT,
-  type CloudPlace,
-  cloudOrder,
-  cloudPlaces,
-} from "./clouds";
+import { CLOUD_ASPECT, CLOUD_DRIFT, type CloudPlace, cloudOrder, cloudPlaces } from "./clouds";
 
 /** What a box that faces the camera covers on the screen, or null when it lies behind the camera. */
-function covered(
-  camera: PerspectiveCamera,
-  middle: Vector3,
-  halfWidth: number,
-  halfHeight: number,
-) {
+function covered(camera: PerspectiveCamera, middle: Vector3, halfWidth: number, halfHeight: number) {
   const seen = middle.clone().applyMatrix4(camera.matrixWorldInverse);
   if (seen.z > -camera.near) return null;
   const { elements } = camera.projectionMatrix;
@@ -37,25 +26,15 @@ function covered(
 
 function cloudsInFront(camera: PerspectiveCamera, cloud: CloudPlace) {
   const at = new Vector3(...cloud.at);
-  const picture = covered(
-    camera,
-    at,
-    cloud.width / 2 + CLOUD_DRIFT,
-    cloud.width / 2 / CLOUD_ASPECT,
-  );
+  const picture = covered(camera, at, cloud.width / 2 + CLOUD_DRIFT, cloud.width / 2 / CLOUD_ASPECT);
   if (!picture) return [];
   return Object.entries(layout.places).flatMap(([name, place]) => {
     const [x = 0, y = 0, z = 0] = place.at;
     const middle = new Vector3(x, y + place.height / 2, z);
-    if (camera.position.distanceTo(at) > camera.position.distanceTo(middle))
-      return [];
+    if (camera.position.distanceTo(at) > camera.position.distanceTo(middle)) return [];
     const box = covered(camera, middle, place.radius, place.height / 2);
     const overlaps =
-      box &&
-      box.left < picture.right &&
-      picture.left < box.right &&
-      box.low < picture.top &&
-      picture.low < box.top;
+      box && box.left < picture.right && picture.left < box.right && box.low < picture.top && picture.low < box.top;
     return overlaps ? [name] : [];
   });
 }
@@ -87,17 +66,13 @@ describe("cloudPlaces", () => {
         for (const y of [-0.5, 0, 0.5]) {
           aim(shotRound(angle, aspect), aspect, x, y);
           for (const cloud of cloudPlaces)
-            expect(
-              cloudsInFront(camera, cloud),
-              `${cloud.shape} at ${cloud.at}, camera at ${angle}`,
-            ).toEqual([]);
+            expect(cloudsInFront(camera, cloud), `${cloud.shape} at ${cloud.at}, camera at ${angle}`).toEqual([]);
         }
   });
 
   it("keeps every cloud below the grass", () => {
     const grass = Math.min(...layout.rim.map(([, y = 0]) => y));
-    for (const { at, width } of cloudPlaces)
-      expect(at[1] + width / 2 / CLOUD_ASPECT).toBeLessThan(grass);
+    for (const { at, width } of cloudPlaces) expect(at[1] + width / 2 / CLOUD_ASPECT).toBeLessThan(grass);
   });
 
   it("keeps the camera out of the clouds, however it zooms", () => {
@@ -113,9 +88,7 @@ describe("cloudPlaces", () => {
           for (let steps = 0; steps <= 6; steps++) {
             const { eye } = shotRound(angle, aspect, steps, x, y);
             for (const { at, width } of cloudPlaces)
-              expect(
-                eye.distanceTo(new Vector3(...at)) - width / 2 - CLOUD_DRIFT,
-              ).toBeGreaterThan(0);
+              expect(eye.distanceTo(new Vector3(...at)) - width / 2 - CLOUD_DRIFT).toBeGreaterThan(0);
           }
   });
 });
@@ -128,17 +101,12 @@ describe("cloudOrder", () => {
     for (const angle of angles) {
       const { eye } = shotRound(angle, 16 / 9);
       const { layers, falls } = cloudOrder(eye, [pond, highland]);
-      const away = layers.map((layer) =>
-        layer.map(({ at }) => eye.distanceTo(new Vector3(...at))),
-      );
+      const away = layers.map((layer) => layer.map(({ at }) => eye.distanceTo(new Vector3(...at))));
       expect(away.flat()).toHaveLength(cloudPlaces.length);
       expect(away.flat()).toEqual(away.flat().sort((a, b) => b - a));
-      const [first = 0, second = 0] = falls.map((i) =>
-        eye.distanceTo([pond, highland][i] ?? eye),
-      );
+      const [first = 0, second = 0] = falls.map((i) => eye.distanceTo([pond, highland][i] ?? eye));
       expect(first).toBeGreaterThanOrEqual(second);
-      for (const metres of away[0] ?? [])
-        expect(metres).toBeGreaterThanOrEqual(first);
+      for (const metres of away[0] ?? []) expect(metres).toBeGreaterThanOrEqual(first);
       for (const metres of away[1] ?? []) {
         expect(metres).toBeLessThan(first);
         expect(metres).toBeGreaterThanOrEqual(second);
@@ -148,9 +116,7 @@ describe("cloudOrder", () => {
   });
 
   it("draws a cloud between the two falls over the far one and under the near one", () => {
-    const between = cloudPlaces.find(
-      ({ at: [x, , z] }) => x > 40 && z > 0 && z < 30,
-    );
+    const between = cloudPlaces.find(({ at: [x, , z] }) => x > 40 && z > 0 && z < 30);
     // From the south the highland is the far one, from the north the pond.
     for (const [z, far] of [
       [120, 1],

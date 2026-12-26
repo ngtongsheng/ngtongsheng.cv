@@ -19,11 +19,7 @@ export const viewport: Viewport = {
   interactiveWidget: "resizes-content",
 };
 
-export default async function RootLayout({
-  children,
-}: {
-  children: ReactNode;
-}) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
   // The Content-Security-Policy nonce is made per request in src/proxy.ts, so no page may be
   // prerendered; reading the request headers keeps every page dynamic.
   const policy = (await headers()).get("content-security-policy") ?? "";

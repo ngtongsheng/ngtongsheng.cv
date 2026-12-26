@@ -2,10 +2,7 @@ import { type NextRequest, NextResponse } from "next/server";
 
 const TURNSTILE_ORIGIN = "https://challenges.cloudflare.com";
 
-export function buildContentSecurityPolicy(
-  nonce: string,
-  isDev: boolean,
-): string {
+export function buildContentSecurityPolicy(nonce: string, isDev: boolean): string {
   // React needs eval in dev only (server stack traces in the browser); production never does.
   const devEval = isDev ? " 'unsafe-eval'" : "";
   return [
@@ -26,10 +23,7 @@ export function buildContentSecurityPolicy(
 
 export function proxy(request: NextRequest): NextResponse {
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
-  const policy = buildContentSecurityPolicy(
-    nonce,
-    process.env.NODE_ENV === "development",
-  );
+  const policy = buildContentSecurityPolicy(nonce, process.env.NODE_ENV === "development");
 
   // Next reads the nonce from the request's CSP header and stamps it on its own scripts and styles.
   const requestHeaders = new Headers(request.headers);

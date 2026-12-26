@@ -4,11 +4,7 @@ import { skyLooks } from "./sky-looks";
 import { createSpecks, FIREFLIES, onIsland, POLLEN } from "./specks";
 
 /** How many of one kind a look draws at a share of foliage. */
-function drawn(
-  strengths: { pollen: number; fireflies: number },
-  name: "pollen" | "fireflies",
-  share: number,
-) {
+function drawn(strengths: { pollen: number; fireflies: number }, name: "pollen" | "fireflies", share: number) {
   const specks = createSpecks(strengths, { value: 0 }, { value: 1080 });
   specks.setFoliage(share);
   const points = specks.group.getObjectByName(name);

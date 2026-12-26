@@ -27,8 +27,7 @@ export const posts: Post[] = [
   {
     slug: "agent-harness-for-support-tickets",
     eyebrow: "Support automation",
-    title:
-      "An agent harness for support tickets, built on the Temporal engine we already run",
+    title: "An agent harness for support tickets, built on the Temporal engine we already run",
     description:
       "An agent harness on Temporal works support tickets across live markets. The model proposes; code, gates and people decide what runs.",
   },
@@ -63,17 +62,14 @@ export default function Page() {
             <p className="eyebrow">Writing</p>
             <h1>Notes on building with agents</h1>
             <p className="lede">
-              How I design agentic systems, automate real work, and keep the
-              risky parts under control.
+              How I design agentic systems, automate real work, and keep the risky parts under control.
             </p>
           </div>
         </header>
         <main className="wrap">
           <section className="sec">
             <div className="sec-head">
-              <span className="sec-n">
-                {String(listed.length).padStart(2, "0")}
-              </span>
+              <span className="sec-n">{String(listed.length).padStart(2, "0")}</span>
               <h2>Posts</h2>
             </div>
             <ul className="post-list">
@@ -81,9 +77,7 @@ export default function Page() {
                 <li key={post.slug}>
                   <Link className="post-card" href={`/blog/${post.slug}`}>
                     <div className="post-card-meta">
-                      <span className="post-card-n">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
+                      <span className="post-card-n">{String(index + 1).padStart(2, "0")}</span>
                       <span className="post-card-eyebrow">{post.eyebrow}</span>
                     </div>
                     <h2 className="post-card-title">{post.title}</h2>

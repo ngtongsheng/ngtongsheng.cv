@@ -33,11 +33,7 @@ export function MusicButton() {
     function start(event: Event) {
       stopListening();
       if (mutedRef.current) return;
-      if (
-        event.target instanceof Node &&
-        buttonRef.current?.contains(event.target)
-      )
-        return;
+      if (event.target instanceof Node && buttonRef.current?.contains(event.target)) return;
       playTrack(audioRef);
     }
     function stopListening() {
@@ -71,11 +67,7 @@ export function MusicButton() {
     >
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" />
-        {muted ? (
-          <path d="M16 9.5l5 5M21 9.5l-5 5" />
-        ) : (
-          <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
-        )}
+        {muted ? <path d="M16 9.5l5 5M21 9.5l-5 5" /> : <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />}
       </svg>
     </button>
   );

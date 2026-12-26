@@ -10,13 +10,7 @@ const PRETEND_ANSWER_MS = 5000;
  * The chat box as the home page lays it out, with the same class names. It sends nothing: Enter
  * only shows the answering motion. It imports nothing from the conversation, so that the workbench changes nothing the home page downloads.
  */
-export function PreviewTalk({
-  cafeSign,
-  view,
-}: {
-  cafeSign: string | null;
-  view: string | null;
-}) {
+export function PreviewTalk({ cafeSign, view }: { cafeSign: string | null; view: string | null }) {
   const [answering, setAnswering] = useState(false);
   const [playing, setPlaying] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -37,29 +31,15 @@ export function PreviewTalk({
 
   return (
     <>
-      <SceneCanvas
-        answering={answering}
-        cafeSign={cafeSign}
-        start={view}
-        playing={playing}
-        onPlaying={setPlaying}
-      />
+      <SceneCanvas answering={answering} cafeSign={cafeSign} start={view} playing={playing} onPlaying={setPlaying} />
       <section className="talk" inert={playing}>
         <div className="messages">
           <div className="bubble">
-            <p>
-              Hi, I'm the AI guide to Tong Sheng. Ask me anything about what
-              he's built and how he works.
-            </p>
+            <p>Hi, I'm the AI guide to Tong Sheng. Ask me anything about what he's built and how he works.</p>
           </div>
         </div>
         <form onSubmit={ask}>
-          <button
-            type="button"
-            className="job-post-upload"
-            disabled={answering}
-            aria-label="Upload a job post PDF"
-          >
+          <button type="button" className="job-post-upload" disabled={answering} aria-label="Upload a job post PDF">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
               <path d="M14 3v5h5M12 18v-6M9 15l3-3 3 3" />

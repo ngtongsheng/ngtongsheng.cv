@@ -23,10 +23,7 @@ function wheelSteps(event: WheelEvent, pageHeight: number): number {
   return Math.max(-MOST_STEPS, Math.min(MOST_STEPS, -pixels / WHEEL_STEP));
 }
 
-export function listenForGestures(
-  canvas: HTMLCanvasElement,
-  orbit: Pick<Orbit, "turnBy" | "zoomBy" | "hold">,
-) {
+export function listenForGestures(canvas: HTMLCanvasElement, orbit: Pick<Orbit, "turnBy" | "zoomBy" | "hold">) {
   /** One finger or mouse button turns, two fingers zoom, more are ignored. */
   const pointers = new Map<number, { x: number; y: number }>();
   let moving = false;
@@ -74,14 +71,9 @@ export function listenForGestures(
     const before = pinch();
     pointers.set(event.pointerId, to);
     const after = pinch();
-    if (before && after)
-      orbit.zoomBy(
-        Math.log(after.gap / before.gap) / Math.log(ZOOM_STEP),
-        spotAt(after.x, after.y),
-      );
+    if (before && after) orbit.zoomBy(Math.log(after.gap / before.gap) / Math.log(ZOOM_STEP), spotAt(after.x, after.y));
     // The island follows the pointer, so the camera goes the other way.
-    else if (moving)
-      orbit.turnBy((-(to.x - from.x) / canvas.clientWidth) * ACROSS);
+    else if (moving) orbit.turnBy((-(to.x - from.x) / canvas.clientWidth) * ACROSS);
     setMoving(true);
   };
   const onEnd = (event: PointerEvent) => {

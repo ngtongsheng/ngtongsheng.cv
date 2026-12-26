@@ -32,13 +32,7 @@ function canDrawLight(): boolean {
   gl.bindTexture(gl.TEXTURE_2D, picture);
   gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA16F, 4, 4);
   gl.bindFramebuffer(gl.FRAMEBUFFER, gl.createFramebuffer());
-  gl.framebufferTexture2D(
-    gl.FRAMEBUFFER,
-    gl.COLOR_ATTACHMENT0,
-    gl.TEXTURE_2D,
-    picture,
-    0,
-  );
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, picture, 0);
   return gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
 }
 
@@ -55,10 +49,7 @@ function deviceHints(): DeviceHints {
     coarsePointer: window.matchMedia("(pointer: coarse)").matches,
     hardwareConcurrency: navigator.hardwareConcurrency,
   };
-  if (
-    "deviceMemory" in navigator &&
-    typeof navigator.deviceMemory === "number"
-  ) {
+  if ("deviceMemory" in navigator && typeof navigator.deviceMemory === "number") {
     hints.deviceMemory = navigator.deviceMemory;
   }
   if (
@@ -109,8 +100,7 @@ export function SceneCanvas({
     import("./create-scene")
       .then(({ createScene }) =>
         createScene(canvas, {
-          reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)")
-            .matches,
+          reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
           device: deviceHints(),
           hour: visitHour(),
           start,
@@ -156,8 +146,7 @@ export function SceneCanvas({
         {...(playing
           ? {
               role: "application",
-              "aria-label":
-                "Island drive. Arrows or W, A, S, D drive; Escape leaves.",
+              "aria-label": "Island drive. Arrows or W, A, S, D drive; Escape leaves.",
               tabIndex: -1,
             }
           : { "aria-hidden": true })}
@@ -168,12 +157,7 @@ export function SceneCanvas({
       {scene && start === null && (
         <>
           <ZoomControls scene={scene} limit={zoomLimit} />
-          <PlayButton
-            scene={scene}
-            playing={playing}
-            blocked={playBlocked}
-            onPlaying={onPlaying}
-          />
+          <PlayButton scene={scene} playing={playing} blocked={playBlocked} onPlaying={onPlaying} />
         </>
       )}
     </>

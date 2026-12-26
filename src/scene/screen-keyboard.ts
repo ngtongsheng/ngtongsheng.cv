@@ -9,11 +9,7 @@ export function createKeyboardGuard(coarsePointer: boolean) {
     /** How high to draw on a page of this size. `typing` is true while a text box has the focus. */
     heightFor(width: number, height: number, typing: boolean): number {
       // Sending drops the focus before the keyboard has gone, so once covered only the size counts.
-      covered =
-        coarsePointer &&
-        (typing || covered) &&
-        width === kept.width &&
-        height < kept.height;
+      covered = coarsePointer && (typing || covered) && width === kept.width && height < kept.height;
       if (!covered) kept = { width, height };
       return kept.height;
     },

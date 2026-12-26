@@ -57,15 +57,9 @@ const PATCHES: Patch[] = [
 /** Node names of the baked surfaces in every exported model (art/export.py). */
 const GROUNDS = ["ground", "solid"];
 
-function paint(
-  mover: Object3D,
-  colours: Texture,
-  headlight: number,
-  casts: boolean,
-) {
+function paint(mover: Object3D, colours: Texture, headlight: number, casts: boolean) {
   mover.traverse((object) => {
-    if (!(object instanceof Mesh && object.material instanceof Material))
-      return;
+    if (!(object instanceof Mesh && object.material instanceof Material)) return;
     const { material } = object;
     if (material.name === "glass") {
       // The scooter's little windscreen: a faint pane that mostly reflects.
@@ -74,8 +68,7 @@ function paint(
     }
     object.castShadow = casts;
     if (material.name === "glow-headlight") {
-      if (material instanceof MeshBasicMaterial)
-        material.color.multiplyScalar(headlight);
+      if (material instanceof MeshBasicMaterial) material.color.multiplyScalar(headlight);
       return;
     }
     if (!(material instanceof MeshStandardMaterial)) return;
@@ -124,8 +117,7 @@ function lampsOf(manifest: Manifest, streetLamps: readonly Vector3[]) {
     const own = new Vector3(...street.position);
     const colour = new Color().setRGB(...street.color);
     for (const position of streetLamps)
-      if (position.distanceTo(own) > SAME_LAMP)
-        lamps.push({ position, colour, strength: street.intensity });
+      if (position.distanceTo(own) > SAME_LAMP) lamps.push({ position, colour, strength: street.intensity });
   }
   return { group, lamps, key };
 }
@@ -133,9 +125,7 @@ function lampsOf(manifest: Manifest, streetLamps: readonly Vector3[]) {
 /** Keeps the sun's shadow box round a point, in whole shadow-map pixels so that shadow edges do not crawl. */
 function followWithSun(sun: DirectionalLight) {
   const offset = sun.position.clone().sub(sun.target.position);
-  const facing = new Quaternion().setFromRotationMatrix(
-    new Matrix4().lookAt(offset, new Vector3(), sun.up),
-  );
+  const facing = new Quaternion().setFromRotationMatrix(new Matrix4().lookAt(offset, new Vector3(), sun.up));
   const back = facing.clone().invert();
   return (point: Vector3) => {
     const pixel = (2 * BOX) / sun.shadow.mapSize.x;
@@ -149,27 +139,14 @@ function followWithSun(sun: DirectionalLight) {
 }
 
 /** Out of the shadow lamp's reach the rider gets a soft patch instead of a shadow that would stretch for ever. */
-function fadeWithLamp(
-  lamp: PointLight,
-  rider: Object3D,
-  shade: ShadowMaterial,
-  manifest: Manifest,
-) {
+function fadeWithLamp(lamp: PointLight, rider: Object3D, shade: ShadowMaterial, manifest: Manifest) {
   const fade = { value: 0 };
   const [red, green, blue] = manifest.shadow.tint;
-  const patch = createBlobShadows(
-    PATCHES,
-    [red * UNDERNEATH, green * UNDERNEATH, blue * UNDERNEATH],
-    fade,
-  );
+  const patch = createBlobShadows(PATCHES, [red * UNDERNEATH, green * UNDERNEATH, blue * UNDERNEATH], fade);
   rider.add(patch);
   return (point: Vector3) => {
-    const away = Math.hypot(
-      point.x - lamp.position.x,
-      point.z - lamp.position.z,
-    );
-    shade.opacity =
-      1 - MathUtils.smoothstep(away, SHADOW_OUT.from, SHADOW_OUT.to);
+    const away = Math.hypot(point.x - lamp.position.x, point.z - lamp.position.z);
+    shade.opacity = 1 - MathUtils.smoothstep(away, SHADOW_OUT.from, SHADOW_OUT.to);
     fade.value = MathUtils.smoothstep(away, PATCH_IN.from, PATCH_IN.to);
   };
 }
@@ -190,14 +167,7 @@ export interface Movers {
    * `focus` is what the camera looks at: the lamps round it stay lit. The rider rides his lap unless `driven` says where
    * he is instead, and takes `rush` of the extra speed of a streaming answer.
    */
-  update(
-    time: number,
-    delta: number,
-    energy: number,
-    focus: Vector3,
-    driven: RigPose | null,
-    rush: number,
-  ): void;
+  update(time: number, delta: number, energy: number, focus: Vector3, driven: RigPose | null, rush: number): void;
 }
 
 export interface MoversOptions {
@@ -211,14 +181,7 @@ export interface MoversOptions {
   streetLamps: readonly Vector3[];
 }
 
-export function createMovers({
-  model,
-  manifest,
-  colours,
-  road,
-  streetLamps,
-  reducedMotion,
-}: MoversOptions): Movers {
+export function createMovers({ model, manifest, colours, road, streetLamps, reducedMotion }: MoversOptions): Movers {
   const rider = nodeNamed(model, "rider");
   const cafeCat = nodeNamed(model, "cafe-cat");
   const headlight = manifest.glows["glow-headlight"];
@@ -266,10 +229,7 @@ export function createMovers({
   const catRest = cafeCat.scale.y;
   let sunAt: ((x: number, z: number) => number) | null = null;
   let sunlit = 1;
-  const follow =
-    key instanceof DirectionalLight
-      ? followWithSun(key)
-      : fadeWithLamp(key, rider, shade, manifest);
+  const follow = key instanceof DirectionalLight ? followWithSun(key) : fadeWithLamp(key, rider, shade, manifest);
 
   return {
     lights: group,
@@ -299,8 +259,7 @@ export function createMovers({
       sunAt = next;
     },
     update(time, delta, energy, focus, driven, rush) {
-      if (driven)
-        ride.rig.show(driven, time, delta, energy, !reducedMotion, true);
+      if (driven) ride.rig.show(driven, time, delta, energy, !reducedMotion, true);
       else {
         if (!onLap) ride.rejoin();
         ride.update(time, delta, energy, rush);

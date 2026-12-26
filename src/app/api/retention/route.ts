@@ -11,19 +11,14 @@ function matchesBearer(header: string | null, secret: string): boolean {
 
 // Called daily by the Vercel cron in vercel.json, which sends the CRON_SECRET bearer token.
 export async function GET(request: Request): Promise<Response> {
-  if (
-    !matchesBearer(request.headers.get("authorization"), getEnv().CRON_SECRET)
-  ) {
+  if (!matchesBearer(request.headers.get("authorization"), getEnv().CRON_SECRET)) {
     return new Response("Unauthorized", { status: 401 });
   }
   try {
     return Response.json(await deleteExpiredData(getDatabase()));
   } catch (error) {
     // Name only: database messages can echo query values.
-    console.error(
-      "retention failed",
-      error instanceof Error ? error.name : "unknown",
-    );
+    console.error("retention failed", error instanceof Error ? error.name : "unknown");
     return new Response("Retention failed", { status: 500 });
   }
 }
