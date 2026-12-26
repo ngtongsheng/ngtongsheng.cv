@@ -140,7 +140,7 @@ The app pictures use invented songs, paths and sizes.
 </svg>
     </div>
     <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
-    <figcaption><b>Read each row from left to right, then follow the arrow down.</b> Chapter 1 covers the first three rows and chapter 2 the mixer controller. Chapters 3 to 5 are about sstem and Stem, and chapter 6 is the last row. Chapter 7 shows how all of it fits together.</figcaption>
+    <figcaption><b>Read each row from left to right, then follow the arrow down.</b> "Karaoke tracks" covers the first three rows and "My own suite" the mixer controller. "The splitter", "The window" and "What I dropped" are about sstem and Stem, and "The circle closes" is the last row. "How it fits" shows how all of it fits together.</figcaption>
   </figure>
   <p class="prose">Two of these are private: the new sing app and the mixer controller. <a href="https://github.com/ngtongsheng/Singray">Singray</a> and <a href="https://github.com/ngtongsheng/sstem">sstem</a> are open source, and Stem is in the sstem repo. So most of the detail here is about the splitter, where you can check it.</p>
 </section>
@@ -277,7 +277,7 @@ The app pictures use invented songs, paths and sizes.
     <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
     <figcaption><b>Decoding comes before the model on purpose.</b> A broken file then never costs a download of several hundred megabytes. Steps 5 to 7 overlap: while the model runs one batch, the next is prepared and the previous one is turned back into sound. Both presets work this way. UVR's VR models take a different path through steps 5 to 8.</figcaption>
   </figure>
-  <p class="prose">I built it with coding agents. An agent will happily report that something works, so each risky step got a limit in numbers before it started. This chapter and chapter 5 are about those limits, including one that stopped a feature.</p>
+  <p class="prose">I built it with coding agents. An agent will happily report that something works, so each risky step got a limit in numbers before it started. This chapter and "What I dropped" are about those limits, including one that stopped a feature.</p>
   <h3>The first speed run failed, and the model was not the reason</h3>
   <p class="prose">The first test had two limits: at least 40 dB signal-to-noise ratio against PyTorch on each stem, and at most 1.5 times PyTorch's time. The output passed, with 47.88 dB for vocals and 52.48 dB for instrumental. The speed did not. Splitting the 68 s test clip took 16.42 s, and PyTorch took 7.89 s.</p>
   <p class="prose">The cause was how ONNX Runtime, the library that runs the model, reserves GPU memory. By default its pool grows in powers of two, which took 14.7 GB on a 16 GB card, and the Windows driver started to page. One setting brought the time down to 6.57 s. Half precision then took it to 3.28 s with about half the memory, and changed the separation score by less than 0.01 dB. These times leave out loading the model. The full record is in <a href="https://github.com/ngtongsheng/sstem/blob/v0.2.0/docs/spike.md">the spike report</a>.</p>

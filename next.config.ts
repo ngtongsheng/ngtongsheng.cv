@@ -9,6 +9,7 @@ const config: NextConfig = {
   transpilePackages: ["@ngtongsheng/design-system"],
   // The blog page reads its article from disk at runtime; make sure the file ships with the route.
   outputFileTracingIncludes: {
+    "/blog/agent-harness-for-support-tickets": ["./src/app/blog/agent-harness-for-support-tickets/article.html"],
     "/blog/how-i-automate-my-work": ["./src/app/blog/how-i-automate-my-work/article.html"],
     "/blog/how-our-agentic-setup-works": ["./src/app/blog/how-our-agentic-setup-works/article.html"],
     "/blog/from-singing-to-rust-apps": ["./src/app/blog/from-singing-to-rust-apps/article.html"],

@@ -44,3 +44,8 @@ Why: controls look the same as in the owner's apps, while a long read needs larg
 colours each carry a meaning that the library does not know.
 Rejected: everything from the library, which has no reading text or meaning colours; nothing from it, which keeps two sets
 of controls.
+Replaced by: "Blog figures take the library's card corner", for the figure corner only.
+
+## 2026-12-26 · Blog figures take the library's card corner
+Figures, their frames and videos use `--radius-card` of the design library (20 px), not an 8 px corner of the blog's own.
+Why: the approved mockup rounds figures like the library's cards.

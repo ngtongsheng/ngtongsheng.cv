@@ -89,6 +89,9 @@ cp .env.example .env.local   # test Turnstile keys are prefilled; replace the ot
 pnpm dev
 ```
 
+`pnpm blog:shot http://localhost:3000 <folder>` takes pictures of the blog list and every listed post at a computer and a
+phone width, from a running server.
+
 A blog post with `draft: true` in `src/app/blog/page.tsx` shows under `pnpm dev` only; delete the flag to publish it.
 
 See `AGENTS.md` for the stack and rules. Build plans live in the maintainer's private hub.

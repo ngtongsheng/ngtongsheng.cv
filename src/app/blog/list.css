@@ -29,6 +29,7 @@
 }
 .blog-row h2 {
   max-width: 20ch;
+  margin: 0;
   font-size: clamp(26px, 3vw, 40px);
   font-weight: var(--weight-title);
   line-height: 1.08;
