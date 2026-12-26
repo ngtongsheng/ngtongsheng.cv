@@ -1,4 +1,6 @@
 /** Builds the corner from its exported files, runs it on a canvas and adds the rest of the island as it arrives. */
+// First, before the modules below make their schemas.
+import "./zod-without-eval";
 import {
   type BufferGeometry,
   Group,
