@@ -85,7 +85,7 @@ function sheetMaterial(look: SkyLook, water: WaterUniforms) {
         float down = vShare * vShare;
 
         // Whole at the top, holes open between the strands further down.
-        float open = mix(-0.2, 0.7, smoothstep(0.02, 0.55, down));
+        float open = mix(-0.25, 0.45, smoothstep(0.05, 0.7, down));
         float body = smoothstep(open - 0.12, open + 0.16, strand);
         float sides = 1.0 - smoothstep(0.62, 1.0, abs(vAcross) + fine * 0.9 * smoothstep(0.0, 1.0, vFallen));
         float cover = body * sides * (1.0 - smoothstep(0.42, 0.97, down));
@@ -99,7 +99,7 @@ function sheetMaterial(look: SkyLook, water: WaterUniforms) {
         vec4 falling = vec4(colour * cover, cover);
 
         // The middle sheet leaves the lip as the flat water itself; the others part from it on the way down.
-        if (abs(vSheet - 0.5) > 0.25) falling *= 0.85 * smoothstep(0.05, 1.0, vFallen);
+        if (abs(vSheet - 0.5) > 0.25) falling *= 0.92 * smoothstep(0.0, 0.5, vFallen);
         else if (vFallen < 0.6) {
           vec4 flat_ = waterColour(vPlace, vDepth, normalize(vFlow), 0.0);
           falling = mix(flat_, falling, smoothstep(0.0, 0.6, vFallen));

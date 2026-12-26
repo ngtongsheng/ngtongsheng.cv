@@ -173,6 +173,22 @@ describe("zooming", () => {
     expect(Math.hypot(target.x - x, target.z - z)).toBeLessThan(4);
   });
 
+  it("holds on to it when the camera rises over what stands in front", () => {
+    const orbit = still();
+    // From the west the workshop is behind the record shop, from the east it is the other way round.
+    orbit.turnBy((3 * Math.PI) / 2);
+    orbit.advance(FRAME);
+    const { at } = layout.places["record-shop"];
+    const [x = 0, y = 0, z = 0] = at;
+    const spot = seen(orbit, new Vector3(x, y + 1, z), DESKTOP);
+    for (let step = 0; step < 9; step++) {
+      orbit.zoomBy(1, { x: spot.x, y: spot.y, aspect: DESKTOP });
+      orbit.advance(FRAME);
+    }
+    const { target } = orbit.shot(DESKTOP);
+    expect(Math.hypot(target.x - x, target.z - z)).toBeLessThan(6);
+  });
+
   it("comes about 12 m near, flatter than at rest", () => {
     const orbit = still();
     const rise = () => {
@@ -320,6 +336,34 @@ describe("never enters anything", () => {
     }
     expect(lowest).toBeGreaterThanOrEqual(0);
     expect(most).toBeLessThan(0.5);
+  });
+});
+
+describe("seeing the target", () => {
+  it("looks over whatever stands close in front of the nearest camera, from every side", () => {
+    const roll = dice(11);
+    for (let target = 0; target < 60; target++) {
+      const orbit = still();
+      orbit.turnBy(roll() * 2 * Math.PI);
+      orbit.advance(FRAME);
+      orbit.zoomBy(9, {
+        x: roll() * 1.6 - 0.8,
+        y: roll() - 0.6,
+        aspect: DESKTOP,
+      });
+      for (let side = 0; side < 72; side++) {
+        orbit.turnBy(Math.PI / 36);
+        orbit.advance(FRAME);
+        const { eye, target: at } = orbit.shot(DESKTOP);
+        const away = Math.hypot(eye.x - at.x, eye.z - at.z);
+        // There it gives up: it never looks down from straight above.
+        if (eye.y - at.y > away * Math.tan(Math.PI / 3) - 0.3) continue;
+        for (const share of [0.6, 0.7, 0.8, 0.9]) {
+          const { x, y, z } = at.clone().lerp(eye, share);
+          expect(y).toBeGreaterThan(thingHeight(x, z) - 0.01);
+        }
+      }
+    }
   });
 });
 

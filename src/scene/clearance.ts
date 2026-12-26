@@ -6,6 +6,12 @@ const ROOM = 1.5;
 const NEAR_BY = 1.5;
 /** The allowed height falls off by at most this much per metre, so that turning never jerks. */
 const SLOPE = 1;
+/** What stands on this last share of the way from the target to the eye would fill the picture. */
+const IN_FRONT = { from: 0.6, step: 0.05 };
+/** The line of sight may pass this much lower than the camera itself: just over the highest thing. */
+const LOWER = ROOM;
+/** Never looks down more steeply than this for it, as a tangent: a roof from above says less than half a wall. */
+const STEEPEST = Math.tan(Math.PI / 3);
 
 const { cell, step, base, rows } = map;
 const WIDE = rows[0]?.length ?? 0;
@@ -76,4 +82,22 @@ export function lowestEye(x: number, z: number): number {
   const north = at(i, j) * (1 - right) + at(i + 1, j) * right;
   const south = at(i, j + 1) * (1 - right) + at(i + 1, j + 1) * right;
   return north * (1 - down) + south * down;
+}
+
+/** The lowest height at a place from which the eye also sees the target over what stands close in front of the eye. */
+export function lowestEyeSeeing(
+  eye: { x: number; z: number },
+  target: { x: number; y: number; z: number },
+): number {
+  const [east, south] = [eye.x - target.x, eye.z - target.z];
+  let above = 0;
+  for (let share = IN_FRONT.from; share < 1; share += IN_FRONT.step) {
+    const pass =
+      lowestEye(target.x + east * share, target.z + south * share) - LOWER;
+    above = Math.max(above, (pass - target.y) / share);
+  }
+  return Math.max(
+    lowestEye(eye.x, eye.z),
+    target.y + Math.min(above, Math.hypot(east, south) * STEEPEST),
+  );
 }

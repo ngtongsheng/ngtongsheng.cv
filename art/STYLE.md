@@ -61,7 +61,9 @@ Two neighbouring surfaces should differ in roughness, not only in colour.
 
 ## Camera and light
 
-- 41.5 mm lens, camera about 18 m away and 5 m up, looking slightly down. f/2.0, focus on the main group.
+- For stills: 41.5 mm lens, camera about 18 m away and 5 m up, looking slightly down. f/2.0, focus on the main group.
+- In the browser the camera goes all the way round, 110 m away and 30 degrees up at rest, down to 12 m and 20 degrees. There is no
+  back side: judge a thing from eight sides, far and near (`art/check-export.py --round 8`).
 - Day: low warm sun from the left, blue sky fill, AgX High Contrast, exposure 0.15.
 - Night: weak blue moon, warm lamps with real light behind every glowing part, AgX Medium High Contrast, exposure 0.9.
 - Dawn: soft gold sun from the right, 60 degrees off the view and 18 up, lavender fill, AgX High Contrast, exposure 0.25. Rooms are lit,
@@ -98,7 +100,7 @@ Two neighbouring surfaces should differ in roughness, not only in colour.
 
 ## Lessons from the whole island
 
-For the loops that add water, sky, glides and the final bakes:
+For whoever adds to the island or bakes it again:
 
 - Judge the wide shot first. One focal point (the great tree), three middle ones (the shops, the cafe, the highland), calm
   lawn between. A small thing that nobody can see there goes on open lawn, not behind a roof.
@@ -115,6 +117,6 @@ For the loops that add water, sky, glides and the final bakes:
 - Bright round spots on water read as flecks. Glints take the colour of the reflected sky and stay below white.
 - Copies of one soft picture need a turn of their own, or their flat undersides line up to a ledge.
 - A few centimetres of sway do not show in the wide view. What shows a gust there is the grass turning lighter (`sheen` in `src/scene/wind.ts`).
-- Clouds nearer than the waterfalls are drawn after them, sorted once from the resting camera. Check that order along each glide.
+- Clouds nearer than the waterfalls are drawn after them, sorted anew as the camera goes round. Check that order from all eight sides.
 - The highland fall is seen in the wide view and behind the pond. Keep the ground right of the two pines free of tall trees.
 - A moved building leaves its old shadow in the `land` and `corner` textures. Bake both again after any move.

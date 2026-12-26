@@ -19,7 +19,7 @@ import { createCamera, isViewName, restingShot } from "./camera";
 import type { Cast } from "./characters/cast";
 import { loadCast } from "./characters/load-characters";
 import { lookHabits } from "./characters/look-habits";
-import { loadRoad } from "./characters/ride";
+import { islandRoad } from "./characters/ride";
 import { listenForGestures } from "./island-gestures";
 import { buildSet, type IslandSet } from "./island-sets";
 import { loadScene, lookForHour, SET_NAMES } from "./load-scene";
@@ -65,7 +65,7 @@ export interface CornerScene {
   setAnswering(answering: boolean): void;
   /** Plain text on the cafe sign, capped at 24 characters; null shows the cafe's own name. */
   setCafeSign(text: string | null): void;
-  /** Nearer for positive steps, toward what the camera looks at. Six steps go all the way. */
+  /** Nearer for positive steps, toward what the camera looks at. Nine steps go all the way. */
   zoomBy(steps: number): void;
   /** Takes the camera round the island, counter-clockwise from above for positive angles. */
   turnBy(radians: number): void;
@@ -128,10 +128,8 @@ export async function createScene(
   const { signal } = options;
   const look = lookForHour(options.hour);
   const fileKind = fileKindFor(options.device);
-  const [files, { road, streetLamps }] = await Promise.all([
-    loadScene(look, fileKind, signal),
-    loadRoad(signal),
-  ]);
+  const files = await loadScene(look, fileKind, signal);
+  const { road, streetLamps } = islandRoad();
   const { manifest, model } = files;
   const governor = createQualityGovernor(qualityPlan(options.device));
 

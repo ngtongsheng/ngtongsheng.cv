@@ -25,11 +25,11 @@ const everySeat = Object.fromEntries(
 );
 
 const water = { pond: { at: [25, 0, 26], radius: 4 } };
+const everywhere = { seats: everySeat, water };
 
-/** Serves the real exported files, apart from the layout and anything `broken` replaces. */
-function serve(seats: object, broken: Record<string, Response> = {}) {
+/** Serves the real exported files, apart from anything `broken` replaces. */
+function serve(broken: Record<string, Response> = {}) {
   vi.stubGlobal("fetch", async (path: string) => {
-    if (path.endsWith("layout.json")) return Response.json({ seats, water });
     const name = path.slice(path.lastIndexOf("/") + 1);
     return broken[name] ?? new Response(await readFile(`public${path}`));
   });
@@ -86,11 +86,12 @@ describe("the island's animals", () => {
 
 describe("what flies and swims", () => {
   const drawn = async (name: LookName) => {
-    serve(everySeat);
-    const cast = await loadCast({
-      ...parseManifest(name === "night" ? night : day),
-      look: name,
-    });
+    serve();
+    const cast = await loadCast(
+      { ...parseManifest(name === "night" ? night : day), look: name },
+      undefined,
+      everywhere,
+    );
     cast?.update(3);
     return new Map(
       cast?.group.children.map((child) => [
@@ -130,15 +131,15 @@ describe("what flies and swims", () => {
 });
 
 describe("loadCast", () => {
-  const namesIn = async () => {
-    const cast = await loadCast(look);
+  const namesIn = async (places: object) => {
+    const cast = await loadCast(look, undefined, places);
     cast?.update(3);
     return cast?.group.children.map(({ name }) => name) ?? [];
   };
 
   it("finds every part the cast names and draws shared parts once", async () => {
-    serve(everySeat);
-    const names = await namesIn();
+    serve();
+    const names = await namesIn(everywhere);
     for (const part of ["apron", "cat-sit", "cat-walk", "sheep-body"])
       expect(names).toContain(part);
     // Every name is one draw call, apart from a part with two surfaces.
@@ -148,8 +149,9 @@ describe("loadCast", () => {
 
   it("leaves out whoever has no seat in the layout", async () => {
     const error = vi.spyOn(console, "error").mockReturnValue();
-    serve({ "cafe-keeper": { at: [0, 0, 0], turn: 0 } });
-    const names = await namesIn();
+    serve();
+    const seats = { "cafe-keeper": { at: [0, 0, 0], turn: 0 } };
+    const names = await namesIn({ seats, water });
     expect(names).toContain("apron");
     expect(names).not.toContain("seated-shirt");
     // Only the two on a walk need no seat.
@@ -164,7 +166,7 @@ describe("loadCast", () => {
     ["broken", new Response("not a model")],
   ])("logs a %s file and goes on without characters", async (_, response) => {
     const error = vi.spyOn(console, "error").mockReturnValue();
-    serve(everySeat, { [characters.files.people.file]: response });
+    serve({ [characters.files.people.file]: response });
     expect(await loadCast(look)).toBeNull();
     expect(error).toHaveBeenCalledOnce();
   });

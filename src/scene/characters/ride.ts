@@ -1,6 +1,7 @@
 /** The scooter's trip round the road loop: at full speed from the first frame and on without a stop. */
 import { Group, MathUtils, type Object3D, Vector3 } from "three";
 import { z } from "zod";
+import layout from "../../../public/scene/land/layout.json";
 import { nodeNamed } from "../static-parts";
 import {
   besidePath,
@@ -8,7 +9,6 @@ import {
   closestDistance,
   createClosedPath,
 } from "./closed-path";
-import { LAYOUT } from "./load-characters";
 import { createScarf } from "./scarf";
 
 /** Metres per second. */
@@ -57,11 +57,8 @@ export function parseStreetLamps(json: unknown): Vector3[] {
 }
 
 /** The road loop and the glasses of the lamps along it. */
-export async function loadRoad(signal?: AbortSignal) {
-  const response = await fetch(LAYOUT, { signal: signal ?? null });
-  if (!response.ok) throw new Error(`${LAYOUT} answered ${response.status}`);
-  const json: unknown = await response.json();
-  return { road: parseRoad(json), streetLamps: parseStreetLamps(json) };
+export function islandRoad() {
+  return { road: parseRoad(layout), streetLamps: parseStreetLamps(layout) };
 }
 
 /** Share of the gap closed in `delta` seconds, the same at any frame rate. */

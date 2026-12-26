@@ -8,7 +8,7 @@ import { modelIn } from "./unpack-model";
 const folderOf = (set: string) => `/scene/${set}/`;
 const CORNER = folderOf("corner");
 
-/** The rest of the island (art/budget.json), nearest to the opening view first. */
+/** The rest of the island (art/budget.json), in the order in which it is loaded. */
 export const SET_NAMES = [
   "land",
   "landmarks",

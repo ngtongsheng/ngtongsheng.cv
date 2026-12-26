@@ -2,7 +2,7 @@
 import { MathUtils, Vector3 } from "three";
 import layout from "../../public/scene/land/layout.json";
 import { HALF_FRAME, heldAspect, type Shot, uprightShare } from "./camera";
-import { lowestEye } from "./clearance";
+import { lowestEye, lowestEyeSeeing } from "./clearance";
 
 /** The middle of the rim. */
 export const MIDDLE = { x: 8, z: 11 };
@@ -30,6 +30,10 @@ const FREE_AT = 1.8;
 const ON_PLACE = { full: 3, none: 9 };
 /** Over this many metres the camera goes softly from its own height to the lowest allowed one. */
 const SOFT = 1;
+/** Share of the way in from which the camera begins to rise over what stands close in front of it. */
+const SEES_OVER = 0.4;
+/** A pointer that moved less than this between two steps, in halves of the picture, still means the same place. */
+const RESTS = 0.03;
 /** Metres between the looks along a ray for what it hits. */
 const LOOK_EVERY = 0.4;
 /** No place on the island reaches higher than this. */
@@ -265,6 +269,8 @@ export function createOrbit({
   // `level` is the height of the ground that the gestures went to, which the near camera stands on.
   const now = { angle: 0, near: 0, level: 0, target: { ...MIDDLE } };
   const goal = { angle: 0, near: 0, level: 0, target: { ...MIDDLE } };
+  /** What the last steps nearer went to, and where the pointer was. */
+  let grip: { spot: Spot; place: Vector3 } | null = null;
   let held = false;
   let quiet = QUIET;
   /** From 0, standing still, to 1, turning at full speed. */
@@ -281,7 +287,15 @@ export function createOrbit({
     const eye = new Vector3()
       .setFromSphericalCoords(distance, Math.PI / 2 - rise, angle)
       .add(target);
-    if (clear) eye.y = softMax(eye.y, lowestEye(eye.x, eye.z));
+    if (clear)
+      eye.y = softMax(
+        eye.y,
+        MathUtils.lerp(
+          lowestEye(eye.x, eye.z),
+          lowestEyeSeeing(eye, target),
+          MathUtils.smoothstep(near, SEES_OVER, 1),
+        ),
+      );
     return {
       eye,
       target,
@@ -297,10 +311,12 @@ export function createOrbit({
 
   return {
     turnBy(radians) {
+      grip = null;
       goal.angle += radians;
       quiet = 0;
     },
     zoomBy(steps, toward) {
+      if (!toward || steps < 0 || quiet >= QUIET) grip = null;
       quiet = 0;
       const before = goal.near;
       const near = MathUtils.clamp(before + steps / STEPS, 0, 1);
@@ -319,9 +335,16 @@ export function createOrbit({
         const { aspect } = toward;
         // Where the camera is bound for, so that quick steps of the wheel hold on to the same thing.
         const from = { ...goal, near: before };
-        const hit = seenAt(shotFrom(from, aspect), toward);
-        const { x, z } = within(hit, 1);
-        const place = new Vector3(x, hit.y, z);
+        // While the pointer rests, the steps go to one place, also when the camera's lift shows something else there.
+        if (
+          !grip ||
+          Math.hypot(toward.x - grip.spot.x, toward.y - grip.spot.y) > RESTS
+        ) {
+          const hit = seenAt(shotFrom(from, aspect), toward);
+          const { x, z } = within(hit, 1);
+          grip = { spot: toward, place: new Vector3(x, hit.y, z) };
+        }
+        const { place } = grip;
         const spot = spotOf(shotFrom(from, aspect, false), place, aspect);
         goal.level = groundNear(place);
         const next = shotFrom(goal, aspect, false);

@@ -1,6 +1,7 @@
 /** Fetches the characters and who sits where. art/README.md, "Characters", describes the files. */
 import { Group } from "three";
 import { z } from "zod";
+import layout from "../../../public/scene/land/layout.json";
 import { fileSchema, type Manifest } from "../load-scene";
 import { modelIn } from "../unpack-model";
 import { createAnimals } from "./animals";
@@ -12,8 +13,6 @@ import { moonlit } from "./moonlight";
 import { createPondLife } from "./pond-life";
 
 const FOLDER = "/scene/characters/";
-/** Written by art/land/layout.py: where everything on the island stands. */
-export const LAYOUT = "/scene/land/layout.json";
 
 const manifestSchema = z.object({
   files: z.object({
@@ -166,17 +165,15 @@ async function get(path: string, signal?: AbortSignal): Promise<Response> {
 export async function loadCast(
   look: Pick<Manifest, "look" | "shadow" | "glows">,
   signal?: AbortSignal,
+  /** Written by art/land/layout.py: where everything on the island stands. */
+  places: unknown = layout,
 ): Promise<Cast | null> {
   try {
     const list = parseCast(castList);
-    const [manifest, { seats, pond }] = await Promise.all([
-      get(`${FOLDER}characters.json`, signal)
-        .then((response) => response.json())
-        .then(parseCharacters),
-      get(LAYOUT, signal)
-        .then((response) => response.json())
-        .then(parseLayout),
-    ]);
+    const { seats, pond } = parseLayout(places);
+    const manifest = parseCharacters(
+      await (await get(`${FOLDER}characters.json`, signal)).json(),
+    );
     const model = async ({ file }: { file: string }) =>
       modelIn(await get(FOLDER + file, signal), signal);
     const [people, animals, airAndWater] = await Promise.all([

@@ -29,6 +29,9 @@ import { nodeNamed } from "./static-parts";
 
 /** Half the width of the sun's shadow box, which moves with the rider. */
 const BOX = 2.5;
+/** Metres from the sun to the rider, and how high the rider reaches at most, slopes included. */
+const SUN_AWAY = 12;
+const TALLEST = 2.4;
 /** Metres from the shadow lamp over which its shadow fades out and the soft patch fades in, a little sooner. */
 const SHADOW_OUT = { from: 4, to: 8.5 };
 const PATCH_IN = { from: 2.9, to: 5.5 };
@@ -96,7 +99,7 @@ function lampsOf(manifest: Manifest, streetLamps: readonly Vector3[]) {
       light.position
         .set(...row.direction)
         .normalize()
-        .multiplyScalar(-12);
+        .multiplyScalar(-SUN_AWAY);
       group.add(light, light.target);
       if (isKey) key = light;
     } else if (isKey) {
@@ -217,7 +220,9 @@ export function createMovers({
     camera.left = camera.bottom = -BOX;
     camera.right = camera.top = BOX;
     camera.near = 1;
-    camera.far = 30;
+    // As far as the shadow needs to reach the road. Any farther it goes through the island and shows on the rock below.
+    const steep = key.position.y / SUN_AWAY;
+    camera.far = SUN_AWAY + TALLEST / steep;
   } else {
     key.shadow.camera.near = 0.1;
     key.shadow.camera.far = 20;
