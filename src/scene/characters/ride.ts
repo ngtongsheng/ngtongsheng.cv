@@ -7,6 +7,7 @@ import {
   type ClosedPath,
   closestDistance,
   createClosedPath,
+  shortTurn,
 } from "./closed-path";
 import { createRiderRig, eased, type RiderRig } from "./rider-rig";
 
@@ -15,7 +16,9 @@ const SPEED = 6;
 /** Times the speed while an answer streams. */
 const RUSH = 1.8;
 /** The sidecar hangs to the right, so the bike keeps this far left of the road's centre. */
-const LANE = 0.38;
+export const LANE = 0.38;
+/** Metres from the lane, and radians off its direction, within which he goes over to it softly, and how quickly, per second. */
+const SOFT = { metres: 1, turn: 0.5, pace: 2.5 };
 
 const point = z.tuple([z.number(), z.number(), z.number()]);
 /** `line` is the centre of the road, once around, in the direction of travel. */
@@ -53,8 +56,9 @@ export interface Ride {
   lap: number;
   /** For anyone else who drives him. */
   rig: RiderRig;
-  update(time: number, delta: number, energy: number): void;
-  /** Goes on from the point of the lane that is nearest to where he is now. */
+  /** `rush` is how much of the extra speed of a streaming answer he takes; the engine always shakes with `energy`. */
+  update(time: number, delta: number, energy: number, rush?: number): void;
+  /** Goes on from the point of the lane that is nearest to where he was shown last, at the speed he had there. */
   rejoin(): void;
 }
 
@@ -65,26 +69,52 @@ export function createRide(rider: Object3D, road: ClosedPath): Ride {
   rider.position.copy(lane.at(distance).position);
   const rig = createRiderRig(rider);
   let speed = SPEED;
+  /** What he was off the lane by when he came back to it, and how much of that is left. */
+  let off = { position: new Vector3(), heading: 0, pitch: 0, roll: 0 };
+  let left = 0;
 
   return {
     lap: lane.length,
     rig,
-    update(time, delta, energy) {
-      const pace = SPEED * (1 + energy * (RUSH - 1));
+    update(time, delta, energy, rush = energy) {
+      const pace = SPEED * (1 + rush * (RUSH - 1));
       speed += (pace - speed) * eased(delta, 1.4);
       distance += speed * delta;
       const { position, heading, slope, bend } = lane.at(distance);
-      const pitch = Math.atan(slope);
+      left *= 1 - eased(delta, SOFT.pace);
       rig.show(
-        { position, heading, pitch, roll: 0, speed, bend },
+        {
+          position: position.addScaledVector(off.position, left),
+          heading: heading + off.heading * left,
+          pitch: Math.atan(slope) + off.pitch * left,
+          roll: off.roll * left,
+          speed,
+          bend,
+        },
         time,
         delta,
         energy,
       );
     },
     rejoin() {
-      distance = closestDistance(lane, rider.position);
-      speed = SPEED;
+      const { pose } = rig;
+      distance = closestDistance(lane, pose.position);
+      const { position, heading, slope } = lane.at(distance);
+      const gap = pose.position.clone().sub(position);
+      const turned = shortTurn(pose.heading - heading);
+      if (gap.length() > SOFT.metres || Math.abs(turned) > SOFT.turn) {
+        left = 0;
+        speed = SPEED;
+        return;
+      }
+      off = {
+        position: gap,
+        heading: turned,
+        pitch: pose.pitch - Math.atan(slope),
+        roll: pose.roll,
+      };
+      left = 1;
+      speed = pose.speed;
     },
   };
 }

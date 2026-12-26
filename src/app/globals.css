@@ -413,10 +413,6 @@ body:has(.talk input:focus:not(:placeholder-shown)) .island {
   stroke-width: 1.5;
 }
 
-.play[hidden] {
-  display: none;
-}
-
 .play[aria-disabled="true"] {
   cursor: default;
   opacity: 0.55;

@@ -183,7 +183,7 @@ export interface Movers {
   readonly riderPose: Readonly<RigPose>;
   /**
    * `focus` is what the camera looks at: the lamps round it stay lit. The rider rides his lap unless `driven` says where
-   * somebody has him.
+   * he is instead, and takes `rush` of the extra speed of a streaming answer.
    */
   update(
     time: number,
@@ -191,6 +191,7 @@ export interface Movers {
     energy: number,
     focus: Vector3,
     driven: RigPose | null,
+    rush: number,
   ): void;
 }
 
@@ -286,11 +287,11 @@ export function createMovers({
     get riderPose() {
       return ride.rig.pose;
     },
-    update(time, delta, energy, focus, driven) {
+    update(time, delta, energy, focus, driven, rush) {
       if (driven) ride.rig.show(driven, time, delta, energy, !reducedMotion);
       else {
         if (!onLap) ride.rejoin();
-        ride.update(time, delta, energy);
+        ride.update(time, delta, energy, rush);
       }
       onLap = !driven;
       follow(rider.position);

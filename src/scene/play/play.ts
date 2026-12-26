@@ -1,113 +1,177 @@
 /** Hands the rider to the visitor and back. Loaded only after the play button is pressed. */
-import { MathUtils } from "three";
 import layout from "../../../public/scene/land/layout.json";
 import type { Shot } from "../camera";
+import { besidePath } from "../characters/closed-path";
+import { LANE, parseRoad } from "../characters/ride";
 import { eased, type RigPose } from "../characters/rider-rig";
 import { type DriveKeys, listenForKeys } from "./drive-keys";
 import { createDriveMap, type DriveMap } from "./drive-map";
+import { createFlight } from "./flight";
 import { createFollowCamera, type FollowCamera } from "./follow-camera";
 import { type Footing, footingAt } from "./footing";
+import { createLookAround } from "./look-around";
 import { createRoadSand } from "./road-sand";
 import { createScooter, type Scooter } from "./scooter";
-import { withThumb } from "./steering";
+import { LET_GO, withThumb } from "./steering";
+import { createWayHome, type WayHome } from "./way-home";
 
 const MAP = "/scene/land/drive-map.json";
-/** Seconds for the camera from the orbit to the rider, and back. */
-const FLIGHT = 1.4;
 /** How quickly he settles from the lane's own height to the map's, and tilts with the ground, per second. */
 const SETTLE = 5;
 const TILT = 10;
 
 export interface Play {
-  /** Where the visitor has driven him; null while he rides his lap. */
+  /** Where he is off his lap, driven by the visitor or on the way back; null while he rides it. */
   readonly pose: RigPose | null;
-  /** Takes him over where he is. */
-  enter(from: Readonly<RigPose>): void;
+  /** The camera is all the way behind him: nothing is seen from the orbit. */
+  readonly near: boolean;
+  /** From here on the visitor's steering counts, as soon as the camera is there. `shown` is where the rider is. */
+  enter(shown: Readonly<RigPose>): void;
+  /** The camera goes back to the orbit, and he to his lane. */
   leave(): void;
-  advance(seconds: number): void;
+  /** Drives him to his lane until the visitor steers. */
+  goHome(): void;
+  /** Before the rider is shown: `shown` is where he was last. */
+  drive(seconds: number, shown: Readonly<RigPose>): void;
+  /** After the rider is shown. */
+  follow(seconds: number, shown: Readonly<RigPose>): void;
   /** What the camera sees, given what it would see from the orbit. */
   shot(orbit: Shot, aspect: number): Shot;
 }
 
-/** From taking him over to leaving. */
+/** From taking him off his lap to putting him back on it. */
 interface Drive {
   scooter: Scooter;
-  keys: DriveKeys;
   footing: Footing;
   /** How much higher than the map the lane had him. */
   above: number;
   pose: RigPose;
+  /** Null while the visitor drives. */
+  home: WayHome | null;
 }
 
-function mixed(a: Shot, b: Shot, share: number): Shot {
-  return {
-    eye: a.eye.clone().lerp(b.eye, share),
-    target: a.target.clone().lerp(b.target, share),
-    focus: MathUtils.lerp(a.focus, b.focus, share),
-    fstop: MathUtils.lerp(a.fstop, b.fstop, share),
-    tall: MathUtils.lerp(a.tall, b.tall, share),
-  };
+interface Visit {
+  keys: DriveKeys;
+  stopLooking(): void;
+  /** What is still held from before does not count. */
+  letGo: boolean;
 }
 
-function createPlay(map: DriveMap, reducedMotion: boolean): Play {
+export function createPlay(
+  map: DriveMap,
+  canvas: HTMLElement,
+  reducedMotion: boolean,
+): Play {
   const ground = { ...map, sandAt: createRoadSand(layout.road) };
+  const lane = besidePath(parseRoad(layout), LANE);
+  const flight = createFlight(reducedMotion);
+  const around = createLookAround(canvas, reducedMotion);
+  let visit: Visit | null = null;
   let drive: Drive | null = null;
-  /** Stays after leaving, for the way back. */
+  /** Until it is back at the orbit. */
   let camera: FollowCamera | null = null;
-  /** 0 on the orbit, 1 behind the rider. */
-  let flown = 0;
 
-  const leave = () => {
-    drive?.keys.dispose();
-    drive = null;
+  const takeOver = (from: Readonly<RigPose>): Drive => {
+    const { position, heading, pitch, roll, speed } = from;
+    const place = { x: position.x, z: position.z, heading };
+    return {
+      scooter: createScooter(ground, { ...place, speed, bend: 0 }),
+      footing: { y: position.y, pitch, roll },
+      above: position.y - footingAt(map.groundAt, place).y,
+      pose: { ...from, position: position.clone() },
+      home: null,
+    };
   };
+  const endVisit = () => {
+    visit?.keys.dispose();
+    visit?.stopLooking();
+    visit = null;
+  };
+  /** What the visitor wants of him now; nothing while the camera is still on its way. */
+  const wanted = () => {
+    if (!visit) return LET_GO;
+    const steering = withThumb(visit.keys.steering());
+    const held = steering.ahead !== 0 || steering.turn !== 0;
+    if (!held) visit.letGo = true;
+    return visit.letGo && flight.share === 1 ? steering : LET_GO;
+  };
+  const move = (seconds: number, off: Drive, steering = LET_GO) => {
+    const { scooter, footing, pose } = off;
+    scooter.advance(seconds, steering);
+    const { x, z, heading, speed, bend } = scooter.motion;
+    const under = footingAt(map.groundAt, scooter.motion);
+    off.above *= 1 - eased(seconds, SETTLE);
+    footing.y = under.y + off.above;
+    footing.pitch += (under.pitch - footing.pitch) * eased(seconds, TILT);
+    footing.roll += (under.roll - footing.roll) * eased(seconds, TILT);
+    const { y, pitch, roll } = footing;
+    const position = pose.position.clone().set(x, y, z);
+    off.pose = { position, heading, pitch, roll, speed, bend };
+  };
+
   return {
     get pose() {
       return drive?.pose ?? null;
     },
-    enter(from) {
-      leave();
-      const { position, heading, pitch, roll, speed } = from;
-      const place = { x: position.x, z: position.z, heading };
-      drive = {
-        scooter: createScooter(ground, { ...place, speed, bend: 0 }),
-        keys: listenForKeys(),
-        footing: { y: position.y, pitch, roll },
-        above: position.y - footingAt(map.groundAt, place).y,
-        pose: { ...from, position: position.clone() },
-      };
-      camera = createFollowCamera(map, drive.pose);
+    get near() {
+      return flight.share === 1;
     },
-    leave,
-    advance(seconds) {
-      const step = reducedMotion ? 1 : seconds / FLIGHT;
-      flown = MathUtils.clamp(flown + (drive ? step : -step), 0, 1);
+    enter(shown) {
+      if (visit) return;
+      visit = {
+        keys: listenForKeys(),
+        stopLooking: around.listen(),
+        letGo: true,
+      };
+      if (camera) return;
+      around.reset();
+      camera = createFollowCamera(map, shown, around.look);
+    },
+    leave() {
+      endVisit();
+      if (drive) drive.home ??= createWayHome(map, lane);
+    },
+    goHome() {
+      if (!visit) return;
+      visit.letGo = false;
+      if (drive) drive.home ??= createWayHome(map, lane);
+    },
+    drive(seconds, shown) {
+      const steering = wanted();
+      if (steering.ahead || steering.turn) {
+        drive ??= takeOver(shown);
+        drive.home = null;
+      }
       if (!drive) return;
-      const { scooter, keys, footing, pose } = drive;
-      scooter.advance(seconds, withThumb(keys.steering()));
-      const { x, z, heading, speed, bend } = scooter.motion;
-      const under = footingAt(map.groundAt, scooter.motion);
-      drive.above *= 1 - eased(seconds, SETTLE);
-      footing.y = under.y + drive.above;
-      footing.pitch += (under.pitch - footing.pitch) * eased(seconds, TILT);
-      footing.roll += (under.roll - footing.roll) * eased(seconds, TILT);
-      pose.position.set(x, footing.y, z);
-      const { pitch, roll } = footing;
-      drive.pose = { ...pose, heading, pitch, roll, speed, bend };
-      camera?.advance(seconds, drive.pose);
+      const { home, scooter } = drive;
+      if (!home) return move(seconds, drive, steering);
+      const next = home.steer(seconds, scooter.motion);
+      // Nobody looks when he is put there from far away. The visitor's own camera goes with him.
+      const unseen = visit !== null || flight.share === 0;
+      if (home.state === "stuck" && unseen) {
+        const { x, z } = scooter.motion;
+        console.warn(
+          `The rider was stuck at ${x.toFixed(2)}, ${z.toFixed(2)} and was put on his lane`,
+        );
+        drive = null;
+      } else if (home.state === "joined") drive = null;
+      else move(seconds, drive, next);
+    },
+    follow(seconds, shown) {
+      flight.advance(seconds, visit !== null);
+      if (!visit && flight.share === 0) camera = null;
+      around.advance(seconds, shown.speed);
+      camera?.advance(seconds, shown, around.look);
     },
     shot(orbit, aspect) {
-      if (!camera || flown === 0) return orbit;
-      const behind = camera.shot(aspect);
-      return flown === 1
-        ? behind
-        : mixed(orbit, behind, MathUtils.smootherstep(flown, 0, 1));
+      return camera ? flight.shot(orbit, camera.shot(aspect)) : orbit;
     },
   };
 }
 
 /** Rejects when the map cannot be read. */
 export async function loadPlay(
+  canvas: HTMLElement,
   reducedMotion: boolean,
   signal: AbortSignal,
 ): Promise<Play> {
@@ -116,5 +180,6 @@ export async function loadPlay(
   const line = layout.road.line.map(
     ([x = 0, y = 0, z = 0]) => [x, y, z] as const,
   );
-  return createPlay(createDriveMap(await response.json(), line), reducedMotion);
+  const map = createDriveMap(await response.json(), line);
+  return createPlay(map, canvas, reducedMotion);
 }

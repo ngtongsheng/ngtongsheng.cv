@@ -20,8 +20,11 @@ const mapSchema = z.object({
 
 /** Farther from anything closed than this is not told apart. */
 const MOST_ROOM = 3;
-/** The way to the road keeps this far off closed places where it can, at this many times the length for each metre less. */
-const KEEP_OFF = { metres: 0.9, cost: 2 };
+/**
+ * The way to the road keeps this far off closed places where it can, at this many times the length for each metre less. The
+ * scooter with its sidecar needs almost that much: a gap that is narrower is worth a long way round.
+ */
+const KEEP_OFF = { metres: 0.9, cost: 40 };
 
 export interface Direction {
   x: number;

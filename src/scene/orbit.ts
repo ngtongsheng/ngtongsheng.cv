@@ -87,6 +87,8 @@ export interface Orbit {
   zoomBy(steps: number, toward?: Spot): void;
   /** While held, as during a drag, it does not turn by itself. */
   hold(held: boolean): void;
+  /** For coming back to it from elsewhere, unseen: as it was, but whole when it was close to a spot where no place is. */
+  resume(): void;
   advance(seconds: number): void;
   shot(aspect: number): Shot;
 }
@@ -245,6 +247,14 @@ function groundNear({ x, z }: Place): number {
   return ground;
 }
 
+function isAtPlace({ x, z }: Place): boolean {
+  return Object.values(layout.places).some(
+    ({ at: [east = 0, , south = 0] }) => {
+      return Math.hypot(x - east, z - south) < ON_PLACE.none;
+    },
+  );
+}
+
 /** The larger of two heights, without a kink where they pass each other. */
 function softMax(a: number, b: number): number {
   const close = Math.max(0, SOFT - Math.abs(a - b));
@@ -359,6 +369,16 @@ export function createOrbit({
     hold(next) {
       held = next;
       quiet = 0;
+    },
+    resume() {
+      grip = null;
+      held = false;
+      quiet = 0;
+      if (goal.near < HALF_WAY || isAtPlace(goal.target)) return;
+      goal.near = goal.level = 0;
+      goal.target = { ...MIDDLE };
+      Object.assign(now, goal, { target: { ...MIDDLE } });
+      onZoomLimit?.("out");
     },
     advance(seconds) {
       const delta = Math.min(seconds, LONGEST_FRAME);

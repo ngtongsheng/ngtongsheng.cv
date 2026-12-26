@@ -77,6 +77,20 @@ describe("listenForThumb", () => {
     expect(withThumb({ ahead: 1, turn: -1 })).toEqual({ ahead: 1, turn: -1 });
   });
 
+  it("leaves the mouse to looking around", () => {
+    pad.dispatchEvent(
+      Object.assign(new Event("pointerdown"), {
+        pointerId: 1,
+        pointerType: "mouse",
+        button: 0,
+        clientX: 100,
+        clientY: 600,
+      }),
+    );
+    pointer("pointermove", 100, 500);
+    expect(withThumb(LET_GO)).toEqual(LET_GO);
+  });
+
   it.each(["pointerup", "pointercancel", "lostpointercapture"])(
     "lets go on %s",
     (type) => {

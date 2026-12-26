@@ -18,6 +18,9 @@ export function PlayButton({
   useEffect(() => {
     if (!playing) return;
     const onKey = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.altKey || event.metaKey) return;
+      // By its place on the keyboard, like the keys that drive.
+      if (event.code === "KeyR") scene.backToRoad();
       if (event.key !== "Escape") return;
       scene.stopPlaying();
       onPlaying(false);
@@ -53,8 +56,13 @@ export function PlayButton({
           </svg>
           Leave
         </button>
-        {/* Hidden until the rider can find his own way back (loop 24 task 05). */}
-        <button key="back" type="button" className="play back" hidden>
+        <button
+          key="back"
+          type="button"
+          className="play back"
+          aria-keyshortcuts="R"
+          onClick={() => scene.backToRoad()}
+        >
           Back to the road
         </button>
         <DriveStick key="stick" />

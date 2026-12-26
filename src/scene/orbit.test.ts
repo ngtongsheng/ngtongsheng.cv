@@ -54,6 +54,34 @@ function seen(orbit: Orbit, place: Vector3, aspect: number, x = 0, y = 0) {
   return place.clone().project(camera);
 }
 
+describe("coming back to it", () => {
+  const zoomedTo = (place: { x: number; z: number }) => {
+    const orbit = still();
+    for (let step = 0; step < 9; step++) {
+      const { x, y } = seen(orbit, new Vector3(place.x, 0, place.z), DESKTOP);
+      orbit.zoomBy(1, { x, y, aspect: DESKTOP });
+      orbit.advance(FRAME);
+    }
+    return orbit;
+  };
+
+  it("is as it was when it was close to a place, or far away", () => {
+    const [x = 0, , z = 0] = layout.places.cafe.at;
+    for (const orbit of [still(), zoomedTo({ x, z })]) {
+      const before = orbit.shot(DESKTOP);
+      orbit.resume();
+      orbit.advance(FRAME);
+      expect(orbit.shot(DESKTOP).eye.distanceTo(before.eye)).toBeLessThan(0.01);
+    }
+  });
+
+  it("is whole when it was close to bare ground", () => {
+    const orbit = zoomedTo({ x: 12, z: 34 });
+    orbit.resume();
+    expect(distanceOf(orbit)).toBeCloseTo(distanceOf(still()), 1);
+  });
+});
+
 describe("turning", () => {
   it("starts in the south and goes round counter-clockwise in 126 s", () => {
     const orbit = live();

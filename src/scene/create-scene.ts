@@ -20,6 +20,7 @@ import type { Cast } from "./characters/cast";
 import { loadCast } from "./characters/load-characters";
 import { lookHabits } from "./characters/look-habits";
 import { islandRoad } from "./characters/ride";
+import { eased } from "./characters/rider-rig";
 import { listenForGestures } from "./island-gestures";
 import { buildSet, type IslandSet } from "./island-sets";
 import { loadScene, lookForHour, SET_NAMES } from "./load-scene";
@@ -76,6 +77,8 @@ export interface CornerScene {
   sharpen(): void;
   /** Hands the rider to the visitor, with the camera behind him, as soon as everything for it is there. */
   play(): void;
+  /** Lets the rider find the way to his lane by himself until the visitor steers again. */
+  backToRoad(): void;
   /** Back to the orbit, and the rider back to his lap. */
   stopPlaying(): void;
   dispose(): void;
@@ -84,6 +87,8 @@ export interface CornerScene {
 /** With reduced motion things still drift, at a fifth of the speed, and the pointer is ignored. */
 const CALM = 0.2;
 const MAX_DELTA = 0.05;
+/** Per second: how quickly the rider's lap goes over to its calm speed after play, and back. */
+const CALMING = 2;
 /** Milliseconds until the camera is about where the first gesture sent it, which decides what gets sharp first. */
 const ON_THE_WAY = 300;
 /** On the best tier the picture is drawn at least this fine per CSS pixel, for calm edges on plain screens. */
@@ -287,6 +292,8 @@ export async function createScene(
   };
 
   const motion = reducedMotion ? CALM : 1;
+  /** The same for the rider on his lap, who is as fast as ever while the visitor is with him. */
+  let riding = motion;
   const pointer = { x: 0, y: 0, easedX: 0, easedY: 0 };
   const onPointerMove = (event: PointerEvent) => {
     // A finger only touches the island to move it, and a drag must not pull the camera two ways.
@@ -321,15 +328,19 @@ export async function createScene(
     time.value += delta;
     const t = time.value;
 
-    play?.advance(realDelta);
-    const driven = play?.pose ?? null;
-    if (!preparing && !driven) orbit.advance(realDelta);
+    if (!preparing && !play?.near) orbit.advance(realDelta);
     const resting = fixed ? restingShot(fixed, aspect) : orbit.shot(aspect);
+    play?.drive(realDelta, movers.riderPose);
+    const driven = play?.pose ?? null;
+    if (driven) riding = 1;
+    riding += ((playing ? 1 : motion) - riding) * eased(realDelta, CALMING);
+    // Unseen frames must not use up any of the ride.
+    const ridden = preparing ? 0 : realDelta * (driven ? 1 : riding);
+    const focus = playing ? movers.riderPose.position : resting.target;
+    movers.update(t, ridden, energy, focus, driven, playing ? 0 : energy);
+    play?.follow(realDelta, movers.riderPose);
     const shot = play?.shot(resting, aspect) ?? resting;
 
-    // Unseen frames must not use up any of the ride, and what the visitor drives is as fast with reduced motion.
-    const ridden = preparing ? 0 : driven ? realDelta : delta;
-    movers.update(t, ridden, energy, shot.target, driven);
     cast?.update(t);
     const lift = 1 + energy * 0.4;
     const halo = 0.17 * (1 + energy * 1.8) * (1 + 0.04 * Math.sin(t * 6.1));
@@ -369,7 +380,7 @@ export async function createScene(
     const elapsedMs = draw();
     // Taking in the rest of the island or sharp pictures slows any device down for a while and says nothing about the time
     // after it. Whoever drives would feel it, though.
-    if (arriving || (sharpening && !play?.pose)) return governor.reset();
+    if (arriving || (sharpening && !playing)) return governor.reset();
     const stepped = governor.record(elapsedMs);
     if (stepped) void stepTo(stepped);
   };
@@ -535,7 +546,8 @@ export async function createScene(
         sharpenParts(
           [picturedPart(model, corner), ...sets.map((set) => set.pictured)],
           {
-            target: () => play?.pose?.position ?? orbit.shot(aspect).target,
+            target: () =>
+              playing ? movers.riderPose.position : orbit.shot(aspect).target,
             replace: (texture, image) =>
               replacePicture(renderer, texture, image, ended.signal),
             signal: ended.signal,
@@ -581,6 +593,7 @@ export async function createScene(
   const stopPlaying = () => {
     if (!playing) return;
     playing = false;
+    if (canvas.dataset.playing !== undefined) orbit.resume();
     play?.leave();
     delete canvas.dataset.playing;
     gestures ??= listenForGestures(canvas, orbit);
@@ -592,7 +605,7 @@ export async function createScene(
     sharpen();
     try {
       loadingPlay ??= import("./play/play").then(({ loadPlay }) =>
-        loadPlay(reducedMotion, ended.signal),
+        loadPlay(canvas, reducedMotion, ended.signal),
       );
       play = await loadingPlay;
     } catch (error) {
@@ -603,7 +616,7 @@ export async function createScene(
       if (playing) options.onPlayEnd();
       return stopPlaying();
     }
-    if (!playing || disposed || play.pose) return;
+    if (!playing || disposed) return;
     gestures?.dispose();
     gestures = null;
     // A drag that was under way has no end of its own any more.
@@ -629,6 +642,9 @@ export async function createScene(
     sharpen,
     play() {
       void startPlaying();
+    },
+    backToRoad() {
+      play?.goHome();
     },
     stopPlaying,
     dispose,

@@ -10,8 +10,9 @@
 // the camera stays where it is, and on /scene-preview nothing is sent, only the answering motion starts. --series
 // writes numbered frames, out-01.jpg and so on, before it measures. --uncapped lifts the 60 Hz limit, so the
 // milliseconds per frame show what a frame really costs.
-// --play presses Play and, once the visitor has the bars, holds arrow keys for so many seconds each: up, down, left and
-// right, joined by "+"; "none" lets go of all. The picture is taken with the last keys still held, before the measuring,
+// --play presses Play and holds arrow keys for so many seconds each: up, down, left and
+// right, joined by "+"; "none" lets go of all. The camera flies to the rider first, and he steers
+// after that: begin with "none:2.5". The picture is taken with the last keys still held, before the measuring,
 // and the frames of --series on the way.
 // --phone stands in for a phone: 412x915 at pixel ratio 2.625, touch screen, processor slowed four times.
 import { spawn } from "node:child_process";

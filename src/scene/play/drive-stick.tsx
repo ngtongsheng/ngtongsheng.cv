@@ -38,7 +38,8 @@ export function listenForThumb(
     show(null);
   };
   const onDown = (event: PointerEvent) => {
-    if (held || event.button !== 0) return;
+    // A mouse looks around, here as on the island above.
+    if (held || event.button !== 0 || event.pointerType === "mouse") return;
     held = { id: event.pointerId, x: event.clientX, y: event.clientY };
     pad.setPointerCapture(event.pointerId);
     show({ x: held.x, y: held.y, dx: 0, dy: 0 });
