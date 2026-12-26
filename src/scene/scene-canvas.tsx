@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { CornerScene } from "./create-scene";
 import type { ZoomLimit } from "./orbit";
+import { PlayButton } from "./play-button";
 import type { DeviceHints } from "./quality";
 import { ZoomControls } from "./zoom-controls";
 
@@ -13,6 +14,9 @@ interface SceneCanvasProps {
   cafeSign?: string | null;
   /** A camera of the layout to rest on; null and unknown names circle the island. */
   start?: string | null;
+  /** True while the visitor drives the rider. Whoever shows the chat folds it away then. */
+  playing: boolean;
+  onPlaying(playing: boolean): void;
 }
 
 /** The scene is drawn in light, not in screen colours, so WebGL 2 alone is not enough: some devices show only black. */
@@ -70,6 +74,8 @@ export function SceneCanvas({
   answering = false,
   cafeSign = null,
   start = null,
+  playing,
+  onPlaying,
 }: SceneCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [scene, setScene] = useState<CornerScene | null>(null);
@@ -91,6 +97,7 @@ export function SceneCanvas({
       console.warn("The scene lost its graphics context and ended");
       end();
       setScene(null);
+      onPlaying(false);
     };
     canvas.addEventListener("webglcontextlost", onLost);
     // Loaded after hydration, in its own chunk, so the page and conversation never wait on 3D.
@@ -104,6 +111,7 @@ export function SceneCanvas({
           hour: visitHour(),
           start,
           onZoomLimit: setZoomLimit,
+          onPlayEnd: () => onPlaying(false),
           signal: abort.signal,
         }),
       )
@@ -120,7 +128,7 @@ export function SceneCanvas({
         console.error("The scene could not start", error);
       });
     return end;
-  }, [start]);
+  }, [start, onPlaying]);
 
   useEffect(() => {
     scene?.setAnswering(answering);
@@ -136,9 +144,12 @@ export function SceneCanvas({
       <div aria-hidden="true" className="island">
         <canvas ref={canvasRef} data-ready={scene ? "" : undefined} />
       </div>
-      {/* A fixed camera of the workbench neither zooms nor turns. */}
+      {/* A fixed camera of the workbench neither zooms nor turns, and nobody drives there. */}
       {scene && start === null && (
-        <ZoomControls scene={scene} limit={zoomLimit} />
+        <>
+          <ZoomControls scene={scene} limit={zoomLimit} />
+          <PlayButton scene={scene} playing={playing} onPlaying={onPlaying} />
+        </>
       )}
     </>
   );

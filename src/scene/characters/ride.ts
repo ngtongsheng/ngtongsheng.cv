@@ -1,15 +1,14 @@
 /** The scooter's trip round the road loop: at full speed from the first frame and on without a stop. */
-import { Group, MathUtils, type Object3D, Vector3 } from "three";
+import { type Object3D, Vector3 } from "three";
 import { z } from "zod";
 import layout from "../../../public/scene/land/layout.json";
-import { nodeNamed } from "../static-parts";
 import {
   besidePath,
   type ClosedPath,
   closestDistance,
   createClosedPath,
 } from "./closed-path";
-import { createScarf } from "./scarf";
+import { createRiderRig, eased, type RiderRig } from "./rider-rig";
 
 /** Metres per second. */
 const SPEED = 6;
@@ -17,18 +16,6 @@ const SPEED = 6;
 const RUSH = 1.8;
 /** The sidecar hangs to the right, so the bike keeps this far left of the road's centre. */
 const LANE = 0.38;
-/** WHEEL and WHEELS in art/characters/rider.py, before the rider's own scale. */
-export const WHEEL_RADIUS = 0.25;
-const WHEELBASE = 1.3;
-const MOST_STEER = 0.45;
-/** Between the hips and the saddle: leaning about it keeps the hands on the bars. */
-const HIPS = new Vector3(0, 0.85, -0.3);
-/** `most` is what art/check-ride.py clears the roadside for. */
-const LEAN = { perPull: 0.017, most: 0.12 };
-
-const PARTS_ON_WHEELS = ["rider-scooter", "rider-cat", "rider-flowers"];
-const TORSO = ["rider-body", "rider-head", "rider-scarf"];
-const WHEELS = ["rider-wheel-front", "rider-wheel-rear", "rider-wheel-sidecar"];
 
 const point = z.tuple([z.number(), z.number(), z.number()]);
 /** `line` is the centre of the road, once around, in the direction of travel. */
@@ -61,97 +48,43 @@ export function islandRoad() {
   return { road: parseRoad(layout), streetLamps: parseStreetLamps(layout) };
 }
 
-/** Share of the gap closed in `delta` seconds, the same at any frame rate. */
-function eased(delta: number, perSecond: number): number {
-  return 1 - Math.exp(-delta * perSecond);
-}
-
 export interface Ride {
   /** Metres once around the lane it drives. */
   lap: number;
+  /** For anyone else who drives him. */
+  rig: RiderRig;
   update(time: number, delta: number, energy: number): void;
+  /** Goes on from the point of the lane that is nearest to where he is now. */
+  rejoin(): void;
 }
 
 /** Puts the rider on the lane beside the place where the model has it. */
 export function createRide(rider: Object3D, road: ClosedPath): Ride {
-  rider.rotation.order = "YXZ";
   const lane = besidePath(road, LANE);
   let distance = closestDistance(lane, rider.position);
   rider.position.copy(lane.at(distance).position);
-
-  const torso = new Group();
-  torso.position.copy(HIPS);
-  rider.add(torso);
-  rider.updateWorldMatrix(true, true);
-  for (const name of TORSO) torso.attach(nodeNamed(rider, name));
-  const shaken = [
-    ...PARTS_ON_WHEELS.map((name) => nodeNamed(rider, name)),
-    torso,
-  ].map((part) => ({ part, rest: part.position.y }));
-
-  const wheels = WHEELS.map((name) => {
-    const wheel = nodeNamed(rider, name);
-    wheel.rotation.order = "YXZ";
-    return wheel;
-  });
-  const frontWheel = nodeNamed(rider, "rider-wheel-front");
-  const cat = nodeNamed(rider, "rider-cat");
-  const head = nodeNamed(rider, "rider-head");
-  const scarf = nodeNamed(rider, "rider-scarf");
-  const scarfEnd = createScarf(scarf);
-  const headTurn = head.rotation.y;
-  const scarfTurn = scarf.rotation.y;
-  const radius = WHEEL_RADIUS * rider.scale.x;
-  const wheelbase = WHEELBASE * rider.scale.x;
-
-  const before = new Vector3();
+  const rig = createRiderRig(rider);
   let speed = SPEED;
-  let steer = 0;
-  let lean = 0;
-  let idle = 0;
-  let flutter = 0;
 
   return {
     lap: lane.length,
+    rig,
     update(time, delta, energy) {
       const pace = SPEED * (1 + energy * (RUSH - 1));
       speed += (pace - speed) * eased(delta, 1.4);
       distance += speed * delta;
       const { position, heading, slope, bend } = lane.at(distance);
-      before.copy(rider.position);
-      rider.position.copy(position);
-      rider.rotation.y = heading;
-      rider.rotation.x = -Math.atan(slope);
-
-      // Rolling without slipping, by what the rig moved.
-      const roll = before.distanceTo(position) / radius;
-      for (const wheel of wheels) wheel.rotation.x += roll;
-      const wanted = MathUtils.clamp(
-        Math.atan(wheelbase * bend),
-        -MOST_STEER,
-        MOST_STEER,
+      const pitch = Math.atan(slope);
+      rig.show(
+        { position, heading, pitch, roll: 0, speed, bend },
+        time,
+        delta,
+        energy,
       );
-      steer += (wanted - steer) * eased(delta, 9);
-      frontWheel.rotation.y = steer;
-
-      const pull = MathUtils.clamp(
-        LEAN.perPull * speed ** 2 * bend,
-        -LEAN.most,
-        LEAN.most,
-      );
-      lean += (pull - lean) * eased(delta, 3);
-      torso.rotation.z = -lean;
-      cat.rotation.z = -lean * 0.7;
-
-      // The engine shakes everything that sits on the wheels, more while an answer streams.
-      idle += delta * (7 + energy * 12);
-      const lift = Math.sin(idle) * (0.003 + energy * 0.004);
-      for (const { part, rest } of shaken) part.position.y = rest + lift;
-      head.rotation.y = headTurn + Math.sin(time * 0.5) * 0.06 + steer * 0.6;
-      scarf.rotation.y =
-        scarfTurn + Math.sin(time * (2.3 + energy * 2)) * 0.035;
-      flutter += delta * (2 + speed * 1.6);
-      scarfEnd.stream(speed, flutter);
+    },
+    rejoin() {
+      distance = closestDistance(lane, rider.position);
+      speed = SPEED;
     },
   };
 }

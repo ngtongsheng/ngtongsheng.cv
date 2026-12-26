@@ -1,6 +1,6 @@
 // Usage: pnpm scene:shot <url> <out.jpg|out.png> [--hour 13] [--width 1920] [--height 1080]
 //        [--wait 14000] [--turn 90] [--zoom 3] [--ask "text"] [--series 20 --every 400] [--hide-chat] [--uncapped]
-//        [--sharp] [--still] [--phone]
+//        [--sharp] [--still] [--phone] [--play "up:3,up+left:2"]
 // Screenshots a page in headless Chrome on the real GPU and reports fps, draw calls, the quality tier and console
 // errors, and what was loaded from /scene/. After the wait, --turn drags the island that many degrees further round,
 // counter-clockwise from above (--turn=-90 goes the other way), then --zoom presses "Zoom in" that many times; nine
@@ -10,6 +10,9 @@
 // the camera stays where it is, and on /scene-preview nothing is sent, only the answering motion starts. --series
 // writes numbered frames, out-01.jpg and so on, before it measures. --uncapped lifts the 60 Hz limit, so the
 // milliseconds per frame show what a frame really costs.
+// --play presses Play and, once the visitor has the bars, holds arrow keys for so many seconds each: up, down, left and
+// right, joined by "+"; "none" lets go of all. The picture is taken with the last keys still held, before the measuring,
+// and the frames of --series on the way.
 // --phone stands in for a phone: 412x915 at pixel ratio 2.625, touch screen, processor slowed four times.
 import { spawn } from "node:child_process";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -37,12 +40,13 @@ const { values, positionals } = parseArgs({
     sharp: { type: "boolean", default: false },
     still: { type: "boolean", default: false },
     phone: { type: "boolean", default: false },
+    play: { type: "string" },
   },
 });
 const [url, out] = positionals;
 if (url === undefined || out === undefined) {
   console.error(
-    "Usage: pnpm scene:shot <url> <out> [--hour h] [--width px] [--height px] [--wait ms] [--turn degrees] [--zoom steps] [--ask text] [--series n --every ms] [--hide-chat] [--uncapped] [--sharp] [--still] [--phone]",
+    "Usage: pnpm scene:shot <url> <out> [--hour h] [--width px] [--height px] [--wait ms] [--turn degrees] [--zoom steps] [--ask text] [--series n --every ms] [--hide-chat] [--uncapped] [--sharp] [--still] [--phone] [--play keys:seconds,…]",
   );
   process.exit(2);
 }
@@ -217,6 +221,26 @@ if (!Number.isFinite(turn)) {
   throw new Error(`--turn must be a number, got ${values.turn}`);
 }
 
+const ARROWS = {
+  up: { code: "ArrowUp", windowsVirtualKeyCode: 38 },
+  down: { code: "ArrowDown", windowsVirtualKeyCode: 40 },
+  left: { code: "ArrowLeft", windowsVirtualKeyCode: 37 },
+  right: { code: "ArrowRight", windowsVirtualKeyCode: 39 },
+};
+
+/** The parts of a drive: which arrow keys are held, and for how many milliseconds. */
+function driveParts(text) {
+  return text.split(",").map((part) => {
+    const [names = "", seconds] = part.split(":");
+    const keys = names === "none" ? [] : names.split("+");
+    const ms = Number(seconds) * 1000;
+    if (keys.some((key) => !Object.hasOwn(ARROWS, key)) || !(ms > 0))
+      throw new Error(`--play cannot read "${part}"`);
+    return { keys, ms };
+  });
+}
+const drive = values.play === undefined ? null : driveParts(values.play);
+
 async function writePicture(path) {
   const { data } = await send("Page.captureScreenshot", {
     format: path.endsWith(".png") ? "png" : "jpeg",
@@ -281,6 +305,41 @@ async function move() {
   // The camera eases to where it was sent.
   await sleep(1000);
   return sharpened;
+}
+
+async function startPlaying() {
+  const { result } = await send("Runtime.evaluate", {
+    expression: `new Promise((resolve) => {
+      document.querySelector("button.play")?.click();
+      const start = performance.now();
+      const look = () => {
+        const playing = document.querySelector("canvas[data-playing]") !== null;
+        if (playing || performance.now() - start > 10000) return resolve(playing);
+        setTimeout(look, 50);
+      };
+      look();
+    })`,
+    awaitPromise: true,
+    returnByValue: true,
+  });
+  if (!result.value) throw new Error("Play did not start");
+}
+
+async function holdKeys(parts) {
+  const press = (type, key) =>
+    send("Input.dispatchKeyEvent", {
+      type,
+      key: ARROWS[key].code,
+      ...ARROWS[key],
+    });
+  let held = [];
+  for (const { keys, ms } of parts) {
+    for (const key of held) if (!keys.includes(key)) await press("keyUp", key);
+    for (const key of keys)
+      if (!held.includes(key)) await press("rawKeyDown", key);
+    held = keys;
+    await sleep(ms);
+  }
 }
 
 async function ask(text) {
@@ -359,13 +418,18 @@ try {
     });
     await sleep(500);
   }
-  if (series > 1) await writeSeries();
+  if (drive) await startPlaying();
+  await Promise.all([
+    drive ? holdKeys(drive) : null,
+    series > 1 ? writeSeries() : null,
+  ]);
+  if (drive && series <= 1) await writePicture(out);
   const { result } = await send("Runtime.evaluate", {
     expression: MEASURE,
     awaitPromise: true,
     returnByValue: true,
   });
-  if (series <= 1) await writePicture(out);
+  if (!drive && series <= 1) await writePicture(out);
   const loaded = await send("Runtime.evaluate", {
     expression: LOADED,
     returnByValue: true,

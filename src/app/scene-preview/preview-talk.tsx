@@ -18,6 +18,7 @@ export function PreviewTalk({
   view: string | null;
 }) {
   const [answering, setAnswering] = useState(false);
+  const [playing, setPlaying] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -36,8 +37,14 @@ export function PreviewTalk({
 
   return (
     <>
-      <SceneCanvas answering={answering} cafeSign={cafeSign} start={view} />
-      <section className="talk">
+      <SceneCanvas
+        answering={answering}
+        cafeSign={cafeSign}
+        start={view}
+        playing={playing}
+        onPlaying={setPlaying}
+      />
+      <section className="talk" inert={playing}>
         <div className="messages">
           <div className="bubble">
             <p>

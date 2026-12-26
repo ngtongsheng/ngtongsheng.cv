@@ -24,6 +24,7 @@ import { createLampPool, type Lamp } from "./characters/lamp-pool";
 import { lookHabits } from "./characters/look-habits";
 import { moonlit } from "./characters/moonlight";
 import { createRide } from "./characters/ride";
+import type { RigPose } from "./characters/rider-rig";
 import type { Manifest } from "./load-scene";
 import { nodeNamed } from "./static-parts";
 
@@ -178,8 +179,19 @@ export interface Movers {
   setShadowSize(size: number): void;
   /** Frees the shadow map; geometry and materials go with the rest of the scene. */
   dispose(): void;
-  /** `focus` is what the camera looks at: the lamps round it stay lit. */
-  update(time: number, delta: number, energy: number, focus: Vector3): void;
+  /** Where the rider was shown last. */
+  readonly riderPose: Readonly<RigPose>;
+  /**
+   * `focus` is what the camera looks at: the lamps round it stay lit. The rider rides his lap unless `driven` says where
+   * somebody has him.
+   */
+  update(
+    time: number,
+    delta: number,
+    energy: number,
+    focus: Vector3,
+    driven: RigPose | null,
+  ): void;
 }
 
 export interface MoversOptions {
@@ -187,6 +199,8 @@ export interface MoversOptions {
   manifest: Manifest;
   colours: Texture;
   road: ClosedPath;
+  /** Nobody leans into a bend that the visitor drives. */
+  reducedMotion: boolean;
   /** Where the glasses of the lamps along the road hang. */
   streetLamps: readonly Vector3[];
 }
@@ -197,6 +211,7 @@ export function createMovers({
   colours,
   road,
   streetLamps,
+  reducedMotion,
 }: MoversOptions): Movers {
   const rider = nodeNamed(model, "rider");
   const cafeCat = nodeNamed(model, "cafe-cat");
@@ -240,6 +255,7 @@ export function createMovers({
   });
   const lampStrength = key.intensity;
   const ride = createRide(rider, road);
+  let onLap = true;
   const catRest = cafeCat.scale.y;
   const follow =
     key instanceof DirectionalLight
@@ -267,8 +283,16 @@ export function createMovers({
     dispose() {
       key.dispose();
     },
-    update(time, delta, energy, focus) {
-      ride.update(time, delta, energy);
+    get riderPose() {
+      return ride.rig.pose;
+    },
+    update(time, delta, energy, focus, driven) {
+      if (driven) ride.rig.show(driven, time, delta, energy, !reducedMotion);
+      else {
+        if (!onLap) ride.rejoin();
+        ride.update(time, delta, energy);
+      }
+      onLap = !driven;
       follow(rider.position);
       // The napping cat breathes.
       cafeCat.scale.y = catRest * (1 + Math.sin(time * 1.5) * 0.018);

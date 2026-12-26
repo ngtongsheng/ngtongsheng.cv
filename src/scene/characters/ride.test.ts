@@ -8,7 +8,8 @@ import layout from "../../../public/scene/land/layout.json" with {
 import { nodeNamed } from "../static-parts";
 import { modelIn } from "../unpack-model";
 import { shortTurn } from "./closed-path";
-import { createRide, parseRoad, type Ride, WHEEL_RADIUS } from "./ride";
+import { createRide, parseRoad, type Ride } from "./ride";
+import { WHEEL_RADIUS } from "./rider-rig";
 
 const FRAME = 1 / 60;
 /** Metres per second while no answer streams. */

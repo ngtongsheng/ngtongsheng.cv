@@ -168,6 +168,7 @@ export function Conversation({
   ]);
   const [draft, setDraft] = useState("");
   const [answering, setAnswering] = useState(false);
+  const [playing, setPlaying] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const botCheckRef = useRef<HTMLDivElement>(null);
@@ -249,8 +250,14 @@ export function Conversation({
 
   return (
     <>
-      <SceneCanvas answering={answering} cafeSign={company?.company ?? null} />
-      <section className="talk">
+      <SceneCanvas
+        answering={answering}
+        cafeSign={company?.company ?? null}
+        playing={playing}
+        onPlaying={setPlaying}
+      />
+      {/* Folded away in globals.css, but still there: an answer goes on streaming into it. */}
+      <section className="talk" inert={playing}>
         <div
           ref={listRef}
           className="messages"

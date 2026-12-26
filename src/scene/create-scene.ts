@@ -25,6 +25,7 @@ import { buildSet, type IslandSet } from "./island-sets";
 import { loadScene, lookForHour, SET_NAMES } from "./load-scene";
 import { createMovers } from "./movers";
 import { createOrbit, type ZoomLimit } from "./orbit";
+import type { Play } from "./play/play";
 import {
   createQualityGovernor,
   type DeviceHints,
@@ -56,6 +57,8 @@ export interface SceneOptions {
   start: string | null;
   /** Told after every zoom, by button or gesture, whether an end of the range is reached. */
   onZoomLimit(limit: ZoomLimit): void;
+  /** Told when play ends by itself, because it could not be loaded. */
+  onPlayEnd(): void;
   /** Aborting stops the load; the returned promise then rejects. */
   signal?: AbortSignal;
 }
@@ -71,6 +74,10 @@ export interface CornerScene {
   turnBy(radians: number): void;
   /** Loads the pictures for looking from close by, once. The first zoom in does it too. */
   sharpen(): void;
+  /** Hands the rider to the visitor, with the camera behind him, as soon as everything for it is there. */
+  play(): void;
+  /** Back to the orbit, and the rider back to his lap. */
+  stopPlaying(): void;
   dispose(): void;
 }
 
@@ -154,6 +161,7 @@ export async function createScene(
     colours: textures.movers,
     road,
     streetLamps,
+    reducedMotion: options.reducedMotion,
   });
   movers.shade(model);
   const sign = await createCafeSign(nodeNamed(model, "cafe-sign"));
@@ -207,6 +215,11 @@ export async function createScene(
     },
   });
   let gestures: ReturnType<typeof listenForGestures> | null = null;
+  /** Loaded with the first press of the play button, and kept. */
+  let loadingPlay: Promise<Play> | null = null;
+  let play: Play | null = null;
+  /** From the press of the play button until leaving, also while it still loads. */
+  let playing = false;
   /** The island is still being put together, unseen. */
   let preparing = fixed === null;
   /** Parts of the island are still missing. */
@@ -277,7 +290,7 @@ export async function createScene(
   const pointer = { x: 0, y: 0, easedX: 0, easedY: 0 };
   const onPointerMove = (event: PointerEvent) => {
     // A finger only touches the island to move it, and a drag must not pull the camera two ways.
-    if (event.pointerType === "touch" || gestures?.moving()) return;
+    if (event.pointerType === "touch" || playing || gestures?.moving()) return;
     pointer.x = event.clientX / window.innerWidth - 0.5;
     pointer.y = event.clientY / window.innerHeight - 0.5;
   };
@@ -308,11 +321,15 @@ export async function createScene(
     time.value += delta;
     const t = time.value;
 
-    if (!preparing) orbit.advance(realDelta);
-    const shot = fixed ? restingShot(fixed, aspect) : orbit.shot(aspect);
+    play?.advance(realDelta);
+    const driven = play?.pose ?? null;
+    if (!preparing && !driven) orbit.advance(realDelta);
+    const resting = fixed ? restingShot(fixed, aspect) : orbit.shot(aspect);
+    const shot = play?.shot(resting, aspect) ?? resting;
 
-    // Unseen frames must not use up any of the ride.
-    movers.update(t, preparing ? 0 : delta, energy, shot.target);
+    // Unseen frames must not use up any of the ride, and what the visitor drives is as fast with reduced motion.
+    const ridden = preparing ? 0 : driven ? realDelta : delta;
+    movers.update(t, ridden, energy, shot.target, driven);
     cast?.update(t);
     const lift = 1 + energy * 0.4;
     const halo = 0.17 * (1 + energy * 1.8) * (1 + 0.04 * Math.sin(t * 6.1));
@@ -351,8 +368,8 @@ export async function createScene(
   const frame = () => {
     const elapsedMs = draw();
     // Taking in the rest of the island or sharp pictures slows any device down for a while and says nothing about the time
-    // after it.
-    if (arriving || sharpening) return governor.reset();
+    // after it. Whoever drives would feel it, though.
+    if (arriving || (sharpening && !play?.pose)) return governor.reset();
     const stepped = governor.record(elapsedMs);
     if (stepped) void stepTo(stepped);
   };
@@ -367,6 +384,7 @@ export async function createScene(
   };
   const dispose = () => {
     disposed = true;
+    play?.leave();
     ended.abort();
     renderer.setAnimationLoop(null);
     gestures?.dispose();
@@ -517,7 +535,7 @@ export async function createScene(
         sharpenParts(
           [picturedPart(model, corner), ...sets.map((set) => set.pictured)],
           {
-            target: () => orbit.shot(aspect).target,
+            target: () => play?.pose?.position ?? orbit.shot(aspect).target,
             replace: (texture, image) =>
               replacePicture(renderer, texture, image, ended.signal),
             signal: ended.signal,
@@ -559,6 +577,41 @@ export async function createScene(
   }
 
   if (!fixed) gestures = listenForGestures(canvas, orbit);
+
+  const stopPlaying = () => {
+    if (!playing) return;
+    playing = false;
+    play?.leave();
+    delete canvas.dataset.playing;
+    gestures ??= listenForGestures(canvas, orbit);
+  };
+  const startPlaying = async () => {
+    if (playing || disposed || fixed) return;
+    playing = true;
+    pointer.x = pointer.y = 0;
+    sharpen();
+    try {
+      loadingPlay ??= import("./play/play").then(({ loadPlay }) =>
+        loadPlay(reducedMotion, ended.signal),
+      );
+      play = await loadingPlay;
+    } catch (error) {
+      // The next press tries again.
+      loadingPlay = null;
+      if (disposed) return;
+      console.error("Play could not start", error);
+      if (playing) options.onPlayEnd();
+      return stopPlaying();
+    }
+    if (!playing || disposed || play.pose) return;
+    gestures?.dispose();
+    gestures = null;
+    // A drag that was under way has no end of its own any more.
+    orbit.hold(false);
+    play.enter(movers.riderPose);
+    // Read by scripts/scene-shot.mjs.
+    canvas.dataset.playing = "";
+  };
   document.addEventListener("visibilitychange", onVisibility);
   if (!document.hidden) run();
 
@@ -574,6 +627,10 @@ export async function createScene(
       orbit.turnBy(radians);
     },
     sharpen,
+    play() {
+      void startPlaying();
+    },
+    stopPlaying,
     dispose,
   };
 }
