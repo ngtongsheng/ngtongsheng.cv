@@ -1,36 +1,33 @@
+/* The library's font, sizes, corners and focus ring. Its page defaults load here and again in the blog. */
+@import "@ngtongsheng/design-system/base.css";
+
 :root {
-  /* Neutral tokens per phase. Dusk is the default, so the page is dark without <html data-phase>. */
-  --panel: rgb(20 22 28 / 0.92);
-  /* Bubbles let more of the island through than the controls do. */
-  --bubble: rgb(20 22 28 / 0.74);
-  --ink: #eceef2;
-  --ink-soft: #b4b9c4;
-  --line: rgb(236 238 242 / 0.22);
-  --accent: #eceef2;
-  --on-accent: #14161c;
+  /* The home page's colours, two sets picked by the time of day. The names are its own, apart from the library's
+     and the blog's, so the order of the stylesheets does not matter. Dusk is the default, so the page is dark
+     without <html data-phase>. */
+  --home-surface: var(--ink);
+  --home-ink: var(--on-ink);
+  --home-line: color-mix(in srgb, var(--home-ink) 22%, transparent);
   /* The logo has no tile. The dusk sky behind it is light, although the page is dark. */
-  --mark: #16181d;
-  --ui: var(--font-ui), "Helvetica Neue", Arial, sans-serif;
-  /* Room kept clear above the conversation for the logo. */
-  --talk-top: calc(96px + env(safe-area-inset-top, 0px));
-  --talk-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  --home-mark: #16181d;
+  --ui: var(--font-app);
+  /* Space between the screen's sides and the controls: 12px on the narrowest phones, 24px from 500px on. */
+  --edge: clamp(12px, calc(8vw - 16px), 24px);
 }
 
 [data-phase="dawn"],
 [data-phase="day"] {
-  --panel: rgb(250 250 248 / 0.92);
-  --bubble: rgb(250 250 248 / 0.74);
-  --ink: #16181d;
-  --ink-soft: #454a55;
-  --line: rgb(22 24 29 / 0.22);
-  --accent: #16181d;
-  --on-accent: #fafaf8;
+  --home-surface: var(--surface);
+  --home-ink: var(--ink);
 }
 
 [data-phase="night"] {
-  --panel: rgb(12 14 20 / 0.92);
-  --bubble: rgb(12 14 20 / 0.74);
-  --mark: #eceef2;
+  --home-mark: #eceef2;
+}
+
+/* The library paints :root with its light page. Pages with the island keep the dark ground behind it. */
+:root:has(.island) {
+  background: #14161c;
 }
 
 html,
@@ -45,19 +42,43 @@ body {
   font-family: var(--ui);
 }
 
+/* The home page is one grid as high as the screen: the logo row's room, free sky, zoom and Play, the chat, the
+   notice. So the buttons sit above the chat whatever its height. */
+main:has(> .island) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) auto minmax(0, auto) auto;
+  row-gap: var(--space-8);
+  box-sizing: border-box;
+  height: 100dvh;
+  padding: calc(80px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px))
+    calc(16px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  /* Empty places belong to the island behind: drag, pinch and wheel. */
+  pointer-events: none;
+}
+
+main:has(> .island) > * {
+  pointer-events: auto;
+}
+
+/* Its marks are pinned to the corners, so it takes no cell. */
+main:has(> .island) > .identity {
+  display: contents;
+}
+
+/* Its row shrinks to what is left, and .messages scrolls inside it. */
 .talk {
-  position: fixed;
+  grid-area: 3 / 1 / 4 / -1;
+  justify-self: center;
   z-index: 2;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: var(--talk-bottom);
-  width: min(720px, calc(100% - 32px));
-  max-height: calc(100dvh - var(--talk-top) - var(--talk-bottom));
+  width: 100%;
+  max-width: 720px;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  font: 400 16px / 1.55 var(--ui);
-  color: var(--ink);
+  gap: var(--space-8);
+  font: var(--weight-body) 16px / 1.5 var(--ui);
+  color: var(--home-ink);
 }
 
 /* The sky of the scene's first frame, taken from a picture of each look, so that the page looks finished
@@ -104,6 +125,12 @@ body:has(.talk input:focus:not(:placeholder-shown)) .island {
 }
 
 /* Holds the Turnstile widget, which only shows itself when Cloudflare wants a click. */
+.bot-check {
+  align-self: center;
+  overflow: hidden;
+  border-radius: var(--radius-control);
+}
+
 .bot-check:empty {
   display: none;
 }
@@ -114,48 +141,29 @@ body:has(.talk input:focus:not(:placeholder-shown)) .island {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--space-8);
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 0 2px 2px;
 }
 
-/* One flat surface shared by bubbles, the question box, buttons and the identity marks. */
-.bubble,
-.talk input,
-.job-post-upload,
-.blog-link,
-.linkedin,
-.music,
-.cv-download,
-.zoom button,
-.play {
-  background: var(--panel);
-  color: var(--ink);
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  /* Border inside the size, so the logo, LinkedIn and CV marks share one 44px height. */
-  box-sizing: border-box;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-}
-
-/* Chat bubbles: rounded, with a tighter corner on the speaker's side. */
+/* Chat bubbles and the question box: flat and opaque, without border or blur. */
 .bubble {
-  background: var(--bubble);
-  border-radius: 18px 18px 18px 4px;
   align-self: flex-start;
-  max-width: 85%;
-  padding: 12px 16px;
+  max-width: min(600px, 100%);
+  box-sizing: border-box;
+  padding: var(--space-16) 20px;
+  border-radius: var(--radius-card);
+  background: var(--home-surface);
+  color: var(--home-ink);
   overflow-wrap: anywhere;
 }
 
+/* The visitor's words have the reverse colours. */
 .bubble.asked {
   align-self: flex-end;
-  background: color-mix(in srgb, var(--accent) 82%, transparent);
-  color: var(--on-accent);
-  border-color: var(--accent);
-  border-radius: 18px 18px 4px;
+  background: var(--home-ink);
+  color: var(--home-surface);
 }
 
 .bubble > :first-child {
@@ -171,13 +179,13 @@ body:has(.talk input:focus:not(:placeholder-shown)) .island {
 }
 
 .bubble p + p {
-  margin-top: 10px;
+  margin-top: var(--space-8);
 }
 
 .bubble ul,
 .bubble ol {
-  margin: 8px 0;
-  padding-left: 22px;
+  margin: var(--space-8) 0;
+  padding-left: var(--space-24);
 }
 
 .bubble li + li {
@@ -186,70 +194,166 @@ body:has(.talk input:focus:not(:placeholder-shown)) .island {
 
 .bubble a {
   color: inherit;
+  font-weight: var(--weight-label);
   text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
-/* A stronger border than the bubbles, so the question box reads as a field to type in. */
+.bubble strong {
+  font-weight: var(--weight-label);
+}
+
+/* Three dots while the answer has no words yet. */
+.waiting {
+  display: flex;
+  align-items: center;
+  height: 1.5em;
+}
+
+.waiting::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-right: 24px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow:
+    12px 0 currentColor,
+    24px 0 currentColor;
+  opacity: 0.6;
+  animation: waiting 1.4s ease-in-out infinite;
+}
+
+/* Read out, not seen. */
+.waiting span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes waiting {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+/* One pill holds the job post button, the text field and the send button. */
+.talk form {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  height: 56px;
+  box-sizing: border-box;
+  padding: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--home-surface);
+}
+
 .talk input {
-  border-color: var(--ink-soft);
-  border-radius: 23px;
   flex: 1 1 auto;
   min-width: 0;
+  height: var(--size-control);
+  padding: 0 var(--space-8);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: inherit;
   font: inherit;
-  padding: 10px 18px;
+  text-overflow: ellipsis;
 }
 
-.talk input:hover,
-.talk input:focus {
-  border-color: var(--ink);
+/* A company page has no job post button, so the words keep clear of the pill's round end. */
+.talk input:first-child {
+  padding-left: var(--space-16);
 }
 
 .talk input::placeholder {
-  color: var(--ink-soft);
+  color: color-mix(in srgb, var(--home-ink) 75%, var(--home-surface));
 }
 
-.talk form {
-  display: flex;
-  gap: 8px;
-}
-
-.job-post-upload {
+.job-post-upload,
+.send {
   flex: none;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
+  width: var(--size-control);
+  height: var(--size-control);
   display: grid;
   place-items: center;
   padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
   cursor: pointer;
 }
 
-.job-post-upload:disabled {
+.job-post-upload {
+  background: transparent;
+  color: inherit;
+}
+
+.job-post-upload:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--home-ink) 10%, transparent);
+}
+
+.send {
+  background: var(--home-ink);
+  color: var(--home-surface);
+}
+
+.send:hover:not([aria-disabled="true"]) {
+  background: color-mix(in srgb, var(--home-ink) 85%, var(--home-surface));
+}
+
+.job-post-upload:disabled,
+.send[aria-disabled="true"] {
   cursor: default;
   opacity: 0.55;
 }
 
-.job-post-upload svg {
+.job-post-upload svg,
+.send svg {
   width: 20px;
   height: 20px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: square;
-  stroke-linejoin: miter;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.talk input:focus-visible,
-.job-post-upload:focus-visible,
-.messages:focus-visible,
+/* One opaque surface shared by the corner buttons, zoom and the way out of play. */
+.blog-link,
+.linkedin,
+.music,
+.cv-download,
+.zoom,
+.play {
+  background: var(--home-surface);
+  color: var(--home-ink);
+  border: 0;
+  border-radius: var(--radius-control);
+  box-sizing: border-box;
+}
+
+/* The ring has the control's ink with a halo of its surface around it, so it shows on the surface and on any sky. */
+.talk :focus-visible,
 .blog-link:focus-visible,
 .linkedin:focus-visible,
 .music:focus-visible,
 .cv-download:focus-visible,
 .zoom button:focus-visible,
 .play:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline: var(--focus-ring);
+  outline-color: var(--home-ink);
+  outline-offset: var(--focus-offset);
+  box-shadow: 0 0 0 6px var(--home-surface);
+}
+
+/* The halo would paint over the letters beside a link in a line of text, and the bubble is that surface already. */
+.talk .bubble a:focus-visible {
+  box-shadow: none;
 }
 
 .identity > * {
@@ -259,8 +363,8 @@ body:has(.talk input:focus:not(:placeholder-shown)) .island {
 
 /* Bare mark, no tile: it sits straight on the sky. */
 .logo {
-  color: var(--mark);
-  left: max(24px, env(safe-area-inset-left, 0px));
+  color: var(--home-mark);
+  left: max(var(--edge), env(safe-area-inset-left, 0px));
   top: calc(24px + env(safe-area-inset-top, 0px));
   width: 44px;
   height: 44px;
@@ -271,23 +375,30 @@ body:has(.talk input:focus:not(:placeholder-shown)) .island {
 
 /* Top right row, left to right: Writing, Download CV, LinkedIn, mute. */
 .top-right {
-  right: max(24px, env(safe-area-inset-right, 0px));
+  right: max(var(--edge), env(safe-area-inset-right, 0px));
   top: calc(24px + env(safe-area-inset-top, 0px));
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: clamp(6px, calc(10vw - 33px), 8px);
+}
+
+.blog-link,
+.cv-download {
+  height: 44px;
+  /* Tighter on phones, so that the logo and the four buttons stay on one line. */
+  padding: 0 clamp(6px, calc(12.5vw - 37px), 16px);
+  font: 700 14px / 1 var(--ui);
+  white-space: nowrap;
 }
 
 .blog-link {
-  height: 44px;
-  padding: 0 14px;
   display: grid;
   place-items: center;
-  font: 500 14px / 1 var(--ui);
   text-decoration: none;
 }
 
-.linkedin {
+.linkedin,
+.music {
   width: 44px;
   height: 44px;
   display: grid;
@@ -295,45 +406,49 @@ body:has(.talk input:focus:not(:placeholder-shown)) .island {
 }
 
 .music {
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
   padding: 0;
   cursor: pointer;
 }
 
 .music svg {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.5;
+  stroke-width: 2;
 }
 
 .cv-download {
-  height: 44px;
-  padding: 0 14px;
-  font: 500 14px / 1 var(--ui);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
+}
+
+/* Holds the width of the longer label, so that "Preparing…" moves no button. */
+.cv-download::after {
+  content: "Download CV";
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
 }
 
 .cv-download:disabled {
   cursor: progress;
 }
 
-/* Below the row of marks, at the same edge: a column, or a row where the chat reaches that far out. */
+/* One block for both directions, just above the chat at its left. */
 .zoom {
-  position: fixed;
+  grid-area: 2 / 1;
+  align-self: center;
+  justify-self: start;
   z-index: 2;
-  right: max(24px, env(safe-area-inset-right, 0px));
-  top: calc(76px + env(safe-area-inset-top, 0px));
   display: flex;
-  flex-direction: column;
-  gap: 8px;
   min-width: 0;
-  margin: 0;
-  border: 0;
+  /* As high as Play with these, so that the row keeps its height while driving, when Play leaves it, and the chat
+     keeps its scroll place. */
+  margin: var(--space-8) 0;
   padding: 0;
 }
 
@@ -343,37 +458,39 @@ body:has(.talk input:focus:not(:placeholder-shown)) .island {
   display: grid;
   place-items: center;
   padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: inherit;
   cursor: pointer;
 }
 
 .zoom button[aria-disabled="true"] {
   cursor: default;
-  opacity: 0.55;
+}
+
+.zoom button[aria-disabled="true"] svg {
+  opacity: 0.4;
 }
 
 .zoom svg {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.5;
+  stroke-width: 2;
+  stroke-linecap: round;
 }
 
-/* Under the zoom buttons, or beside them where those are a row. */
 .play {
-  position: fixed;
   z-index: 2;
-  right: max(24px, env(safe-area-inset-right, 0px));
-  top: calc(180px + env(safe-area-inset-top, 0px));
-  width: 44px;
-  height: 44px;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  padding: 0;
-  font: 500 12px / 1 var(--ui);
+  gap: var(--space-8);
+  height: 44px;
+  padding: 0 var(--space-16);
+  font: 700 14px / 1 var(--ui);
   cursor: pointer;
 }
 
@@ -382,23 +499,52 @@ body:has(.talk input:focus:not(:placeholder-shown)) .island {
   height: 18px;
   fill: currentColor;
   stroke: currentColor;
-  stroke-width: 1.5;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.play[aria-disabled="true"] {
+/* The one yellow control, at the right end of the zoom's row. The way out of play stays quiet. */
+.play:not(.leave, .back) {
+  grid-area: 2 / 3;
+  justify-self: end;
+  gap: 10px;
+  height: 60px;
+  padding: 0 28px 0 22px;
+  border-radius: var(--radius-pill);
+  background: var(--yellow);
+  color: var(--ink);
+  box-shadow: var(--shadow-float);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.play:not(.leave, .back) svg {
+  width: 30px;
+  height: 30px;
+}
+
+/* Mixed, not faded: it stays opaque over the island. The word keeps the full ink, so it reads in all four looks. */
+.play:not(.leave, .back)[aria-disabled="true"] {
   cursor: default;
-  opacity: 0.55;
+  background: color-mix(in srgb, var(--yellow) 45%, var(--home-surface));
+  color: var(--home-ink);
+  box-shadow: none;
 }
 
 /* The zoom buttons are folded away then. */
+.play.leave,
+.play.back {
+  position: fixed;
+  right: max(var(--edge), env(safe-area-inset-right, 0px));
+}
+
 .play.leave {
   top: calc(76px + env(safe-area-inset-top, 0px));
 }
 
 .play.back {
   top: calc(128px + env(safe-area-inset-top, 0px));
-  width: auto;
-  padding: 0 12px;
 }
 
 .island:focus {
@@ -432,9 +578,9 @@ body:has(.talk input:focus:not(:placeholder-shown)) .island {
   height: 96px;
   translate: -50% -50%;
   box-sizing: border-box;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--home-ink);
   border-radius: 50%;
-  background: var(--bubble);
+  background: color-mix(in srgb, var(--home-surface) 74%, transparent);
   opacity: 0.45;
   pointer-events: none;
 }
@@ -450,7 +596,7 @@ body:has(.talk input:focus:not(:placeholder-shown)) .island {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: var(--ink);
+  background: var(--home-ink);
 }
 
 /* Sideways the rider is where the middle of the stick would be, so it starts at the left. */
@@ -472,10 +618,10 @@ body:has(.talk input:focus:not(:placeholder-shown)) .island {
   box-sizing: border-box;
   margin: 0;
   padding: 6px 12px;
-  border-radius: 14px;
-  background: var(--panel);
-  color: var(--ink);
-  font: 400 14px / 1.3 var(--ui);
+  border-radius: var(--radius-control);
+  background: var(--home-surface);
+  color: var(--home-ink);
+  font: var(--weight-body) 14px / 1.3 var(--ui);
   text-align: center;
   pointer-events: none;
 }
@@ -485,22 +631,17 @@ body:has(.talk[inert]) :is(.talk, .notice, .zoom, .blog-link, .cv-download, .lin
   visibility: hidden;
 }
 
-/* Small print pinned to the bottom edge. It has a surface because a light road and dark woods both pass behind it. */
+/* Small print at the bottom edge. It has a surface because a light road and dark woods both pass behind it. */
 .notice {
-  position: fixed;
+  grid-area: 4 / 1 / 5 / -1;
+  justify-self: center;
   z-index: 2;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: calc(6px + env(safe-area-inset-bottom, 0px));
-  width: max-content;
-  max-width: calc(100% - 32px);
-  box-sizing: border-box;
   margin: 0;
-  padding: 3px 10px;
-  border-radius: 10px;
-  background: var(--panel);
-  color: var(--ink);
-  font: 400 12px / 1.3 var(--ui);
+  padding: 4px 10px;
+  border-radius: var(--radius-control);
+  background: var(--home-surface);
+  color: var(--home-ink);
+  font: var(--weight-body) var(--text-small) / 1.3 var(--ui);
   text-align: center;
 }
 
@@ -508,77 +649,115 @@ body:has(.talk[inert]) :is(.talk, .notice, .zoom, .blog-link, .cv-download, .lin
 .linkedin:hover,
 .music:hover,
 .cv-download:hover:not(:disabled),
-.job-post-upload:hover:not(:disabled),
 .zoom button:hover:not([aria-disabled="true"]),
-.play:hover:not([aria-disabled="true"]) {
-  border-color: var(--ink);
+.play.leave:hover,
+.play.back:hover {
+  background: color-mix(in srgb, var(--home-ink) 10%, var(--home-surface));
+}
+
+.play:not(.leave, .back):hover:not([aria-disabled="true"]) {
+  background: color-mix(in srgb, var(--yellow) 85%, white);
 }
 
 .linkedin svg {
   width: 20px;
   height: 20px;
-  fill: currentColor;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .island {
     transition: none;
   }
-}
 
-/* The 720px chat and a column of buttons beside it need 872px. */
-@media (max-width: 871px) {
-  :root {
-    --talk-top: calc(128px + env(safe-area-inset-top, 0px));
-  }
-
-  .zoom {
-    flex-direction: row;
-  }
-
-  .play:not(.leave, .back) {
-    right: calc(max(24px, env(safe-area-inset-right, 0px)) + 104px);
-    top: calc(76px + env(safe-area-inset-top, 0px));
+  .waiting::before {
+    animation: none;
   }
 }
 
-@media (max-width: 640px) {
-  :root {
-    --talk-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+/* Wide enough for a column of buttons beside the centred 720px chat: zoom over Play, in the bottom right corner. */
+@media (min-width: 1140px) {
+  main:has(> .island) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 720px) minmax(0, 1fr);
+    padding: calc(80px + env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-right, 0px))
+      calc(24px + env(safe-area-inset-bottom, 0px)) max(24px, env(safe-area-inset-left, 0px));
   }
 
   .talk {
-    font-size: 16px;
-  }
-}
-
-/* The logo and the four buttons do not fit side by side at their usual spacing. */
-@media (max-width: 410px) {
-  .logo {
-    left: max(12px, env(safe-area-inset-left, 0px));
+    grid-column: 2;
   }
 
-  .top-right {
-    right: max(12px, env(safe-area-inset-right, 0px));
-    gap: 6px;
+  .notice {
+    grid-column: 2;
   }
 
   .zoom,
-  .play.leave,
-  .play.back {
-    right: max(12px, env(safe-area-inset-right, 0px));
+  .play:not(.leave, .back) {
+    grid-area: 1 / 3 / -1 / 4;
+    align-self: end;
+    justify-self: end;
+  }
+
+  .zoom {
+    flex-direction: column;
+    /* Play's height and the gap above it. */
+    margin-bottom: calc(72px + var(--space-8));
   }
 
   .play:not(.leave, .back) {
-    right: calc(max(12px, env(safe-area-inset-right, 0px)) + 104px);
+    height: 72px;
+    font-size: 22px;
+  }
+}
+
+/* The whole placeholder shows beside both buttons. The typed text stays 16px, so iOS does not zoom. */
+@media (max-width: 430px) {
+  .talk form {
+    gap: 0;
+    padding-inline: 4px;
+  }
+
+  .talk input {
+    padding-inline: 4px 0;
+  }
+
+  .talk input::placeholder {
+    font-size: clamp(12px, calc((100vw - 136px) / 15.1), 16px);
+  }
+}
+
+/* On the narrowest phones the mark and the buttons beside it close up, so that Writing does not cover it. */
+@media (max-width: 359px) {
+  .logo {
+    width: 32px;
+    padding: 0;
+  }
+
+  .top-right {
+    gap: 4px;
   }
 
   .blog-link,
   .cv-download {
-    padding: 0 8px;
+    padding: 0 4px;
+  }
+}
+
+@media (max-width: 600px) {
+  .talk {
+    font-size: 15px;
   }
 
+  .bubble {
+    padding: 12px var(--space-16);
+  }
+
+  /* Under 16px, iOS zooms the page when the field takes the focus. */
   .talk input {
-    padding-inline: 14px;
+    font-size: 16px;
   }
 }
