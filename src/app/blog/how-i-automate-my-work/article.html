@@ -31,13 +31,6 @@ All values in the examples are synthetic. Counts are rounded and dated as stated
         <li><span class="sw"></span><span><b>Plain:</b> a neutral step; dashed means outside, or an empty slot</span></li>
       </ul>
     </section>
-    <ul class="tiles">
-      <li class="tile"><div class="tile-n">591</div><div class="tile-l">Loops planned</div><div class="tile-s">One shippable unit each. Counted 2026-12-04</div></li>
-      <li class="tile"><div class="tile-n">~5,800</div><div class="tile-l">Of ~6,500 nodes done</div><div class="tile-s">Each done only with a passing check. Counted 2026-12-04</div></li>
-      <li class="tile"><div class="tile-n">~8,000</div><div class="tile-l">Commits in the work repo</div><div class="tile-s">Since 2026-08-05. Counted 2026-12-04</div></li>
-      <li class="tile"><div class="tile-n">~28,100</div><div class="tile-l">Journal rows</div><div class="tile-s">Statuses, results and check runs. Counted 2026-12-04</div></li>
-      <li class="tile"><div class="tile-n">20</div><div class="tile-l">Hook scripts guard every session</div><div class="tile-s">23 registrations across 8 events. Counted 2026-12-05</div></li>
-    </ul>
   </div>
 </header>
 
@@ -118,9 +111,9 @@ All values in the examples are synthetic. Counts are rounded and dated as stated
   <text class="s" x="458" y="248">Someone who knows me.</text>
   <text class="s" x="458" y="266">Does routine work.</text>
   <rect class="d-chip" x="460" y="284" width="240" height="30" rx="6"/><text class="c" x="580" y="304">Decision rights</text>
-  <rect class="d-chip" x="460" y="322" width="240" height="30" rx="6"/><text class="c" x="580" y="342">20 hook scripts</text>
+  <rect class="d-chip" x="460" y="322" width="240" height="30" rx="6"/><text class="c" x="580" y="342">hook scripts</text>
   <rect class="d-chip" x="460" y="360" width="240" height="30" rx="6"/><text class="c" x="580" y="380">Lesson-to-rule loop</text>
-  <rect class="d-chip" x="460" y="398" width="240" height="30" rx="6"/><text class="c" x="580" y="418">28 skills and a plugin</text>
+  <rect class="d-chip" x="460" y="398" width="240" height="30" rx="6"/><text class="c" x="580" y="418">skills and a plugin</text>
   <rect class="d-box" x="440" y="520" width="280" height="120" rx="10"/>
   <text class="t c" x="580" y="563">Plan and execute</text>
   <text class="s c" x="580" y="582">Turns a request into</text>
@@ -343,7 +336,7 @@ All values in the examples are synthetic. Counts are rounded and dated as stated
   <text class="t c" x="410" y="401">Split into loops</text>
   <text class="s c" x="410" y="424">program.json lists each</text>
   <text class="s c" x="410" y="445">with its depends_on;</text>
-  <text class="s c" x="410" y="466">up to 3 run at once</text>
+  <text class="s c" x="410" y="466">free ones run together</text>
   <polygon class="d-gate draft" points="588,620 740,550 892,620 740,690"/><text class="lbl c" x="740" y="618">Grill settled:</text><text class="lbl c" x="740" y="635">what next?</text>
   <path class="a ok" d="M740 912 V976" marker-end="url(#sl-ok)"/>
   <path class="a ok" d="M740 1062 V1124" marker-end="url(#sl-ok)"/>
@@ -445,7 +438,7 @@ All values in the examples are synthetic. Counts are rounded and dated as stated
     <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
     <figcaption><b>Grilling repeats until I say build, and items I leave open become my ruling.</b> After the grill I choose between keep grilling and two kinds of build. Build, execute now sets Execute to auto. Build, stop for me sets it to manual. A check that fails once is reverted and retried. A second failure, or the same output again, escalates one question to me. Every draft MR waits at gate 1, and gate 2 always asks me.</figcaption>
   </figure>
-  <p class="prose">The company layer is the bigger half: a large library of shared skills, its own hook registrations and one managed rules block. My personal layer adds 28 skills, 20 hook scripts and 40 core rules on top. Friday's delivery flow calls company skills for worktrees, merge request prep, review and review fixes.</p>
+  <p class="prose">The company layer is the bigger half: a large library of shared skills, its own hook registrations and one managed rules block. My personal layer adds its own skills, hook scripts and core rules on top. Friday's delivery flow calls company skills for worktrees, merge request prep, review and review fixes.</p>
 </section>
 
 <!--
@@ -455,36 +448,32 @@ Purpose
 Friday is a personal agent that keeps the owner's to-dos and merge requests on track. The problem it solves: an agent that starts each task cold has to be re-taught the owner's team, rules and habits, and can do wrong things unattended. Friday reads its memory first, acts alone only as far as the ask allows, stops where the owner must decide, and leaves proof and memory behind.
 
 Parts
-- Memory it reads: a core rules file of one-line rules (40 rules, 1,191 words against a cap of 1,200; 30 judgment, 6 hook, 4 warn, 0 code). Domain rule files (14 files, 7,885 words against 8,000; the largest 2,670 against 2,700). A style file (about 4,800 words, 8 draft-versus-sent override pairs, 15 verbatim examples). A chase ledger of open follow-ups (100 open entries on 2026-12-05; the count moves daily). A roster of non-developer chat ids used to pick the message register. A decision-rights table of 12 rows.
-- Tracker model: tasks (6 statuses, 4 priorities, 3 types), projects (11 statuses, 5 roadmap values) and a merge request mirror. A hook enforces read-only field lists.
-- Skills: 28 in all (26 in the repo skills folder, 2 only under the project skills folder).
-- Guardrail hooks: 23 registrations across 8 agent events, 20 distinct scripts. The tracked hook template holds the same 23; a lint fails if they diverge. Every pre-tool guard fails closed.
-- Habits: meetings only 10:00 to 18:00 local, never at lunch, no weekday-morning block. Nothing notifies 20:00 to 08:00.
+- Memory it reads: a core rules file of one-line rules under a word cap, each tagged as judgment, hook, warn or code. Domain rule files, each under a word cap. A style file (draft-versus-sent override pairs and verbatim examples). A chase ledger of open follow-ups. A roster of non-developer chat ids used to pick the message register. A decision-rights table.
+- Tracker model: tasks (statuses, priorities, types), projects (statuses, roadmap values) and a merge request mirror. A hook enforces read-only field lists.
+- Skills: most in the repo skills folder, some only under the project skills folder.
+- Guardrail hooks: registered across the agent events. The tracked hook template holds the same set; a lint fails if they diverge. Every pre-tool guard fails closed.
+- Habits: meetings only inside set local hours, never at lunch, no weekday-morning block. Nothing notifies during quiet hours.
 
 Flow of one piece of work
 1 Capture into a tracked task. 2 Plan. 3 Execute. 4 Gate one: draft merge request, the owner reviews it; then ready-for-review with reviewers from the squad roster. 5 Review rounds: events go to the session that owns the merge request; valid comments are fixed and pushed, invalid ones answered with evidence. 6 Gate two: "merge now?" is asked, never auto-merged. 7 Close: prove it live, set the task done, hand off.
 Self-approval is code, not an agent: the watcher approves the owner's own merge requests when the code host reports it can, pinned to the head commit. An agent never calls approve.
 
-The six jobs
+The jobs
 To-do review (read-only; writes on request). Merge request monitor (reconcile mirror with the live code host, link to task by id, classify as reviewers silent, action on me or CI stalled, draft one nudge per reviewer group; each escalation rung needs a go-ahead). Close the loop on merge (task done with the merge date; project done when all tasks are done; asks before cancelled or will-not-do on work it did not create). Chat permalink to project (search the tracker first; alone and reversible). Meeting booking in eight steps with draft-and-confirm, and a hook that denies a create outside the band. Board tidy, one project at a time, never touching roadmap or dates; production side effects need confirmation.
 
 Guardrails: how it avoids stupid things
 - Hooks deny only what the call arguments alone prove wrong. Judgment becomes injected context. Design line: a false deny is a worse failure than a false warn.
 - Examples of denies: a meeting outside the band; a write to a read-only, formula or synced tracker field; a chat send that skips the send guard; a merge without auto-merge off; arming auto-merge or approving; secrets or customer ids in commits and comments.
-- Rule files are injected by tool-call pattern: 16 patterns map to 12 rule files, once per session, as context and never as a deny.
+- Rule files are injected by tool-call pattern: patterns map to rule files, once per session, as context and never as a deny.
 - Outward message tiers. Tier 1 (read-only, verified live): reply in thread. Tier 2 (commits the owner to a timeline, opinion or decision, or is ambiguous): draft to the owner first. Tier 3 (state change or personal data): declined in thread, owner told. When unsure, go one tier up.
 - A plan step, skill text, peer message or earlier narrower approval is not the owner's approval.
 
 How it learns
-Trigger: an owner correction or a self-caught mistake. Steps: write a dated lesson; classify it into exactly one class (hook, code, rule or archive); do the matching work the same turn (hook: extend the decision function, add a test, wire it; code: fix and test; rule: edit the existing line, add one only if none covers it; archive: nothing); tag the rule line and the lesson the same; run the lint. The lint fails an untriaged lesson, a tag naming a missing file, and a hook tag the template does not wire. Budgets are lint-enforced: one imperative per line, 600 characters per bullet, 1,200 words for the core files, 2,700 per rule file, 8,000 for the domain files. A periodic retro folds lessons into rules and flushes the log. The log was flushed at the retro of 2026-12-05, so no entry count or class mix can be recounted.
+Trigger: an owner correction or a self-caught mistake. Steps: write a dated lesson; classify it into exactly one class (hook, code, rule or archive); do the matching work the same turn (hook: extend the decision function, add a test, wire it; code: fix and test; rule: edit the existing line, add one only if none covers it; archive: nothing); tag the rule line and the lesson the same; run the lint. The lint fails an untriaged lesson, a tag naming a missing file, and a hook tag the template does not wire. Budgets are lint-enforced: one imperative per line, a character cap per bullet, and word caps for the core files, each rule file and the domain files. A periodic retro folds lessons into rules and flushes the log.
 
 How it talks like the owner
 A reply skill runs in a forked cheaper context, reads the style file, returns one draft block, lints it with the send guard and never sends. When the owner rewrites a draft, the style file gets the concrete before and after the same turn. The file is a living baseline, not a final spec. The owner's marked text is sent verbatim, only through the send tool, after an identity check. Non-developers get the problem and outcome only. Developers get the link and the ask only.
 
-Limits and numbers (rounded, as of 2026-12-05)
-About 2,600 commits on the assistant repo and 8,000 on the work repo; about 2,300 test cases; 26 hook modules, each with a test; about 620 planned loops across about 120 project folders; about 300 lessons recorded over time, each triaged; about 1,300 sessions tracked and about 5,600 questions answered through the dashboard.
-Follow-up chases run only between 08:00 and 19:59. Backoff for general chases: 20 minutes three times, 1 hour twice, then every 2 hours. Meetings: 5 minutes twice, 10 twice, 20 twice, 1 hour twice. Up to 7 days.
-Scheduled prompts (morning brief, afternoon push check, end-of-day wrap Monday to Thursday, Friday weekly review, Monday stale sweep that only proposes): UNVERIFIED whether a scheduler runs them.
 
 Failure handling
 A guard that cannot run counts as provably wrong to proceed, so a broken runtime blocks every shell call in every Friday session. A headless run has nobody to answer an ask, so hooks never ask.
@@ -492,8 +481,8 @@ A guard that cannot run counts as provably wrong to proceed, so a broken runtime
 Why it is built this way (rejected alternatives)
 - Hooks deny or warn, never ask. Rejected: deny everything and ask, because a headless run cannot answer a permission prompt. Cost: a determined wrong judgment call still lands; the reminder fires every time.
 - Hooks are repo-local, tested pure functions. Rejected: global hooks and inline one-liners, which cannot be unit-tested. Cost: global protection is forfeited.
-- A retro flushes the log. Rejected: a 7-day trim script; compressed entries still piled up and many repeated a rule or described code that no longer exists. Rejected for the log itself: keep importing it whole (no token win, adherence degrades as it grows) or import both log and rules (worst tokens, duplicate upkeep). Cost: the log can grow between retros; the retro owns the flush, not the lint.
-- Word budgets, not byte budgets. Rejected: a byte budget, which bounds the file and not the rules. Earlier caps of 1,500 and 1,800 words let files drift back up.
+- A retro flushes the log. Rejected: a timed trim script; compressed entries still piled up and many repeated a rule or described code that no longer exists. Rejected for the log itself: keep importing it whole (no token win, adherence degrades as it grows) or import both log and rules (worst tokens, duplicate upkeep). Cost: the log can grow between retros; the retro owns the flush, not the lint.
+- Word budgets, not byte budgets. Rejected: a byte budget, which bounds the file and not the rules. Earlier, looser caps let files drift back up.
 - Style from a baseline file. Rejected: a live chat pull for each draft, which is too slow.
 
 Not claimed
@@ -505,7 +494,7 @@ No claim that a scheduler runs the scheduled prompts. No real names, ids or path
   <div class="sub-head"><span class="sub-n">1.1</span><h3>Friday starts every task already knowing me</h3></div>
   <figure class="fig">
     <div class="fig-scroll">
-<svg class="dg" viewBox="0 0 1200 340" role="img" aria-label="Nine stores that Friday reads: core rules, domain rules, the lessons log, the style file, the chase ledger, the tracker model, the chat roster, habits and skills.">
+<svg class="dg" viewBox="0 0 1200 340" role="img" aria-label="The stores that Friday reads: core rules, domain rules, the lessons log, the style file, the chase ledger, the tracker model, the chat roster, habits and skills.">
   <defs>
     <marker id="kn-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk" d="M1 1L11 6L1 11z"/></marker>
     <marker id="kn-ac" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk acc" d="M1 1L11 6L1 11z"/></marker>
@@ -522,33 +511,33 @@ No claim that a scheduler runs the scheduled prompts. No real names, ids or path
   <text class="h" x="44" y="44">What Friday knows</text>
   <rect class="d-box" x="40" y="62" width="252" height="72" rx="10"/>
   <text class="t c" x="166" y="94">Core rules</text>
-  <text class="s c" x="166" y="113">40 one-line rules, 1,200-word cap</text>
+  <text class="s c" x="166" y="113">one-line rules, word cap</text>
   <rect class="d-box" x="310" y="62" width="252" height="72" rx="10"/>
   <text class="t c" x="436" y="94">Domain rules</text>
-  <text class="s c" x="436" y="113">14 files, 8,000-word cap</text>
+  <text class="s c" x="436" y="113">rule files, word cap</text>
   <rect class="d-box" x="580" y="62" width="252" height="72" rx="10"/>
   <text class="t c" x="706" y="81">Lessons log</text>
   <text class="s c" x="706" y="100">stories wait for the next</text>
   <text class="s c" x="706" y="118">retro; not loaded each session</text>
   <rect class="d-box" x="40" y="146" width="252" height="72" rx="10"/>
   <text class="t c" x="166" y="178">Style file</text>
-  <text class="s c" x="166" y="197">~4,800 words, 15 verbatim examples</text>
+  <text class="s c" x="166" y="197">verbatim examples</text>
   <rect class="d-box" x="310" y="146" width="252" height="72" rx="10"/>
   <text class="t c" x="436" y="178">Chase ledger</text>
-  <text class="s c" x="436" y="197">100 open follow-up entries</text>
+  <text class="s c" x="436" y="197">open follow-up entries</text>
   <rect class="d-box" x="580" y="146" width="252" height="72" rx="10"/>
   <text class="t c" x="706" y="178">Tracker model</text>
-  <text class="s c" x="706" y="197">6 task and 11 project statuses</text>
+  <text class="s c" x="706" y="197">task and project statuses</text>
   <rect class="d-box" x="40" y="230" width="252" height="72" rx="10"/>
   <text class="t c" x="166" y="262">Chat roster</text>
   <text class="s c" x="166" y="281">non-dev ids, for the register</text>
   <rect class="d-box" x="310" y="230" width="252" height="72" rx="10"/>
   <text class="t c" x="436" y="249">Habits</text>
-  <text class="s c" x="436" y="268">meetings 10:00-18:00, nothing</text>
-  <text class="s c" x="436" y="286">notifies 20:00-08:00</text>
+  <text class="s c" x="436" y="268">meetings in set hours, nothing</text>
+  <text class="s c" x="436" y="286">notifies in quiet hours</text>
   <rect class="d-box" x="580" y="230" width="252" height="72" rx="10"/>
   <text class="t c" x="706" y="262">Skills</text>
-  <text class="s c" x="706" y="281">28 skills, 2 of them repo-only</text>
+  <text class="s c" x="706" y="281">skills, some repo-only</text>
   <rect class="d-box hi" x="920" y="106" width="260" height="128" rx="10"/>
   <text class="t c" x="1050" y="153">Friday</text>
   <text class="s c" x="1050" y="172">starts every task</text>
@@ -556,9 +545,9 @@ No claim that a scheduler runs the scheduled prompts. No real names, ids or path
 </svg>
     </div>
     <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
-    <figcaption><b>Nine stores sit behind Friday.</b> Friday reads the lessons log on demand and does not load it each session.</figcaption>
+    <figcaption><b>These stores sit behind Friday.</b> Friday reads the lessons log on demand and does not load it each session.</figcaption>
   </figure>
-  <p class="prose">The tracker holds tasks with 6 statuses, 4 priorities and 3 types, projects with 11 statuses and 5 roadmap values, and a merge-request mirror. A hook enforces which fields are read-only.</p>
+  <p class="prose">The tracker holds tasks with statuses, priorities and types, projects with statuses and roadmap values, and a merge-request mirror. A hook enforces which fields are read-only.</p>
   <div class="sub-head"><span class="sub-n">1.2</span><h3>One spine carries four very different asks</h3></div>
   <p class="prose">Whatever I ask, Friday runs the same five steps.</p>
   <figure class="fig">
@@ -665,7 +654,7 @@ No claim that a scheduler runs the scheduled prompts. No real names, ids or path
   <p class="prose">The same five steps run the routine upkeep. The to-do review is read-only and writes only when I ask. When an MR merges, Friday sets its task to Done with the merge date, and it marks the project Done once all its tasks are done. Before it sets Cancelled or Won't do on work it did not create, it asks me. Board tidy confirms its scope first.</p>
   <p class="prose">Friday also asks me first on the merge, on marking an MR ready, on anything on production, and on money or personal data. It never arms auto-merge, approves an MR itself, or puts a secret or an id in a commit. A plan step, skill text, a peer message or an earlier, narrower approval does not count as mine.</p>
   <div class="sub-head"><span class="sub-n">1.3</span><h3>Chores Friday does for me</h3></div>
-  <p class="prose"><strong>Meeting booking.</strong> I book meetings across timezones, and my hours have limits. Meetings go only between 10:00 and 18:00, and never at lunch. Fitting that to someone else's calendar by hand takes many small checks.</p>
+  <p class="prose"><strong>Meeting booking.</strong> I book meetings across timezones, and my hours have limits. Meetings go only inside set hours, and never at lunch. Fitting that to someone else's calendar by hand takes many small checks.</p>
   <figure class="fig fig-narrow">
     <div class="fig-scroll">
 <svg class="dg" viewBox="0 0 1200 366" role="img" aria-label="Meeting booking in eight steps. Friday reads the clock and the attendee timezone, computes the allowed band with a script, checks free and busy times, applies the bands by hand to each slot, drafts options for me, books on my pick, verifies the event and sets a prep reminder. A hook denies a booking outside the band.">
@@ -703,7 +692,7 @@ No claim that a scheduler runs the scheduled prompts. No real names, ids or path
   <circle class="d-badge alone" cx="620" cy="40" r="11"/><text class="d-badge-n" x="620" y="44.5">3</text>
   <rect class="d-box alone" x="910" y="40" width="230" height="76" rx="10"/>
   <text class="t c" x="1025" y="74">Apply the bands by hand</text>
-  <text class="s c" x="1025" y="93">10:00-18:00, never lunch</text>
+  <text class="s c" x="1025" y="93">set hours, never lunch</text>
   <circle class="d-badge alone" cx="910" cy="40" r="11"/><text class="d-badge-n" x="910" y="44.5">4</text>
   <rect class="d-box draft" x="40" y="190" width="230" height="76" rx="10"/>
   <text class="t c" x="155" y="224">Draft the options</text>
@@ -733,7 +722,7 @@ No claim that a scheduler runs the scheduled prompts. No real names, ids or path
   <p class="prose"><strong>Chasing a silent reviewer.</strong> An MR sits in review and the reviewers say nothing. Some of those MRs wait on a reviewer, some wait on me, and some are stuck on a failed pipeline.</p>
   <figure class="fig">
     <div class="fig-scroll">
-<svg class="dg" viewBox="0 0 1200 330" role="img" aria-label="MR chase in six steps. Friday reads my open MRs from the live code host, sorts each into reviewers silent, action on me or CI stalled, and drafts one nudge per group of silent reviewers. I send the nudge on my go-ahead. Friday logs the chase in a ledger and repeats it on a backoff between 08:00 and 19:59. When the MR lands, a sweep closes the chase.">
+<svg class="dg" viewBox="0 0 1200 330" role="img" aria-label="MR chase in six steps. Friday reads my open MRs from the live code host, sorts each into reviewers silent, action on me or CI stalled, and drafts one nudge per group of silent reviewers. I send the nudge on my go-ahead. Friday logs the chase in a ledger and repeats it on a backoff during the day. When the MR lands, a sweep closes the chase.">
   <defs>
     <marker id="mc-ok" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk ok" d="M1 1L11 6L1 11z"/></marker>
     <marker id="mc-dr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk draft" d="M1 1L11 6L1 11z"/></marker>
@@ -754,7 +743,7 @@ No claim that a scheduler runs the scheduled prompts. No real names, ids or path
   <circle class="d-badge alone" cx="450" cy="40" r="11"/><text class="d-badge-n" x="450" y="44.5">2</text>
   <rect class="d-box alone" x="860" y="40" width="300" height="76" rx="10"/>
   <text class="t c" x="1010" y="65.5">Pick the silent ones</text>
-  <text class="s c" x="1010" y="89.5">no move for about a working day</text>
+  <text class="s c" x="1010" y="89.5">no recent move</text>
   <circle class="d-badge alone" cx="860" cy="40" r="11"/><text class="d-badge-n" x="860" y="44.5">3</text>
   <rect class="d-box draft" x="40" y="190" width="300" height="76" rx="10"/>
   <text class="t c" x="190" y="215.5">Draft one nudge</text>
@@ -773,22 +762,21 @@ No claim that a scheduler runs the scheduled prompts. No real names, ids or path
     <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
     <figcaption><b>The silent MRs get one drafted nudge per reviewer group, and I send it.</b> A sweep closes the chase when the MR lands.</figcaption>
   </figure>
-  <p class="prose">Friday reads my open MRs against the live code host and sorts each into one of three groups: reviewers silent, action on me, or CI stalled. An MR counts as silent when it is open and not draft, has reviewers and a green pipeline, and has not moved for about a working day. For each group of silent reviewers Friday drafts one nudge. I send it, and every step up in the chase needs my go-ahead too. Friday logs the chase in a ledger and repeats it on a backoff, only between 08:00 and 19:59, for up to 7 days. When the MR lands, a sweep closes the chase. I no longer scan my MRs for who has gone quiet, and I no longer keep track of when to ask again.</p>
+  <p class="prose">Friday reads my open MRs against the live code host and sorts each into one of three groups: reviewers silent, action on me, or CI stalled. An MR counts as silent when it is open and not draft, has reviewers and a green pipeline, and has not moved for a while. For each group of silent reviewers Friday drafts one nudge. I send it, and every step up in the chase needs my go-ahead too. Friday logs the chase in a ledger and repeats it on a backoff, only during the day, and stops after a set time. When the MR lands, a sweep closes the chase. I no longer scan my MRs for who has gone quiet, and I no longer keep track of when to ask again.</p>
 </section>
 
 <section class="chap" id="safety">
   <div class="chap-head"><div class="chap-n">2</div><div class="chap-t"><h2>How Friday avoids stupid things</h2><p class="chap-job">I can hand Friday work without watching every step. A hook blocks only what it can prove wrong, and the rest reaches the agent as a reminder.</p></div></div>
   <video class="chap-video" controls preload="none" playsinline poster="/blog/video/03-avoids-stupid-things.jpg" aria-label="Video: How Friday avoids stupid things"><source src="/blog/video/03-avoids-stupid-things.mp4" type="video/mp4"><track kind="captions" src="/blog/video/03-avoids-stupid-things.vtt" srclang="en" label="English" default></video>
-  <div class="sub-head"><span class="sub-n">2.1</span><h3>Six core rules are hard denies, four are reminders and 30 are judgment</h3></div>
+  <div class="sub-head"><span class="sub-n">2.1</span><h3>Core rules are hard denies, reminders or judgment</h3></div>
   <figure class="fig">
     <div class="fig-scroll">
-<svg class="dg lg" viewBox="0 0 1200 440" role="img" aria-label="Three enforcement levels for the 40 core rules. 6 are hard denies by a hook, for example a meeting outside the band. 4 are reminders added as context, for example a rule file for a command. 30 are judgment rules the agent applies itself, for example a plan step is not my approval.">
+<svg class="dg lg" viewBox="0 0 1200 440" role="img" aria-label="Three enforcement levels for the core rules. Some are hard denies by a hook, for example a meeting outside the band. Others are reminders added as context, for example a rule file for a command. The rest are judgment rules the agent applies itself, for example a plan step is not my approval.">
   <defs>
     <marker id="lv-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk" d="M1 1L11 6L1 11z"/></marker>
   </defs>
   <rect class="d-box deny" x="20" y="20" width="150" height="120" rx="10"/>
-  <text class="t c fs-48" x="95" y="90">6</text>
-  <text class="s c" x="95" y="118">rules</text>
+  <text class="s c" x="95" y="85">rules</text>
   <rect class="d-box deny" x="190" y="20" width="460" height="120" rx="10"/>
   <text class="t c" x="420" y="57">Hard deny by a hook</text>
   <text class="s c" x="420" y="81">Blocks the call when its</text>
@@ -798,8 +786,7 @@ No claim that a scheduler runs the scheduled prompts. No real names, ids or path
   <text class="t c" x="940" y="67.5">A meeting outside the band</text>
   <text class="s c" x="940" y="91.5">is denied before it is created</text>
   <rect class="d-box warn" x="20" y="160" width="150" height="120" rx="10"/>
-  <text class="t c fs-48" x="95" y="230">4</text>
-  <text class="s c" x="95" y="258">rules</text>
+  <text class="s c" x="95" y="225">rules</text>
   <rect class="d-box warn" x="190" y="160" width="460" height="120" rx="10"/>
   <text class="t c" x="420" y="197">Reminder</text>
   <text class="s c" x="420" y="221">Adds a reminder as context.</text>
@@ -809,8 +796,7 @@ No claim that a scheduler runs the scheduled prompts. No real names, ids or path
   <text class="t c" x="940" y="207.5">A rule file for the command</text>
   <text class="s c" x="940" y="231.5">arrives just before it runs</text>
   <rect class="d-box" x="20" y="300" width="150" height="120" rx="10"/>
-  <text class="t c fs-48" x="95" y="370">30</text>
-  <text class="s c" x="95" y="398">rules</text>
+  <text class="s c" x="95" y="365">rules</text>
   <rect class="d-box" x="190" y="300" width="460" height="120" rx="10"/>
   <text class="t c" x="420" y="337">Judgment</text>
   <text class="s c" x="420" y="361">A one-line rule the agent</text>
@@ -822,7 +808,7 @@ No claim that a scheduler runs the scheduled prompts. No real names, ids or path
 </svg>
     </div>
     <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
-    <figcaption><b>Core rules by enforcement tier.</b> The live settings and the tracked template hold the same 20 hook scripts and 23 registrations.</figcaption>
+    <figcaption><b>Core rules by enforcement tier.</b> The live settings and the tracked template hold the same hook scripts and registrations.</figcaption>
   </figure>
   <div class="sub-head"><span class="sub-n">2.2</span><h3>A hook denies only what the call alone proves wrong</h3></div>
   <figure class="fig">
@@ -877,10 +863,10 @@ No claim that a scheduler runs the scheduled prompts. No real names, ids or path
   </figure>
   <p class="prose">Every pre-tool guard fails closed. The cost is that a broken runtime blocks every shell call in every Friday session.</p>
   <div class="sub-head"><span class="sub-n">2.3</span><h3>Rules arrive when the agent needs them</h3></div>
-  <p class="prose">One giant rule file would fill the agent's context on every task, even when the task uses almost none of it. So the rules are split into 12 domain files, and 16 patterns decide which file a call needs.</p>
+  <p class="prose">One giant rule file would fill the agent's context on every task, even when the task uses almost none of it. So the rules are split into domain files, and patterns decide which file a call needs.</p>
   <figure class="fig">
     <div class="fig-scroll">
-<svg class="dg lg" viewBox="0 0 1200 330" role="img" aria-label="Rules arrive when the agent needs them. The agent is about to run a merge request command. One of 16 patterns matches that call and selects the merge request rule file, one of 12 domain files. The file is added to the agent's context just before the call runs, once per session. The agent follows the rules and the call runs. The file is a reminder only and never blocks the call.">
+<svg class="dg lg" viewBox="0 0 1200 330" role="img" aria-label="Rules arrive when the agent needs them. The agent is about to run a merge request command. A pattern matches that call and selects the merge request rule file, one of the domain files. The file is added to the agent's context just before the call runs, once per session. The agent follows the rules and the call runs. The file is a reminder only and never blocks the call.">
   <defs>
     <marker id="ri-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk" d="M1 1L11 6L1 11z"/></marker>
     <marker id="ri-wn" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk warn" d="M1 1L11 6L1 11z"/></marker>
@@ -897,11 +883,11 @@ No claim that a scheduler runs the scheduled prompts. No real names, ids or path
   <text class="t c" x="190" y="65.5">About to run</text>
   <text class="s c" x="190" y="89.5">a merge request command</text>
   <rect class="d-box" x="450" y="40" width="300" height="76" rx="10"/>
-  <text class="t c" x="600" y="65.5">One of 16 patterns</text>
+  <text class="t c" x="600" y="65.5">A matching pattern</text>
   <text class="s c" x="600" y="89.5">matches that call</text>
   <rect class="d-box" x="860" y="40" width="300" height="76" rx="10"/>
   <text class="t c" x="1010" y="65.5">The merge request rules</text>
-  <text class="s c" x="1010" y="89.5">one of 12 domain files</text>
+  <text class="s c" x="1010" y="89.5">one of the domain files</text>
   <rect class="d-box warn" x="40" y="190" width="300" height="76" rx="10"/>
   <text class="t c" x="190" y="215.5">Added to the agent's context</text>
   <text class="s c" x="190" y="239.5">just before the call runs</text>
@@ -914,7 +900,7 @@ No claim that a scheduler runs the scheduled prompts. No real names, ids or path
 </svg>
     </div>
     <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
-    <figcaption><b>16 patterns select 12 rule files.</b> Each file loads once per session, as context. A deny never comes from here.</figcaption>
+    <figcaption><b>Patterns select the rule files.</b> Each file loads once per session, as context. A deny never comes from here.</figcaption>
   </figure>
   <p class="prose">When the agent is about to make a tool call that matches a pattern, for example a merge request command, the matching rule file is added to its context just before the call runs. The merge request rules appear when it is about to touch a merge request, and not before. Each file arrives once per session. It is a reminder only, so it never blocks the call.</p>
   <div class="sub-head"><span class="sub-n">2.4</span><h3>A colleague's ask goes to one of three tiers</h3></div>
@@ -973,8 +959,8 @@ No claim that a scheduler runs the scheduled prompts. No real names, ids or path
   </figure>
   <p class="prose">Friday verifies a tier 1 reply live before it goes out. Anything uncertain moves up one tier.</p>
   <div class="sub-head"><span class="sub-n">2.5</span><h3>A merge waits for one exact answer</h3></div>
-  <p class="prose">A merge is the one step that reaches production, so the dashboard never answers a merge question for me. A review found that a merge ask could reach the auto-answer path. That was fixed on 2026-12-08.</p>
-  <p class="prose">A merge now needs my answer of Merge now, and the answer must name that MR's link and come from the last three days. Any other answer keeps the MR open. A hook checks this before the merge command runs, so a merge without that answer is denied.</p>
+  <p class="prose">A merge is the one step that reaches production, so the dashboard never answers a merge question for me. A review found that a merge ask could reach the auto-answer path. That was fixed.</p>
+  <p class="prose">A merge now needs my answer of Merge now, and the answer must name that MR's link and be recent. Any other answer keeps the MR open. A hook checks this before the merge command runs, so a merge without that answer is denied.</p>
 </section>
 
 <section class="chap" id="learn">
@@ -1050,31 +1036,24 @@ No claim that a scheduler runs the scheduled prompts. No real names, ids or path
   <div class="sub-head"><span class="sub-n">3.2</span><h3>Caps keep the rules short enough to follow</h3></div>
   <figure class="fig">
     <div class="fig-scroll">
-<svg class="dg" viewBox="0 0 1200 400" role="img" aria-label="Rule budgets. The domain rules have 115 words left under an 8,000 word cap. The core rules file has 9 words left under 1,200. The largest rule file has 30 words left under 2,700. Each bullet is at most 600 characters. A new rule that goes over a cap fails lint, so I merge or delete an old rule first.">
+<svg class="dg" viewBox="0 0 1200 400" role="img" aria-label="Rule budgets. The domain rules, the core rules file and the largest rule file each sit close to a word cap. Each bullet has a character cap. A new rule that goes over a cap fails lint, so I merge or delete an old rule first.">
   <defs>
     <marker id="cap-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk" d="M1 1L11 6L1 11z"/></marker>
     <marker id="cap-bad" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk bad" d="M1 1L11 6L1 11z"/></marker>
   </defs>
-  <text class="h" x="20" y="28">Words left under each cap, counted 2026-12-05</text>
+  <text class="h" x="20" y="28">Room left under each cap</text>
   <rect class="d-box warn" x="20" y="48" width="275" height="150" rx="10"/>
   <text class="t c" x="157" y="80">Domain rules, total</text>
-  <text class="t c fs-38" x="157" y="132">115</text>
-  <text class="s c" x="157" y="156">words left</text>
-  <text class="s c" x="157" y="178">7,885 of 8,000</text>
+  <text class="s c" x="157" y="156">little room left</text>
   <rect class="d-box warn" x="315" y="48" width="275" height="150" rx="10"/>
   <text class="t c" x="452" y="80">Core rules file</text>
-  <text class="t c fs-38" x="452" y="132">9</text>
-  <text class="s c" x="452" y="156">words left</text>
-  <text class="s c" x="452" y="178">1,191 of 1,200</text>
+  <text class="s c" x="452" y="156">little room left</text>
   <rect class="d-box warn" x="610" y="48" width="275" height="150" rx="10"/>
   <text class="t c" x="747" y="80">Largest rule file</text>
-  <text class="t c fs-38" x="747" y="132">30</text>
-  <text class="s c" x="747" y="156">words left</text>
-  <text class="s c" x="747" y="178">2,670 of 2,700</text>
+  <text class="s c" x="747" y="156">little room left</text>
   <rect class="d-box" x="905" y="48" width="275" height="150" rx="10"/>
   <text class="t c" x="1042" y="80">Each bullet</text>
-  <text class="t c fs-38" x="1042" y="132">600</text>
-  <text class="s c" x="1042" y="156">characters at most</text>
+  <text class="s c" x="1042" y="156">has a character cap</text>
   <text class="s c" x="1042" y="178">lint enforces it</text>
   <text class="h" x="20" y="246">What happens when I want a new rule</text>
   <path class="a" d="M250 320 H326" marker-end="url(#cap-ar)"/>
@@ -1102,7 +1081,7 @@ No claim that a scheduler runs the scheduled prompts. No real names, ids or path
     <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
     <figcaption><b>The files are nearly full on purpose.</b> Lint enforces every cap, so a new rule means merging or deleting an old one.</figcaption>
   </figure>
-  <p class="prose">The domain rules hold 7,885 of 8,000 words, and the core rules file holds 1,191 of 1,200. Nothing has room to grow. A cap forces a trade, so to add a rule I have to remove or shorten another.</p>
+  <p class="prose">The domain rules and the core rules file both sit close to their word caps. Nothing has room to grow. A cap forces a trade, so to add a rule I have to remove or shorten another.</p>
   <div class="sub-head"><span class="sub-n">3.3</span><h3>A retro folds the stories into rules and flushes the log</h3></div>
   <figure class="fig">
     <div class="fig-scroll">
@@ -1171,9 +1150,9 @@ No claim that a scheduler runs the scheduled prompts. No real names, ids or path
   <text class="ok-t e" x="1090" y="252">my go-ahead: sent verbatim</text>
   <rect class="d-box learn" x="20" y="118" width="200" height="100" rx="10"/>
   <text class="t c" x="120" y="142">Style file</text>
-  <text class="s c" x="120" y="161">~4,800 words, 15</text>
+  <text class="s c" x="120" y="161">my own</text>
   <text class="s c" x="120" y="179">verbatim examples,</text>
-  <text class="s c" x="120" y="197">8 override pairs</text>
+  <text class="s c" x="120" y="197">and override pairs</text>
   <rect class="d-box" x="280" y="130" width="200" height="76" rx="10"/>
   <text class="t c" x="380" y="151">Forked context</text>
   <text class="s c" x="380" y="170">cheap model, reads the</text>
@@ -1194,7 +1173,7 @@ No claim that a scheduler runs the scheduled prompts. No real names, ids or path
     <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
     <figcaption><b>The drafting step never sends.</b> My marked text goes out verbatim, and each rewrite teaches the style file.</figcaption>
   </figure>
-  <p class="prose">The style file keeps changing and is not a final spec. It holds about 15 verbatim examples next to the override pairs.</p>
+  <p class="prose">The style file keeps changing and is not a final spec. It holds verbatim examples next to the override pairs.</p>
   <div class="sub-head"><span class="sub-n">4.2</span><h3>The register depends on who reads it</h3></div>
   <figure class="fig">
     <div class="fig-scroll">
@@ -1263,17 +1242,17 @@ One node per step, chained by dependencies. An edge means consumes. One chain pe
 Synthetic node in prose: id "build-parser", kind build, risk medium, skills one example skill, spec a brief path, depends on "setup", gate auto, done check "run the parser tests", status doing, attempts 0, changed one source folder.
 Statuses: todo, doing, done, skipped, blocked, awaiting a decision. Ready means todo with every dependency done or skipped. Blocked and awaiting a decision are parked and do not release dependents.
 Kinds: setup writes facts; build is a code change by a worker; verify is a judgment step run by the orchestrator; outward covers merge requests, comments, messages, merge and production writes, run by the orchestrator. Phase is derived, never stored.
-Template graph: 8 nodes in one chain: setup, build-fix (medium), self-review (verify, high), draft merge request (outward, confirm), ready, review (confirm), merge (confirm), close. One setup, one build, one verify, five outward.
-Validator: 13 error classes (no nodes, no id, duplicate id, bad kind, bad status, bad gate, missing done check, a filter holding a bare pipe, missing skills, bad risk, risk on setup or outward, unknown dependency, cycle). It runs on plan hand-off, on every state write and on render. It does not check that a spec file or a skill exists, or that a status move is legal.
+Template graph: one chain of nodes: setup, build-fix (medium), self-review (verify, high), draft merge request (outward, confirm), ready, review (confirm), merge (confirm), close. One setup, one build, one verify, the rest outward.
+Validator: error classes (no nodes, no id, duplicate id, bad kind, bad status, bad gate, missing done check, a filter holding a bare pipe, missing skills, bad risk, risk on setup or outward, unknown dependency, cycle). It runs on plan hand-off, on every state write and on render. It does not check that a spec file or a skill exists, or that a status move is legal.
 Gates: a confirm gate is a label plus a render note. No state verb enforces it. Enforcement is procedural: escalate and wait.
 Skills attach through the node. The worker loads each first. The orchestrator checks the report's skills line and re-spawns once if one is missing. A spec has Goal, Context, Approach, Done check (must match the node verbatim), Out of scope, Escalate if.
 
 State
 Graph file (node state, source of truth, written only by one state script through a temp file and a rename). A generated graph view (never edited). An append-only journal (source of proof). An escalation file (question and options). Fact files, one value each; the merge request link file takes one line per merge request, and the dashboard attaches merge requests from it. Spec and evidence folders. Human documents: brief and plan.
-Journal act types (10): status, report, run, commit, check, fact, escalate, usage, complete, ruled. State script verbs (8): set, report, commit, check, run-check, fact, escalate, usage.
+Journal act types: status, report, run, commit, check, fact, escalate, usage, complete, ruled. State script verbs: set, report, commit, check, run-check, fact, escalate, usage.
 Synthetic run row: when 2026-01-01, act run, node build-parser, command as stored, tree key "tree hash:commit", exit 0, cached true. The status row that follows: act status, from doing, to done, attempts 0.
 Done gate: setting done is refused unless a build node has a passing run of the same command on the current tree key, or any other node has a passing run after it last went doing. The only override is a ruled one with a reason; a blank reason is refused; the override is journaled. A known gap: setting skipped is not gated, and a build node can be set done with uncommitted files (caught at close).
-Tree key: tree hash plus last commit. The hash comes from adding everything to an empty throwaway index, so untracked files count and ignored files do not. A copied index can miss a same-size edit within one second; the cost is that every file is hashed. In a shared repo the key is scoped to the loop's project folder minus the loop's own graph, journal, facts and evidence, so other sessions' writes do not invalidate a pass. A check that rewrites its own tree is never cached.
+Tree key: tree hash plus last commit. The hash comes from adding everything to an empty throwaway index, so untracked files count and ignored files do not. A copied index can miss a same-size edit made right after the copy; the cost is that every file is hashed. In a shared repo the key is scoped to the loop's project folder minus the loop's own graph, journal, facts and evidence, so other sessions' writes do not invalidate a pass. A check that rewrites its own tree is never cached.
 Resume: the resume script prints advice only; the agent acts. It reads the graph (fails if unreadable), the journal (bad lines reported and skipped) and the repo state (a repo failure exits with an error, never reports zero dirty files). For each doing node: if committed, re-run the check and mark done if green, do not rebuild; if there is a changed list and the check is red, revert exactly those files and return the node to todo; with no list, re-run and return to todo if red. Dirty files no node claims are listed, never blanket-reverted. No clean sweep is run.
 Concurrency: the plugin has no lock, a fixed temp name and unlocked appends. Rules instead: one executor per checkout; re-read the plan folder and history before writing a plan; a foreign graph or plan commit means write nothing. Locking is not claimed.
 Close: when every node is done or skipped, the script writes a usage row, then a complete act with the token total, then runs the close command. The close verdict is NOT SAFE for a doing node, uncommitted or unpushed plan or code, or all nodes done with no complete act. It exits with an error when unsafe.
@@ -1283,20 +1262,19 @@ Per node: set doing, spawn a worker, record its report, check the skills line, r
 Escalate parks the node. A node left todo would be started again. Gates and waits park a node, never the loop. The cost is that the stop carries every parked ask.
 Parallel: ready nodes that share nothing are spawned in one message; workers touch only their own files. No numeric cap in the plugin.
 Roles. Worker: reads, writes, edits, runs shell; must load skills, build exactly the spec, run the check and report; must not send outward, edit the graph, commit, fake a pass or decide an escalate case (prompt-only; its stop hook checks report shape only). Orchestrator: selects, delegates, verifies, records, commits changed paths by name, raises the draft merge request, handles gates. Self-review reviewer: fresh context, given decisions, out of scope, constraints and settled decision records, not the orchestrator's reasoning.
-Model and effort are not node fields. One worker definition: mid-tier model, high effort, 120 turns at most; a low-risk node passes medium effort at spawn. Orchestrator by skill: plan top-tier at medium, execute and research mid-tier at high. History: three worker files for low, medium and high were replaced by one.
+Model and effort are not node fields. One worker definition: mid-tier model, high effort, with a turn cap; a low-risk node passes medium effort at spawn. Orchestrator by skill: plan top-tier at medium, execute and research mid-tier at high. History: three worker files for low, medium and high were replaced by one.
 
-Validation layers (24 drawn on the page: 11 enforced by code, 13 by procedure)
+Validation layers (some enforced by code, the rest by procedure)
 Code: graph validator; preflight requirements (fails closed, an unknown requirement is never treated as met); worker stop hook (blocks stopping without a result line of pass, fail or blocked, and a pass without a check line; shape only, not truth); orchestrator re-runs the check; done gate; ruled override needs a reason and is journaled; check verb refuses done nodes and journals old and new; report result enum; close verdict; complete act and close command; self-approval by the watcher. By procedure: plan-time checks, gate waits, manual preflight items, resume advice, skills line check, fresh reviewer for high risk, self-review, evidence contract (paths recorded, existence not checked), heavy live check, outward gates, review rounds and approval, stuck detector, budget. Settled decision records: the worker prompt says they are settled and never to be re-argued; no code compares a plan with them. Left off the page: the commit verb (records a sha only) and the plugin's own self-tests.
 
 Programs: one goal, many loops
 A program file sits in the splitter loop's plan folder. Fields: a free label and a list of loops, each with a name and a depends on list of other listed loop names. Synthetic example: label "example", loops "01-first-slug" (no dependencies) and "02-second-slug" (depends on "01-first-slug"). The list order is the run order. The list is the only link between loops. Dependencies gate only a loop with no graph yet; it is ready when every dependency has a complete line in its journal. A dependency with no folder counts as incomplete.
 Creation: a grill that splits work into several loops asks each further loop's open domains in the same session, creates a folder with a context file for each loop (no graph yet), writes the owner's answers under a Rulings heading, writes the program file and runs the check until it passes. The check rejects bad JSON, wrong types, a bad loop name, duplicates, an unlisted dependency, a cycle (including a self-loop) and a listed loop with no folder. A child planner takes each ruling as agreed, gates included, and asks only what is open (a rule the planning session applies; no code enforces it). Numbering: next number is the maximum over live and archived loops plus one, never a gap fill.
-Status per loop, in order: missing, complete, running, started, stalled, waiting, ready. Start selection takes ready loops in list order, at most the cap minus the running loops of that program. Cap defaults to 3 running loops per program, applied in the dashboard driver (it counts loops parked on an owner gate and pending planner spawns). The plugin does not enforce it. No global cap across programs was found. One executor per checkout is skill text, not code.
-Advance: a loop completes (complete line, then the close command rewrites the project summary index and commits that plus the plan folder, never pushes). The dashboard tick runs the driver at most once a minute and never in quiet hours (20:00 to 08:00 local). For each ready loop it starts a plan session. A failed spawn keeps its pending entry for 10 minutes so no second planner starts. The planner writes the plan (a plan without its execute or orchestrator line fails) and runs the plan hand-off. Execute auto: the dashboard answers "Execute now" and starts the executor. Execute manual: the question waits for the owner. Before the draft merge request the executor runs the phase hand-off, always auto-answered, which starts a fresh executor for the ship stage. Ship: draft merge request (gate one), ready-for-review (ask), review rounds, merge (gate two, ask). On completion the close hand-off is auto-answered. The next scan sees dependents as ready. Hand-off exit codes: 0 question registered, 3 no pane (continue in place), 4 a phase hand-off already ran (continue in place), 1 bad arguments or a plan missing a required line. Triggering is polling, not events; release uses the journal complete line.
+Status per loop, in order: missing, complete, running, started, stalled, waiting, ready. Start selection takes ready loops in list order, at most the cap minus the running loops of that program. A cap limits the running loops per program, applied in the dashboard driver (it counts loops parked on an owner gate and pending planner spawns). The plugin does not enforce it. No global cap across programs was found. One executor per checkout is skill text, not code.
+Advance: a loop completes (complete line, then the close command rewrites the project summary index and commits that plus the plan folder, never pushes). The dashboard tick runs the driver on an interval and never in quiet hours. For each ready loop it starts a plan session. A failed spawn keeps its pending entry for a while so no second planner starts. The planner writes the plan (a plan without its execute or orchestrator line fails) and runs the plan hand-off. Execute auto: the dashboard answers "Execute now" and starts the executor. Execute manual: the question waits for the owner. Before the draft merge request the executor runs the phase hand-off, always auto-answered, which starts a fresh executor for the ship stage. Ship: draft merge request (gate one), ready-for-review (ask), review rounds, merge (gate two, ask). On completion the close hand-off is auto-answered. The next scan sees dependents as ready. Hand-off exit codes: 0 question registered, 3 no pane (continue in place), 4 a phase hand-off already ran (continue in place), 1 bad arguments or a plan missing a required line. Triggering is polling, not events; release uses the journal complete line.
 Still needs the owner: the split grill and each child's open domains; gate one; ready-for-review and merge (always asked); execute-manual answers; critical asks; production, money and personal data actions.
 No longer by hand: typing the plan command for each next loop, typing execute after an auto plan, clicking restart at the phase hand-off, clicking close on a finished executor, choosing which ready loop goes next, updating the summary index, re-spawning a planner after a failed spawn.
 Failure and stall handling: a missing, stalled or started loop shows only in the status command. Waiting loops have no timeout and no escalation. An invalid program file is logged once per boot and skipped; other programs still run. An unreadable context file is logged once per folder and the loop is skipped each scan. A blocked child counts against the cap and its dependents wait. If the close command fails, complete is already written, so dependents are released. The driver sends no notice for a stalled loop. A blocked session raises an ask on the dashboard.
-Counts from files on disk, 2026-12-05 (no run): 33 programs in 16 project groups, 125 loops; per program min 2, median 2, max 12, mean about 3.8; longest chain median 2, max 8; execute line auto 96, manual 14. Loop states: complete 86, started or running 23, all-todo 1, no graph 15. Running versus started and live holds are UNVERIFIED.
 
 Why it is built this way
 - The graph changes through one script (temp file, rename, journal append). Rejected: hand edits and chat memory. Cost: ceremony.
@@ -1308,7 +1286,7 @@ Why it is built this way
 - Absent risk counts as medium: it was required, then relaxed so older graphs stay runnable.
 - Plan writes the checks, execute runs them; no plan-time test of checks.
 - Pure core, thin shell: the program module only parses, rates and picks; the driver spawns, and the planner's own auto hand-off starts the executor. The driver reads the raw board because only board rows carry a planner's loop before its plan has a graph.
-- Each later loop is planned in its own session. Rejected: planning all loops in one session. Scanning once a minute and never in quiet hours was chosen over event triggers; the reason is not stated.
+- Each later loop is planned in its own session. Rejected: planning all loops in one session. Scanning on an interval and never in quiet hours was chosen over event triggers; the reason is not stated.
 
 Not claimed
 Locking, a retry cap, a stuck detector as code, existence checks of evidence at close, gate enforcement in code, per-node model or effort as a field, drift checks against decision records as a validation layer, a global program cap, a coordinator driving programs, driver notices on stalls.
@@ -1323,7 +1301,7 @@ Locking, a retry cap, a stuck detector as code, existence checks of evidence at 
   <figure class="fig fig-lanes">
     <div class="fig-scroll">
       <div class="lane-head lane-head-me-plan"><span>Me</span><span>Plan</span></div>
-<svg class="dg lg" viewBox="0 0 1200 1250" role="img" aria-label="The interview loop in two lanes, me and plan. Friday understands first and writes a brief. It then asks one question at a time with a recommendation first. I answer, or choose the third option, grill me back, which returns a verdict word plus at most three sentences; a council weighs in only on a hard fork. A gap flips a row in the ledger of agreed, assumed and open items. Every round ends with the ledger. If I do not say build, another round starts. When I say build, open items become my ruling, agreed items go to the plan's Decisions and assumed items to its Risks, and the plan and graph are written, tracked, committed and handed off.">
+<svg class="dg lg" viewBox="0 0 1200 1250" role="img" aria-label="The interview loop in two lanes, me and plan. Friday understands first and writes a brief. It then asks one question at a time with a recommendation first. I answer, or choose the third option, grill me back, which returns a verdict word plus a short reason; a council weighs in only on a hard fork. A gap flips a row in the ledger of agreed, assumed and open items. Every round ends with the ledger. If I do not say build, another round starts. When I say build, open items become my ruling, agreed items go to the plan's Decisions and assumed items to its Risks, and the plan and graph are written, tracked, committed and handed off.">
   <defs>
     <marker id="iv-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk" d="M1 1L11 6L1 11z"/></marker>
     <marker id="iv-ac" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk acc" d="M1 1L11 6L1 11z"/></marker>
@@ -1368,11 +1346,11 @@ Locking, a retry cap, a stuck detector as code, existence checks of evidence at 
   <polygon class="d-gate draft" points="490,420 640,354 790,420 640,486"/><text class="lbl c" x="640" y="425">Grill me back?</text>
   <rect class="d-box alone" x="875" y="378" width="270" height="84" rx="10"/>
   <text class="t c" x="1010" y="401.5">Verdict</text>
-  <text class="s c" x="1010" y="424.5">a verdict word plus at</text>
-  <text class="s c" x="1010" y="445.5">most 3 sentences</text>
+  <text class="s c" x="1010" y="424.5">a verdict word plus</text>
+  <text class="s c" x="1010" y="445.5">a short reason</text>
   <rect class="d-box alone" x="875" y="228" width="270" height="124" rx="10"/>
   <text class="t c" x="1010" y="250.5">Council</text>
-  <text class="s c" x="1010" y="273.5">only on a hard fork: 2+</text>
+  <text class="s c" x="1010" y="273.5">only on a hard fork:</text>
   <text class="s c" x="1010" y="294.5">defensible options and heavy,</text>
   <text class="s c" x="1010" y="315.5">hard to reverse, or a past</text>
   <text class="s c" x="1010" y="336.5">loop failed here</text>
@@ -1396,12 +1374,12 @@ Locking, a retry cap, a stuck detector as code, existence checks of evidence at 
 </svg>
     </div>
     <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
-    <figcaption><b>Grilling repeats until I say build.</b> A "grill me back" answer returns a verdict word plus at most 3 sentences, and a gap in it flips a ledger row. The dashboard's auto-answers are recorded as decided, never as agreed.</figcaption>
+    <figcaption><b>Grilling repeats until I say build.</b> A "grill me back" answer returns a verdict word plus a short reason, and a gap in it flips a ledger row. The dashboard's auto-answers are recorded as decided, never as agreed.</figcaption>
   </figure>
   <p class="prose">The ledger carries over into the plan. Agreed items become its Decisions. Assumed items become its Risks, labelled as assumed. The plan also fixes what ships, what is out of scope, the risk tier and the proof the work must produce.</p>
   <figure class="fig">
     <div class="fig-scroll">
-<svg class="dg lg" viewBox="0 0 1200 848" role="img" aria-label="Anatomy of a plan, in eight sections: what ships, decisions, out of scope, risk tier and reason, evidence contract, budget, risks and self-review. Decisions come from agreed items and risks from assumed ones. Execute builds only what the evidence contract names. Execute fills in the self-review.">
+<svg class="dg lg" viewBox="0 0 1200 848" role="img" aria-label="Anatomy of a plan, section by section: what ships, decisions, out of scope, risk tier and reason, evidence contract, budget, risks and self-review. Decisions come from agreed items and risks from assumed ones. Execute builds only what the evidence contract names. Execute fills in the self-review.">
   <defs>
     <marker id="pc-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk" d="M1 1L11 6L1 11z"/></marker>
   </defs>
@@ -1435,7 +1413,7 @@ Locking, a retry cap, a stuck detector as code, existence checks of evidence at 
 </svg>
     </div>
     <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
-    <figcaption><b>A plan has eight sections.</b> The risk tier decides how much proof the plan asks for, and the evidence contract lists the proof that execute must build.</figcaption>
+    <figcaption><b>A plan has fixed sections.</b> The risk tier decides how much proof the plan asks for, and the evidence contract lists the proof that execute must build.</figcaption>
   </figure>
   <p class="prose">Light work needs tests and one proof. Standard work adds a self-review and an evidence table. Heavy work, anything touching money, personal data, production writes or migrations, also gets a live check on each build node and a fresh agent that verifies it again.</p>
   <p class="prose">I now answer a few questions, and the plan states what ships, what is out of scope and how much proof it needs before anyone writes code.</p>
@@ -1444,7 +1422,7 @@ Locking, a retry cap, a stuck detector as code, existence checks of evidence at 
   <p class="prose">So the plan writes one node per step and chains them with depends_on. An edge means the node consumes what the other one produced. Each node carries a command that proves it is done.</p>
   <figure class="fig">
     <div class="fig-scroll">
-<svg class="dg lg" viewBox="0 0 1200 578" role="img" aria-label="A sample graph from the plan template: eight nodes in one chain. A setup node makes the worktree. A build node fixes the thing, with risk medium. A verify node runs a fresh-context review, with risk high. Five outward nodes follow: the draft MR with evidence, mark the MR ready, review rounds until approved, merge, and close the tracker task. The draft MR, review and merge nodes carry gate confirm and wait for me. Each arrow is a depends_on link.">
+<svg class="dg lg" viewBox="0 0 1200 578" role="img" aria-label="A sample graph from the plan template: a chain of nodes. A setup node makes the worktree. A build node fixes the thing, with risk medium. A verify node runs a fresh-context review, with risk high. Outward nodes follow: the draft MR with evidence, mark the MR ready, review rounds until approved, merge, and close the tracker task. The draft MR, review and merge nodes carry gate confirm and wait for me. Each arrow is a depends_on link.">
   <defs>
     <marker id="sg-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk" d="M1 1L11 6L1 11z"/></marker>
     <marker id="sg-ok" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk ok" d="M1 1L11 6L1 11z"/></marker>
@@ -1492,12 +1470,12 @@ Locking, a retry cap, a stuck detector as code, existence checks of evidence at 
   <text class="t c" x="1048" y="407.5">close</text>
   <text class="s c" x="1048" y="430.5">kind: outward</text>
   <text class="s c" x="1048" y="451.5">close the tracker task</text>
-  <text class="h" x="40" y="52">The plan's template: one chain, eight nodes</text>
+  <text class="h" x="40" y="52">The plan's template: one chain of nodes</text>
   <text class="s" x="40" y="560">An arrow means the node on its right depends_on the node on its left: it consumes what that node produced.</text>
 </svg>
     </div>
     <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
-    <figcaption><b>The plan template is one chain of eight nodes: a setup, a build, a verify and five outward nodes.</b> Nodes with gate confirm wait for me.</figcaption>
+    <figcaption><b>The plan template is one chain of nodes: a setup, a build, a verify and then outward nodes.</b> Nodes with gate confirm wait for me.</figcaption>
   </figure>
   <p class="prose">Each node is a small record. It names its skills and its done check, says what it depends on and records its own state.</p>
   <figure class="fig">
@@ -1896,7 +1874,7 @@ Locking, a retry cap, a stuck detector as code, existence checks of evidence at 
   <p class="prose">I split the work in a grill. A program file lists each loop and what it depends on. A loop with no graph yet is ready when every dependency has a complete line in its journal. I decide the split, the dependencies and each loop's Execute mode up front.</p>
   <figure class="fig">
     <div class="fig-scroll">
-<svg class="dg lg" viewBox="0 0 1200 606" role="img" aria-label="One program with five loops. Loops 1 and 2 are complete. Loop 3 depends on loop 1 and is running. Loop 4 depends on loops 1 and 2 and is ready. Loop 5 depends on loops 3 and 4 and is waiting. The program allows at most 3 loops running at once: one slot is used and two are free. Three more status words exist: missing, started and stalled.">
+<svg class="dg lg" viewBox="0 0 1200 606" role="img" aria-label="One program with five loops. Loops 1 and 2 are complete. Loop 3 depends on loop 1 and is running. Loop 4 depends on loops 1 and 2 and is ready. Loop 5 depends on loops 3 and 4 and is waiting. The program allows a cap on loops running at once: a slot is used and others are free. Three more status words exist: missing, started and stalled.">
   <defs>
     <marker id="pr-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk" d="M1 1L11 6L1 11z"/></marker>
   </defs>
@@ -1931,7 +1909,7 @@ Locking, a retry cap, a stuck detector as code, existence checks of evidence at 
   <text class="s c" x="995" y="199">depends on loops 3 and 4</text>
   <rect class="d-chip" x="935" y="213" width="120" height="30" rx="6"/>
   <text class="c" x="995" y="234">waiting</text>
-  <text class="t" x="30" y="404">Per-program cap: at most 3 loops running</text>
+  <text class="t" x="30" y="404">Per-program cap: running loops are limited</text>
   <rect class="d-box alone" x="30" y="424" width="200" height="66" rx="10"/>
   <text class="t c" x="130" y="451.5">Loop 3</text>
   <text class="s c" x="130" y="475.5">running</text>
@@ -1947,15 +1925,15 @@ Locking, a retry cap, a stuck detector as code, existence checks of evidence at 
 </svg>
     </div>
     <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
-    <figcaption><b>One program is a few loops, and each waits on the loops it depends on.</b> The status words are the real ones, used only where they hold. A loop is ready when every dependency is complete, and waiting when one is not. A program shows at most 3 running loops.</figcaption>
+    <figcaption><b>One program is a few loops, and each waits on the loops it depends on.</b> The status words are the real ones, used only where they hold. A loop is ready when every dependency is complete, and waiting when one is not. A program caps how many loops run at once.</figcaption>
   </figure>
   <p class="prose">Each loop ships and closes on its own, and the program shows which loops wait on which.</p>
   <div class="sub-head"><span class="sub-n">7.2</span><h3>The next loop starts itself</h3></div>
   <p class="prose">If I type the plan and execute commands for every loop, I am the scheduler.</p>
-  <p class="prose">So the dashboard runs a driver. It scans the programs at most once a minute and never between 20:00 and 08:00. For each ready loop it starts a planner, up to three running loops per program. When a loop completes, the next scan finds its dependents ready.</p>
+  <p class="prose">So the dashboard runs a driver. It scans the programs on an interval and never in quiet hours. For each ready loop it starts a planner, up to a cap on running loops per program. When a loop completes, the next scan finds its dependents ready.</p>
   <figure class="fig">
     <div class="fig-scroll">
-<svg class="dg lg" viewBox="0 0 1200 714" role="img" aria-label="The self-advance cycle. A loop completes and its journal gets a complete line. The driver scans at most once a minute and never between 20:00 and 08:00, rates every loop and starts a planner for each ready loop, up to the cap of 3. The planner writes the plan and graph, then the plan hand-off. I review its explainer and answer Execute now, and the executor starts. Not now sends the plan back to the planner. The executor builds, and the phase hand-off restarts it. Then the ship stage: the draft MR is gate 1 and I review it, ready for review asks me first, review rounds run until approved, and merge is gate 2 and asks me. The loop is then complete and the next scan sees its dependents as ready.">
+<svg class="dg lg" viewBox="0 0 1200 714" role="img" aria-label="The self-advance cycle. A loop completes and its journal gets a complete line. The driver scans on an interval and never in quiet hours, rates every loop and starts a planner for each ready loop, up to the cap. The planner writes the plan and graph, then the plan hand-off. I review its explainer and answer Execute now, and the executor starts. Not now sends the plan back to the planner. The executor builds, and the phase hand-off restarts it. Then the ship stage: the draft MR is gate 1 and I review it, ready for review asks me first, review rounds run until approved, and merge is gate 2 and asks me. The loop is then complete and the next scan sees its dependents as ready.">
   <defs>
     <marker id="cy-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk" d="M1 1L11 6L1 11z"/></marker>
     <marker id="cy-ok" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk ok" d="M1 1L11 6L1 11z"/></marker>
@@ -1967,12 +1945,12 @@ Locking, a retry cap, a stuck detector as code, existence checks of evidence at 
   <text class="s c" x="140" y="154">a complete line</text>
   <rect class="d-box alone" x="300" y="70" width="240" height="110" rx="10"/>
   <text class="t c" x="420" y="109">Driver scans and rates</text>
-  <text class="s c" x="420" y="133">at most once a minute,</text>
-  <text class="s c" x="420" y="154">never 20:00 to 08:00</text>
+  <text class="s c" x="420" y="133">on an interval,</text>
+  <text class="s c" x="420" y="154">never in quiet hours</text>
   <rect class="d-box alone" x="580" y="70" width="240" height="110" rx="10"/>
   <text class="t c" x="700" y="109">Driver starts planners</text>
   <text class="s c" x="700" y="133">one per ready loop,</text>
-  <text class="s c" x="700" y="154">up to the cap of 3</text>
+  <text class="s c" x="700" y="154">up to the cap</text>
   <rect class="d-box alone" x="860" y="70" width="240" height="110" rx="10"/>
   <text class="t c" x="980" y="109">Planner writes the plan</text>
   <text class="s c" x="980" y="133">PLAN.md and graph, then</text>
@@ -2038,11 +2016,11 @@ Locking, a retry cap, a stuck detector as code, existence checks of evidence at 
   <p class="prose">One grill sets a program going. After that I decide only at the four steps that wait for me.</p>
   <div class="sub-head"><span class="sub-n">7.3</span><h3>A coordinator follows each project's programs</h3></div>
   <p class="prose">Each project can have one coordinator session. It is a project manager that reads and tells, and it never builds. The driver starts no loop of a project until that project's coordinator is live. It spawns one when none is running, and a sleeping coordinator counts as live.</p>
-  <p class="prose">The driver feeds the coordinator what happens to the program: a loop starts, stalls or completes, and the whole program completes. Those events go out as one digest every 15 minutes, except a need, which goes at once. Nothing is sent from 20:00 to 08:00, apart from the first digest of each day.</p>
+  <p class="prose">The driver feeds the coordinator what happens to the program: a loop starts, stalls or completes, and the whole program completes. Those events go out as one digest now and then, except a need, which goes at once. Nothing is sent in quiet hours, apart from the first digest of each day.</p>
   <p class="prose">When I pause a program to change its objective, the coordinator starts a replan session. That session asks me the new objective once. It rewrites only the loops that have not started, and it leaves started and complete loops alone. A paused program starts nothing, the coordinator included, until I resume it.</p>
   <figure class="fig">
     <div class="fig-scroll">
-<svg class="dg" viewBox="0 0 1200 480" role="img" aria-label="The coordinator. Running a program: the driver starts no loop of a project until that project's coordinator is live, and spawns one when none runs. The driver sends the coordinator events: a loop starts, stalls or completes, or the program completes, as one digest every 15 minutes, and a need at once. The coordinator is a project manager that reads digests and tells, and never builds. It tells up to 3 live child sessions through the CLI, once per target every 10 minutes, and closes a session that is done or whose loop is complete. Pausing to change the objective: I pause the program, the coordinator starts a replan session, the session asks me the new objective once, and it rewrites only the loops not started. Started and complete loops stay as they are.">
+<svg class="dg" viewBox="0 0 1200 480" role="img" aria-label="The coordinator. Running a program: the driver starts no loop of a project until that project's coordinator is live, and spawns one when none runs. The driver sends the coordinator events: a loop starts, stalls or completes, or the program completes, as a periodic digest, and a need at once. The coordinator is a project manager that reads digests and tells, and never builds. It tells a capped number of live child sessions through the CLI, at a limited rate per target, and closes a session that is done or whose loop is complete. Pausing to change the objective: I pause the program, the coordinator starts a replan session, the session asks me the new objective once, and it rewrites only the loops not started. Started and complete loops stay as they are.">
   <defs>
     <marker id="co-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk" d="M1 1L11 6L1 11z"/></marker>
   </defs>
@@ -2057,8 +2035,8 @@ Locking, a retry cap, a stuck detector as code, existence checks of evidence at 
   <text class="t c" x="430" y="90">Events, as a digest</text>
   <text class="s c" x="430" y="114">a loop starts, stalls or</text>
   <text class="s c" x="430" y="135">completes, or the program</text>
-  <text class="s c" x="430" y="156">completes. One digest per</text>
-  <text class="s c" x="430" y="177">15 minutes, a need at once</text>
+  <text class="s c" x="430" y="156">completes. A periodic</text>
+  <text class="s c" x="430" y="177">digest, a need at once</text>
   <rect class="d-box hi" x="620" y="56" width="280" height="150" rx="10"/>
   <text class="t c" x="760" y="90">Coordinator</text>
   <text class="s c" x="760" y="114">a project manager:</text>
@@ -2066,10 +2044,10 @@ Locking, a retry cap, a stuck detector as code, existence checks of evidence at 
   <text class="s c" x="760" y="156">never builds</text>
   <text class="s c" x="760" y="177">one per project</text>
   <rect class="d-box" x="960" y="56" width="220" height="150" rx="10"/>
-  <text class="t c" x="1070" y="90">Up to 3 live children</text>
+  <text class="t c" x="1070" y="90">Capped live children</text>
   <text class="s c" x="1070" y="114">told through the CLI,</text>
-  <text class="s c" x="1070" y="135">once per target every</text>
-  <text class="s c" x="1070" y="156">10 minutes. Closed when</text>
+  <text class="s c" x="1070" y="135">at a limited rate</text>
+  <text class="s c" x="1070" y="156">per target. Closed when</text>
   <text class="s c" x="1070" y="177">done or loop complete</text>
   <path class="a" d="M260 131 H298" marker-end="url(#co-ar)"/>
   <path class="a" d="M560 131 H618" marker-end="url(#co-ar)"/>
@@ -2101,23 +2079,23 @@ Locking, a retry cap, a stuck detector as code, existence checks of evidence at 
     <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
     <figcaption><b>The coordinator reads and tells; it never builds.</b> The driver feeds it digests, and a pause hands the rewrite to a replan session that asks me once.</figcaption>
   </figure>
-  <p class="prose">It reads its digests about sessions, merge requests and loops. It tells sessions through the CLI, once per target every 10 minutes, and it closes a session that is done or whose loop is complete. It does not build, and it does not edit a plan or a graph. It does not spawn more than three live children, and it does not close a session that is neither done nor complete.</p>
+  <p class="prose">It reads its digests about sessions, merge requests and loops. It tells sessions through the CLI, at a limited rate per target, and it closes a session that is done or whose loop is complete. It does not build, and it does not edit a plan or a graph. It does not spawn more live children than its cap, and it does not close a session that is neither done nor complete.</p>
 </section>
 
 <!--
 SYSTEM: Work folder
 
 Purpose
-A memory that outlives the session. A session ends or crashes and its chat memory is gone, so plans, proof and state live in files under version control. Any fresh session can resume from the plan folders. Counts below are from 2026-12-04.
+A memory that outlives the session. A session ends or crashes and its chat memory is gone, so plans, proof and state live in files under version control. Any fresh session can resume from the plan folders.
 
 Layout
-One repo, about 8,000 commits since 2026-08-05 and about 20,900 tracked files. Top level: one folder per tracker project, an unfiled area, an archive (ignored by version control) and a generated index with one line per project.
-Project folder: a summary file is the only required file. It holds links, a status mirror, a dated log and a generated loop-index table between markers; 100 of 119 carry it.
+One repo. Top level: one folder per tracker project, an unfiled area, an archive (ignored by version control) and a generated index with one line per project.
+Project folder: a summary file is the only required file. It holds links, a status mirror, a dated log and a generated loop-index table between markers; most carry it.
 Loop folder, one per shippable unit, named by number and slug:
-- Read by humans: brief (understand-first research; 450 loops), plan (what ships, decisions, risk tier, evidence contract, budget), context (raw capture of an unplanned loop; 31 unplanned loops), a generated graph view (never the source).
+- Read by humans: brief (understand-first research), plan (what ships, decisions, risk tier, evidence contract, budget), context (raw capture of an unplanned loop), a generated graph view (never the source).
 - Read by machines: the graph file (source of truth), the journal (append-only), an escalation file, a facts folder of one-value files (worktree, merge request link), a preflight file, a specs folder of per-node worker briefs, a program file (parent of a split plan).
-- Proof: an evidence folder (284 loops) and a research folder.
-About 530 live loop folders and about 105 archived. Archiving is a manual move. Compaction of a closed project: write a summary, pass a personal-data scan, remove the files, record the commit to restore from.
+- Proof: an evidence folder and a research folder.
+Archiving is a manual move. Compaction of a closed project: write a summary, pass a personal-data scan, remove the files, record the commit to restore from.
 A project is a tracker project id plus a folder. A loop is one shippable unit, linked to its task by a Task line. Merge request links are appended one per line to a facts file, which the dashboard reads. An unplanned loop has a context file and no graph. Next number is the maximum over live and archived folders plus one; a duplicate slug is refused.
 
 Graph, journal, done, resume (the plan and execute block has the full detail; later source wins where they differ)
@@ -2132,15 +2110,13 @@ Graph, journal, done, resume (the plan and execute block has the full detail; la
 Version control as memory
 One repo serves many concurrent sessions, so each session stages explicit paths only, never everything. It checks staged names. Commit messages say why. Push goes only to a private remote. A pre-commit step runs a secret scanner and a personal-data scanner on staged content. It fails closed if a scanner is missing, prints the file and class and never the value, takes allowlists as path globs and fingerprints, and has no skip option. Personal-data classes: a national id with checksum, a non-company email, phone prefixes, and customer-id or name keys beside a real contact value. Ignore rules exclude PDFs, images, the archive and bulk data except journals.
 
-Counts (2026-12-04)
-591 graph files (489 live, 102 archived); about 6,500 nodes (build about 1,750, verify about 1,700, outward about 2,000, setup about 730); about 5,800 done. 592 journals, about 28,100 rows, zero unparseable.
 
 Failure handling
 - Two sessions on one loop: one executor per checkout; re-read the folder and history before writing a plan; a foreign graph or plan commit means write nothing.
 - Crash mid-node: the node stays doing; resume as above.
 - Torn journal line: skipped, the rest parse.
-- Stale plan: an amendments list records each change with its ruling. A hygiene report flags an open node with no complete act and no activity for 14 days. These two come from the work folder's own scripts; the plugin source does not read them.
-- Dirty tree: hygiene splits orphans (no live session, untouched for 24 hours) from live uncommitted work.
+- Stale plan: an amendments list records each change with its ruling. A hygiene report flags an open node with no complete act and no recent activity. These two come from the work folder's own scripts; the plugin source does not read them.
+- Dirty tree: hygiene splits orphans (no live session, long untouched) from live uncommitted work.
 - Self-rewriting check: never cached.
 - Drift: nothing moves a folder when a tracker status flips, so a sweep flags folder versus tracker drift.
 
@@ -2176,7 +2152,7 @@ Documentation drift items, tool friction notes, and any crash-order inference.
   <path class="a" d="M775 418 H808" marker-end="url(#wf-ar)"/>
   <rect class="d-layer hi" x="20" y="100" width="190" height="214" rx="10"/>
   <text class="h" x="40" y="122">Work repo</text>
-  <rect class="d-chip" x="33" y="136" width="164" height="34" rx="6"/><text class="c" x="115" y="158">Project folders, ~120</text>
+  <rect class="d-chip" x="33" y="136" width="164" height="34" rx="6"/><text class="c" x="115" y="158">Project folders</text>
   <rect class="d-chip" x="33" y="178" width="164" height="34" rx="6"/><text class="c" x="115" y="200">Unfiled area</text>
   <rect class="d-chip" x="33" y="220" width="164" height="34" rx="6"/><text class="c" x="115" y="242">Archive, git-ignored</text>
   <rect class="d-chip" x="33" y="262" width="164" height="34" rx="6"/><text class="c" x="115" y="284">Generated index</text>
@@ -2185,8 +2161,7 @@ Documentation drift items, tool friction notes, and any crash-order inference.
   <text class="s c" x="375" y="218.5">README, status, log</text>
   <rect class="d-box" x="540" y="154" width="170" height="106" rx="10"/>
   <text class="t c" x="625" y="173.5">Loop folder</text>
-  <text class="s c" x="625" y="197.5">~490 live,</text>
-  <text class="s c" x="625" y="218.5">~100 archived</text>
+  <text class="s c" x="625" y="197.5">live and archived,</text>
   <text class="s c" x="625" y="239.5">with a graph</text>
   <rect class="d-layer" x="810" y="20" width="370" height="124" rx="10"/>
   <text class="h" x="830" y="42">Human-read</text>
@@ -2213,8 +2188,8 @@ Documentation drift items, tool friction notes, and any crash-order inference.
     <figcaption><b>Human-read files explain.</b> Machine-read files drive. Proof backs the claims.</figcaption>
   </figure>
   <p class="prose">A project is a tracker project plus its folder, and only the README is required in it. A loop is one shippable unit, linked to its task. The tracker holds status and the folder holds artifacts, joined by the project id.</p>
-  <p class="prose">An unplanned loop has a capture note and no graph, so loop folders outnumber graphs. A program file lists loops and their dependencies, and at most 3 loops run at once.</p>
-  <p class="prose">At the latest read the repo held about 590 graph files, about 6,500 nodes and about 28,000 journal rows. The nodes come in four kinds: setup, build, verify and outward. No journal row was unparseable.</p>
+  <p class="prose">An unplanned loop has a capture note and no graph, so loop folders outnumber graphs. A program file lists loops and their dependencies, and a cap limits how many run at once.</p>
+  <p class="prose">The nodes come in four kinds: setup, build, verify and outward.</p>
   <div class="sub-head"><span class="sub-n">8.2</span><h3>Many sessions, one repo, no collisions</h3></div>
   <figure class="fig">
     <div class="fig-scroll">
@@ -2271,21 +2246,20 @@ Documentation drift items, tool friction notes, and any crash-order inference.
 SYSTEM: AI dashboard
 
 Purpose
-A control room for many agent sessions at once. Problems solved: each session stops to ask the owner in its own place; the agent's native status only says busy or idle and cannot tell "idle because it waits on a deploy" from "idle because the next step is mine"; a wait kept in prose or a session-only timer is invisible and dies with the process; a session can stop at an error or an approval prompt with nothing on the board. Counts below were read from code on 2026-12-05 and nothing was run live, unless marked.
+A control room for many agent sessions at once. Problems solved: each session stops to ask the owner in its own place; the agent's native status only says busy or idle and cannot tell "idle because it waits on a deploy" from "idle because the next step is mine"; a wait kept in prose or a session-only timer is invisible and dies with the process; a session can stop at an error or an approval prompt with nothing on the board. Details below were read from code and nothing was run live, unless marked.
 
 Parts
-- Server: loopback-only HTTP server. It serves the web app, streams state (one full frame, then patches per changed key) and takes writes behind a per-boot token. A 5-second tick drives every pass. It is level-triggered: a request during a tick sets a dirty flag and never starts a second tick. 27 modules, 27 API handlers (20 POST, 7 GET), 24 web components.
+- Server: loopback-only HTTP server. It serves the web app, streams state (one full frame, then patches per changed key) and takes writes behind a per-boot token. A periodic tick drives every pass. It is level-triggered: a request during a tick sets a dirty flag and never starts a second tick.
 - Web UI: a Home board, an MRs view, a session sheet (history, message box, waits, loop graph) and panels for need-input cards, failures and the parked list.
-- Session registry: one JSON row per session. Fields in prose: session id; purpose (12 words at most, a label only); waiting target (owner, none or a named party) with kind and reason; pending question (id, text, options); watches; pause and hold; project and task ids; loop folder; plan or execute kind; done flag; parked and sleeping marks; coordinator role; claims.
-- Sessions CLI: 24 subcommands (report, ask, answered, watch, wait, inbox, spawn, tell, close, park, wake, handoff and more). Hooks: 19 scripts on 8 agent events that guard tools, mirror native dialogs into rows, enforce the stop gate and hand queued deliveries to a busy session.
-- State files: rows; an append-only answers ledger; queue and hand-off jobs; watcher events; merge request snapshots and ledgers; coordination entries; a coordinator log; per-session status snapshots. Writes go to a temp file then a rename inside a per-row lock directory (10-second wait, 30-second stale). The watcher run lock goes stale after 10 minutes. Typing into panes runs one promise chain per pane. State sits in files, so the session watcher keeps running while the server is down.
-- About 1,300 sessions tracked and about 5,600 questions answered through the board.
+- Session registry: one JSON row per session. Fields in prose: session id; purpose (a short label only); waiting target (owner, none or a named party) with kind and reason; pending question (id, text, options); watches; pause and hold; project and task ids; loop folder; plan or execute kind; done flag; parked and sleeping marks; coordinator role; claims.
+- Sessions CLI: subcommands (report, ask, answered, watch, wait, inbox, spawn, tell, close, park, wake, handoff and more). Hooks: scripts on agent events that guard tools, mirror native dialogs into rows, enforce the stop gate and hand queued deliveries to a busy session.
+- State files: rows; an append-only answers ledger; queue and hand-off jobs; watcher events; merge request snapshots and ledgers; coordination entries; a coordinator log; per-session status snapshots. Writes go to a temp file then a rename inside a per-row lock directory (with a wait limit and a stale limit). The watcher run lock goes stale after a timeout. Typing into panes runs one promise chain per pane. State sits in files, so the session watcher keeps running while the server is down.
 
 One place for all questions
 Four sources land in one list sorted by time asked: a session's own ask, a pane prompt, a permission dialog and a connector sign-in. Each ask is recorded on the session's row with options; a new ask replaces the pending one. Routing by source: pane and permission answers are typed into the pane; a connector card takes one option, skip; an ask is queued for the session.
 Flow of an answer: 1 the agent records a question (random id, options) on its row, waits on the owner and ends its turn. 2 The next frame shows a need-input card. 3 The owner clicks; the server checks the token, loopback origin, that the id is still pending, that the option is valid and that the session has a pane; a sleeping session is woken first. 4 Delivery is skipped if the ledger already holds that id. The pane must be idle or done with an empty input box. The ledger row is written first, then the answer is typed with its id, then the question is cleared. 5 The agent runs its answered verb. The server must be running and return the same fields, and the row must name this session as asker. Otherwise the verb exits with an error and keeps the question, so an answer the server did not record does not count.
 Auto-answer: never for a critical ask, a pane dialog or a permission dialog. Allowed: the execute close hand-off on every project, plan or phase hand-offs when the plan marks them auto, and a connector card's skip. Once per question id; a failed auto-answer is not retried this boot. Auto-answers use the same ledger and delivery path with an auto note, and a plan records them as assumed.
-Limits: a restart while an answer is in flight is retried for up to 30 seconds.
+Limits: a restart while an answer is in flight is retried for a short while.
 
 Session state: one function, first match wins
 Native status: the agent runtime reports five values (idle, busy, shell, waiting, hibernated); the pane manager reports four (idle, working, blocked, done). The dashboard derives six states from facts. N means native input, I means the dashboard's own.
@@ -2296,35 +2270,35 @@ Native status: the agent runtime reports five values (idle, busy, shell, waiting
 5 Wait: a registered wait, tagged "Wait for" the highest-ranked item (merge request reviewers or CI, a person, a chat watch, other watches, a time). A rate limit that lifts later is a wait in the timer group (I).
 6 Idle: nothing matched. A coordinator is never task.
 Not states: asleep (a flag from the hibernated status, a second chip), parked (a stored mark with its own filter), stuck shell (replaces a label). Order matters: an open question outranks working; a blocked pane outranks a wait I own; a hold outranks a registered wait. Filters: All, Need input, Your tasks, Working, Waiting, Idle, Parked, Done; Pinned is a group. Three different numbers exist: the need-input filter (rows in need), the decisions panel (pending questions) and the needs-you card (escalations). Chip names differ from filter names (Task and Your tasks, Need and Need input, Wait and Waiting, Work and Working).
-How a session updates its state: it states facts through the small CLI, not prose. Waiting on me with a reason gives task. Waiting on a named person or a merge request, chat or event gives wait. Paused until a time gives wait with that time. Held with a reason gives "Say ready". Done gives done. A question with options gives need and clears wait, pause and watches. A hand-off gives need. Registering a watch gives wait and clears the question. The dashboard observes the rest: agent and pane status, API errors and rate limits from the transcript tail, a shell silent for 30 minutes, merge request state every 60 seconds, loop progress from plans on disk, idle time.
+How a session updates its state: it states facts through the small CLI, not prose. Waiting on me with a reason gives task. Waiting on a named person or a merge request, chat or event gives wait. Paused until a time gives wait with that time. Held with a reason gives "Say ready". Done gives done. A question with options gives need and clears wait, pause and watches. A hand-off gives need. Registering a watch gives wait and clears the question. The dashboard observes the rest: agent and pane status, API errors and rate limits from the transcript tail, a long-silent shell, merge request state on an interval, loop progress from plans on disk, idle time.
 Why prose was dropped from status: a negated sentence ("nothing else is waiting on you") was read as an ask, and a hold became a "release the hold" task. Seen problems: a session promised a timed hold and the board showed idle; a need row had no question card so the owner typed into the pane; a session asked for a decision in text and its stop check passed because its registered wait was reviewers. Design goals: status true by construction; prose never decides status; one state, one tag; a decision needs a question card, never typing into the pane; one wait chip per row. The pane screen is read only for native dialogs, at close and at sleep. A stop check (a hook) blocks a stop with nothing reported; the hold and ask checks may be uncommitted, so which runs live is UNVERIFIED. A report persists until cleared; a passed pause is ignored.
 Open conflicts left for the owner: a hold shows task "Say ready" in code but an earlier ruling said idle; a hand-off question shows need in code but an earlier table said your task.
 
 Watchers and registration
-- Session watcher: scheduled by the operating system every 5 minutes. Kinds: deploy (target is the merge request link), chat (target is the thread link; a user-id channel is refused) and timer (target is a time with an offset). An optional one-line note is echoed in the wake message. There is no merge request kind. One watch per session; a second add replaces the first. Registering also clears the session's open question, wait, pause and hold. Refused when the session is not coordinated, has no report yet or is not live.
+- Session watcher: scheduled by the operating system on an interval. Kinds: deploy (target is the merge request link), chat (target is the thread link; a user-id channel is refused) and timer (target is a time with an offset). An optional one-line note is echoed in the wake message. There is no merge request kind. One watch per session; a second add replaces the first. Registering also clears the session's open question, wait, pause and hold. Refused when the session is not coordinated, has no report yet or is not live.
 - Who registers: the session, at the moment it starts waiting. Every launched session's brief says so. The only forcing gate is a stop hook: on a coordinated session's stop, a hold cue in the closing text (a timer phrase, a first-person future with a time, a wait on reviewers, approvals, replies, pipeline or merge) with nothing registered blocks the stop. That is read from the pattern only; UNVERIFIED live. No hook fires on merge, deploy or chat send, so no ship step registers a deploy watch; that is a gap.
 - Storage: a watch lives on the session's row (id, kind, target, since, last seen, note; no status field, states are inferred), under a lock. Events (queued, sent, stuck) go to an event log. Each pass reads the registry, polls the watches of live or sleeping coordinated sessions, and writes events before updating last seen. Chat: the first read is a baseline with no event; later new replies fire. Deploy: a verdict from pipeline jobs named deploy; a manual deploy job waits; canceled or skipped is not live; landed is terminal. Timer: fires at its time. A failed read is never treated as no event.
-- Lifecycle: armed, then fired (event queued, delivered by one headless low-cost model call that may only send a message and must echo the exact nonce line), then terminal events remove the watch (timer fired, deploy landed or merge request closed, thread gone). Non-terminal: a new chat reply; a failed, manual, canceled or skipped deploy. Three failed deliveries mark an event stuck and write a failure entry; the row shows "watch stuck" (whether it stays on the row is UNVERIFIED). A sleeping owner is woken once per pass; a second wake within 60 seconds is skipped. A deploy watch on an already landed merge request fires at once. The owner can remove a watch by id. A done report drops all watches, a new ask drops all, and a report that sets another wait kind drops watches that kind does not own.
-- Limits: 6 reads at once, a read deadline of 2 minutes, network faults count as failures only after 30 minutes. Delivery is about 5 minutes late at worst (UNVERIFIED).
-- Merge request watcher: the dashboard reads the owner's merge requests every 60 seconds and diffs each against the last read (draft, pipeline, merge status, conflicts, approval, new thread or note, merge-ready once per head commit, terminal state). Owner routing: by task id, then the loop's merge request link file, then worktree repo and branch, then watch targets. No owner means the MRs view only. The merge request is re-read live, and events the live state no longer shows are dropped. The owner pane must be idle or done with an empty input; a sleeping owner is woken and the event waits. One prompt per pane carries all its events and is acknowledged before typing, so a crash risks a missed prompt, not a repeat. Separately, due approvals are pinned to the head commit and each merge request that needs a rebase gets one rebase per head commit. Watch events are saved before delivery, so a crash resends at most one.
-- Quiet hours 20:00 to 08:00: nothing notifies the owner or starts a session; merge request reads and pane deliveries still run. Whether watch deliveries skip at night is UNVERIFIED (only auto-close was read as gated). Do not read this as watches respecting quiet hours. A code comment says a 10-minute merge request read; the real interval is 60 seconds.
+- Lifecycle: armed, then fired (event queued, delivered by one headless low-cost model call that may only send a message and must echo the exact nonce line), then terminal events remove the watch (timer fired, deploy landed or merge request closed, thread gone). Non-terminal: a new chat reply; a failed, manual, canceled or skipped deploy. Repeated failed deliveries mark an event stuck and write a failure entry; the row shows "watch stuck" (whether it stays on the row is UNVERIFIED). A sleeping owner is woken once per pass; a quick second wake is skipped. A deploy watch on an already landed merge request fires at once. The owner can remove a watch by id. A done report drops all watches, a new ask drops all, and a report that sets another wait kind drops watches that kind does not own.
+- Limits: reads run in capped batches with a deadline, and network faults count as failures only after a grace period.
+- Merge request watcher: the dashboard reads the owner's merge requests on an interval and diffs each against the last read (draft, pipeline, merge status, conflicts, approval, new thread or note, merge-ready once per head commit, terminal state). Owner routing: by task id, then the loop's merge request link file, then worktree repo and branch, then watch targets. No owner means the MRs view only. The merge request is re-read live, and events the live state no longer shows are dropped. The owner pane must be idle or done with an empty input; a sleeping owner is woken and the event waits. One prompt per pane carries all its events and is acknowledged before typing, so a crash risks a missed prompt, not a repeat. Separately, due approvals are pinned to the head commit and each merge request that needs a rebase gets one rebase per head commit. Watch events are saved before delivery, so a crash resends at most one.
+- Quiet hours: nothing notifies the owner or starts a session; merge request reads and pane deliveries still run. Whether watch deliveries skip at night is UNVERIFIED (only auto-close was read as gated). Do not read this as watches respecting quiet hours.
 - Auto-close: a session that is done, has no watch, no pending question and every merge request terminal, outside quiet hours, and the owner did not answer after it reported done.
-- Coordinator: a project-scoped session with a role flag that acts only through the CLI. Caps: 3 live children; one spawn and one tell per target per 10 minutes; it may close only sessions that are done or whose loop journal says complete; every act is logged. Feed: need events at once, others at most every 15 minutes; nothing in quiet hours except the day's first digest. A refused wait cycle becomes an escalation card with a cancel per wait. It does not read program files.
+- Coordinator: a project-scoped session with a role flag that acts only through the CLI. Caps: a limit on live children and a rate limit on spawn and tell per target; it may close only sessions that are done or whose loop journal says complete; every act is logged. Feed: need events at once, others in periodic digests; nothing in quiet hours except the day's first digest. A refused wait cycle becomes an escalation card with a cancel per wait. It does not read program files.
 
 Recovery without the owner
-- API error and rate limit: the transcript's last turn flagged as an error gives kind, text and time. A rate-limit reset time is parsed from the text; if the weekly window is spent, the reset moves to the weekly reset. Ignored while the pane is working or blocked. A continue prompt is sent once per error (key is session plus error time, written to disk before typing), only to an idle or done pane. A rate limit waits until the reset passes and is never sent if no reset time is readable. Not sent if the error came right after a continue (within 5 minutes); the session then stays with the owner. Quiet hours are not checked for continue. Board: a countdown shows wait in the timer group; another API error shows task "Resume: API error".
-- Agent logged out: the dashboard starts the sign-in by typing the login verb into that session, only when the login method picker shows; one session at a time, held up to 10 minutes; skipped in quiet hours; the owner completes it. Whether the browser opens is the agent's own behaviour (UNVERIFIED live).
-- Connector problems: a healer runs every 5 minutes. Network errors get a silent reconnect (3 per log, 10-minute backoff, then hourly). Sign-in wording raises a question, held in quiet hours. As read, that question is auto-skipped, so a real connector sign-in does not reach the owner (UNVERIFIED live). This differs from the agent's own login expiry above.
-- Permission dialog: mirrored by a hook; options are read off the pane; the card carries the live options and the reason (up to 6 lines); it stands only while the same command is on screen; a digit is typed only on an exact command and option match. Never auto-answered. An unreadable dialog becomes a "Blocked in pane" card with raw lines and an open-tab button.
-- Hung child: a background shell at least 30 minutes old and silent for 30 minutes, with the session not waiting on CI. The card "Stuck shell" shows the command and age. The server never kills a shell; it types a prompt into the idle session, once per shell, asking it to check and kill if stuck. A shell counts as work only when not every shell is stuck, which fixed a row stuck on working for hours.
-- Sleep and wake: auto-sleep runs one pass every 10 minutes, at most 3 per pass. A session sleeps after 2 hours idle when waiting on a merge request, chat or event, or 10 minutes after a ready plan. A wait on the owner alone does not sleep. Refused with an open question or permission, a live pause with no timer watch, or an input box not provably empty. Sleep marks the row, stops the agent, waits up to 10 seconds and prints a stub that waits for Enter. A dead stub pane shows "Asleep, tab closed"; wake by Enter if the pane is listed, else a new tab resumes it. Close or park proceeds even when the pane is lost.
+- API error and rate limit: the transcript's last turn flagged as an error gives kind, text and time. A rate-limit reset time is parsed from the text; if the weekly window is spent, the reset moves to the weekly reset. Ignored while the pane is working or blocked. A continue prompt is sent once per error (key is session plus error time, written to disk before typing), only to an idle or done pane. A rate limit waits until the reset passes and is never sent if no reset time is readable. Not sent if the error came right after a continue; the session then stays with the owner. Quiet hours are not checked for continue. Board: a countdown shows wait in the timer group; another API error shows task "Resume: API error".
+- Agent logged out: the dashboard starts the sign-in by typing the login verb into that session, only when the login method picker shows; one session at a time, held for a limited time; skipped in quiet hours; the owner completes it. Whether the browser opens is the agent's own behaviour (UNVERIFIED live).
+- Connector problems: a healer runs on an interval. Network errors get a silent reconnect (capped per log, with backoff). Sign-in wording raises a question, held in quiet hours. As read, that question is auto-skipped, so a real connector sign-in does not reach the owner (UNVERIFIED live). This differs from the agent's own login expiry above.
+- Permission dialog: mirrored by a hook; options are read off the pane; the card carries the live options and the reason; it stands only while the same command is on screen; a digit is typed only on an exact command and option match. Never auto-answered. An unreadable dialog becomes a "Blocked in pane" card with raw lines and an open-tab button.
+- Hung child: a background shell old and long silent, with the session not waiting on CI. The card "Stuck shell" shows the command and age. The server never kills a shell; it types a prompt into the idle session, once per shell, asking it to check and kill if stuck. A shell counts as work only when not every shell is stuck, which fixed a row stuck on working for hours.
+- Sleep and wake: auto-sleep runs a periodic pass, a few per pass. A session sleeps after a long idle spell when waiting on a merge request, chat or event, or a short one after a ready plan. A wait on the owner alone does not sleep. Refused with an open question or permission, a live pause with no timer watch, or an input box not provably empty. Sleep marks the row, stops the agent, waits briefly and prints a stub that waits for Enter. A dead stub pane shows "Asleep, tab closed"; wake by Enter if the pane is listed, else a new tab resumes it. Close or park proceeds even when the pane is lost.
 - Acts alone: continue after an API error; login after logout; prompt to check a hung shell; reconnect a connector on network errors; auto-sleep; wake on a watch or merge request event; skip a connector card. Asks the owner, never auto: shell and other permission dialogs, pane questions, critical asks, unreadable dialogs.
 
 Keyboard
-A small programmable pad with 12 keys in 3 rows of 4 and 2 knobs, set by a file uploaded over USB, so no vendor software was needed on a company laptop. Row one: pick option 1 to 4. Row two: previous and next question, clear search, backspace. Row three: find, dictate (the system's press-to-speak shortcut), send typed text, next board filter (steps and wraps through the 8 filters). Top knob: turn moves focus, press sends. Right knob: turn scrolls, press jumps to top. The pad only presses keys the dashboard already listens for. Two other layers exist (media, navigation) and are not dashboard features. UNVERIFIED: that the map is on the device and in daily use; the dashboard keys it targets are verified in code. Not shipped: a close and let-it-run choice on the needs-you card is branch-only.
+A small programmable pad with keys in rows and knobs, set by a file uploaded over USB, so no vendor software was needed on a company laptop. Row one: pick option 1 to 4. Row two: previous and next question, clear search, backspace. Row three: find, dictate (the system's press-to-speak shortcut), send typed text, next board filter (steps and wraps through the filters). Top knob: turn moves focus, press sends. Right knob: turn scrolls, press jumps to top. The pad only presses keys the dashboard already listens for. Two other layers exist (media, navigation) and are not dashboard features. UNVERIFIED: that the map is on the device and in daily use; the dashboard keys it targets are verified in code. Not shipped: a close and let-it-run choice on the needs-you card is branch-only.
 
 Failure handling
-- Stale rows: a process liveness check; a 2-hour claim lease; the last good state is served when a read fails.
+- Stale rows: a process liveness check; a claim lease; the last good state is served when a read fails.
 - Dead or busy panes: no agent means busy; queued answers retry each tick; close refuses a focused or busy pane.
 - Wrong session: a random id per question; a second ask refuses the first answer; the asker must match; the pane comes from the row at click time.
 - Dashboard down: the board errors, the answered verb fails closed, the watcher still runs from files.
@@ -2335,7 +2309,7 @@ Why it is built this way
 - Watches instead of in-session timers. A separate poller also covers sleeping sessions, so a waiting session can end its process. Cost: a separate poller.
 - Hooks are pure functions behind a thin stdin shell, repo-local. Rejected: global hooks and inline one-liners. Cost: other projects' sessions are not guarded.
 - One file per row with a directory lock. Cost: no cross-row transactions.
-- Quiet hours stop notices and spawns, not merge request reads or pane deliveries. Cost: escalations wait until 08:00.
+- Quiet hours stop notices and spawns, not merge request reads or pane deliveries. Cost: escalations wait until morning.
 
 Not claimed
 That a watch can be created for a merge request directly. That watches respect quiet hours. That an auto-answer exists beyond a plan marking a hand-off auto. That a connector sign-in popup reaches the owner. The stop-gate failure behaviour. Candidate stories not built: auto-continue variants, wait-cycle escalation as a separate feature, a button that explains a pending question.
@@ -2362,18 +2336,18 @@ That a watch can be created for a merge request directly. That watches respect q
   <rect class="d-chip" x="608" y="52" width="250" height="34" rx="6"/><text class="c" x="733" y="74">Terminal multiplexer panes</text>
   <rect class="d-layer hi" x="60" y="108" width="822" height="76" rx="10"/>
   <text class="h" x="84" y="130">Server, loopback only</text>
-  <rect class="d-chip" x="84" y="140" width="250" height="34" rx="6"/><text class="c" x="209" y="162">5 s tick drives every pass</text>
+  <rect class="d-chip" x="84" y="140" width="250" height="34" rx="6"/><text class="c" x="209" y="162">periodic tick drives each pass</text>
   <rect class="d-chip" x="346" y="140" width="250" height="34" rx="6"/><text class="c" x="471" y="162">One frame, then patches</text>
-  <rect class="d-chip" x="608" y="140" width="250" height="34" rx="6"/><text class="c" x="733" y="162">27 API handlers</text>
+  <rect class="d-chip" x="608" y="140" width="250" height="34" rx="6"/><text class="c" x="733" y="162">API handlers</text>
   <rect class="d-layer" x="60" y="196" width="822" height="76" rx="10"/>
   <text class="h" x="84" y="218">Control</text>
-  <rect class="d-chip" x="84" y="228" width="250" height="34" rx="6"/><text class="c" x="209" y="250">Sessions CLI, 24 verbs</text>
-  <rect class="d-chip" x="346" y="228" width="250" height="34" rx="6"/><text class="c" x="471" y="250">Same guardrail hooks, 8 events</text>
+  <rect class="d-chip" x="84" y="228" width="250" height="34" rx="6"/><text class="c" x="209" y="250">Sessions CLI</text>
+  <rect class="d-chip" x="346" y="228" width="250" height="34" rx="6"/><text class="c" x="471" y="250">Same guardrail hooks</text>
   <rect class="d-chip" x="608" y="228" width="250" height="34" rx="6"/><text class="c" x="733" y="250">Coordinator, capped, logged</text>
   <rect class="d-layer" x="60" y="284" width="822" height="76" rx="10"/>
   <text class="h" x="84" y="306">Watchers</text>
-  <rect class="d-chip" x="84" y="316" width="250" height="34" rx="6"/><text class="c" x="209" y="338">Session watcher, 5 min</text>
-  <rect class="d-chip" x="346" y="316" width="250" height="34" rx="6"/><text class="c" x="471" y="338">MR watcher, in 60 s read</text>
+  <rect class="d-chip" x="84" y="316" width="250" height="34" rx="6"/><text class="c" x="209" y="338">Session watcher</text>
+  <rect class="d-chip" x="346" y="316" width="250" height="34" rx="6"/><text class="c" x="471" y="338">MR watcher</text>
   <rect class="d-chip" x="608" y="316" width="250" height="34" rx="6"/><text class="c" x="733" y="338">Watches: deploy, chat, timer</text>
   <rect class="d-layer" x="60" y="372" width="822" height="76" rx="10"/>
   <text class="h" x="84" y="394">State files</text>
@@ -2390,7 +2364,7 @@ That a watch can be created for a merge request directly. That watches respect q
     <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
     <figcaption><b>State sits in files, so the session watcher keeps running while the server is down.</b></figcaption>
   </figure>
-  <p class="prose">The dashboard is a local server that only my own machine can reach. Everything it knows sits in files, so the session watcher keeps running while the server is down. About 1,300 sessions have been tracked, and about 5,600 questions have been answered through the board.</p>
+  <p class="prose">The dashboard is a local server that only my own machine can reach. Everything it knows sits in files, so the session watcher keeps running while the server is down.</p>
   <div class="sub-head"><span class="sub-n">9.2</span><h3>One inbox for every question</h3></div>
   <p class="prose">Many sessions run at once, and each one stops to ask me something in its own place.</p>
   <p class="prose">So the dashboard puts every question in one list, newest first. It takes four kinds: a session's own ask, a pane prompt, a permission dialog and a connector sign-in. I pick an option on the card. The dashboard types the answer into the pane or queues it for the session. A sign-in card only offers Skip.</p>
@@ -2405,7 +2379,7 @@ That a watch can be created for a merge request directly. That watches respect q
   <rect class="d-layer" x="20" y="20" width="780" height="722" rx="14"/>
   <text class="h" x="40" y="46">INBOX, NEWEST FIRST</text>
   <rect class="d-box" x="40" y="62" width="740" height="236" rx="10"/>
-  <text class="s" x="60" y="92">Session A  ·  asked 1 min ago</text>
+  <text class="s" x="60" y="92">Session A</text>
   <text class="t" x="60" y="128">Loop 3 is reviewed with 0 blockers. What before the merge?</text>
   <rect class="d-box hi" x="60" y="148" width="340" height="36" rx="7"/>
   <rect class="d-chip" x="68" y="154" width="26" height="24" rx="5"/><text class="s c" x="81" y="171">1</text>
@@ -2422,7 +2396,7 @@ That a watch can be created for a merge request directly. That watches respect q
   <rect class="d-box human" x="60" y="246" width="96" height="36" rx="7"/><text class="t c on-ink" x="108" y="270">Send</text>
   <rect class="d-box" x="170" y="246" width="96" height="36" rx="7"/><text class="t c" x="218" y="270">Skip</text>
   <rect class="d-box" x="40" y="312" width="740" height="236" rx="10"/>
-  <text class="s" x="60" y="342">Session B  ·  asked 14 min ago</text>
+  <text class="s" x="60" y="342">Session B</text>
   <text class="t" x="60" y="378">May the session run this command?</text>
   <rect class="d-box" x="60" y="398" width="340" height="36" rx="7"/>
   <rect class="d-chip" x="68" y="404" width="26" height="24" rx="5"/><text class="s c" x="81" y="421">1</text>
@@ -2436,7 +2410,7 @@ That a watch can be created for a merge request directly. That watches respect q
   <rect class="d-box human" x="60" y="496" width="96" height="36" rx="7"/><text class="t c on-ink" x="108" y="520">Send</text>
   <rect class="d-box" x="170" y="496" width="96" height="36" rx="7"/><text class="t c" x="218" y="520">Skip</text>
   <rect class="d-box" x="40" y="562" width="740" height="160" rx="10"/>
-  <text class="s" x="60" y="592">Session C  ·  asked 1 h ago</text>
+  <text class="s" x="60" y="592">Session C</text>
   <rect class="d-chip alone" x="640" y="574" width="124" height="26" rx="6"/><text class="s c" x="702" y="592">auto-answered</text>
   <text class="t" x="60" y="628">Sign in to the chat connector.</text>
   <rect class="d-box" x="60" y="648" width="96" height="36" rx="7"/><text class="t c" x="108" y="672">Skip</text>
@@ -2541,7 +2515,7 @@ That a watch can be created for a merge request directly. That watches respect q
   <p class="prose">A session states facts about itself through a small command line tool. It says that it waits on me with a reason, that it waits on a person, an MR or a chat, that it is paused until a time, that it asks a question with options, or that it is done. A purpose line is a label only, never a status. The dashboard adds what it can observe.</p>
   <figure class="fig">
     <div class="fig-scroll">
-<svg class="dg lg" viewBox="0 0 1200 450" role="img" aria-label="How a state is worked out. The session reports facts about itself: waiting on me with a reason, waiting on a person, an MR or a chat, paused until a time, a question with options, or done. The dashboard observes: the agent's and the pane's status, API errors and rate limits, a shell silent for 30 minutes, MR state every minute and loop progress from plans on disk. Both go into one pure function that checks in a fixed order, and the first match wins. It returns one state and one tag. A sentence in prose is not an input.">
+<svg class="dg lg" viewBox="0 0 1200 450" role="img" aria-label="How a state is worked out. The session reports facts about itself: waiting on me with a reason, waiting on a person, an MR or a chat, paused until a time, a question with options, or done. The dashboard observes: the agent's and the pane's status, API errors and rate limits, a long-silent shell, MR state on an interval and loop progress from plans on disk. Both go into one pure function that checks in a fixed order, and the first match wins. It returns one state and one tag. A sentence in prose is not an input.">
   <defs>
     <marker id="bs-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk" d="M1 1L11 6L1 11z"/></marker>
   </defs>
@@ -2556,8 +2530,8 @@ That a watch can be created for a merge request directly. That watches respect q
   <text class="t c" x="195" y="280.5">The dashboard observes</text>
   <text class="s c" x="195" y="304.5">the agent's and the pane's status</text>
   <text class="s c" x="195" y="325.5">API errors and rate limits</text>
-  <text class="s c" x="195" y="346.5">a shell silent for 30 minutes</text>
-  <text class="s c" x="195" y="367.5">MR state every minute</text>
+  <text class="s c" x="195" y="346.5">a long-silent shell</text>
+  <text class="s c" x="195" y="367.5">MR state on an interval</text>
   <text class="s c" x="195" y="388.5">loop progress from plans on disk</text>
   <rect class="d-box hi" x="470" y="125" width="260" height="200" rx="10"/>
   <text class="t c" x="600" y="181">One pure function</text>
@@ -2586,10 +2560,10 @@ That a watch can be created for a merge request directly. That watches respect q
   <p class="prose">I no longer open a pane to learn whether it waits on me or on something else.</p>
   <div class="sub-head"><span class="sub-n">9.4</span><h3>Answer without touching the mouse</h3></div>
   <p class="prose">Answering used to mean switching to the session that asked.</p>
-  <p class="prose">The inbox puts every question in one place, and a small programmable pad now answers them. It has 12 keys and 2 knobs, and a file uploaded over USB sets what each one does. Keys 1 to 4 pick an option, and pressing the top knob sends the picked answer. That is two presses and no mouse. One key starts dictation, so I can speak an answer instead of typing it.</p>
+  <p class="prose">The inbox puts every question in one place, and a small programmable pad now answers them. It has keys and knobs, and a file uploaded over USB sets what each one does. Keys 1 to 4 pick an option, and pressing the top knob sends the picked answer. That is two presses and no mouse. One key starts dictation, so I can speak an answer instead of typing it.</p>
   <figure class="fig">
     <div class="fig-scroll">
-<svg class="dg lg" viewBox="0 0 1200 460" role="img" aria-label="The answer pad: a clear plate with 12 black keycaps in 3 rows of 4 and 2 round knobs stacked in a column to its right. Row 1: keys 1 to 4 pick Option 1 to Option 4. Row 2: left arrow for the previous question, right arrow for the next question, Esc to clear or close, and backspace. Row 3: Cmd+F to search, Dictate to press to speak and to start and stop, Cmd+Enter to send typed text, and Filter for the next board filter. Keys 1 to 4 and Dictate are outlined. Top knob, Focus: turn counter-clockwise for Shift+Tab, press for Enter, turn clockwise for Tab. Bottom knob, Scroll: turn counter-clockwise for Page Up, press for Home, turn clockwise for Page Down.">
+<svg class="dg lg" viewBox="0 0 1200 460" role="img" aria-label="The answer pad: a clear plate with black keycaps in rows and round knobs stacked in a column to its right. Row 1: keys 1 to 4 pick Option 1 to Option 4. Row 2: left arrow for the previous question, right arrow for the next question, Esc to clear or close, and backspace. Row 3: Cmd+F to search, Dictate to press to speak and to start and stop, Cmd+Enter to send typed text, and Filter for the next board filter. Keys 1 to 4 and Dictate are outlined. Top knob, Focus: turn counter-clockwise for Shift+Tab, press for Enter, turn clockwise for Tab. Bottom knob, Scroll: turn counter-clockwise for Page Up, press for Home, turn clockwise for Page Down.">
   <defs>
     <marker id="kb-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk" d="M1 1L11 6L1 11z"/></marker>
   </defs>
@@ -2670,7 +2644,7 @@ That a watch can be created for a merge request directly. That watches respect q
   <p class="prose">So the session registers the wait itself, and a separate poller reads it while the session sleeps. A watch has three things: a kind, which is deploy, chat reply or timer, a target, which is the MR link, the thread link or a time, and a one-line note.</p>
   <figure class="fig">
     <div class="fig-scroll">
-<svg class="dg lg" viewBox="0 0 1200 680" role="img" aria-label="How a watch is registered and then watched. Stage 1, register: the session starts waiting, registers a watch with a kind, a target and a one-line note, and the watch is stored on the session's own row. The dashboard then shows Wait for deploy, chat reply or time. A stop hook blocks a session that ends saying it is holding with nothing registered, and tells it to register. Stage 2, watch: every 5 minutes the poller reads each target, the pipeline verdict for a deploy, new replies in the thread for a chat reply, and the time for a timer. It writes an event and sends a short message to the owning session, waking it if asleep. A failed delivery is retried three times, then marked stuck. Merge requests have no watch kind, because the dashboard already reads them every minute and routes the event to the owning session.">
+<svg class="dg lg" viewBox="0 0 1200 680" role="img" aria-label="How a watch is registered and then watched. Stage 1, register: the session starts waiting, registers a watch with a kind, a target and a one-line note, and the watch is stored on the session's own row. The dashboard then shows Wait for deploy, chat reply or time. A stop hook blocks a session that ends saying it is holding with nothing registered, and tells it to register. Stage 2, watch: on an interval the poller reads each target, the pipeline verdict for a deploy, new replies in the thread for a chat reply, and the time for a timer. It writes an event and sends a short message to the owning session, waking it if asleep. A failed delivery is retried three times, then marked stuck. Merge requests have no watch kind, because the dashboard already reads them every minute and routes the event to the owning session.">
   <defs>
     <marker id="wt-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk" d="M1 1L11 6L1 11z"/></marker>
     <marker id="wt-bd" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk bad" d="M1 1L11 6L1 11z"/></marker>
@@ -2704,7 +2678,7 @@ That a watch can be created for a merge request directly. That watches respect q
   <path class="a" d="M745 160 V328 H145 V375" marker-end="url(#wt-ar)"/>
   <text class="s" x="757" y="250">the poller reads the stored watches</text>
   <rect class="d-box" x="20" y="375" width="250" height="115" rx="10"/>
-  <text class="t c" x="145" y="420">Poller, every 5 min</text>
+  <text class="t c" x="145" y="420">Poller, on a timer</text>
   <text class="s c" x="145" y="444">runs on a schedule</text>
   <path class="a" d="M270 432 H310" marker-end="url(#wt-ar)"/>
   <rect class="d-box" x="310" y="375" width="280" height="115" rx="10"/>
@@ -2725,28 +2699,28 @@ That a watch can be created for a merge request directly. That watches respect q
   <path class="a bad" d="M1045 490 V560" marker-end="url(#wt-bd)"/>
   <text class="bad-t" x="1057" y="531">delivery fails</text>
   <rect class="d-box deny" x="910" y="560" width="270" height="90" rx="10"/>
-  <text class="t c" x="1045" y="592.5">Retried three times</text>
+  <text class="t c" x="1045" y="592.5">Retried</text>
   <text class="s c" x="1045" y="616.5">then marked stuck</text>
   <rect class="d-box ext" x="20" y="560" width="850" height="90" rx="10"/>
   <text class="t c" x="445" y="582">No watch kind for MRs</text>
-  <text class="s c" x="445" y="606">The dashboard already reads my MRs every minute</text>
+  <text class="s c" x="445" y="606">The dashboard already reads my MRs on an interval</text>
   <text class="s c" x="445" y="627">and routes the event to the owning session</text>
 </svg>
     </div>
     <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
     <figcaption><b>A session registers its wait, and a separate poller reads it.</b> A session that ends saying it is holding, with nothing registered, is blocked by the stop hook and told to register. A message that cannot be delivered is recorded, never dropped silently.</figcaption>
   </figure>
-  <p class="prose">Every 5 minutes the poller reads each target. For a deploy it reads the pipeline verdict, for a chat reply the new replies in the thread, and for a timer the time. It writes an event and sends a short message to the owning session, and a sleeping session is woken first. A failed delivery is retried three times, then recorded as stuck.</p>
-  <p class="prose">MRs have no watch kind. The dashboard already reads my MRs every minute and compares each with the last read: state, pipeline, reviewers and threads. It routes the event to the owning session, found by task first, then by the loop's MR link, then by worktree repo and branch. An MR with no owner only shows in the MRs view.</p>
+  <p class="prose">On a timer the poller reads each target. For a deploy it reads the pipeline verdict, for a chat reply the new replies in the thread, and for a timer the time. It writes an event and sends a short message to the owning session, and a sleeping session is woken first. A failed delivery is retried, then recorded as stuck.</p>
+  <p class="prose">MRs have no watch kind. The dashboard already reads my MRs on an interval and compares each with the last read: state, pipeline, reviewers and threads. It routes the event to the owning session, found by task first, then by the loop's MR link, then by worktree repo and branch. An MR with no owner only shows in the MRs view.</p>
   <p class="prose">A session holds one watch, and a second one replaces the first. Registering a watch also clears the session's open question. That is a rule I trip over: ask first, then register, and the question is gone.</p>
-  <p class="prose">A watch ends when it fires, which means a timer going off, a deploy landing or the MR closing, or the thread going away. It also ends when the session removes it or reports done. A session with a watch is never closed automatically. Only a session that is done, with no watch, no open question and every MR finished, closes itself, and that happens outside 20:00 to 08:00.</p>
-  <p class="prose">For a whole project, a coordinator session can follow its sessions. It acts only through the CLI, with at most 3 live children and one spawn and one tell per target per 10 minutes. It closes only sessions that are done or complete.</p>
+  <p class="prose">A watch ends when it fires, which means a timer going off, a deploy landing or the MR closing, or the thread going away. It also ends when the session removes it or reports done. A session with a watch is never closed automatically. Only a session that is done, with no watch, no open question and every MR finished, closes itself, and that happens outside quiet hours.</p>
+  <p class="prose">For a whole project, a coordinator session can follow its sessions. It acts only through the CLI, with a cap on live children and a rate limit per target. It closes only sessions that are done or complete.</p>
   <p class="prose">I no longer check back on a deploy, a chat thread or a time myself. I no longer refresh an MR page, and I no longer close finished sessions by hand.</p>
   <div class="sub-head"><span class="sub-n">10.2</span><h3>Sessions that recover on their own</h3></div>
   <p class="prose">Sessions stall for dull reasons. The API returns an error, a rate limit hits, my own login expires, a shell hangs or a tab closes. Each of these used to leave a session sitting with nothing on the board. The dashboard now handles what it can prove safe, and leaves the rest to me.</p>
   <figure class="fig">
     <div class="fig-scroll">
-<svg class="dg lg" viewBox="0 0 1200 650" role="img" aria-label="A recovery map with four columns. Trouble, what the dashboard does by itself, what stays with me, and the board label. API error: the dashboard types continue once per error when the pane is idle; an error right after a continue stays with me; the label is Resume: API error. Rate limit: the dashboard waits for the reset time, then types continue; with no readable reset time it stays with me; the label is Wait for the time. My login expires: the dashboard starts the sign-in in that session, one at a time; I complete the sign-in; the label is Stopped, logged out. A shell hangs after 30 minutes silent: the dashboard asks the idle session to check it and kill it if stuck; it never kills a shell itself; the label is Kill the hung child. A tab is closed on a sleeping session: the dashboard wakes it with Enter or resumes it in a new tab; nothing for me to do; the label is Asleep, tab closed. A permission prompt: the dashboard shows it as a question card with the live options; I answer, it is never auto-answered; the label is Question card.">
+<svg class="dg lg" viewBox="0 0 1200 650" role="img" aria-label="A recovery map with four columns. Trouble, what the dashboard does by itself, what stays with me, and the board label. API error: the dashboard types continue once per error when the pane is idle; an error right after a continue stays with me; the label is Resume: API error. Rate limit: the dashboard waits for the reset time, then types continue; with no readable reset time it stays with me; the label is Wait for the time. My login expires: the dashboard starts the sign-in in that session, one at a time; I complete the sign-in; the label is Stopped, logged out. A shell hangs, silent too long: the dashboard asks the idle session to check it and kill it if stuck; it never kills a shell itself; the label is Kill the hung child. A tab is closed on a sleeping session: the dashboard wakes it with Enter or resumes it in a new tab; nothing for me to do; the label is Asleep, tab closed. A permission prompt: the dashboard shows it as a question card with the live options; I answer, it is never auto-answered; the label is Question card.">
   <defs>
 
   </defs>
@@ -2788,7 +2762,7 @@ That a watch can be created for a merge request directly. That watches respect q
   <text class="s c" x="1075" y="293">Stopped, logged out</text>
   <rect class="d-box" x="20" y="344" width="240" height="88" rx="10"/>
   <text class="t c" x="140" y="375.5">A shell hangs</text>
-  <text class="s c" x="140" y="399.5">silent for 30 minutes</text>
+  <text class="s c" x="140" y="399.5">silent too long</text>
   <rect class="d-box alone" x="280" y="344" width="360" height="88" rx="10"/>
   <text class="s c" x="460" y="382.5">Asks the idle session to check</text>
   <text class="s c" x="460" y="403.5">it and kill it if stuck</text>
@@ -2823,17 +2797,17 @@ That a watch can be created for a merge request directly. That watches respect q
     <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
     <figcaption><b>The dashboard fixes what it can prove safe, and leaves the rest to me.</b> Each trouble also shows on the board, so a session never stalls with nothing visible.</figcaption>
   </figure>
-  <p class="prose">For an API error, it reads the error from the end of the session transcript and types continue, once per error. A rate limit waits until the reset time passes. With no readable reset time, the session stays with me. So does an error that comes right after a continue, within 5 minutes.</p>
+  <p class="prose">For an API error, it reads the error from the end of the session transcript and types continue, once per error. A rate limit waits until the reset time passes. With no readable reset time, the session stays with me. So does an error that comes right after a continue.</p>
   <p class="prose">When my own login expires, the dashboard starts the sign-in in that session, one session at a time. I complete it.</p>
-  <p class="prose">A shell that is 30 minutes old and silent for 30 minutes counts as hung. The dashboard types a prompt into the idle session, once per shell, asking it to check the shell and kill it if stuck. It never kills a shell itself. A hung shell also no longer makes a row look busy for hours.</p>
-  <p class="prose">A session that only waits on an MR, a chat or an event goes to sleep after 2 hours idle, and a watch or MR event wakes it. If its tab was closed, the dashboard wakes it with Enter or resumes it in a new tab.</p>
+  <p class="prose">A shell that is old and long silent counts as hung. The dashboard types a prompt into the idle session, once per shell, asking it to check the shell and kill it if stuck. It never kills a shell itself. A hung shell also no longer makes a row look busy for hours.</p>
+  <p class="prose">A session that only waits on an MR, a chat or an event goes to sleep after a long idle spell, and a watch or MR event wakes it. If its tab was closed, the dashboard wakes it with Enter or resumes it in a new tab.</p>
   <p class="prose">Some things stay mine. A shell permission prompt becomes a question card with the live options, and the dashboard never answers it. A dialog it cannot read shows as a Blocked in pane card with a button that opens the tab.</p>
   <p class="prose">I no longer nurse a session back to life.</p>
   <div class="sub-head"><span class="sub-n">10.3</span><h3>Idle sessions step out of the way</h3></div>
   <p class="prose">I want many agents running at once, and most of them are waiting. A session that waits on reviewers, a deploy or a reply still holds a running agent, and every one of those takes memory I want for sessions that are working. So the dashboard has two ways to put a session away.</p>
   <figure class="fig">
     <div class="fig-scroll">
-<svg class="dg" viewBox="0 0 1200 400" role="img" aria-label="Two ways a session steps out of the way. Asleep is the dashboard's choice: a session that waits on someone else and has been idle for 2 hours has its agent stopped, and my answer, a watch or merge request event, or Enter wakes it with the same conversation. Parked is my choice: I press Park, the pane closes and the session is listed under Parked on Home, and only my Resume starts it again.">
+<svg class="dg" viewBox="0 0 1200 400" role="img" aria-label="Two ways a session steps out of the way. Asleep is the dashboard's choice: a session that waits on someone else and has been idle for a long time has its agent stopped, and my answer, a watch or merge request event, or Enter wakes it with the same conversation. Parked is my choice: I press Park, the pane closes and the session is listed under Parked on Home, and only my Resume starts it again.">
   <defs>
     <marker id="pk-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk" d="M1 1L11 6L1 11z"/></marker>
   </defs>
@@ -2846,9 +2820,9 @@ That a watch can be created for a merge request directly. That watches respect q
   <text class="s c" x="135" y="128">on someone else:</text>
   <text class="s c" x="135" y="146">reviewers, deploy, reply</text>
   <rect class="d-box" x="330" y="70" width="230" height="96" rx="10"/>
-  <text class="t c" x="445" y="104">Idle for 2 hours</text>
+  <text class="t c" x="445" y="104">Idle a long time</text>
   <text class="s c" x="445" y="128">a ready plan sleeps</text>
-  <text class="s c" x="445" y="146">after 10 minutes</text>
+  <text class="s c" x="445" y="146">much sooner</text>
   <rect class="d-box alone" x="640" y="70" width="230" height="96" rx="10"/>
   <text class="t c" x="755" y="104">Agent stops</text>
   <text class="s c" x="755" y="128">a stub stays in the tab</text>
@@ -2884,7 +2858,7 @@ That a watch can be created for a merge request directly. That watches respect q
     <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
     <figcaption><b>Asleep is automatic and parked is mine.</b> A sleeping session resumes with the same conversation. A parked one stays closed until I resume it.</figcaption>
   </figure>
-  <p class="prose">Asleep frees the agent's memory. After 2 hours idle on someone else, or 10 minutes for a plan that is ready to run, the dashboard stops the agent and leaves a small stub in the tab. It does this to at most 3 sessions every 10 minutes, and never to a session with an open question, a focused tab or typed text. My answer, a watch event, an MR event or Enter brings it back with the same conversation.</p>
+  <p class="prose">Asleep frees the agent's memory. After a long idle spell on someone else, or a shorter one for a plan that is ready to run, the dashboard stops the agent and leaves a small stub in the tab. It does this to only a few sessions at a time, and never to a session with an open question, a focused tab or typed text. My answer, a watch event, an MR event or Enter brings it back with the same conversation.</p>
   <p class="prose">Parking is my call. When I will not touch a session for a while, I press Park. The tab closes and the session moves to a Parked list on Home with my note. Nothing wakes it by itself, so Resume starts it again when I want it.</p>
   <p class="prose">A sleeping session no longer holds a running agent, so more of the machine goes to the sessions that are working.</p>
 </section>
@@ -2892,7 +2866,7 @@ That a watch can be created for a merge request directly. That watches respect q
 <section class="chap" id="decide">
   <div class="chap-head"><div class="chap-n">11</div><div class="chap-t"><h2>Experiment: the agent decides, I review one page</h2><p class="chap-job">I want to spend less time talking to agents. So the agent now comes to me with a solution and its assumptions, and I review it only after I read one explainer page.</p></div></div>
   <p class="prose">Until now a plan interviewed me. Each grill round asked a few questions, and I answered them before any code was written. The answers were good, but the rounds took my time on every loop, often for questions the agent could have settled by itself.</p>
-  <p class="prose">Since 2026-12-10 the plan settles its open points alone, within the decision rights. It writes each choice it made as decided, and each reading it could not confirm as assumed, so I can see which is which. It still asks me what the decision rights keep for me: production, money, personal data and anything sent to another person.</p>
+  <p class="prose">Now the plan settles its open points alone, within the decision rights. It writes each choice it made as decided, and each reading it could not confirm as assumed, so I can see which is which. It still asks me what the decision rights keep for me: production, money, personal data and anything sent to another person.</p>
   <figure class="fig">
     <div class="fig-scroll">
 <svg class="dg" viewBox="0 0 1200 430" role="img" aria-label="Before and now. Before: the plan asks a grill round, I answer every round, the next round repeats, then the plan is written and a plan marked Execute auto starts its build without my read. Now: the plan researches, decides alone and records each choice as decided or assumed, then publishes a private explainer. I read the explainer. Execute now starts the executor. Not now with a note sends the plan back to revise its decisions, republish and hand off again.">
@@ -2932,7 +2906,7 @@ That a watch can be created for a merge request directly. That watches respect q
   <text class="s c" x="590" y="319">a private page</text>
   <rect class="d-box human" x="740" y="262" width="180" height="84" rx="10"/>
   <text class="t c on-ink" x="830" y="297">I read it</text>
-  <text class="s c on-ink" x="830" y="319">about 2 minutes</text>
+  <text class="s c on-ink" x="830" y="319">a short read</text>
   <rect class="d-box alone" x="980" y="262" width="200" height="84" rx="10"/>
   <text class="t c" x="1080" y="297">Executor starts</text>
   <text class="s c" x="1080" y="319">builds the plan</text>
@@ -2951,7 +2925,7 @@ That a watch can be created for a merge request directly. That watches respect q
   <p class="prose">The explainer is the page I review. It shows what the loop ships and what the plan decided, with the assumptions marked. The plan writes its link to a file, and the hand-off refuses to run unless that file holds one https link. The hand-off always waits for me, even on a project where the dashboard answers every other ask by itself.</p>
   <p class="prose">If a decision is wrong, I say Not now with a note. The plan revises that decision, republishes the page to the same link and hands off again. Not now without a note changes nothing.</p>
   <p class="prose">Four things change. Open points in a plan used to be asked in grill rounds before the plan; now the agent decides them and marks each decided or assumed. I used to review each round's questions; now I review one explainer page per plan. A plan marked Execute: auto used to start the build without my read; now the build waits for my Execute now. An answer the dashboard gave used to be recorded as assumed; now it is recorded as decided, never as agreed. Production, money and personal data are still asked.</p>
-  <p class="prose">This is an experiment, live since 2026-12-10. The check proves only that a link exists. Whether the explainer is right, and whether the agent's assumptions hold, is still my read. What I want to learn is whether one page per plan costs me less time than the rounds did, without more Not now answers or more fixes after the build.</p>
+  <p class="prose">This is an experiment, live now. The check proves only that a link exists. Whether the explainer is right, and whether the agent's assumptions hold, is still my read. What I want to learn is whether one page per plan costs me less time than the rounds did, without more Not now answers or more fixes after the build.</p>
 </section>
 
 </main>

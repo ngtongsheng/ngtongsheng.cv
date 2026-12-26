@@ -121,7 +121,7 @@ All values are synthetic or rounded.
   <rect class="d-box me" x="330" y="490" width="220" height="88" rx="10"/>
   <text class="t c" x="440.0" y="520.0">Agent turn loop</text>
   <text class="s c" x="440.0" y="539.0">runs inside the workflow,</text>
-  <text class="s c" x="440.0" y="558.0">at most 4 steps a turn</text>
+  <text class="s c" x="440.0" y="558.0">a capped number of steps a turn</text>
   <rect class="d-box me" x="640" y="490" width="220" height="88" rx="10"/>
   <text class="t c" x="750.0" y="520.0">Tools</text>
   <text class="s c" x="750.0" y="539.0">read tools fetch facts,</text>
@@ -144,7 +144,7 @@ All values are synthetic or rounded.
   <text class="s c on-ink" x="750.0" y="708.0">take over a ticket</text>
   <rect class="d-box me" x="950" y="640" width="220" height="88" rx="10"/>
   <text class="t c" x="1060.0" y="670.0">Gates</text>
-  <text class="s c" x="1060.0" y="689.0">4 region gates, shadow status,</text>
+  <text class="s c" x="1060.0" y="689.0">region gates, shadow status,</text>
   <text class="s c" x="1060.0" y="708.0">a kill switch per playbook</text>
   <path class="a" d="M240 534 H330" marker-end="url(#ov-ar)"/>
   <text class="lbl c" x="285" y="524">reads</text>
@@ -168,10 +168,10 @@ All values are synthetic or rounded.
 <section class="chap" id="loop">
   <div class="chap-head"><div class="chap-n">1</div><div class="chap-t"><h2>The agent loop is a workflow loop</h2><p class="chap-job">An agent turn is a loop. The model proposes a step, a tool runs and the result goes back to the model. A durable workflow is also a loop that holds state and timers. The engine already had the shape I needed, so I put the loop inside it.</p></div></div>
   <video class="chap-video" controls preload="none" playsinline poster="/blog/video/tickets-02-agent-loop.jpg" aria-label="Video: The agent loop is a workflow loop"><source src="/blog/video/tickets-02-agent-loop.mp4" type="video/mp4"><track kind="captions" src="/blog/video/tickets-02-agent-loop.vtt" srclang="en" label="English" default></video>
-  <div class="sub-head"><span class="sub-n">1.1</span><h3>Each step is a model call and a tool run, at most 4 times a turn</h3></div>
+  <div class="sub-head"><span class="sub-n">1.1</span><h3>Each step is a model call and a tool run, up to a cap per turn</h3></div>
   <figure class="fig">
     <div class="fig-scroll">
-<svg class="dg" viewBox="0 0 1200 320" role="img" aria-label="The agent turn is a loop inside the workflow. An event wakes the workflow. Each step asks a small fast model through the LLM gateway, and the model proposes a tool call. A read tool runs and its result returns to the next step. A decision tool goes back to the workflow as a proposal that code checks. A turn takes at most 4 steps.">
+<svg class="dg" viewBox="0 0 1200 320" role="img" aria-label="The agent turn is a loop inside the workflow. An event wakes the workflow. Each step asks a small fast model through the LLM gateway, and the model proposes a tool call. A read tool runs and its result returns to the next step. A decision tool goes back to the workflow as a proposal that code checks. A turn has a step limit.">
   <defs>
     <marker id="lp-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk " d="M1 1L11 6L1 11z"/></marker>
     <marker id="lp-ac" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk acc" d="M1 1L11 6L1 11z"/></marker>
@@ -190,7 +190,7 @@ All values are synthetic or rounded.
   <text class="s c" x="290.0" y="94.5">signal or trigger</text>
   <rect class="d-box me" x="480" y="45" width="180" height="70" rx="10"/>
   <text class="t c" x="570.0" y="75.5">Next step</text>
-  <text class="s c" x="570.0" y="94.5">at most 4 per turn</text>
+  <text class="s c" x="570.0" y="94.5">within the turn limit</text>
   <rect class="d-box me" x="1010" y="45" width="170" height="70" rx="10"/>
   <text class="t c" x="1095.0" y="75.5">Guardrails run</text>
   <text class="s c" x="1095.0" y="94.5">code checks the call</text>
@@ -216,7 +216,7 @@ All values are synthetic or rounded.
     <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
     <figcaption><b>A read tool loops back, and a decision tool leaves the loop for the guardrails.</b> Each model call and each tool run is a separate activity. A read tool result starts the next step, and a decision tool ends the turn.</figcaption>
   </figure>
-  <p class="prose">A small fast model runs through an in-cluster LLM gateway. It classifies intake at low reasoning effort and runs turns at medium. A turn takes at most 4 steps, and the tool choice is required, so every step ends in a tool call. Read tools fetch facts, and decision tools propose an action. Before the first reply the workflow also reads the requester and scores the customer's sentiment once with the same small model. The score goes into every turn as context, so a playbook can say to acknowledge frustration first.</p>
+  <p class="prose">A small fast model runs through an in-cluster LLM gateway. It classifies intake at low reasoning effort and runs turns at medium. A turn has a step limit, and the tool choice is required, so every step ends in a tool call. Read tools fetch facts, and decision tools propose an action. Before the first reply the workflow also reads the requester and scores the customer's sentiment once with the same small model. The score goes into every turn as context, so a playbook can say to acknowledge frustration first.</p>
   <div class="sub-head"><span class="sub-n">1.2</span><h3>The wait windows are timers, so a ticket can sleep for days</h3></div>
   <figure class="fig">
     <div class="fig-scroll">
@@ -273,7 +273,7 @@ All values are synthetic or rounded.
   <text class="draft-t" x="482" y="231">hand off</text>
   <rect class="d-box co" x="640" y="262" width="540" height="90" rx="10"/>
   <text class="t c" x="910.0" y="283.5">Timers in the workflow</text>
-  <text class="s c" x="910.0" y="302.5">customer-wait window, for example 72 h before closure</text>
+  <text class="s c" x="910.0" y="302.5">customer-wait window, set per playbook</text>
   <text class="s c" x="910.0" y="321.5">one nudge to the customer</text>
   <text class="s c" x="910.0" y="340.5">close-out when the window ends</text>
   <path class="a co async" d="M702 262 V172" marker-end="url(#tm-co)"/>
@@ -283,7 +283,7 @@ All values are synthetic or rounded.
     <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
     <figcaption><b>The ticket holds the state, and the workflow only keeps the clock.</b> The state sits on the ticket, and the workflow keeps only the clock. A reply at any wait sends it back to work.</figcaption>
   </figure>
-  <p class="prose">A customer does not answer at once. The workflow waits out the customer-wait window, which each playbook sets, for example 72 hours before closure. It sends one nudge and then closes out. The claim writes an assignee and a tag onto the ticket, so the state sits on the ticket and the workflow keeps only the clock.</p>
+  <p class="prose">A customer does not answer at once. The workflow waits out the customer-wait window, which each playbook sets. It sends one nudge and then closes out. The claim writes an assignee and a tag onto the ticket, so the state sits on the ticket and the workflow keeps only the clock.</p>
 </section>
 
 <section class="chap" id="code">
@@ -528,7 +528,7 @@ All values are synthetic or rounded.
   <text class="s" x="199" y="348">Polite, straightforward request to close.</text>
   <line x1="79" y1="355" x2="609" y2="355" stroke="#d9c37a"/>
   <text class="t fs-12" x="87" y="374">Confidence</text>
-  <text class="s" x="199" y="374">0.98</text>
+  <text class="s" x="199" y="374">high</text>
   <line x1="79" y1="381" x2="609" y2="381" stroke="#d9c37a"/>
   <text class="t fs-13" x="643" y="269">Customer</text>
   <line x1="643" y1="277" x2="1143" y2="277" stroke="#d9c37a"/>
@@ -595,7 +595,7 @@ All values are synthetic or rounded.
   <div class="sub-head"><span class="sub-n">3.1</span><h3>A destructive step waits for a person, and the wait has an end</h3></div>
   <figure class="fig">
     <div class="fig-scroll">
-<svg class="dg" viewBox="0 0 1200 410" role="img" aria-label="A person stays at the destructive step. The agent wants to deactivate a customer. The workflow pauses and waits for an approval signal for up to 24 hours. A person approves on the ticket and the tool runs, or the timeout passes and nothing runs. A person can take over by reassigning the ticket, and an escalation sets a group and a tag from a closed set of reasons.">
+<svg class="dg" viewBox="0 0 1200 410" role="img" aria-label="A person stays at the destructive step. The agent wants to deactivate a customer. The workflow pauses and waits for an approval signal with a timeout. A person approves on the ticket and the tool runs, or the timeout passes and nothing runs. A person can take over by reassigning the ticket, and an escalation sets a group and a tag from a closed set of reasons.">
   <defs>
     <marker id="hu-ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk " d="M1 1L11 6L1 11z"/></marker>
     <marker id="hu-ac" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk acc" d="M1 1L11 6L1 11z"/></marker>
@@ -622,7 +622,7 @@ All values are synthetic or rounded.
   <text class="t c" x="280.0" y="200.5">Pauses and waits</text>
   <text class="s c" x="280.0" y="219.5">for an approval signal</text>
   <rect class="d-box deny" x="420" y="172" width="180" height="66" rx="10"/>
-  <text class="t c" x="510.0" y="200.5">Timeout at 24 h</text>
+  <text class="t c" x="510.0" y="200.5">Timeout</text>
   <text class="s c" x="510.0" y="219.5">no approval, no action</text>
   <rect class="d-box alone" x="650" y="172" width="180" height="66" rx="10"/>
   <text class="t c" x="740.0" y="200.5">Tool runs</text>
@@ -639,7 +639,7 @@ All values are synthetic or rounded.
   <path class="a" d="M280 98 V172" marker-end="url(#hu-ar)"/>
   <text class="lbl" x="292" y="140">proposes</text>
   <path class="a bad async" d="M370 205 H420" marker-end="url(#hu-bad)"/>
-  <text class="bad-t c" x="395" y="197">24 h</text>
+  <text class="bad-t c" x="395" y="197">timeout</text>
   <path class="a draft" d="M280 238 V312" marker-end="url(#hu-dr)"/>
   <text class="draft-t" x="292" y="280">waits</text>
   <path class="a ok" d="M370 345 H724 Q740 345 740 329 V240" marker-end="url(#hu-ok)"/>
@@ -651,9 +651,9 @@ All values are synthetic or rounded.
 </svg>
     </div>
     <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the full diagram</p>
-    <figcaption><b>A destructive step waits for a person, and the wait has an end.</b> The workflow waits for the approval signal and gives up after 24 hours. A take-over or an escalation hands the ticket to a person.</figcaption>
+    <figcaption><b>A destructive step waits for a person, and the wait has an end.</b> The workflow waits for the approval signal and gives up after a set time. A take-over or an escalation hands the ticket to a person.</figcaption>
   </figure>
-  <p class="prose">Deactivating a customer is the destructive tool. The workflow pauses on it and waits for the approval signal, with a 24 hour timeout. A person can also take over by reassigning the ticket. An escalation sets a group and a tag from a closed set of reasons.</p>
+  <p class="prose">Deactivating a customer is the destructive tool. The workflow pauses on it and waits for the approval signal, with a timeout. A person can also take over by reassigning the ticket. An escalation sets a group and a tag from a closed set of reasons.</p>
   <div class="sub-head"><span class="sub-n">3.2</span><h3>A market opens only when four independent gates agree</h3></div>
   <figure class="fig">
     <div class="fig-scroll">
