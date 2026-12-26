@@ -1,24 +1,35 @@
 {
   "look": "dusk",
-  "bytes": 500290,
   "files": {
     "model": {
-      "file": "model.aaeebadf38.pglb.gz",
-      "bytes": 174858
-    },
-    "solid": {
-      "file": "dusk-solid.6a5c71cd7a.avif",
-      "bytes": 322312
+      "file": "model.c2923daf63.pglb.gz",
+      "bytes": 261838
     },
     "tints": {
-      "file": "dusk-tints.24595d7b4d.bin",
-      "bytes": 3120
+      "file": "dusk-tints.4facdec1b9.bin",
+      "bytes": 4512
+    },
+    "solid": {
+      "file": "dusk-solid-half.c6d475174b.avif",
+      "bytes": 168021
+    }
+  },
+  "sharp": {
+    "solid": {
+      "file": "dusk-solid.230a073c2f.avif",
+      "bytes": 389075
     }
   },
   "phone": {
     "solid": {
-      "file": "dusk-solid-phone.31c95d95cf.avif",
-      "bytes": 145909
+      "file": "dusk-solid-quarter.25fb9f0852.avif",
+      "bytes": 43891
+    },
+    "sharp": {
+      "solid": {
+        "file": "dusk-solid-half.c6d475174b.avif",
+        "bytes": 168021
+      }
     }
   },
   "encoding": {
@@ -30,121 +41,130 @@
     {
       "node": "flowers-coral",
       "offset": 0,
-      "count": 4,
-      "slotOffset": 12,
+      "count": 10,
+      "slotOffset": 30,
       "slots": 9,
       "slotTop": 3.0
     },
     {
       "node": "flowers-mustard",
-      "offset": 48,
-      "count": 8,
-      "slotOffset": 72,
+      "offset": 120,
+      "count": 10,
+      "slotOffset": 150,
       "slots": 9,
       "slotTop": 3.0
     },
     {
       "node": "flowers-trailing",
-      "offset": 144,
-      "count": 9,
-      "slotOffset": 171,
+      "offset": 240,
+      "count": 13,
+      "slotOffset": 279,
       "slots": 9,
       "slotTop": 3.0
     },
     {
       "node": "flowers-white",
-      "offset": 252,
-      "count": 8,
-      "slotOffset": 276,
+      "offset": 396,
+      "count": 11,
+      "slotOffset": 429,
       "slots": 9,
       "slotTop": 3.0
     },
     {
-      "node": "spare-cog-aeb6c6-0",
-      "offset": 348,
-      "count": 4,
-      "slotOffset": 360,
+      "node": "barrel",
+      "offset": 528,
+      "count": 3,
+      "slotOffset": 537,
       "slots": 9,
       "slotTop": 1.0,
       "still": true
     },
     {
-      "node": "spare-cog-c9744a-0",
-      "offset": 396,
-      "count": 4,
-      "slotOffset": 408,
+      "node": "spare-cog-aeb6c6-4",
+      "offset": 564,
+      "count": 2,
+      "slotOffset": 570,
       "slots": 9,
       "slotTop": 1.0,
       "still": true
     },
     {
       "node": "spare-cog-e3a93c-0",
-      "offset": 444,
+      "offset": 588,
+      "count": 5,
+      "slotOffset": 603,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "spare-cog-aeb6c6-0",
+      "offset": 648,
       "count": 4,
-      "slotOffset": 456,
+      "slotOffset": 660,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "spare-cog-c9744a-0",
+      "offset": 696,
+      "count": 4,
+      "slotOffset": 708,
       "slots": 9,
       "slotTop": 1.0,
       "still": true
     },
     {
       "node": "spare-cog-e3a93c-4",
-      "offset": 492,
+      "offset": 744,
       "count": 2,
-      "slotOffset": 498,
+      "slotOffset": 750,
       "slots": 9,
       "slotTop": 1.0,
       "still": true
     },
     {
       "node": "crate",
-      "offset": 516,
+      "offset": 768,
       "count": 3,
-      "slotOffset": 525,
-      "slots": 9,
-      "slotTop": 1.0,
-      "still": true
-    },
-    {
-      "node": "barrel",
-      "offset": 552,
-      "count": 2,
-      "slotOffset": 558,
-      "slots": 9,
-      "slotTop": 1.0,
-      "still": true
-    },
-    {
-      "node": "cabin-shingle-1",
-      "offset": 576,
-      "count": 68,
-      "slotOffset": 780,
+      "slotOffset": 777,
       "slots": 9,
       "slotTop": 1.0,
       "still": true
     },
     {
       "node": "cabin-shingle-0",
-      "offset": 1392,
-      "count": 71,
-      "slotOffset": 1605,
+      "offset": 804,
+      "count": 100,
+      "slotOffset": 1104,
       "slots": 9,
       "slotTop": 1.0,
       "still": true
     },
     {
       "node": "cabin-shingle-2",
-      "offset": 2244,
-      "count": 63,
-      "slotOffset": 2433,
+      "offset": 2004,
+      "count": 96,
+      "slotOffset": 2292,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "cabin-shingle-1",
+      "offset": 3156,
+      "count": 103,
+      "slotOffset": 3465,
       "slots": 9,
       "slotTop": 1.0,
       "still": true
     },
     {
       "node": "fire-stone",
-      "offset": 3000,
+      "offset": 4392,
       "count": 10,
-      "slotOffset": 3030,
+      "slotOffset": 4422,
       "slots": 9,
       "slotTop": 1.0,
       "still": true

@@ -60,7 +60,7 @@ def arguments():
     parser = argparse.ArgumentParser()
     parser.add_argument("--set", default=sets.CORNER)
     parser.add_argument("--looks", default=",".join(sets.looks()))
-    parser.add_argument("--quality", type=int, default=60)
+    parser.add_argument("--quality", type=int, default=58)
     return parser.parse_args(sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else [])
 
 
