@@ -1,0 +1,330 @@
+{
+  "people": [
+    {
+      "name": "barista",
+      "seat": "cafe-keeper",
+      "pose": "standing",
+      "shirt": "#fff5e6",
+      "hair": {
+        "shape": "short",
+        "colour": "#2f2a3a"
+      },
+      "extras": [
+        {
+          "part": "apron"
+        },
+        {
+          "part": "mug",
+          "at": "right-hand",
+          "colour": "#ee6a55"
+        }
+      ],
+      "shelter": {
+        "shadeFrom": 1.05,
+        "sky": 0.9,
+        "glow": 0.07
+      }
+    },
+    {
+      "name": "reader",
+      "seat": "bench-reader",
+      "pose": "seated",
+      "shelter": { "shadeFrom": 100, "sky": 1, "glow": 0.1 },
+      "shirt": "#eec36a",
+      "hair": {
+        "shape": "bob",
+        "colour": "#4a3430"
+      },
+      "extras": [
+        {
+          "part": "book",
+          "at": "hands"
+        }
+      ]
+    },
+    {
+      "name": "friend",
+      "seat": "hammock-friend",
+      "pose": "seated",
+      "shelter": { "shadeFrom": 100, "sky": 1, "glow": 0.08 },
+      "shirt": "#9d8ae0",
+      "hair": {
+        "shape": "bun",
+        "colour": "#f0d39c"
+      },
+      "extras": []
+    },
+    {
+      "name": "camper",
+      "seat": "camper",
+      "pose": "seated",
+      "shelter": { "shadeFrom": 100, "sky": 1, "glow": 0.11 },
+      "shirt": "#c66a8a",
+      "hair": {
+        "shape": "short",
+        "colour": "#6b4a32"
+      },
+      "extras": [
+        {
+          "part": "mug",
+          "at": "hands",
+          "colour": "#3fbfb2"
+        }
+      ]
+    },
+    {
+      "name": "painter",
+      "seat": "painter",
+      "pose": "standing",
+      "shelter": { "shadeFrom": 100, "sky": 1, "glow": 0.09 },
+      "shirt": "#63d2bd",
+      "hair": {
+        "shape": "bob",
+        "colour": "#5a3a2a"
+      },
+      "extras": [
+        {
+          "part": "beret",
+          "at": "head",
+          "colour": "#6a4a8a"
+        },
+        {
+          "part": "paints"
+        }
+      ]
+    },
+    {
+      "name": "gardener",
+      "seat": "gardener",
+      "pose": "standing",
+      "shelter": { "shadeFrom": 100, "sky": 1, "glow": 0.09 },
+      "shirt": "#e7a14a",
+      "hair": {
+        "shape": "short",
+        "colour": "#7a4a2a"
+      },
+      "extras": [
+        {
+          "part": "straw-hat",
+          "at": "head"
+        },
+        {
+          "part": "seedling"
+        }
+      ]
+    }
+  ],
+  "cats": [
+    {
+      "seat": "cafe-roof-cat",
+      "pose": "nap",
+      "coat": "#4b4458",
+      "slope": {
+        "down": -1.08,
+        "angle": 0.55,
+        "lift": -0.02
+      },
+      "turn": -1.2,
+      "look": 0.7
+    },
+    {
+      "seat": "speaker-cat",
+      "pose": "sit",
+      "coat": "#fff6ec"
+    },
+    {
+      "seat": "book-stack-cat",
+      "pose": "nap",
+      "coat": "#8f8499"
+    },
+    {
+      "seat": "vending-cat",
+      "pose": "sit",
+      "coat": "#f0a04a"
+    },
+    {
+      "seat": "hammock-cat",
+      "pose": "nap",
+      "coat": "#efd08f"
+    },
+    {
+      "seat": "picnic-cat",
+      "pose": "sit",
+      "coat": "#4b4458"
+    },
+    {
+      "seat": "nook-cat",
+      "pose": "nap",
+      "coat": "#fff6ec"
+    },
+    {
+      "seat": "camp-cat",
+      "pose": "sit",
+      "coat": "#8f8499"
+    },
+    {
+      "seat": "observatory-cat",
+      "pose": "sit",
+      "coat": "#fff6ec"
+    },
+    {
+      "seat": "fishing-cat",
+      "pose": "sit",
+      "coat": "#f0a04a",
+      "size": 1.2
+    },
+    {
+      "seat": "scarecrow-cat",
+      "pose": "sit",
+      "coat": "#4b4458"
+    },
+    {
+      "seat": "swing-cat",
+      "pose": "sit",
+      "coat": "#efd08f",
+      "size": 1.05
+    }
+  ],
+  "strolls": [
+    {
+      "name": "meadow-walker",
+      "coat": "#efd08f",
+      "speed": 0.32,
+      "walk": 2.4,
+      "rest": 5,
+      "path": [
+        [8.5, -0.11, 6],
+        [8.21, -0.09, 5.47],
+        [7.46, -0.04, 5.14],
+        [6.54, -0.04, 5.14],
+        [5.79, -0.04, 5.47],
+        [5.5, -0.03, 6],
+        [5.79, -0.02, 6.53],
+        [6.54, 0.01, 6.86],
+        [7.46, 0, 6.86],
+        [8.21, -0.08, 6.53]
+      ]
+    },
+    {
+      "name": "garden-walker",
+      "coat": "#8f8499",
+      "speed": 0.27,
+      "walk": 3,
+      "rest": 6,
+      "path": [
+        [18, 0.11, 10.5],
+        [17.71, 0.07, 9.97],
+        [16.96, 0, 9.64],
+        [16.04, 0, 9.64],
+        [15.29, -0.01, 9.97],
+        [15, -0.01, 10.5],
+        [15.29, 0, 11.03],
+        [16.04, 0.03, 11.36],
+        [16.96, 0.05, 11.36],
+        [17.71, 0.1, 11.03]
+      ]
+    }
+  ],
+  "sheep": [
+    { "seat": "sheep-1", "size": 1, "roam": 0.45, "start": 0, "turn": 2.0 },
+    {
+      "seat": "sheep-2",
+      "size": 0.9,
+      "roam": 0.6,
+      "start": 1.9,
+      "turn": -2.19
+    },
+    {
+      "seat": "sheep-3",
+      "size": 1.12,
+      "roam": 0.6,
+      "start": 0,
+      "turn": 0.94
+    },
+    {
+      "seat": "sheep-4",
+      "size": 0.9,
+      "roam": 0.55,
+      "start": 0
+    },
+    { "seat": "sheep-5", "size": 1, "roam": 0.45, "start": 0, "turn": 0 },
+    { "seat": "sheep-6", "size": 1.12, "roam": 0.45, "start": 0, "turn": 0.8 }
+  ],
+  "pond": {
+    "ducks": {
+      "count": 3,
+      "speed": 0.2,
+      "loop": [
+        [0.3, 2.5],
+        [0.9, 2.25],
+        [1.75, 2.25],
+        [2.35, 2.4],
+        [2.1, 2.75],
+        [1.1, 2.95]
+      ]
+    },
+    "fish": { "from": [-2.6, 0.7], "to": [-2, -0.05], "height": 0.85 }
+  },
+  "birds": {
+    "count": 9,
+    "speed": 5,
+    "path": [
+      [6, 4.8, -42],
+      [-10, 5.2, -40],
+      [-24, 7.5, -34],
+      [-36, 13, -18],
+      [-30, 16, 2],
+      [-12, 16.5, 23],
+      [12, 16, 29],
+      [34, 16.5, 16],
+      [44, 13.5, -6],
+      [38, 9, -28],
+      [22, 5.5, -40]
+    ],
+    "clear": [{ "name": "island", "at": [8, 11], "radius": 27, "height": 14.5 }]
+  },
+  "drone": {
+    "speed": 2.2,
+    "path": [
+      [4.9, 3.1, 2.4],
+      [5.8, 4.7, -0.6],
+      [4.6, 7.4, -5],
+      [-1.5, 8.6, -3],
+      [-7.5, 8.4, 3],
+      [-8, 8.8, 15],
+      [-2.4, 9, 24.6],
+      [6.6, 7.8, 25.6],
+      [14.2, 9.2, 22.8],
+      [13, 6.5, 14],
+      [9, 4.4, 8]
+    ],
+    "clear": [
+      { "name": "cafe", "at": [-1.5, -2.1], "radius": 3.2, "height": 7.41 },
+      { "name": "bookshop", "at": [-2.4, 24.6], "radius": 2.4, "height": 7.92 },
+      {
+        "name": "record-shop",
+        "at": [6.6, 25.6],
+        "radius": 2.9,
+        "height": 6.52
+      },
+      { "name": "workshop", "at": [14.2, 22.8], "radius": 3.2, "height": 7.29 }
+    ]
+  },
+  "butterflies": {
+    "colours": ["#ff9ac2", "#ffd76a", "#9bdcff", "#d2a9ff"],
+    "haunts": [
+      { "at": [6.4, 0.05, 4], "count": 3 },
+      { "at": [3.4, 0.05, -1.4], "count": 3 },
+      { "at": [-5.4, 0.1, 0.4], "count": 2 },
+      { "at": [-6.4, 0.2, 2.2], "count": 2 },
+      { "at": [4.6, 0.05, -4], "count": 1 },
+      { "at": [1.9, 0.05, 12.8], "count": 2 },
+      { "at": [10.6, 0.05, 18.8], "count": 1 },
+      { "at": [18, 0.1, 16.8], "count": 2 },
+      { "at": [21.4, 0.1, 12.4], "count": 1 },
+      { "at": [2.5, 0, 18.5], "count": 1 },
+      { "at": [22.2, 0.1, 28.9], "count": 1 },
+      { "at": [15.6, 0, 13], "count": 1 }
+    ]
+  }
+}

@@ -8,6 +8,8 @@
   --line: rgb(236 238 242 / 0.22);
   --accent: #eceef2;
   --on-accent: #14161c;
+  /* The logo has no tile. The dusk sky behind it is light, although the page is dark. */
+  --mark: #16181d;
   --ui: var(--font-ui), "Helvetica Neue", Arial, sans-serif;
   /* Room kept clear above the conversation for the logo. */
   --talk-top: calc(96px + env(safe-area-inset-top, 0px));
@@ -28,6 +30,7 @@
 [data-phase="night"] {
   --panel: rgb(12 14 20 / 0.92);
   --bubble: rgb(12 14 20 / 0.74);
+  --mark: #eceef2;
 }
 
 html,
@@ -57,27 +60,55 @@ body {
   color: var(--ink);
 }
 
-/* Same colours as the 3D sky in src/island/time-of-day.ts, so the page looks finished before and
-   without WebGL. <html data-phase> is set before first paint by the script in layout.tsx; without
-   it the backdrop is dusk. The island steps back while the visitor types. */
+/* The sky of the scene's first frame, taken from a picture of each look, so that the page looks finished
+   before and without WebGL and the scene fades in without a jump. <html data-phase> is set before
+   first paint by the script in layout.tsx; without it the backdrop is dusk. */
 .island {
   position: fixed;
   inset: 0;
   z-index: 0;
-  background: linear-gradient(180deg, #8ea0dc 0%, #f9c9a8 55%, #d9a6c4 100%);
+  background: linear-gradient(
+    180deg,
+    #e2b5a8 0%,
+    #d5a3ae 20%,
+    #b186b3 50%,
+    #816ab1 70%,
+    #5654a4 100%
+  );
   transition: filter 240ms ease-out;
 }
 
 [data-phase="dawn"] .island {
-  background: linear-gradient(180deg, #8fb4e6 0%, #ffe2b0 55%, #bcc8e8 100%);
+  background: linear-gradient(
+    180deg,
+    #dac6ba 0%,
+    #d0c5ca 25%,
+    #b5c0d6 50%,
+    #a2b6d4 75%,
+    #90add3 100%
+  );
 }
 
 [data-phase="day"] .island {
-  background: linear-gradient(180deg, #5fa8ea 0%, #bfe0f2 55%, #94c4dc 100%);
+  background: linear-gradient(
+    180deg,
+    #b6ccd9 0%,
+    #9fc3de 20%,
+    #85b1d9 50%,
+    #6596cf 80%,
+    #5c8dca 100%
+  );
 }
 
 [data-phase="night"] .island {
-  background: linear-gradient(180deg, #0a1030 0%, #2a3470 55%, #1a1f4a 100%);
+  background: linear-gradient(
+    180deg,
+    #42417a 0%,
+    #48437b 20%,
+    #393a6e 50%,
+    #2d3363 70%,
+    #222c5a 100%
+  );
 }
 
 /* Fades in once the first frame is drawn. */
@@ -87,13 +118,16 @@ body {
   height: 100%;
   opacity: 0;
   transition: opacity 600ms ease;
+  /* Drag and pinch turn and zoom the island. Elsewhere the page keeps its own zoom. */
+  touch-action: none;
 }
 
 .island canvas[data-ready] {
   opacity: 1;
 }
 
-body:has(.talk input:focus) .island {
+/* The island steps back while there is text in the box, and is sharp again after sending. */
+body:has(.talk input:focus:not(:placeholder-shown)) .island {
   filter: blur(3px) saturate(0.65);
 }
 
@@ -121,7 +155,9 @@ body:has(.talk input:focus) .island {
 .blog-link,
 .linkedin,
 .music,
-.cv-download {
+.cv-download,
+.zoom button,
+.play {
   background: var(--panel);
   color: var(--ink);
   border: 1px solid var(--line);
@@ -237,7 +273,9 @@ body:has(.talk input:focus) .island {
 .blog-link:focus-visible,
 .linkedin:focus-visible,
 .music:focus-visible,
-.cv-download:focus-visible {
+.cv-download:focus-visible,
+.zoom button:focus-visible,
+.play:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -249,7 +287,7 @@ body:has(.talk input:focus) .island {
 
 /* Bare mark, no tile: it sits straight on the sky. */
 .logo {
-  color: var(--ink);
+  color: var(--mark);
   left: max(24px, env(safe-area-inset-left, 0px));
   top: calc(24px + env(safe-area-inset-top, 0px));
   width: 44px;
@@ -312,7 +350,171 @@ body:has(.talk input:focus) .island {
   cursor: progress;
 }
 
-/* Plain text pinned to the bottom edge; the shadow keeps it readable over the light day sky. */
+/* Below the row of marks, at the same edge: a column, or a row where the chat reaches that far out. */
+.zoom {
+  position: fixed;
+  z-index: 2;
+  right: max(24px, env(safe-area-inset-right, 0px));
+  top: calc(76px + env(safe-area-inset-top, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.zoom button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+}
+
+.zoom button[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.zoom svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+/* Under the zoom buttons, or beside them where those are a row. */
+.play {
+  position: fixed;
+  z-index: 2;
+  right: max(24px, env(safe-area-inset-right, 0px));
+  top: calc(180px + env(safe-area-inset-top, 0px));
+  width: 44px;
+  height: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 0;
+  font: 500 12px / 1 var(--ui);
+  cursor: pointer;
+}
+
+.play svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.play[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.55;
+}
+
+/* The zoom buttons are folded away then. */
+.play.leave {
+  top: calc(76px + env(safe-area-inset-top, 0px));
+}
+
+.play.back {
+  top: calc(128px + env(safe-area-inset-top, 0px));
+  width: auto;
+  padding: 0 12px;
+}
+
+.island:focus {
+  outline: none;
+}
+
+/* The lower half takes the thumb; above it, touches still reach the island. */
+.drive-stick {
+  display: none;
+  position: fixed;
+  z-index: 1;
+  inset: 50% 0 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+@media (any-pointer: coarse) {
+  .drive-stick {
+    display: block;
+  }
+}
+
+/* Faint at its usual place until the thumb lands. */
+.drive-stick .ring {
+  position: absolute;
+  left: 50%;
+  top: calc(100% - 112px - env(safe-area-inset-bottom, 0px));
+  width: 96px;
+  height: 96px;
+  translate: -50% -50%;
+  box-sizing: border-box;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--bubble);
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.drive-stick .ring.held {
+  opacity: 0.85;
+}
+
+.drive-stick .knob {
+  position: absolute;
+  left: 24px;
+  top: 24px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+/* Sideways the rider is where the middle of the stick would be, so it starts at the left. */
+@media (orientation: landscape) {
+  .drive-stick .ring {
+    left: calc(112px + env(safe-area-inset-left, 0px));
+    top: calc(100% - 100px - env(safe-area-inset-bottom, 0px));
+  }
+}
+
+.drive-help {
+  position: fixed;
+  z-index: 2;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  width: max-content;
+  max-width: calc(100% - 32px);
+  box-sizing: border-box;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 14px;
+  background: var(--panel);
+  color: var(--ink);
+  font: 400 14px / 1.3 var(--ui);
+  text-align: center;
+  pointer-events: none;
+}
+
+/* Only the logo, the music and the way out stay while the visitor drives. `visibility` keeps the chat's scroll place. */
+body:has(.talk[inert])
+  :is(.talk, .notice, .zoom, .blog-link, .cv-download, .linkedin) {
+  visibility: hidden;
+}
+
+/* Small print pinned to the bottom edge. It has a surface because a light road and dark woods both pass behind it. */
 .notice {
   position: fixed;
   z-index: 2;
@@ -321,18 +523,23 @@ body:has(.talk input:focus) .island {
   bottom: calc(6px + env(safe-area-inset-bottom, 0px));
   width: max-content;
   max-width: calc(100% - 32px);
+  box-sizing: border-box;
   margin: 0;
-  color: #fff;
+  padding: 3px 10px;
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--ink);
   font: 400 12px / 1.3 var(--ui);
   text-align: center;
-  text-shadow: 0 1px 2px rgb(0 0 0 / 0.55);
 }
 
 .blog-link:hover,
 .linkedin:hover,
 .music:hover,
 .cv-download:hover:not(:disabled),
-.job-post-upload:hover:not(:disabled) {
+.job-post-upload:hover:not(:disabled),
+.zoom button:hover:not([aria-disabled="true"]),
+.play:hover:not([aria-disabled="true"]) {
   border-color: var(--ink);
 }
 
@@ -348,6 +555,22 @@ body:has(.talk input:focus) .island {
   }
 }
 
+/* The 720px chat and a column of buttons beside it need 872px. */
+@media (max-width: 871px) {
+  :root {
+    --talk-top: calc(128px + env(safe-area-inset-top, 0px));
+  }
+
+  .zoom {
+    flex-direction: row;
+  }
+
+  .play:not(.leave, .back) {
+    right: calc(max(24px, env(safe-area-inset-right, 0px)) + 104px);
+    top: calc(76px + env(safe-area-inset-top, 0px));
+  }
+}
+
 @media (max-width: 640px) {
   :root {
     --talk-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
@@ -355,5 +578,36 @@ body:has(.talk input:focus) .island {
 
   .talk {
     font-size: 16px;
+  }
+}
+
+/* The logo and the four buttons do not fit side by side at their usual spacing. */
+@media (max-width: 410px) {
+  .logo {
+    left: max(12px, env(safe-area-inset-left, 0px));
+  }
+
+  .top-right {
+    right: max(12px, env(safe-area-inset-right, 0px));
+    gap: 6px;
+  }
+
+  .zoom,
+  .play.leave,
+  .play.back {
+    right: max(12px, env(safe-area-inset-right, 0px));
+  }
+
+  .play:not(.leave, .back) {
+    right: calc(max(12px, env(safe-area-inset-right, 0px)) + 104px);
+  }
+
+  .blog-link,
+  .cv-download {
+    padding: 0 8px;
+  }
+
+  .talk input {
+    padding-inline: 14px;
   }
 }

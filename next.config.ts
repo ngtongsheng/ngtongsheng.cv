@@ -37,6 +37,17 @@ const config: NextConfig = {
         ],
       },
       {
+        // The export script puts a hash of the content in these names, so a changed file gets a new address.
+        // The manifests carry no hash and keep the default, which asks the server every time.
+        source: "/scene/:set/:file([^/]+\\.[0-9a-f]{10}\\.[^/]+)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
         // Company links are private: keep them out of search results and out of Referer headers.
         // The pattern also matches unknown links, which render the public page, so the two look the same (and the two-segment API paths, where the headers do no harm). Blog posts are also two segments, so they are excluded.
         // Listed after the rule above so its no-referrer replaces the default.

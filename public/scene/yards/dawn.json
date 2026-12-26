@@ -1,0 +1,302 @@
+{
+  "look": "dawn",
+  "files": {
+    "model": {
+      "file": "model.93da35a789.pglb.gz",
+      "bytes": 295821
+    },
+    "tints": {
+      "file": "dawn-tints.c6747e912c.bin",
+      "bytes": 11664
+    },
+    "solid": {
+      "file": "dawn-solid-half.69857fc4f6.avif",
+      "bytes": 123811
+    }
+  },
+  "sharp": {
+    "solid": {
+      "file": "dawn-solid.5c019c3502.avif",
+      "bytes": 306950
+    }
+  },
+  "phone": {
+    "solid": {
+      "file": "dawn-solid-quarter.5fd0fc9a7d.avif",
+      "bytes": 29412
+    },
+    "sharp": {
+      "solid": {
+        "file": "dawn-solid-half.69857fc4f6.avif",
+        "bytes": 123811
+      }
+    }
+  },
+  "encoding": {
+    "curve": "srgb",
+    "formula": "light = range * s / (1 - s)",
+    "range": 1.0
+  },
+  "tints": [
+    {
+      "node": "cores",
+      "offset": 0,
+      "count": 260
+    },
+    {
+      "node": "leaves",
+      "offset": 780,
+      "count": 860,
+      "slotOffset": 3360,
+      "slots": 6,
+      "slotTop": 3.0
+    },
+    {
+      "node": "flowers-coral",
+      "offset": 8520,
+      "count": 10,
+      "slotOffset": 8550,
+      "slots": 9,
+      "slotTop": 3.0
+    },
+    {
+      "node": "flowers-mustard",
+      "offset": 8640,
+      "count": 4,
+      "slotOffset": 8652,
+      "slots": 9,
+      "slotTop": 3.0
+    },
+    {
+      "node": "flowers-plum",
+      "offset": 8688,
+      "count": 1,
+      "slotOffset": 8691,
+      "slots": 9,
+      "slotTop": 3.0
+    },
+    {
+      "node": "flowers-trailing",
+      "offset": 8700,
+      "count": 4,
+      "slotOffset": 8712,
+      "slots": 9,
+      "slotTop": 3.0
+    },
+    {
+      "node": "flowers-white",
+      "offset": 8748,
+      "count": 2,
+      "slotOffset": 8754,
+      "slots": 9,
+      "slotTop": 3.0
+    },
+    {
+      "node": "flagstone-0",
+      "offset": 8772,
+      "count": 20,
+      "slotOffset": 8832,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "flagstone-1",
+      "offset": 9012,
+      "count": 13,
+      "slotOffset": 9051,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "step-slab",
+      "offset": 9168,
+      "count": 21,
+      "slotOffset": 9231,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "flagstone-2",
+      "offset": 9420,
+      "count": 14,
+      "slotOffset": 9462,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "fence-post",
+      "offset": 9588,
+      "count": 8,
+      "slotOffset": 9612,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "fence-rail",
+      "offset": 9684,
+      "count": 12,
+      "slotOffset": 9720,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "flower-pot",
+      "offset": 9828,
+      "count": 9,
+      "slotOffset": 9855,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "street-lamp-001",
+      "offset": 9936,
+      "count": 17,
+      "slotOffset": 9987,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "string-post",
+      "offset": 10140,
+      "count": 6,
+      "slotOffset": 10158,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "verge-bulb",
+      "offset": 10212,
+      "count": 29,
+      "slotOffset": 10299,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "greenhouse-block",
+      "offset": 10560,
+      "count": 14,
+      "slotOffset": 10602,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "greenhouse-rib-74",
+      "offset": 10728,
+      "count": 2,
+      "slotOffset": 10734,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "greenhouse-rib-0",
+      "offset": 10752,
+      "count": 10,
+      "slotOffset": 10782,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "greenhouse-bush-400",
+      "offset": 10872,
+      "count": 6,
+      "slotOffset": 10890,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "greenhouse-bush-401",
+      "offset": 10944,
+      "count": 2,
+      "slotOffset": 10950,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "greenhouse-bush-402",
+      "offset": 10968,
+      "count": 2,
+      "slotOffset": 10974,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "veg-carrot",
+      "offset": 10992,
+      "count": 9,
+      "slotOffset": 11019,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "veg-cabbage",
+      "offset": 11100,
+      "count": 9,
+      "slotOffset": 11127,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "veg-pumpkin",
+      "offset": 11208,
+      "count": 6,
+      "slotOffset": 11226,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "veg-tomato",
+      "offset": 11280,
+      "count": 9,
+      "slotOffset": 11307,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "foot-pebble",
+      "offset": 11388,
+      "count": 14,
+      "slotOffset": 11430,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "skep",
+      "offset": 11556,
+      "count": 3,
+      "slotOffset": 11565,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "rope-wraps",
+      "offset": 11592,
+      "count": 6,
+      "slotOffset": 11610,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+"""The parts the island is baked and exported in. art/budget.json names them and holds their limits.
+
+A scene script puts the objects of a set into the collection `set-<name>`. The cafe corner is a scene of its own, and all
+of it is the set `corner`.
+"""
+
+import importlib
+import json
+import os
+from dataclasses import dataclass
+
+import bpy
+
+from kit.shaping import group
+
+ART = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CORNER = "corner"
+# Texture size where the default of 2048 would put a set over its share.
+SIZES = {"yards": 1408}
+
+
+# These have a share too, but are lit live and have scripts of their own.
+UNBAKED = ("characters", "sky")
+
+
+def budget():
+    with open(os.path.join(ART, "budget.json"), encoding="utf-8") as source:
+        return json.load(source)["sets"]
+
+
+def baked():
+    """The names of all sets that get baked light."""
+    return [name for name in budget() if name not in UNBAKED]
+
+
+def looks():
+    """The rig of every look by its name: LOOKS in art/scenes/cafe-corner.py, the one list of them."""
+    return importlib.import_module("scenes.cafe-corner").LOOKS
+
+
+@dataclass(frozen=True)
+class IslandSet:
+    name: str
+    limit: int
+    """Bytes per look."""
+    work: str
+    """Renders of this set; the bake goes in a folder inside."""
+    size: int
+    """Texture size when none is asked for."""
+    ground_size: int
+    """Width of the ground's own texture. Its height follows from the shape of the land."""
+    ground_detail: float
+    """The share of the ground's triangles that the browser gets."""
+
+    @property
+    def bake(self):
+        return os.path.join(self.work, "bake")
+
+    @property
+    def files(self):
+        return os.path.join(ART, "..", "public", "scene", self.name)
+
+    def scene(self):
+        """The script that models everything around and in this set."""
+        return importlib.import_module("scenes.cafe-corner" if self.name == CORNER else "scenes.island")
+
+    def objects(self):
+        """What is exported of the scene that stands now."""
+        if self.name == CORNER:
+            return [item for room in ("scenery", "sky") for item in bpy.data.collections[room].all_objects]
+        room = bpy.data.collections.get(f"set-{self.name}")
+        if not room or not room.all_objects:
+            raise SystemExit(f"The scene has nothing in set-{self.name}")
+        return list(room.all_objects)
+
+
+def named(name):
+    limits = budget()
+    if name not in limits:
+        raise SystemExit(f"art/budget.json has no set {name}. It has {', '.join(limits)}")
+    whole = name == CORNER
+    return IslandSet(
+        name=name,
+        limit=limits[name] * 1000,
+        work=os.path.join(ART, "out", "cafe-corner" if whole else name),
+        size=4096 if whole else SIZES.get(name, 2048),
+        ground_size=3072 if whole else 2176,
+        ground_detail=0.6 if whole else 0.2,
+    )
+
+
+def set_group(name):
+    """The collection a scene script fills with the objects of a set."""
+    return bpy.data.collections.get(f"set-{name}") or group(f"set-{name}")

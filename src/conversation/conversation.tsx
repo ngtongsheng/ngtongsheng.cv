@@ -2,7 +2,7 @@
 
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { siteConfig } from "@/config/site";
-import { IslandCanvas } from "@/island/island-canvas";
+import { SceneCanvas } from "@/scene/scene-canvas";
 import { JobPostUpload } from "./job-post-upload";
 import { MessageText } from "./message-text";
 import { runBotCheck } from "./turnstile";
@@ -168,6 +168,8 @@ export function Conversation({
   ]);
   const [draft, setDraft] = useState("");
   const [answering, setAnswering] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const botCheckRef = useRef<HTMLDivElement>(null);
   const stopStream = useRef<AbortController | null>(null);
@@ -234,8 +236,11 @@ export function Conversation({
   function ask(event: FormEvent) {
     event.preventDefault();
     const question = draft.trim();
-    if (question !== "" && startTurn(question, sendQuestion(question))) {
-      setDraft("");
+    if (question === "" || !startTurn(question, sendQuestion(question))) return;
+    setDraft("");
+    // Closes a screen keyboard. A fine pointer keeps the focus, so keyboard users keep their place.
+    if (window.matchMedia("(pointer: coarse)").matches) {
+      inputRef.current?.blur();
     }
   }
 
@@ -245,8 +250,15 @@ export function Conversation({
 
   return (
     <>
-      <IslandCanvas answering={answering} cafeSign={company?.company ?? null} />
-      <section className="talk">
+      <SceneCanvas
+        answering={answering}
+        cafeSign={company?.company ?? null}
+        playing={playing}
+        playBlocked={answering && messages.at(-1)?.text === ""}
+        onPlaying={setPlaying}
+      />
+      {/* Folded away in globals.css, but still there: an answer goes on streaming into it. */}
+      <section className="talk" inert={playing}>
         <div
           ref={listRef}
           className="messages"
@@ -275,6 +287,7 @@ export function Conversation({
             />
           )}
           <input
+            ref={inputRef}
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             maxLength={MAX_MESSAGE_LENGTH}

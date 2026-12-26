@@ -1,0 +1,17 @@
+{
+  "bytes": 305925,
+  "files": {
+    "people": {
+      "file": "people.c8fa157be4.pglb.gz",
+      "bytes": 120960
+    },
+    "animals": {
+      "file": "animals.7c699c58da.pglb.gz",
+      "bytes": 101809
+    },
+    "air-and-water": {
+      "file": "air-and-water.813571d36a.pglb.gz",
+      "bytes": 83156
+    }
+  }
+}

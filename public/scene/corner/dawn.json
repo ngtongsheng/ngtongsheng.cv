@@ -1,0 +1,218 @@
+{
+  "look": "dawn",
+  "files": {
+    "model": {
+      "file": "model.1b630bd350.pglb.gz",
+      "bytes": 1139317
+    },
+    "tints": {
+      "file": "dawn-tints.34ed899542.bin",
+      "bytes": 215043
+    },
+    "surroundings": {
+      "file": "dawn-surroundings.0fbb48e88a.avif",
+      "bytes": 13123
+    },
+    "tone": {
+      "file": "dawn-tone.7269f4e916.png",
+      "bytes": 15449
+    },
+    "solid": {
+      "file": "dawn-solid-half.b4f03f7447.avif",
+      "bytes": 362633
+    },
+    "ground": {
+      "file": "dawn-ground-half.de92b5fdf7.avif",
+      "bytes": 101563
+    },
+    "movers": {
+      "file": "movers-half.e727ee25cb.avif",
+      "bytes": 94024
+    }
+  },
+  "sharp": {
+    "solid": {
+      "file": "dawn-solid.ce2173229f.avif",
+      "bytes": 738424
+    },
+    "ground": {
+      "file": "dawn-ground.e6040a412d.avif",
+      "bytes": 207439
+    },
+    "movers": {
+      "file": "movers.0cd4fb8e20.avif",
+      "bytes": 203649
+    }
+  },
+  "phone": {
+    "solid": {
+      "file": "dawn-solid-quarter.0869db5ef4.avif",
+      "bytes": 107532
+    },
+    "ground": {
+      "file": "dawn-ground-quarter.96b291f5ad.avif",
+      "bytes": 10761
+    },
+    "movers": {
+      "file": "movers-quarter.9ac2eb18ec.avif",
+      "bytes": 27580
+    },
+    "sharp": {
+      "solid": {
+        "file": "dawn-solid-half.b4f03f7447.avif",
+        "bytes": 362633
+      },
+      "ground": {
+        "file": "dawn-ground-half.de92b5fdf7.avif",
+        "bytes": 101563
+      },
+      "movers": {
+        "file": "movers-half.e727ee25cb.avif",
+        "bytes": 94024
+      }
+    }
+  },
+  "encoding": {
+    "curve": "srgb",
+    "formula": "light = range * s / (1 - s)",
+    "range": 1.0
+  },
+  "tints": [
+    {
+      "node": "cores",
+      "offset": 0,
+      "count": 2924
+    },
+    {
+      "node": "leaves",
+      "offset": 8772,
+      "count": 18587,
+      "slotOffset": 64533,
+      "slots": 6,
+      "slotTop": 3.0
+    },
+    {
+      "node": "grass-0",
+      "offset": 176055,
+      "count": 633,
+      "slotOffset": 177954,
+      "slots": 9,
+      "slotTop": 3.0
+    },
+    {
+      "node": "grass-1",
+      "offset": 183651,
+      "count": 903,
+      "slotOffset": 186360,
+      "slots": 9,
+      "slotTop": 3.0
+    },
+    {
+      "node": "grass-2",
+      "offset": 194487,
+      "count": 869,
+      "slotOffset": 197094,
+      "slots": 9,
+      "slotTop": 3.0
+    },
+    {
+      "node": "grass-3",
+      "offset": 204915,
+      "count": 637,
+      "slotOffset": 206826,
+      "slots": 9,
+      "slotTop": 3.0
+    },
+    {
+      "node": "flowers-coral",
+      "offset": 212559,
+      "count": 41,
+      "slotOffset": 212682,
+      "slots": 9,
+      "slotTop": 3.0
+    },
+    {
+      "node": "flowers-mustard",
+      "offset": 213051,
+      "count": 55,
+      "slotOffset": 213216,
+      "slots": 9,
+      "slotTop": 3.0
+    },
+    {
+      "node": "flowers-plum",
+      "offset": 213711,
+      "count": 18,
+      "slotOffset": 213765,
+      "slots": 9,
+      "slotTop": 3.0
+    },
+    {
+      "node": "flowers-trailing",
+      "offset": 213927,
+      "count": 26,
+      "slotOffset": 214005,
+      "slots": 9,
+      "slotTop": 3.0
+    },
+    {
+      "node": "flowers-white",
+      "offset": 214239,
+      "count": 67,
+      "slotOffset": 214440,
+      "slots": 9,
+      "slotTop": 3.0
+    }
+  ],
+  "tone": {
+    "size": 32,
+    "log2Min": -10.0,
+    "log2Max": 6.0
+  },
+  "glows": {
+    "glow-lamp": 0.6,
+    "glow-string": 0.7,
+    "glow-room": 3.5,
+    "glow-headlight": 1.6
+  },
+  "lights": [
+    {
+      "name": "counter",
+      "color": [0.66, 0.78, 1.0],
+      "castShadow": false,
+      "type": "directional",
+      "direction": [0.799, -0.3995, 0.4494],
+      "intensity": 1.1
+    },
+    {
+      "name": "room-light",
+      "color": [1.0, 0.84, 0.8],
+      "castShadow": false,
+      "type": "point",
+      "position": [-2.9887, 1.7, -2.1941],
+      "intensity": 7.162,
+      "radius": 0.1
+    },
+    {
+      "name": "room-light",
+      "color": [1.0, 0.84, 0.8],
+      "castShadow": false,
+      "type": "point",
+      "position": [-0.2182, 1.7, -1.3371],
+      "intensity": 7.162,
+      "radius": 0.1
+    },
+    {
+      "name": "sun",
+      "color": [1.0, 0.7, 0.36],
+      "castShadow": true,
+      "type": "directional",
+      "direction": [-0.8248, -0.3081, -0.474],
+      "intensity": 6.5
+    }
+  ],
+  "shadow": {
+    "light": "sun",
+    "tint": [0.3972, 0.5041, 0.6786]
+  }
+}

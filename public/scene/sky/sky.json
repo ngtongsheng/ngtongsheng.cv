@@ -1,0 +1,70 @@
+{
+  "bytes": 69595,
+  "files": {
+    "clouds": {
+      "file": "clouds.231480a0ad.avif",
+      "bytes": 46531
+    },
+    "water": {
+      "file": "water.3de10c7db4.pglb.gz",
+      "bytes": 13098
+    },
+    "ripples": {
+      "file": "ripples.d03b71d1d7.avif",
+      "bytes": 4743
+    },
+    "falls": {
+      "file": "falls.07a3a0b7db.pglb.gz",
+      "bytes": 5223
+    }
+  },
+  "clouds": {
+    "rows": {
+      "heap": 0,
+      "tower": 1,
+      "bank": 2,
+      "saddle": 3,
+      "slope": 4,
+      "puff": 5
+    }
+  },
+  "water": {
+    "depth": {
+      "low": -0.0695,
+      "span": 0.8695
+    },
+    "lantern": {
+      "x": 25.075,
+      "y": 1.64,
+      "z": 24.9989
+    }
+  },
+  "falls": {
+    "pond": {
+      "lip": {
+        "x": 27.0,
+        "y": -0.18,
+        "z": 31.3
+      },
+      "foot": {
+        "x": 27.5456,
+        "y": -5.02,
+        "z": 33.046
+      },
+      "half": 0.8
+    },
+    "highland": {
+      "lip": {
+        "x": 35.3,
+        "y": 3.5,
+        "z": -2.0
+      },
+      "foot": {
+        "x": 39.0676,
+        "y": -2.9533,
+        "z": -2.8458
+      },
+      "half": 0.55
+    }
+  }
+}

@@ -1,0 +1,167 @@
+{
+  "look": "day",
+  "files": {
+    "model": {
+      "file": "model.c06aac5c8a.pglb.gz",
+      "bytes": 309120
+    },
+    "tints": {
+      "file": "day-tints.8edb56a262.bin",
+      "bytes": 85551
+    },
+    "solid": {
+      "file": "day-solid-half.e5c8e43843.avif",
+      "bytes": 137184
+    }
+  },
+  "sharp": {
+    "solid": {
+      "file": "day-solid.695d0f9785.avif",
+      "bytes": 299282
+    }
+  },
+  "phone": {
+    "solid": {
+      "file": "day-solid-quarter.dd7cff80e0.avif",
+      "bytes": 39824
+    },
+    "sharp": {
+      "solid": {
+        "file": "day-solid-half.e5c8e43843.avif",
+        "bytes": 137184
+      }
+    }
+  },
+  "encoding": {
+    "curve": "srgb",
+    "formula": "light = range * s / (1 - s)",
+    "range": 1.0
+  },
+  "tints": [
+    {
+      "node": "cores",
+      "offset": 0,
+      "count": 1248
+    },
+    {
+      "node": "leaves",
+      "offset": 3744,
+      "count": 8779,
+      "slotOffset": 30081,
+      "slots": 6,
+      "slotTop": 3.0
+    },
+    {
+      "node": "flowers-coral",
+      "offset": 82755,
+      "count": 8,
+      "slotOffset": 82779,
+      "slots": 9,
+      "slotTop": 3.0
+    },
+    {
+      "node": "flowers-mustard",
+      "offset": 82851,
+      "count": 1,
+      "slotOffset": 82854,
+      "slots": 9,
+      "slotTop": 3.0
+    },
+    {
+      "node": "flowers-plum",
+      "offset": 82863,
+      "count": 2,
+      "slotOffset": 82869,
+      "slots": 9,
+      "slotTop": 3.0
+    },
+    {
+      "node": "flowers-trailing",
+      "offset": 82887,
+      "count": 2,
+      "slotOffset": 82893,
+      "slots": 9,
+      "slotTop": 3.0
+    },
+    {
+      "node": "flowers-white",
+      "offset": 82911,
+      "count": 3,
+      "slotOffset": 82920,
+      "slots": 9,
+      "slotTop": 3.0
+    },
+    {
+      "node": "paper-lantern",
+      "offset": 82947,
+      "count": 10,
+      "slotOffset": 82977,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "mushroom",
+      "offset": 83067,
+      "count": 6,
+      "slotOffset": 83085,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "fallen-petals",
+      "offset": 83139,
+      "count": 34,
+      "slotOffset": 83241,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "foot-stone-1",
+      "offset": 83547,
+      "count": 56,
+      "slotOffset": 83715,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "foot-stone-0",
+      "offset": 84219,
+      "count": 55,
+      "slotOffset": 84384,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "foot-stone-2",
+      "offset": 84879,
+      "count": 52,
+      "slotOffset": 85035,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "barrel",
+      "offset": 85503,
+      "count": 2,
+      "slotOffset": 85509,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    },
+    {
+      "node": "flower-pot",
+      "offset": 85527,
+      "count": 2,
+      "slotOffset": 85533,
+      "slots": 9,
+      "slotTop": 1.0,
+      "still": true
+    }
+  ]
+}
