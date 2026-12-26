@@ -236,7 +236,7 @@ PLACES = {
     "mast": {"at": (28.6, 4.3), "turn": -0.2, "radius": 0.9, "height": 6.6},
     "bookshop": {"at": (-2.4, -24.6), "turn": 0.18, "radius": 2.4, "clear": 4.6, "height": 6.8, "door": (0.75, -1.7, 1), "sign": (2.9, -0.9, 1.4)},
     "record-shop": {"at": (6.6, -25.6), "turn": -0.06, "radius": 2.9, "clear": 4.4, "height": 5.9, "door": (1.65, -1.8, 1), "sign": (-0.4, -0.6, 4.6)},
-    "workshop": {"at": (14.2, -22.8), "turn": 0.08, "radius": 3.2, "clear": 4.4, "behind": 2.0, "height": 6.3, "door": (0, -2.1, 1.2), "sign": (-1.2, -0.6, 5.2)},
+    "workshop": {"at": (14.2, -22.8), "turn": 0.08, "radius": 3.2, "clear": 4.4, "behind": 2.0, "height": 7.12, "door": (0, -2.1, 1.2), "sign": (-1.2, -0.6, 5.9)},
     "vending-machine": {"at": (2.6, -25.9), "turn": 0.0, "radius": 0.8, "height": 2.4},
     "cabin": {"at": (-9.4, -11.4), "turn": 0.25, "radius": 2.3, "height": 4.4},
     "tent": {"at": (-10.6, -15.0), "turn": 0.35, "radius": 1.9, "height": 2.4},
@@ -330,7 +330,7 @@ VIEWS = {
     "wide": _view((8, -90, 36), (8, -11, -2.0), (4, -4, 2), 8),
     # The approved still of the cafe corner. It does not move.
     "cafe": _view((2.2, -18.2, 5.3), (0.15, 0.0, 1.88), (0.5, -1.2, 1.0), subject="cafe"),
-    "workshop": _view((16.6, -46.0, 5.8), (14.7, -22.8, 2.3), (14.3, -24.9, 1.5), subject="workshop"),
+    "workshop": _view((16.75, -47.6, 6.1), (14.7, -22.8, 2.6), (14.3, -24.9, 1.5), subject="workshop"),
     "record-shop": _view((7.4, -47.0, 5.6), (6.2, -25.6, 2.0), (6.6, -27.5, 1.5), subject="record-shop"),
     "bookshop": _view((3.0, -49.6, 5.8), (-1.6, -24.6, 2.5), (-2.2, -26.4, 1.5), subject="bookshop"),
     "great-tree": _view((5.5, -39.0, 11.5), (12.2, -3.5, 7.2), (14.2, -5, 4.0), subject="great-tree"),

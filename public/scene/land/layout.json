@@ -264,7 +264,7 @@
       "at": [14.2, -0.01, 22.8],
       "turn": 0.08,
       "radius": 3.2,
-      "height": 6.3
+      "height": 7.12
     },
     "vending-machine": {
       "at": [2.6, -0.13, 25.9],
@@ -575,10 +575,10 @@
       "fstop": 2.0
     },
     "workshop": {
-      "position": [16.6, 5.8, 46.0],
-      "target": [14.7, 2.3, 22.8],
+      "position": [16.75, 6.1, 47.6],
+      "target": [14.7, 2.6, 22.8],
       "lens": 41.5,
-      "focus": 21.66,
+      "focus": 23.29,
       "fstop": 2.0
     },
     "record-shop": {

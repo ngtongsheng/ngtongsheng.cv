@@ -39,7 +39,8 @@ EYE = 0x6FF2E2
 SIDES = {"back": ((0, DEPTH / 2, 0), (0, 0, math.pi)), "east": ((WIDTH / 2, 0, 0), (0, 0, math.pi / 2)), "west": ((-WIDTH / 2, 0, 0), (0, 0, -math.pi / 2))}
 OPENINGS = {"back": (1.2, 2.3, 1.05, 2.1), "east": (-0.45, 0.8, 1.3, 2.35), "west": (-0.9, 0.35, 1.2, 2.25)}
 LEAN_TO = (-1.7, 0.8)
-COG, COG_RADIUS, COG_TEETH = Vector((-1.15, -1.55, 5.22)), 1.1, 14
+# High enough for the teeth to pass over the ridge below them.
+COG, COG_RADIUS, COG_TEETH = Vector((-1.15, -1.55, 5.93)), 1.1, 14
 PINION_RADIUS, PINION_TEETH, PINION_ANGLE = 0.57, 7, math.radians(-24)
 
 
@@ -218,8 +219,8 @@ def _roof(shape):
         for x, z in ((x1, high),):
             shape.ball(0.1, (x, ROOF_FRONT - 0.01, z + 0.04), "satin", srgb(BRASS), detail=8)
     shape.box((2 * ROOF_HALF + 0.1, 0.14, 0.14), (0, ROOF_FRONT + 0.02, WALL + 0.01), "wood", shape.vary(FASCIA), bevel=0.03, cuts=5, wobble=0.01)
-    # A stove pipe at the back.
-    shape.lathe([(0.14, 0), (0.14, 1.0), (0.24, 1.04), (0.24, 1.1), (0.03, 1.24), (0, 1.24)], (2.1, 0.9, roof_height(2.1, 0.9) - 0.1), "satin", srgb(0x8C86A0), detail=14)
+    # A stove pipe behind the rooflight.
+    shape.lathe([(0.14, 0), (0.14, 1.0), (0.24, 1.04), (0.24, 1.1), (0.03, 1.24), (0, 1.24)], (2.1, 1.6, roof_height(2.1, 1.6) - 0.1), "satin", srgb(0x8C86A0), detail=14)
 
 
 def _pinion_at():
@@ -229,12 +230,19 @@ def _pinion_at():
 
 def _cog_stand(shape):
     """The timber frame that holds the two wheels, and the lamp that lights them at night. Returns the bulb."""
-    for hub in (COG, _pinion_at()):
+    # Each has two legs astride with a tie between them, and a strut that runs back to the strip between rooflight and ridge.
+    for hub, astride, strut_x in ((COG, 0.8, -1.22), (_pinion_at(), 0.42, 0.7)):
         back = hub + Vector((0, 0.34, 0))
         shape.tube([hub + Vector((0, 0.05, 0)), back], 0.09, "satin", srgb(IRON), detail=12)
+        top = back + Vector((0, 0.08, 0))
+        tie = []
         for side in (-1, 1):
-            x = back.x + side * 0.42
-            shape.tube([(x, back.y + 0.12, roof_height(x, back.y + 0.12)), back + Vector((0, 0.08, 0))], 0.075, "wood", shape.vary(TIMBER, 0.06), detail=8)
+            x = back.x + side * astride
+            foot = Vector((x, back.y + 0.12, roof_height(x, back.y + 0.12)))
+            shape.tube([foot, top], 0.08, "wood", shape.vary(TIMBER, 0.06), detail=8)
+            tie.append(foot.lerp(top, 0.6))
+        shape.tube(tie, 0.055, "wood", srgb(TIMBER), detail=8)
+        shape.tube([(strut_x, -0.1, roof_height(strut_x, -0.1)), top - Vector((0, 0, 0.25))], 0.065, "wood", srgb(TIMBER), detail=8)
         shape.box((0.26, 0.14, 0.26), tuple(back + Vector((0, 0.05, 0))), "wood", shape.vary(DARK_WOOD), bevel=0.04)
     foot = Vector((-2.55, ROOF_FRONT, roof_height(-2.55, ROOF_FRONT)))
     tip = COG + Vector((-1.0, -0.75, -0.55))
