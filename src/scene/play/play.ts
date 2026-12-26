@@ -9,6 +9,7 @@ import { createFollowCamera, type FollowCamera } from "./follow-camera";
 import { type Footing, footingAt } from "./footing";
 import { createRoadSand } from "./road-sand";
 import { createScooter, type Scooter } from "./scooter";
+import { withThumb } from "./steering";
 
 const MAP = "/scene/land/drive-map.json";
 /** Seconds for the camera from the orbit to the rider, and back. */
@@ -83,7 +84,7 @@ function createPlay(map: DriveMap, reducedMotion: boolean): Play {
       flown = MathUtils.clamp(flown + (drive ? step : -step), 0, 1);
       if (!drive) return;
       const { scooter, keys, footing, pose } = drive;
-      scooter.advance(seconds, keys.steering());
+      scooter.advance(seconds, withThumb(keys.steering()));
       const { x, z, heading, speed, bend } = scooter.motion;
       const under = footingAt(map.groundAt, scooter.motion);
       drive.above *= 1 - eased(seconds, SETTLE);

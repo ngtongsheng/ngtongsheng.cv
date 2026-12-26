@@ -254,6 +254,7 @@ export function Conversation({
         answering={answering}
         cafeSign={company?.company ?? null}
         playing={playing}
+        playBlocked={answering && messages.at(-1)?.text === ""}
         onPlaying={setPlaying}
       />
       {/* Folded away in globals.css, but still there: an answer goes on streaming into it. */}

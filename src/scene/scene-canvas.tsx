@@ -16,6 +16,8 @@ interface SceneCanvasProps {
   start?: string | null;
   /** True while the visitor drives the rider. Whoever shows the chat folds it away then. */
   playing: boolean;
+  /** True from sending a question until its first words. */
+  playBlocked?: boolean;
   onPlaying(playing: boolean): void;
 }
 
@@ -75,8 +77,10 @@ export function SceneCanvas({
   cafeSign = null,
   start = null,
   playing,
+  playBlocked = false,
   onPlaying,
 }: SceneCanvasProps) {
+  const islandRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [scene, setScene] = useState<CornerScene | null>(null);
   const [zoomLimit, setZoomLimit] = useState<ZoomLimit>("out");
@@ -91,13 +95,13 @@ export function SceneCanvas({
       abort.abort();
       started?.dispose();
       started = null;
+      onPlaying(false);
     };
     // The graphics card gave up on the page. The plain backdrop takes over for the rest of the visit.
     const onLost = () => {
       console.warn("The scene lost its graphics context and ended");
       end();
       setScene(null);
-      onPlaying(false);
     };
     canvas.addEventListener("webglcontextlost", onLost);
     // Loaded after hydration, in its own chunk, so the page and conversation never wait on 3D.
@@ -138,17 +142,38 @@ export function SceneCanvas({
     scene?.setCafeSign(cafeSign);
   }, [scene, cafeSign]);
 
+  // So that the keys go to the island, and the question box lets go of the screen keyboard.
+  useEffect(() => {
+    if (playing) islandRef.current?.focus({ preventScroll: true });
+  }, [playing]);
+
   return (
     <>
       {/* The backdrop gradient lives in globals.css, keyed on <html data-phase>. */}
-      <div aria-hidden="true" className="island">
+      <div
+        ref={islandRef}
+        className="island"
+        {...(playing
+          ? {
+              role: "application",
+              "aria-label":
+                "Island drive. Arrows or W, A, S, D drive; Escape leaves.",
+              tabIndex: -1,
+            }
+          : { "aria-hidden": true })}
+      >
         <canvas ref={canvasRef} data-ready={scene ? "" : undefined} />
       </div>
       {/* A fixed camera of the workbench neither zooms nor turns, and nobody drives there. */}
       {scene && start === null && (
         <>
           <ZoomControls scene={scene} limit={zoomLimit} />
-          <PlayButton scene={scene} playing={playing} onPlaying={onPlaying} />
+          <PlayButton
+            scene={scene}
+            playing={playing}
+            blocked={playBlocked}
+            onPlaying={onPlaying}
+          />
         </>
       )}
     </>
