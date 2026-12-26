@@ -32,6 +32,25 @@ function PlainText({ message }: { message: Message }) {
   );
 }
 
+/** Keeps the newest words in view in the scrolling list. The welcome alone is read from its first line. */
+function showNewestWords(list: HTMLElement) {
+  list.scrollTop = list.childElementCount > 1 ? list.scrollHeight : 0;
+}
+
+/** Fills the answer's bubble until its first words arrive. The words are for screen readers. */
+function Waiting() {
+  return (
+    <p className="waiting">
+      <span>Writing an answer</span>
+    </p>
+  );
+}
+
+function BubbleText({ message }: { message: Message }) {
+  if (!message.markdown) return <PlainText message={message} />;
+  return message.text === "" ? <Waiting /> : <MessageText text={message.text} />;
+}
+
 function bubbleClass(message: Message): string {
   return message.from === "visitor" ? "bubble asked" : "bubble";
 }
@@ -160,19 +179,16 @@ export function Conversation({ company }: { company?: CompanyContext & { link: C
   const nextId = useRef(1);
   const session = useRef<PageSession>({ started: false });
 
-  // Keep the newest words in view while the list scrolls inside its own box.
   useEffect(() => {
     const list = listRef.current;
-    if (list && messages.length > 0) list.scrollTop = list.scrollHeight;
+    if (list && messages.length > 0) showNewestWords(list);
   }, [messages]);
 
   // Also when the list itself shrinks, as it does when a screen keyboard opens.
   useEffect(() => {
     const list = listRef.current;
     if (!list) return;
-    const observer = new ResizeObserver(() => {
-      list.scrollTop = list.scrollHeight;
-    });
+    const observer = new ResizeObserver(() => showNewestWords(list));
     observer.observe(list);
     return () => observer.disconnect();
   }, []);
@@ -252,7 +268,7 @@ export function Conversation({ company }: { company?: CompanyContext & { link: C
         <div ref={listRef} className="messages" role="log" aria-live="polite" aria-label="Conversation">
           {messages.map((message) => (
             <div key={message.id} className={bubbleClass(message)}>
-              {message.markdown ? <MessageText text={message.text} /> : <PlainText message={message} />}
+              <BubbleText message={message} />
             </div>
           ))}
         </div>
