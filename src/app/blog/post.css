@@ -37,38 +37,6 @@ body:has(.post) {
   -webkit-font-smoothing: antialiased;
 }
 
-/* ---------- header band: the island's identity marks, laid out in flow above the post ---------- */
-/* globals.css pins each mark to a screen corner for the sky. Here they sit in a band that scrolls
-   away, always in day colours: the post is light only, whatever phase the island is in. */
-.blog-page .identity {
-  --panel: rgb(250 250 248 / 0.92);
-  --ink: #16181d;
-  --line: rgb(22 24 29 / 0.22);
-  --accent: #16181d;
-  --on-accent: #fafaf8;
-  --mark: #16181d;
-  display: flex;
-  align-items: center;
-  gap: var(--space-8);
-  padding: var(--space-24) max(var(--space-24), env(safe-area-inset-right, 0px)) var(--space-24)
-    max(var(--space-24), env(safe-area-inset-left, 0px));
-  background: var(--bg);
-}
-.blog-page .identity > * {
-  position: static;
-}
-.blog-page .identity > .top-right {
-  margin-left: auto;
-}
-.blog-page .identity > .logo-link {
-  display: block;
-  border-radius: 2px;
-}
-.blog-page .identity .logo {
-  display: block;
-  filter: none;
-}
-
 .wrap {
   width: 100%;
   max-width: 1200px;
@@ -1286,79 +1254,6 @@ svg.dg {
 }
 figure.fig-narrow {
   max-width: 900px;
-}
-
-/* ---------- blog index ---------- */
-.blog-index .hero h1 {
-  max-width: 14ch;
-}
-.post-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 18px;
-}
-.post-card {
-  display: grid;
-  gap: 10px;
-  padding: 24px 28px 22px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-left: 4px solid var(--line-strong);
-  border-radius: 0 var(--radius) var(--radius) 0;
-  text-decoration: none;
-  color: inherit;
-}
-.post-card:hover {
-  border-color: var(--line-strong);
-  border-left-color: var(--accent);
-}
-.post-card-meta {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  font: 600 12px / 1 var(--font-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-}
-.post-card-n {
-  color: var(--accent);
-  min-width: 2ch;
-}
-.post-card-title {
-  font-size: clamp(22px, 2.6vw, 32px);
-  line-height: 1.2;
-  letter-spacing: -0.015em;
-  margin: 0;
-  max-width: 28ch;
-}
-.post-card-desc {
-  margin: 0;
-  color: var(--ink-soft);
-  font-size: 16px;
-  line-height: 1.65;
-  max-width: 68ch;
-}
-.post-card-cta {
-  margin-top: 6px;
-  font: 600 13px / 1 var(--font-mono);
-  letter-spacing: 0.04em;
-  color: var(--accent);
-}
-.post-card-cta::after {
-  content: " \2192";
-}
-@media (prefers-reduced-motion: no-preference) {
-  .post-card {
-    transition:
-      transform 0.15s ease,
-      border-color 0.15s ease;
-  }
-  .post-card:hover {
-    transform: translateY(-2px);
-  }
 }
 
 /* ticket thread diagram: badge text must stay white on dark pill */

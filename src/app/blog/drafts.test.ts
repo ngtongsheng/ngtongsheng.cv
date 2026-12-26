@@ -7,8 +7,8 @@ import BlogPage, { posts } from "./page";
 // An own draft, so the test still holds after every real post is published.
 const draft = {
   slug: "unfinished-post",
-  eyebrow: "Test",
   title: "Unfinished post",
+  summary: "Not ready.",
   description: "Not ready.",
   draft: true,
 };

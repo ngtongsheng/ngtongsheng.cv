@@ -5,8 +5,10 @@ import { BlogScrollSpy } from "./scroll-spy";
 import "@ngtongsheng/design-system/base.css";
 import "./tokens.css";
 import "./post.css";
+import "./header.css";
+import "./list.css";
 
-// The site header band and post stylesheet are shared by every blog post, so a post page only renders its article.
+// The site header and the blog stylesheets are shared by every blog post, so a post page only renders its article.
 export default function BlogLayout({ children }: { children: ReactNode }) {
   return (
     <div className="blog-page">
