@@ -49,3 +49,10 @@ Replaced by: "Blog figures take the library's card corner", for the figure corne
 ## 2026-12-26 · Blog figures take the library's card corner
 Figures, their frames and videos use `--radius-card` of the design library (20 px), not an 8 px corner of the blog's own.
 Why: the approved mockup rounds figures like the library's cards.
+
+## 2026-12-26 · Playing figures replace the video kit
+A post's own figure plays in the page, with voice, captions and sound effects; an MP4 is made from the same code, for
+sharing only. The kit that built the chapter videos (Python scenes, HyperFrames) is deleted. The videos it made stay in
+`public/blog/video/`, apart from the one the first playing figure replaces.
+Why: one picture instead of a figure plus a video, a small download, and one way of making both.
+Rejected: two kits side by side; a video box above each figure; remaking all old videos.

@@ -53,3 +53,4 @@ them. A release waits for a check only when the change since the last release to
 | 5 | Press the music button | Music starts and stops | `src/identity/`, `public/music/` |
 | 6 | Turn and zoom the island and press Play on a real phone | Smooth, and the scooter drives | `src/scene/`, `public/scene/` |
 | 7 | Open the site in Safari | Page, island and chat work | `src/app/`, `src/conversation/`, `src/scene/` |
+| 8 | Play the figure in the agentic setup post, with sound | Voice, captions and picture run together; the still figure returns | `src/blog-figure/`, `public/blog/figure/` |
