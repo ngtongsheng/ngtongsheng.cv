@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -139,6 +140,16 @@ describe("scene:size", () => {
         `Problem: The ${step} download of a ${kind} is too big by night\n`,
       );
     });
+  });
+
+  it("adds the map of play, packed, to the whole downloads", () => {
+    exported("land", { dawn: 8, day: 8, dusk: 9, night: 9 });
+    const map = randomBytes(5000);
+    writeFileSync(join(root, "scene", "land", "drive-map.json"), map);
+    const { stdout } = check({ land: 9 });
+    expect(stdout).toMatch(/computer first .* 9 kB +of/);
+    expect(stdout).toMatch(/computer whole .* 14 kB +of/);
+    expect(stdout).toMatch(/phone whole .* 14 kB +of/);
   });
 
   it("fails on a set without a share or without one of its looks", () => {

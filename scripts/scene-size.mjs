@@ -1,9 +1,11 @@
 // Usage: pnpm scene:size [--budget art/budget.json] [--scenes public/scene]
 // Prints how much a visitor downloads by look: per set with everything, and altogether on a computer and on a phone, at first
-// and with the sharp pictures that follow the first zoom in. Exits 1 when that is more than art/budget.json allows.
+// and whole: with the sharp pictures that follow the first zoom in and the map of play. Exits 1 when that is more than
+// art/budget.json allows.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
+import { gzipSync } from "node:zlib";
 
 const LOOKS = ["dawn", "day", "dusk", "night"];
 /** One set of files for all looks each, listed in a manifest named after the folder (art/characters, art/sky). */
@@ -81,6 +83,13 @@ for (const name of readdirSync(values.scenes).sort()) {
     for (const total of totals)
       total.sizes[look] += measured[look][total.kind][total.step];
   }
+}
+/** Fetched by play only, and served compressed. */
+const playMap = join(values.scenes, "land", "drive-map.json");
+if (existsSync(playMap)) {
+  const packed = gzipSync(readFileSync(playMap)).length;
+  for (const { step, sizes } of totals)
+    if (step === "whole") for (const look of LOOKS) sizes[look] += packed;
 }
 for (const { kind, step, sizes } of totals) {
   const limit = budget[kind][step];

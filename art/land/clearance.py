@@ -47,12 +47,20 @@ def sweep(item, verts):
     return [(verts - origin) @ turn.T + origin for turn in turns]
 
 
-def standing():
-    """Corners of the triangles, (n, 3, 3), of everything that stays where it is, moving scenery at all places it sweeps."""
+def island_model():
+    """The island as it is baked, in an empty file."""
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    importlib.import_module("scenes.island").model()
+    bpy.context.view_layer.update()
+
+
+def standing(skipped=()):
+    """Corners of the triangles, (n, 3, 3), of everything that stays where it is, moving scenery at all places it sweeps.
+    Objects named in `skipped` are left out."""
     movers = set(bpy.data.collections["movers"].all_objects)
     turning = set(turning_objects())
     for item in bpy.context.scene.objects:
-        if item.type != "MESH" or item in movers or item.data.name.startswith(LEFT_OUT):
+        if item.type != "MESH" or item in movers or item.name in skipped or item.data.name.startswith(LEFT_OUT):
             continue
         soup = flatten(item)
         if len(soup.tris):
@@ -114,9 +122,7 @@ def highest():
 
 
 def main():
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    importlib.import_module("scenes.island").model()
-    bpy.context.view_layer.update()
+    island_model()
     cells = highest()
     west, east = min(c for c, _ in cells), max(c for c, _ in cells)
     north, south = min(r for _, r in cells), max(r for _, r in cells)
