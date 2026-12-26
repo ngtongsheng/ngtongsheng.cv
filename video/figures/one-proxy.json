@@ -1,0 +1,26 @@
+[
+  [
+    "Here is how it works for any user, developer or not.",
+    "A person asks an agent host in plain words, on a laptop.",
+    "The host runs skills and guard hooks, and the agent calls an internal CLI.",
+    "The CLI sends a short-lived token to one credential proxy.",
+    "The proxy checks the scope, then checks the method,",
+    "then adds the upstream credential, which only the proxy holds.",
+    "Only then does the call reach a company system: the code host,",
+    "ticketing, n8n, the BI tool or Zendesk.",
+    "Each reply then travels back to the CLI."
+  ],
+  [
+    "Every call goes through that one proxy.",
+    "It sends a call on to a company system, or to the LLM gateway, which it fronts too.",
+    "The gateway works on short key leases.",
+    "A call the proxy cannot place is denied, whether it is unclear, a 5xx or a timeout."
+  ],
+  [
+    "On the way back, the raw reply from the company",
+    "system goes through the PII scrubber first.",
+    "Presidio swaps customer data for typed placeholders.",
+    "The scrubbed reply is what returns to the CLI.",
+    "So every call goes through one proxy, and every reply is scrubbed on the way back."
+  ]
+]
