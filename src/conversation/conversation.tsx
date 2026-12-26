@@ -258,6 +258,12 @@ export function Conversation({ company }: { company?: CompanyContext & { link: C
             aria-label="Your question"
             autoComplete="off"
           />
+          {/* aria-disabled, so that it keeps the focus while an answer streams; ask() then does nothing. */}
+          <button type="submit" className="send" aria-disabled={answering} aria-label="Send" title="Send">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 19V6M6 11.5L12 5.5l6 6" />
+            </svg>
+          </button>
         </form>
       </section>
       {/* Outside .talk: its transform would pin a fixed child to the conversation instead of the page. */}
