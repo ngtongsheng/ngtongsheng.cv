@@ -229,6 +229,11 @@ body:has(.talk input:focus:not(:placeholder-shown)) .island {
   text-overflow: ellipsis;
 }
 
+/* A company page has no job post button, so the words keep clear of the pill's round end. */
+.talk input:first-child {
+  padding-left: var(--space-16);
+}
+
 .talk input::placeholder {
   color: color-mix(in srgb, var(--home-ink) 75%, var(--home-surface));
 }
@@ -307,6 +312,11 @@ body:has(.talk input:focus:not(:placeholder-shown)) .island {
   outline-color: var(--home-ink);
   outline-offset: var(--focus-offset);
   box-shadow: 0 0 0 6px var(--home-surface);
+}
+
+/* The halo would paint over the letters beside a link in a line of text, and the bubble is that surface already. */
+.talk .bubble a:focus-visible {
+  box-shadow: none;
 }
 
 .identity > * {
@@ -399,7 +409,9 @@ body:has(.talk input:focus:not(:placeholder-shown)) .island {
   z-index: 2;
   display: flex;
   min-width: 0;
-  margin: 0;
+  /* As high as Play with these, so that the row keeps its height while driving, when Play leaves it, and the chat
+     keeps its scroll place. */
+  margin: var(--space-8) 0;
   padding: 0;
 }
 
@@ -475,11 +487,11 @@ body:has(.talk input:focus:not(:placeholder-shown)) .island {
   height: 30px;
 }
 
-/* Mixed, not faded: it stays opaque over the island. */
+/* Mixed, not faded: it stays opaque over the island. The word keeps the full ink, so it reads in all four looks. */
 .play:not(.leave, .back)[aria-disabled="true"] {
   cursor: default;
   background: color-mix(in srgb, var(--yellow) 45%, var(--home-surface));
-  color: color-mix(in srgb, var(--home-ink) 60%, var(--home-surface));
+  color: var(--home-ink);
   box-shadow: none;
 }
 
@@ -658,6 +670,23 @@ body:has(.talk[inert]) :is(.talk, .notice, .zoom, .blog-link, .cv-download, .lin
   .play:not(.leave, .back) {
     height: 72px;
     font-size: 22px;
+  }
+}
+
+/* On the narrowest phones the mark and the buttons beside it close up, so that Writing does not cover it. */
+@media (max-width: 359px) {
+  .logo {
+    width: 32px;
+    padding: 0;
+  }
+
+  .top-right {
+    gap: 4px;
+  }
+
+  .blog-link,
+  .cv-download {
+    padding: 0 4px;
   }
 }
 
