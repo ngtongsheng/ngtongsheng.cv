@@ -6,7 +6,8 @@ In the browser's axes (x east, z south), rows from north to south, one character
 - ground: every second `cell` from the north-west corner, the height in steps of `step` metres, each as how far it is off
   what its west, north and north-west neighbours suggest (`MIDDLE` is not off at all),
 - taken: per cell, one bit for each layer between two of `layers`, metres above the ground,
-- closed: per cell, 1 where the scooter may not be.
+- closed: per cell, 1 where the scooter may not be,
+- shade: per look and every second cell, how much of the sun (at night the moon) reaches the rider there, 0 to `sun`.
 src/scene/play/drive-map.ts reads it. A picture to look at goes to art/out/drive-map.png.
 """
 
@@ -44,6 +45,12 @@ STEEPEST = math.tan(math.radians(27))
 RIM_ROOM = 0.7
 # Metres between the points that are tried on every triangle.
 SPACING = 0.06
+LOOKS = ("dawn", "day", "dusk", "night")
+# Metres above the ground at which a ray looks for the sun, and the steps its share is told in.
+SUN_HEIGHTS = (0.4, 0.7, 1.0, 1.3)
+SUN_STEPS = 3
+# How many cells a share is carried into places where the rider cannot be, for the blend at their edge.
+SUN_SPREAD = 2
 
 
 def rider_size():
@@ -209,6 +216,46 @@ def closed_cells(grid, ground, taken, half_width):
     return ~(free & grown(reached(fits, road), half_width + CELL / 2))
 
 
+def sun_ways():
+    """For each look the direction toward its sun, as the corner's manifest has it (browser axes, the way the light goes)."""
+    ways = {}
+    for look in LOOKS:
+        with open(os.path.join(ART, "..", "public", "scene", "corner", f"{look}.json"), encoding="utf-8") as file:
+            x, y, z = next(light["direction"] for light in json.load(file)["lights"] if light["name"] == "sun")
+        ways[look] = Vector((-x, z, -y)).normalized()
+    return ways
+
+
+def standing_tree():
+    """Everything that stands, the ground included, for rays."""
+    corners = np.concatenate(list(standing(skipped=NOT_DRAWN)))
+    return BVHTree.FromPolygons(corners.reshape(-1, 3).tolist(), np.arange(len(corners) * 3).reshape(-1, 3).tolist())
+
+
+def sun_shares(grid, ground, closed):
+    """Per look, the share of sun over every second cell, in steps of 1 / SUN_STEPS. Only the open cells are asked."""
+    x, z = grid.centres()
+    height = spread(ground(x, z))
+    tree = standing_tree()
+    shares = {}
+    for look, way in sun_ways().items():
+        lit, asked = (np.zeros((grid.rows // 2, grid.columns // 2)) for _ in range(2))
+        for row, column in zip(*np.nonzero(~closed)):
+            spot = (float(x[row, column]), float(-z[row, column]))
+            for above in SUN_HEIGHTS:
+                hit = tree.ray_cast(Vector((*spot, float(height[row, column]) + above)), way)[0]
+                lit[row // 2, column // 2] += hit is None
+                asked[row // 2, column // 2] += 1
+        share = np.where(asked > 0, lit / np.maximum(asked, 1), np.nan)
+        for _ in range(SUN_SPREAD):
+            around = np.stack([np.roll(share, shift, axis) for axis in (0, 1) for shift in (1, -1)])
+            known = (~np.isnan(around)).sum(axis=0)
+            mean = np.where(known, np.nansum(around, axis=0) / np.maximum(known, 1), np.nan)
+            share = np.where(np.isnan(share), mean, share)
+        shares[look] = np.round(np.nan_to_num(share, nan=1) * SUN_STEPS).astype(int)
+    return shares
+
+
 def residuals(steps):
     """How far each height is off what its neighbours to the west and north suggest."""
     padded = np.pad(steps, ((1, 0), (1, 0)))
@@ -219,8 +266,8 @@ def lines(codes):
     return ["".join(map(chr, row)) for row in codes.tolist()]
 
 
-def write_map(grid, steps, edges, taken, closed):
-    head = {"x": grid.x, "z": grid.z, "cell": CELL, "step": STEP, "middle": MIDDLE, "none": NONE, "layers": edges}
+def write_map(grid, steps, edges, taken, closed, shares):
+    head = {"x": grid.x, "z": grid.z, "cell": CELL, "step": STEP, "middle": MIDDLE, "none": NONE, "sun": SUN_STEPS, "layers": edges}
     grids = {"ground": lines(residuals(steps) + MIDDLE), "taken": lines(taken.astype(int) + NONE), "closed": lines(closed.astype(int) + NONE)}
 
     def plain(value):
@@ -230,6 +277,10 @@ def write_map(grid, steps, edges, taken, closed):
     entries.append(f'  "layers": [{", ".join(map(str, edges))}]')
     for name, rows in grids.items():
         entries.append(f'  "{name}": [\n' + ",\n".join(f"    {plain(row)}" for row in rows) + "\n  ]")
+    looks = []
+    for look, share in shares.items():
+        looks.append(f'    "{look}": [\n' + ",\n".join(f"      {plain(row)}" for row in lines(share + NONE)) + "\n    ]")
+    entries.append('  "shade": {\n' + ",\n".join(looks) + "\n  }")
     with open(OUT, "w", encoding="utf-8", newline="\n") as file:
         file.write("{\n" + ",\n".join(entries) + "\n}\n")
 
@@ -270,7 +321,7 @@ def main():
     steps = ground_steps(grid, ground)
     taken = layers_taken(grid, steps, edges)
     closed = closed_cells(grid, ground, taken, half_width)
-    write_map(grid, steps, edges, taken, closed)
+    write_map(grid, steps, edges, taken, closed, sun_shares(grid, ground, closed))
     write_picture(grid, ground, taken, closed)
     with open(OUT, "rb") as file:
         packed = len(gzip.compress(file.read(), 9))

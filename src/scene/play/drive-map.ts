@@ -3,6 +3,7 @@
  * the browser's axes: x east, y up, z south.
  */
 import { z } from "zod";
+import type { Manifest } from "../load-scene";
 
 const rows = z.array(z.string().min(1)).min(2);
 const mapSchema = z.object({
@@ -12,11 +13,20 @@ const mapSchema = z.object({
   step: z.number().positive(),
   middle: z.number().int(),
   none: z.number().int(),
+  sun: z.number().int().positive(),
   layers: z.array(z.number()).min(2),
   ground: rows,
   taken: rows,
   closed: rows,
+  shade: z.object({ dawn: rows, day: rows, dusk: rows, night: rows }),
 });
+
+/** Round things that the ways keep off, like the walls. */
+export interface Round {
+  x: number;
+  z: number;
+  radius: number;
+}
 
 /** Farther from anything closed than this is not told apart. */
 const MOST_ROOM = 3;
@@ -44,6 +54,10 @@ export interface DriveMap {
   takenAt(x: number, y: number, z: number): boolean;
   /** The next direction along the shortest open way to the road; nothing on the road, and where no way leads there. */
   wayToRoad(x: number, z: number): Direction | undefined;
+  /** The same ways, led round these as well. */
+  keepingOff(things: readonly Round[]): Pick<DriveMap, "wayToRoad">;
+  /** How much of a look's sun reaches the rider at a place, from 0 to 1. */
+  sunAt(look: Manifest["look"], x: number, z: number): number;
 }
 
 function unit(x: number, z: number): Direction {
@@ -167,7 +181,7 @@ export function createDriveMap(
   }
 
   /** For every cell that leads to the road, the next cell on the way; itself on the road, -1 without a way. */
-  function ways(): Int32Array {
+  function ways(room: Float32Array): Int32Array {
     const next = new Int32Array(closed.length).fill(-1);
     const length = new Float64Array(closed.length).fill(Infinity);
     const queue: number[] = [];
@@ -211,7 +225,55 @@ export function createDriveMap(
     }
     return next;
   }
-  const next = ways();
+  /** The room of each cell, with these things in the way too. */
+  function roomBeside(things: readonly Round[]): Float32Array {
+    const out = room.slice();
+    for (const { x, z, radius } of things) {
+      const reach = radius + KEEP_OFF.metres;
+      for (let south = z - reach; south <= z + reach; south += cell)
+        for (let east = x - reach; east <= x + reach; east += cell) {
+          const at = cellOf(east, south);
+          if (at < 0) continue;
+          const middle = map.x + ((at % wide) + 0.5) * cell;
+          const across = map.z + (Math.floor(at / wide) + 0.5) * cell;
+          const gap = Math.hypot(middle - x, across - z) - radius;
+          out[at] = Math.min(out[at] ?? 0, gap);
+        }
+    }
+    return out;
+  }
+
+  function wayAlong(next: Int32Array) {
+    return (x: number, z: number): Direction | undefined => {
+      const at = cellOf(x, z);
+      if (isClosed(at)) return roomAt(x, z).out;
+      const to = next[at] ?? -1;
+      if (to < 0 || to === at) return undefined;
+      return unit(
+        map.x + ((to % wide) + 0.5) * cell - x,
+        map.z + (Math.floor(to / wide) + 0.5) * cell - z,
+      );
+    };
+  }
+
+  const shades = new Map<Manifest["look"], Float32Array>();
+  function sunAt(look: Manifest["look"], x: number, z: number) {
+    let shares = shades.get(look);
+    if (!shares) {
+      shares = Float32Array.from(
+        codes(map.shade[look]),
+        (code) => (code - map.none) / map.sun,
+      );
+      shades.set(look, shares);
+    }
+    const spacing = cell * 2;
+    return blend(
+      shares,
+      map.shade[look][0]?.length ?? 0,
+      (x - map.x) / spacing - 0.5,
+      (z - map.z) / spacing - 0.5,
+    ).value;
+  }
 
   return {
     groundAt,
@@ -224,15 +286,10 @@ export function createDriveMap(
       const layer = map.layers.findIndex((edge) => above < edge) - 1;
       return layer >= 0 && ((taken[at] ?? 0) & (1 << layer)) !== 0;
     },
-    wayToRoad(x, z) {
-      const at = cellOf(x, z);
-      if (isClosed(at)) return roomAt(x, z).out;
-      const to = next[at] ?? -1;
-      if (to < 0 || to === at) return undefined;
-      return unit(
-        map.x + ((to % wide) + 0.5) * cell - x,
-        map.z + (Math.floor(to / wide) + 0.5) * cell - z,
-      );
-    },
+    wayToRoad: wayAlong(ways(room)),
+    keepingOff: (things) => ({
+      wayToRoad: wayAlong(ways(roomBeside(things))),
+    }),
+    sunAt,
   };
 }

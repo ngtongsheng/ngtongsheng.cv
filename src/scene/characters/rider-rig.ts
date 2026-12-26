@@ -11,6 +11,12 @@ const MOST_STEER = 0.45;
 const HIPS = new Vector3(0, 0.85, -0.3);
 /** `most` is what art/check-ride.py clears the roadside for. */
 const LEAN = { perPull: 0.017, most: 0.12 };
+/** Braking harder than rolling out, in m/s2, tips him forward, in radians per m/s2 more. */
+const TIP = { from: 3, per: 0.014, most: 0.08 };
+/** Below this speed he stands, and looks around by so many radians. */
+const STILL = { speed: 0.15, turns: 0.6 };
+/** How far the cat turns with the bars. */
+const CAT_TURN = 0.7;
 
 const PARTS_ON_WHEELS = ["rider-scooter", "rider-cat", "rider-flowers"];
 const TORSO = ["rider-body", "rider-head", "rider-scarf"];
@@ -40,13 +46,17 @@ export interface RigPose {
 export interface RiderRig {
   /** What was shown last. */
   readonly pose: Readonly<RigPose>;
-  /** Without `leaning` everyone sits upright in a bend. */
+  /**
+   * Without `leaning` everyone sits upright in a bend and in a stop. A rider who is `driven` by the visitor tips forward as
+   * he brakes, looks around while he stands, and his cat looks where he steers.
+   */
   show(
     pose: RigPose,
     time: number,
     delta: number,
     energy: number,
     leaning?: boolean,
+    driven?: boolean,
   ): void;
 }
 
@@ -74,6 +84,7 @@ export function createRiderRig(rider: Object3D): RiderRig {
   const scarfEnd = createScarf(scarf);
   const headTurn = head.rotation.y;
   const scarfTurn = scarf.rotation.y;
+  const catTurn = cat.rotation.y;
   const radius = WHEEL_RADIUS * rider.scale.x;
   const wheelbase = WHEELBASE * rider.scale.x;
 
@@ -82,6 +93,9 @@ export function createRiderRig(rider: Object3D): RiderRig {
   let lean = 0;
   let idle = 0;
   let flutter = 0;
+  let tip = 0;
+  let still = 0;
+  let catLooks = 0;
   let shown: RigPose = {
     position: rider.position.clone(),
     heading: rider.rotation.y,
@@ -95,8 +109,10 @@ export function createRiderRig(rider: Object3D): RiderRig {
     get pose() {
       return shown;
     },
-    show(pose, time, delta, energy, leaning = true) {
+    show(pose, time, delta, energy, leaning = true, driven = false) {
       const { position, heading, pitch, roll, speed, bend } = pose;
+      const braked =
+        delta > 0 ? (Math.abs(shown.speed) - Math.abs(speed)) / delta : 0;
       shown = { ...pose, position: position.clone() };
       before.copy(rider.position);
       rider.position.copy(position);
@@ -124,12 +140,30 @@ export function createRiderRig(rider: Object3D): RiderRig {
       lean += (pull - lean) * eased(delta, 3);
       torso.rotation.z = -lean;
       cat.rotation.z = -lean * 0.7;
+      const forward =
+        driven && leaning
+          ? MathUtils.clamp((braked - TIP.from) * TIP.per, 0, TIP.most)
+          : 0;
+      tip += (forward - tip) * eased(delta, 8);
+      torso.rotation.x = tip;
+      const stands = driven && Math.abs(speed) < STILL.speed;
+      still += ((stands ? 1 : 0) - still) * eased(delta, 1);
+      catLooks +=
+        ((driven ? steer * CAT_TURN : 0) - catLooks) * eased(delta, 6);
+      cat.rotation.y = catTurn + catLooks;
 
       // The engine shakes everything that sits on the wheels, more while an answer streams.
       idle += delta * (7 + energy * 12);
       const lift = Math.sin(idle) * (0.003 + energy * 0.004);
       for (const { part, rest } of shaken) part.position.y = rest + lift;
-      head.rotation.y = headTurn + Math.sin(time * 0.5) * 0.06 + steer * 0.6;
+      head.rotation.y =
+        headTurn +
+        MathUtils.lerp(
+          Math.sin(time * 0.5) * 0.06,
+          Math.sin(time * 0.45) * STILL.turns,
+          still,
+        ) +
+        steer * 0.6;
       scarf.rotation.y =
         scarfTurn + Math.sin(time * (2.3 + energy * 2)) * 0.035;
       const wind = Math.abs(speed);

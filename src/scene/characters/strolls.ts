@@ -1,11 +1,13 @@
 /** The cats that walk a closed path, and sit down for a moment now and then. */
 import { Euler, MathUtils, Matrix4, Quaternion, Vector3 } from "three";
 import type { Patch } from "./blob-shadows";
+import { BODY, type Body, type Visitor } from "./body";
 import { createHead, headFrame, swungTail } from "./cats";
-import { createClosedPath } from "./closed-path";
+import { type ClosedPath, createClosedPath } from "./closed-path";
 import type { Flock } from "./flock";
 import { footStep, legFrame } from "./legs";
 import type { Stroll } from "./load-characters";
+import { eased } from "./rider-rig";
 
 const SIZE = 1.1;
 /** Metres of one stride of a cat of size 1, and how high its paws go. */
@@ -47,6 +49,30 @@ export function strollAt(
   return { distance: round * far + along, pace, sit };
 }
 
+/**
+ * A cat stops when the next so many metres would take it nearer to him and this near: to a point beside his middle, toward
+ * the sidecar. It stops and sets off again this quickly, per second.
+ */
+const WARY = { ahead: 0.45, metres: 1.15, side: 0.3, pace: 8 };
+
+/** Whether a cat at `distance` of its path would walk into him. */
+export function walksInto(
+  path: ClosedPath,
+  distance: number,
+  { x, z, heading }: Visitor,
+): boolean {
+  const middle = {
+    x: x - Math.cos(heading) * WARY.side,
+    z: z + Math.sin(heading) * WARY.side,
+  };
+  const away = (along: number) => {
+    const { position } = path.at(along);
+    return Math.hypot(position.x - middle.x, position.z - middle.z);
+  };
+  const next = away(distance + WARY.ahead);
+  return next < WARY.metres && next < away(distance);
+}
+
 const UP = new Vector3(0, 1, 0);
 const AHEAD = new Vector3(0, 0, 1);
 const RIGHT = new Vector3(1, 0, 0);
@@ -76,6 +102,10 @@ export function createStrollers(
     stroll,
     path: createClosedPath(stroll.path),
     phase: index * 7.3,
+    /** Seconds it has stood still for him, how much it is going and how far it has come. */
+    lag: 0,
+    going: 1,
+    distance: strollAt(index * 7.3, stroll).distance,
     body: flock.copy("cat-walk", stroll.coat),
     head: createHead(flock, stroll.coat),
     tail: flock.copy("cat-tail", stroll.coat),
@@ -101,17 +131,41 @@ export function createStrollers(
   const spot = new Vector3();
   const size = new Vector3();
 
-  const update = (time: number) => {
+  const bodies: Body[] = cats.map(() => ({
+    x: 0,
+    y: 0,
+    z: 0,
+    radius: BODY.cat,
+  }));
+  let last = 0;
+
+  const update = (time: number, visitor: Visitor | null = null) => {
+    const passed = Math.max(0, time - last);
+    last = time;
     for (const [i, cat] of cats.entries()) {
       const { stroll, path, phase } = cat;
-      const { distance, pace, sit } = strollAt(time + phase, stroll);
+      const blocked =
+        visitor !== null && walksInto(path, cat.distance, visitor);
+      cat.going += ((blocked ? 0 : 1) - cat.going) * eased(passed, WARY.pace);
+      cat.lag += passed * (1 - cat.going);
+      const { distance, pace, sit } = strollAt(time + phase - cat.lag, stroll);
+      cat.distance = distance;
       const { position, heading, slope } = path.at(distance);
       tilt.setFromEuler(facing.set(-Math.atan(slope), heading, 0));
       root.compose(position, tilt, scale);
 
+      Object.assign(bodies[i] ?? {}, {
+        x: position.x,
+        y: position.y,
+        z: position.z,
+      });
       const strides = distance / SIZE;
+      // Paws come down while it waits.
       const bob =
-        Math.abs(Math.sin((strides / STRIDE) * Math.PI * 2)) * 0.008 * pace;
+        Math.abs(Math.sin((strides / STRIDE) * Math.PI * 2)) *
+        0.008 *
+        pace *
+        cat.going;
       body
         .copy(root)
         .multiply(move.makeTranslation(pivot.x, pivot.y + bob, pivot.z))
@@ -121,7 +175,7 @@ export function createStrollers(
 
       for (const [leg, rest] of hips.entries()) {
         const { ahead, lift } = footStep(leg, strides, STRIDE, RAISE);
-        foot.set(rest.x, lift, rest.z + ahead);
+        foot.set(rest.x, lift * cat.going, rest.z + ahead);
         hip.copy(rest);
         if (rest.z < pivot.z) {
           // The hips go down with the rump, and the hind paws come out beside it.
@@ -164,5 +218,5 @@ export function createStrollers(
     }
   };
 
-  return { patches, update };
+  return { patches, bodies, update };
 }

@@ -1,7 +1,9 @@
 /** The cats that sit or lie at their places, and the head and tail every shared cat carries. */
-import { Color, Euler, Matrix4, Quaternion, Vector3 } from "three";
+import { Color, Euler, MathUtils, Matrix4, Quaternion, Vector3 } from "three";
 import type { Patch } from "./blob-shadows";
+import { BODY, type Body, stillBody, type Visitor } from "./body";
 import type { Copy, Flock } from "./flock";
+import { createGaze } from "./gaze";
 import type { CatSpot, Seat } from "./load-characters";
 
 /** A head turns about a point this far under its middle. */
@@ -90,6 +92,9 @@ interface Perched {
   body: Copy;
   head: Head;
   tail: Copy;
+  at: readonly [number, number, number];
+  turn: number;
+  gaze: ReturnType<typeof createGaze>;
 }
 
 /** Where the cat rests: on its seat, turned with it, and laid along the slope under it. */
@@ -124,11 +129,13 @@ export function createSeatedCats(
   seats: ReadonlyMap<string, Seat>,
 ) {
   const patches: Patch[] = [];
+  const bodies: Body[] = [];
   const cats = spots.flatMap((spot, index) => {
     const seat = seats.get(spot.seat);
     if (!seat) return [];
     // A patch is flat, so on a slope there is none.
     if (!spot.slope) patches.push(patchOf(spot, seat));
+    bodies.push(stillBody(seat.at, BODY.cat));
     const { slope } = spot;
     const turn = seat.turn + (spot.turn ?? 0);
     const cat: Perched = {
@@ -140,6 +147,9 @@ export function createSeatedCats(
       body: flock.copy(`cat-${spot.pose}`, spot.coat),
       head: createHead(flock, spot.coat),
       tail: flock.copy("cat-tail", spot.coat),
+      at: seat.at,
+      turn,
+      gaze: createGaze(),
     };
     return [cat];
   });
@@ -149,7 +159,11 @@ export function createSeatedCats(
   const tail = new Matrix4();
   const breathing = new Vector3();
 
-  const update = (time: number) => {
+  const update = (
+    time: number,
+    visitor: Visitor | null = null,
+    seconds = 0,
+  ) => {
     for (const [i, cat] of cats.entries()) {
       const { base, phase, chin } = cat;
       const asleep = cat.pose === "nap";
@@ -172,13 +186,15 @@ export function createSeatedCats(
         cat.head.put(head, true);
         swungTail(tail, base, places("nap-tail"), UP, 0.05 + flick);
       } else {
+        const [x, , z] = cat.at;
+        const { share, yaw } = cat.gaze(seconds, x, z, cat.turn, visitor);
         const look =
           Math.sin(time * 0.37 + phase) * Math.sin(time * 0.13 + phase * 1.7);
         headFrame(
           head,
           base,
           places("sit-head"),
-          look * 0.6,
+          MathUtils.lerp(look * 0.6, yaw, share),
           Math.sin(time * 0.6 + phase) * 0.05 - chin,
           Math.sin(time * 0.23 + phase * 2) * 0.1,
         );
@@ -192,5 +208,5 @@ export function createSeatedCats(
     }
   };
 
-  return { patches, update };
+  return { patches, bodies, update };
 }

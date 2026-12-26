@@ -389,5 +389,5 @@ export function createFlyers(
     flock.commit();
   };
   update(0);
-  return { group, update };
+  return { group, bodies: [], update };
 }

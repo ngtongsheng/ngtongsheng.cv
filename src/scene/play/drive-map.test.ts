@@ -143,6 +143,38 @@ describe("drive map", () => {
     expect(map.takenAt(rx, ry + 1, rz)).toBe(false);
   });
 
+  it("has shade north of the cafe by day and sun on the open road", () => {
+    expect(map.sunAt("day", 3, -4.5)).toBeLessThan(0.1);
+    expect(
+      map.sunAt("day", line[0]?.[0] ?? 0, line[0]?.[2] ?? 0),
+    ).toBeGreaterThan(0.9);
+  });
+
+  it("leads round what it is told to keep off", () => {
+    const next = random(3);
+    let tried = 0;
+    while (tried < 20) {
+      let x = -25 + next() * 65;
+      let z = -20 + next() * 65;
+      if (map.roomAt(x, z).metres < 2 || offRoad(x, z) < 3) continue;
+      const way = map.wayToRoad(x, z);
+      if (!way) continue;
+      tried++;
+      const thing = { x: x + way.x * 1.5, z: z + way.z * 1.5, radius: 0.5 };
+      const led = map.keepingOff([thing]);
+      let nearest = Number.POSITIVE_INFINITY;
+      for (let steps = 0; steps < 2000; steps++) {
+        const on = led.wayToRoad(x, z);
+        if (!on) break;
+        x += on.x * 0.1;
+        z += on.z * 0.1;
+        nearest = Math.min(nearest, Math.hypot(x - thing.x, z - thing.z));
+      }
+      expect(nearest).toBeGreaterThan(thing.radius);
+      expect(offRoad(x, z)).toBeLessThan(0.25 * Math.SQRT2);
+    }
+  });
+
   it("leads from any open place to the road through open places only", () => {
     const next = random(7);
     let tried = 0;

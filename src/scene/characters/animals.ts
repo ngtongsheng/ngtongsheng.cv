@@ -3,6 +3,7 @@ import type { Matrix4, Object3D } from "three";
 import type { Manifest } from "../load-scene";
 import { nodeNamed } from "../static-parts";
 import { createBlobShadows, layPatch, type Patch } from "./blob-shadows";
+import type { Visitor } from "./body";
 import type { Cast } from "./cast";
 import { createSeatedCats } from "./cats";
 import { createFlock } from "./flock";
@@ -42,15 +43,20 @@ export function createAnimals(
   shadows.frustumCulled = false;
   flock.group.add(shadows);
 
-  const update = (time: number) => {
-    seated.update(time);
-    strollers.update(time);
-    grazing.update(time);
+  const bodies = [...seated.bodies, ...strollers.bodies, ...grazing.bodies];
+  const update = (
+    time: number,
+    visitor: Visitor | null = null,
+    seconds = 0,
+  ) => {
+    seated.update(time, visitor, seconds);
+    strollers.update(time, visitor);
+    grazing.update(time, visitor, seconds);
     for (const [i, patch] of moving.entries())
       layPatch(shadows, seated.patches.length + i, patch);
     shadows.instanceMatrix.needsUpdate = true;
     flock.commit();
   };
   update(0);
-  return { group: flock.group, update };
+  return { group: flock.group, bodies, update };
 }

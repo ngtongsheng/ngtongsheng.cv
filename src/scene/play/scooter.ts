@@ -1,5 +1,6 @@
 /** How the scooter drives, seen from above: a bicycle that turns about its rear wheel and slides along what is closed. */
 import { MathUtils } from "three";
+import type { Body } from "../characters/body";
 import { shortTurn } from "../characters/closed-path";
 import type { DriveMap } from "./drive-map";
 import type { Steering } from "./steering";
@@ -35,6 +36,8 @@ export const OUTLINE = [
 /** Pushes out of a corner before giving up, and how deep in metres still counts as out. */
 const PUSHES = 6;
 const CLOSE = 0.005;
+/** Bodies farther than this from his middle cannot touch him within a step. */
+const NEARBY = 3;
 
 export interface ScooterPlace {
   x: number;
@@ -52,7 +55,8 @@ export interface ScooterMotion extends ScooterPlace {
 
 export interface Scooter {
   readonly motion: Readonly<ScooterMotion>;
-  advance(seconds: number, steering: Steering): void;
+  /** `bodies` are people and animals where they are now. He keeps out of them as out of a wall. */
+  advance(seconds: number, steering: Steering, bodies?: readonly Body[]): void;
 }
 
 export interface ScooterGround {
@@ -105,6 +109,26 @@ export function createScooter(
   /** Where he was when he last got anywhere, and for how many seconds he should have been going since. */
   let wedged = { x: start.x, z: start.z, seconds: 0 };
 
+  /**
+   * The bodies close by, each with the room it takes in this step: its own, but never more than what is between it and
+   * him already. So one that walks up to him cannot hold him fast, and he can never get nearer than he is.
+   */
+  let around: Body[] = [];
+  const meet = (bodies: readonly Body[], place: ScooterPlace) => {
+    const circles = outlineAt(place);
+    around = bodies
+      .filter(({ x, z }) => Math.hypot(x - place.x, z - place.z) < NEARBY)
+      .map((body) => ({
+        ...body,
+        radius: Math.min(
+          body.radius,
+          ...circles.map(
+            ({ x, z, radius }) => Math.hypot(x - body.x, z - body.z) - radius,
+          ),
+        ),
+      }));
+  };
+
   /** Metres that the circle that is worst off lacks, and the way out for it. */
   const squeeze = (place: ScooterPlace) => {
     let worst = { lacks: Number.NEGATIVE_INFINITY, out: { x: 0, z: 0 } };
@@ -112,6 +136,15 @@ export function createScooter(
       const { metres, out } = ground.roomAt(x, z);
       if (radius - metres > worst.lacks)
         worst = { lacks: radius - metres, out };
+      for (const body of around) {
+        const away = Math.hypot(x - body.x, z - body.z);
+        const lacks = radius + body.radius - away;
+        if (lacks > worst.lacks && away > 0)
+          worst = {
+            lacks,
+            out: { x: (x - body.x) / away, z: (z - body.z) / away },
+          };
+      }
     }
     return worst;
   };
@@ -136,8 +169,9 @@ export function createScooter(
     };
   };
 
-  const step = (dt: number, wanted: Steering) => {
+  const step = (dt: number, wanted: Steering, bodies: readonly Body[]) => {
     const { x, z, heading } = motion;
+    meet(bodies, motion);
     let speed = nextSpeed(motion.speed, wanted, ground.sandAt(x, z), dt);
     bars += (wanted.turn - bars) * (1 - Math.exp(-BARS * dt));
     const bend = bars / (TURN.tightest + TURN.wider * speed ** 2);
@@ -200,9 +234,10 @@ export function createScooter(
     get motion() {
       return motion;
     },
-    advance(seconds, steering) {
+    advance(seconds, steering, bodies = []) {
       const steps = Math.ceil(seconds / STEP - 1e-9);
-      for (let done = 0; done < steps; done++) step(seconds / steps, steering);
+      for (let done = 0; done < steps; done++)
+        step(seconds / steps, steering, bodies);
     },
   };
 }

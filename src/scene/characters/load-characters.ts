@@ -214,8 +214,9 @@ function together(...casts: (Cast | null)[]): Cast | null {
   for (const cast of present) group.add(...cast.group.children);
   return {
     group,
-    update(time) {
-      for (const cast of present) cast.update(time);
+    bodies: present.flatMap((cast) => cast.bodies),
+    update(time, visitor, seconds) {
+      for (const cast of present) cast.update(time, visitor, seconds);
     },
   };
 }

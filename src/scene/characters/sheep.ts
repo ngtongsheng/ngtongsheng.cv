@@ -1,7 +1,9 @@
 /** The sheep graze: a step now and then round a small circle, head down, head up. */
 import { MathUtils, Matrix4, Quaternion, Vector3 } from "three";
 import type { Patch } from "./blob-shadows";
+import { BODY, type Body, type Visitor } from "./body";
 import type { Flock } from "./flock";
+import { createGaze } from "./gaze";
 import { footStep, legFrame } from "./legs";
 import type { Seat, SheepSpot } from "./load-characters";
 
@@ -70,6 +72,7 @@ export function createSheep(
         body: flock.copy("sheep-body"),
         head: flock.copy("sheep-head"),
         legs: hips.map(() => flock.copy("sheep-leg")),
+        gaze: createGaze(),
       },
     ];
   });
@@ -78,6 +81,19 @@ export function createSheep(
     size: [0.34 * size, 0.46 * size],
     turn: 0,
     strength: 0.85,
+  }));
+
+  /** Its circle's middle lies to its left, or to its right for a radius below 0. */
+  const bodies: Body[] = sheep.map(({ seat, roam }) => ({
+    x: seat.at[0],
+    y: seat.at[1],
+    z: seat.at[2],
+    radius: BODY.sheep,
+    keeps: {
+      x: seat.at[0] + Math.cos(seat.turn) * roam,
+      z: seat.at[2] - Math.sin(seat.turn) * roam,
+      radius: Math.abs(roam) + BODY.sheep,
+    },
   }));
 
   const root = new Matrix4();
@@ -90,16 +106,25 @@ export function createSheep(
   const spot = new Vector3();
   const one = new Vector3(1, 1, 1);
 
-  const update = (time: number) => {
+  const update = (
+    time: number,
+    visitor: Visitor | null = null,
+    seconds = 0,
+  ) => {
     for (const [i, animal] of sheep.entries()) {
       const { seat, size, roam, start, index } = animal;
-      const { distance, down } = grazeAt(time, index);
+      const { distance, down: grazing } = grazeAt(time, index);
       const { heading } = roamingPlace(
         seat,
         roam,
         start + distance * size,
         position,
       );
+      const { x, z } = position;
+      const { share, yaw } = animal.gaze(seconds, x, z, heading, visitor);
+      // With him about it lifts its head.
+      const down = grazing * (1 - share);
+      Object.assign(bodies[i] ?? {}, { x, z });
       turn.setFromAxisAngle(UP, heading);
       root.compose(position, turn, scale.setScalar(size));
       animal.body.put(root);
@@ -114,7 +139,8 @@ export function createSheep(
 
       // Chewing with the head down, looking about with it up.
       const chew = Math.sin(time * 7 + index) * 0.05 * down;
-      const look = Math.sin(time * 0.6 + index * 2) * 0.45 * (1 - down);
+      const about = Math.sin(time * 0.6 + index * 2) * 0.45;
+      const look = MathUtils.lerp(about, yaw, share) * (1 - down);
       turn
         .setFromAxisAngle(UP, look)
         .multiply(nod.setFromAxisAngle(RIGHT, TIP * down + chew));
@@ -130,5 +156,5 @@ export function createSheep(
     }
   };
 
-  return { patches, update };
+  return { patches, bodies, update };
 }

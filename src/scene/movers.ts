@@ -24,7 +24,8 @@ import { createLampPool, type Lamp } from "./characters/lamp-pool";
 import { lookHabits } from "./characters/look-habits";
 import { moonlit } from "./characters/moonlight";
 import { createRide } from "./characters/ride";
-import type { RigPose } from "./characters/rider-rig";
+import { eased, type RigPose } from "./characters/rider-rig";
+import { createRiderShade } from "./characters/rider-shade";
 import type { Manifest } from "./load-scene";
 import { nodeNamed } from "./static-parts";
 
@@ -36,6 +37,8 @@ const TALLEST = 2.4;
 /** Metres from the shadow lamp over which its shadow fades out and the soft patch fades in, a little sooner. */
 const SHADOW_OUT = { from: 4, to: 8.5 };
 const PATCH_IN = { from: 2.9, to: 5.5 };
+/** How quickly shade comes over him and goes, per second. */
+const SHADING = 7;
 /** Under the rig hardly any light arrives, from the lamp or from elsewhere: this share of the shadow colour. */
 const UNDERNEATH = 0.2;
 /** In the rider's own frame: one wide patch under the whole rig and a dark spot where each wheel stands. */
@@ -181,6 +184,8 @@ export interface Movers {
   dispose(): void;
   /** Where the rider was shown last. */
   readonly riderPose: Readonly<RigPose>;
+  /** From now on his sun is dimmed where `sunAt` says that the island stands in its way. */
+  shadeBy(sunAt: (x: number, z: number) => number): void;
   /**
    * `focus` is what the camera looks at: the lamps round it stay lit. The rider rides his lap unless `driven` says where
    * he is instead, and takes `rush` of the extra speed of a streaming answer.
@@ -217,6 +222,7 @@ export function createMovers({
   const rider = nodeNamed(model, "rider");
   const cafeCat = nodeNamed(model, "cafe-cat");
   const headlight = manifest.glows["glow-headlight"];
+  const riderShade = createRiderShade(rider);
   paint(rider, colours, headlight, true);
   // The cafe cat casts nothing: the table under it is baked and blocks no live light, so the
   // cat's shadow would land on the ground beneath.
@@ -258,6 +264,8 @@ export function createMovers({
   const ride = createRide(rider, road);
   let onLap = true;
   const catRest = cafeCat.scale.y;
+  let sunAt: ((x: number, z: number) => number) | null = null;
+  let sunlit = 1;
   const follow =
     key instanceof DirectionalLight
       ? followWithSun(key)
@@ -287,14 +295,23 @@ export function createMovers({
     get riderPose() {
       return ride.rig.pose;
     },
+    shadeBy(next) {
+      sunAt = next;
+    },
     update(time, delta, energy, focus, driven, rush) {
-      if (driven) ride.rig.show(driven, time, delta, energy, !reducedMotion);
+      if (driven)
+        ride.rig.show(driven, time, delta, energy, !reducedMotion, true);
       else {
         if (!onLap) ride.rejoin();
         ride.update(time, delta, energy, rush);
       }
       onLap = !driven;
       follow(rider.position);
+      const open = sunAt?.(rider.position.x, rider.position.z) ?? 1;
+      sunlit += (open - sunlit) * eased(delta, SHADING);
+      riderShade.set(sunlit);
+      // A shadow that the sun casts goes with it. The lamp's, by night, stays.
+      if (key instanceof DirectionalLight) shade.opacity = sunlit;
       // The napping cat breathes.
       cafeCat.scale.y = catRest * (1 + Math.sin(time * 1.5) * 0.018);
       const lift = 1 + energy * 0.4;

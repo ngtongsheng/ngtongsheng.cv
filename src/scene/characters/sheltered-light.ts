@@ -18,7 +18,7 @@ export interface Shelter {
 /** Higher than anyone. */
 export const OPEN: Shelter = { shadeFrom: 100, sky: 1, glow: 0 };
 /** Sun that still gets through an awning, and half the width of its soft edge in metres. */
-const THROUGH = 0.12;
+export const THROUGH = 0.12;
 const EDGE = 0.07;
 const WARM = "vec3(1.0, 0.62, 0.3)";
 

@@ -330,7 +330,7 @@ export async function createScene(
 
     if (!preparing && !play?.near) orbit.advance(realDelta);
     const resting = fixed ? restingShot(fixed, aspect) : orbit.shot(aspect);
-    play?.drive(realDelta, movers.riderPose);
+    play?.drive(realDelta, movers.riderPose, cast?.bodies);
     const driven = play?.pose ?? null;
     if (driven) riding = 1;
     riding += ((playing ? 1 : motion) - riding) * eased(realDelta, CALMING);
@@ -341,7 +341,11 @@ export async function createScene(
     play?.follow(realDelta, movers.riderPose);
     const shot = play?.shot(resting, aspect) ?? resting;
 
-    cast?.update(t);
+    // Neighbours notice him while the visitor is with him, and on his way back.
+    const { position, heading } = movers.riderPose;
+    const visitor =
+      playing || driven ? { x: position.x, z: position.z, heading } : null;
+    cast?.update(t, visitor, realDelta);
     const lift = 1 + energy * 0.4;
     const halo = 0.17 * (1 + energy * 1.8) * (1 + 0.04 * Math.sin(t * 6.1));
     for (const { glows, strength: bloom } of [
@@ -605,9 +609,10 @@ export async function createScene(
     sharpen();
     try {
       loadingPlay ??= import("./play/play").then(({ loadPlay }) =>
-        loadPlay(canvas, reducedMotion, ended.signal),
+        loadPlay(canvas, reducedMotion, look, ended.signal),
       );
       play = await loadingPlay;
+      movers.shadeBy(play.sunAt);
     } catch (error) {
       // The next press tries again.
       loadingPlay = null;

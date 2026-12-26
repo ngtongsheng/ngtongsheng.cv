@@ -1,9 +1,11 @@
 /** Hands the rider to the visitor and back. Loaded only after the play button is pressed. */
 import layout from "../../../public/scene/land/layout.json";
 import type { Shot } from "../camera";
+import type { Body } from "../characters/body";
 import { besidePath } from "../characters/closed-path";
 import { LANE, parseRoad } from "../characters/ride";
 import { eased, type RigPose } from "../characters/rider-rig";
+import type { Manifest } from "../load-scene";
 import { type DriveKeys, listenForKeys } from "./drive-keys";
 import { createDriveMap, type DriveMap } from "./drive-map";
 import { createFlight } from "./flight";
@@ -19,6 +21,8 @@ const MAP = "/scene/land/drive-map.json";
 /** How quickly he settles from the lane's own height to the map's, and tilts with the ground, per second. */
 const SETTLE = 5;
 const TILT = 10;
+/** Metres above the ground from which a body is out of the scooter's way. */
+const HIGH = 1;
 
 export interface Play {
   /** Where he is off his lap, driven by the visitor or on the way back; null while he rides it. */
@@ -31,8 +35,14 @@ export interface Play {
   leave(): void;
   /** Drives him to his lane until the visitor steers. */
   goHome(): void;
-  /** Before the rider is shown: `shown` is where he was last. */
-  drive(seconds: number, shown: Readonly<RigPose>): void;
+  /** Before the rider is shown: `shown` is where he was last, `bodies` are the people and animals. */
+  drive(
+    seconds: number,
+    shown: Readonly<RigPose>,
+    bodies?: readonly Body[],
+  ): void;
+  /** How much of the sun reaches him at a place, from 0 to 1. */
+  sunAt(x: number, z: number): number;
   /** After the rider is shown. */
   follow(seconds: number, shown: Readonly<RigPose>): void;
   /** What the camera sees, given what it would see from the orbit. */
@@ -61,6 +71,7 @@ export function createPlay(
   map: DriveMap,
   canvas: HTMLElement,
   reducedMotion: boolean,
+  look: Manifest["look"],
 ): Play {
   const ground = { ...map, sandAt: createRoadSand(layout.road) };
   const lane = besidePath(parseRoad(layout), LANE);
@@ -71,6 +82,22 @@ export function createPlay(
   /** Until it is back at the orbit. */
   let camera: FollowCamera | null = null;
 
+  /** As last told by `drive`, and the ways home round those of them that keep their place. */
+  let neighbours: readonly Body[] = [];
+  let ways: { round: readonly Body[]; map: Pick<DriveMap, "wayToRoad"> };
+  const wayHome = () => {
+    if (ways?.round !== neighbours)
+      ways = {
+        round: neighbours,
+        map: map.keepingOff(
+          // Nobody up on a roof or a shelf is in the way.
+          neighbours.flatMap(({ x, y, z, keeps }) =>
+            keeps && y - map.groundAt(x, z).y < HIGH ? [keeps] : [],
+          ),
+        ),
+      };
+    return createWayHome(ways.map, lane);
+  };
   const takeOver = (from: Readonly<RigPose>): Drive => {
     const { position, heading, pitch, roll, speed } = from;
     const place = { x: position.x, z: position.z, heading };
@@ -97,7 +124,11 @@ export function createPlay(
   };
   const move = (seconds: number, off: Drive, steering = LET_GO) => {
     const { scooter, footing, pose } = off;
-    scooter.advance(seconds, steering);
+    scooter.advance(
+      seconds,
+      steering,
+      neighbours.filter(({ x, y, z }) => y - map.groundAt(x, z).y < HIGH),
+    );
     const { x, z, heading, speed, bend } = scooter.motion;
     const under = footingAt(map.groundAt, scooter.motion);
     off.above *= 1 - eased(seconds, SETTLE);
@@ -129,14 +160,16 @@ export function createPlay(
     },
     leave() {
       endVisit();
-      if (drive) drive.home ??= createWayHome(map, lane);
+      if (drive) drive.home ??= wayHome();
     },
     goHome() {
       if (!visit) return;
       visit.letGo = false;
-      if (drive) drive.home ??= createWayHome(map, lane);
+      if (drive) drive.home ??= wayHome();
     },
-    drive(seconds, shown) {
+    sunAt: (x, z) => map.sunAt(look, x, z),
+    drive(seconds, shown, bodies = neighbours) {
+      neighbours = bodies;
       const steering = wanted();
       if (steering.ahead || steering.turn) {
         drive ??= takeOver(shown);
@@ -173,6 +206,7 @@ export function createPlay(
 export async function loadPlay(
   canvas: HTMLElement,
   reducedMotion: boolean,
+  look: Manifest["look"],
   signal: AbortSignal,
 ): Promise<Play> {
   const response = await fetch(MAP, { signal });
@@ -181,5 +215,5 @@ export async function loadPlay(
     ([x = 0, y = 0, z = 0]) => [x, y, z] as const,
   );
   const map = createDriveMap(await response.json(), line);
-  return createPlay(map, canvas, reducedMotion);
+  return createPlay(map, canvas, reducedMotion, look);
 }

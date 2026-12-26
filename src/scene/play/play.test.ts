@@ -11,6 +11,7 @@ import {
 } from "vitest";
 import day from "../../../public/scene/corner/day.json" with { type: "json" };
 import type { Shot } from "../camera";
+import type { Cast } from "../characters/cast";
 import { shortTurn } from "../characters/closed-path";
 import { createRide, islandRoad, type Ride } from "../characters/ride";
 import type { RigPose } from "../characters/rider-rig";
@@ -18,18 +19,30 @@ import { thingHeight } from "../clearance";
 import { createOrbit } from "../orbit";
 import { nodeNamed } from "../static-parts";
 import { modelIn } from "../unpack-model";
-import { fits, lane, map, openPlaces, random } from "./island-for-tests";
+import {
+  fits,
+  lane,
+  loadNeighbours,
+  map,
+  openPlaces,
+  random,
+} from "./island-for-tests";
 import { createPlay, type Play } from "./play";
+import { outlineAt } from "./scooter";
 import { holdThumb, LET_GO } from "./steering";
 
 const FRAME = 1 / 60;
 const { road } = islandRoad();
 let file: Buffer<ArrayBuffer>;
 let ride: Ride;
+let cast: Cast;
+/** Scene time, for those who walk about. */
+let time = 0;
 let onLap: boolean;
 
 beforeAll(async () => {
   file = await readFile(`public/scene/corner/${day.files.model.file}`);
+  cast = await loadNeighbours();
 });
 beforeEach(async () => {
   vi.stubGlobal("window", new EventTarget());
@@ -53,11 +66,12 @@ const newPlay = (reducedMotion = false) =>
       clientWidth: 1000,
     }) as unknown as HTMLElement,
     reducedMotion,
+    "day",
   );
 
 /** One frame in the order of create-scene. */
 function frame(play: Play, seconds = FRAME): Readonly<RigPose> {
-  play.drive(seconds, ride.rig.pose);
+  play.drive(seconds, ride.rig.pose, cast.bodies);
   const driven = play.pose;
   if (driven) ride.rig.show(driven, 0, seconds, 0);
   else {
@@ -66,6 +80,10 @@ function frame(play: Play, seconds = FRAME): Readonly<RigPose> {
   }
   onLap = !driven;
   play.follow(seconds, ride.rig.pose);
+  const { position, heading } = ride.rig.pose;
+  time += seconds;
+  const visitor = driven ? { x: position.x, z: position.z, heading } : null;
+  cast.update(time, visitor, seconds);
   return ride.rig.pose;
 }
 
@@ -108,7 +126,9 @@ describe("createPlay", () => {
     const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
     const next = random(9);
     let longest = 0;
-    for (const place of openPlaces(100, next)) {
+    const clear = ({ x, z }: { x: number; z: number }) =>
+      cast.bodies.every((body) => Math.hypot(x - body.x, z - body.z) > 2);
+    for (const place of openPlaces(130, next).filter(clear).slice(0, 100)) {
       expect(fits(place)).toBe(true);
       const play = newPlay();
       putAt(place);
@@ -155,6 +175,47 @@ describe("createPlay", () => {
     expect(longest).toBeLessThan(40);
   });
 
+  it("gets home from beside everyone who is in the open", () => {
+    const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const next = random(23);
+    let tried = 0;
+    for (const body of cast.bodies) {
+      // All ways round each of them, at about the length of the scooter.
+      for (let i = 0, found = 0; i < 200 && found < 4; i++) {
+        const turn = next() * 2 * Math.PI;
+        const away = 1.4 + next() * 0.8;
+        const place = {
+          x: body.x + Math.sin(turn) * away,
+          z: body.z + Math.cos(turn) * away,
+          heading: next() * 2 * Math.PI,
+        };
+        const free = cast.bodies.every(({ x, z, radius }) =>
+          outlineAt(place).every(
+            (circle) =>
+              Math.hypot(circle.x - x, circle.z - z) > circle.radius + radius,
+          ),
+        );
+        if (!fits(place) || !free) continue;
+        found++;
+        tried++;
+        const play = newPlay();
+        putAt(place);
+        play.enter(ride.rig.pose);
+        run(play, 2.5);
+        putAt(place);
+        holdThumb({ ahead: 1, turn: 0 });
+        frame(play);
+        holdThumb(LET_GO);
+        play.leave();
+        for (let passed = 0; play.pose && passed < 90; passed += FRAME)
+          frame(play);
+        expect(play.pose, JSON.stringify(place)).toBeNull();
+      }
+    }
+    expect(tried).toBeGreaterThan(30);
+    expect(warned).not.toHaveBeenCalled();
+  });
+
   it("goes home at a key's press, and the visitor's next steering ends it", () => {
     const play = newPlay();
     play.enter(ride.rig.pose);
@@ -182,6 +243,7 @@ describe("createPlay", () => {
       },
       new EventTarget() as HTMLElement,
       false,
+      "day",
     );
     putAt({ x: 4, z: 27, heading: 0 });
     shut.enter(ride.rig.pose);

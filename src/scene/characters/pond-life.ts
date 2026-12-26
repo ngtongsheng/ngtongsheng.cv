@@ -222,5 +222,5 @@ export function createPondLife(
   };
   update(0);
   const group = new Group().add(...flock.group.children, shadows, ripples.mesh);
-  return { group, update };
+  return { group, bodies: [], update };
 }
