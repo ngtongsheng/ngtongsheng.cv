@@ -1,6 +1,6 @@
-# Known shortcuts
+# Debt
 
-| What | Why | Fix when |
+| What | Why | When to fix |
 |---|---|---|
 | Blog post HTML (both posts: how-i-automate-my-work, how-our-agentic-setup-works) is sent twice: once as HTML, once inside the RSC payload (`dangerouslySetInnerHTML` props are serialized), ~655 KB raw / ~133 KB gzip for post 1 (post 2 not measured, similar size) | Raw injection keeps the view-source comments (loop 09 D80); a hidden page with no traffic | Due now: the second post landed in loop 11 (trigger was "real traffic or a second post"). Serve the article body from a route handler or a static file the page links in, so it is not in the RSC payload |
 | Chapter videos are MP4s in git: `public/blog/video` is 117 MB after loop 12 (72 files, 3 posts) | Consistency with post 1; no single file near GitHub's 100 MB limit (loop 12 D5) | When `public/blog/video` passes 200 MB: move videos to blob/CDN storage |

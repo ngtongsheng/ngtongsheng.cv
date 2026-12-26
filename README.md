@@ -8,17 +8,6 @@ Visitor chats, CV downloads and company pages live in the database, never in thi
 files, `.env*` (except `.env.example`) and job-application files are gitignored. `pnpm check` also runs
 `scripts/check-public-clean.ts`, which fails when tracked files hold flagged paths or terms.
 
-## Run locally
-
-```sh
-mise install
-pnpm install
-cp .env.example .env.local   # test Turnstile keys are prefilled; replace the other placeholders
-pnpm dev
-```
-
-A blog post with `draft: true` in `src/app/blog/page.tsx` shows under `pnpm dev` only; delete the flag to publish it.
-
 ## The 3D island
 
 The page is usable before the island loads, and stays on a plain backdrop without WebGL 2. Code is in `src/scene/`, the
@@ -85,10 +74,22 @@ prompt, which can be extracted: write nothing in it that cannot be public.
 shows the public page, and its company and role title stay taken.
 `pnpm company:cvs <link>` prints the page's CV downloads from the last 90 days, newest first, each with its chat.
 
-## Checks
+## Development
 
-`pnpm check` (Biome plus the public-repo guard), `pnpm typecheck`, `pnpm test`, `pnpm build`. CI runs the same on pull
-requests and main. CI uses dummy env values, see `.github/workflows/ci.yml`.
+`bash scripts/check.sh` runs all checks with dummy values; no secret is needed. It leaves a build made with those values,
+so run `pnpm build` again before `pnpm start` with real ones. `pnpm format` formats. CI runs the script on pull requests,
+`dev` and release tags. `dev` gives a preview, the live site follows `main`; see [docs/release.md](docs/release.md).
+
+### Run locally
+
+```sh
+mise install
+pnpm install
+cp .env.example .env.local   # test Turnstile keys are prefilled; replace the other placeholders
+pnpm dev
+```
+
+A blog post with `draft: true` in `src/app/blog/page.tsx` shows under `pnpm dev` only; delete the flag to publish it.
 
 See `AGENTS.md` for the stack and rules. Build plans live in the maintainer's private hub.
 
