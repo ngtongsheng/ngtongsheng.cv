@@ -58,6 +58,8 @@ interface Drive {
   pose: RigPose;
   /** Null while the visitor drives. */
   home: WayHome | null;
+  /** People and animals have shut him in on his way home, so they are no walls for the rest of it. */
+  through: boolean;
 }
 
 interface Visit {
@@ -107,6 +109,7 @@ export function createPlay(
       above: position.y - footingAt(map.groundAt, place).y,
       pose: { ...from, position: position.clone() },
       home: null,
+      through: false,
     };
   };
   const endVisit = () => {
@@ -123,11 +126,13 @@ export function createPlay(
     return visit.letGo && flight.share === 1 ? steering : LET_GO;
   };
   const move = (seconds: number, off: Drive, steering = LET_GO) => {
-    const { scooter, footing, pose } = off;
+    const { scooter, footing, pose, through } = off;
     scooter.advance(
       seconds,
       steering,
-      neighbours.filter(({ x, y, z }) => y - map.groundAt(x, z).y < HIGH),
+      neighbours.filter(
+        ({ x, y, z }) => !through && y - map.groundAt(x, z).y < HIGH,
+      ),
     );
     const { x, z, heading, speed, bend } = scooter.motion;
     const under = footingAt(map.groundAt, scooter.motion);
@@ -174,6 +179,7 @@ export function createPlay(
       if (steering.ahead || steering.turn) {
         drive ??= takeOver(shown);
         drive.home = null;
+        drive.through = false;
       }
       if (!drive) return;
       const { home, scooter } = drive;
@@ -181,7 +187,11 @@ export function createPlay(
       const next = home.steer(seconds, scooter.motion);
       // Nobody looks when he is put there from far away. The visitor's own camera goes with him.
       const unseen = visit !== null || flight.share === 0;
-      if (home.state === "stuck" && unseen) {
+      if (home.state === "stuck" && !drive.through) {
+        drive.through = true;
+        drive.home = createWayHome(map, lane);
+        move(seconds, drive, next);
+      } else if (home.state === "stuck" && unseen) {
         const { x, z } = scooter.motion;
         console.warn(
           `The rider was stuck at ${x.toFixed(2)}, ${z.toFixed(2)} and was put on his lane`,

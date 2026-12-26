@@ -11,6 +11,7 @@ import {
 } from "vitest";
 import day from "../../../public/scene/corner/day.json" with { type: "json" };
 import type { Shot } from "../camera";
+import { stillBody } from "../characters/body";
 import type { Cast } from "../characters/cast";
 import { shortTurn } from "../characters/closed-path";
 import { createRide, islandRoad, type Ride } from "../characters/ride";
@@ -216,6 +217,38 @@ describe("createPlay", () => {
     expect(warned).not.toHaveBeenCalled();
   });
 
+  it("goes through people and animals that shut him in", () => {
+    const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const place = { x: 4, z: 27, heading: 0 };
+    const ring = Array.from({ length: 16 }, (_, i) => {
+      const x = place.x + 1.9 * Math.sin((i * Math.PI) / 8);
+      const z = place.z + 1.9 * Math.cos((i * Math.PI) / 8);
+      return stillBody([x, map.groundAt(x, z).y, z], 0.35);
+    });
+    const { bodies } = cast;
+    cast.bodies = ring;
+    try {
+      const play = newPlay();
+      play.enter(ride.rig.pose);
+      run(play, 2.5);
+      putAt(place);
+      holdThumb({ ahead: 1, turn: 0 });
+      run(play, 1);
+      holdThumb(LET_GO);
+      play.goHome();
+      let before = ride.rig.pose;
+      for (let passed = 0; play.pose && passed < 40; passed += FRAME) {
+        const now = frame(play);
+        expect(now.position.distanceTo(before.position)).toBeLessThan(0.2);
+        before = now;
+      }
+      expect(play.pose).toBeNull();
+      expect(warned).not.toHaveBeenCalled();
+    } finally {
+      cast.bodies = bodies;
+    }
+  });
+
   it("goes home at a key's press, and the visitor's next steering ends it", () => {
     const play = newPlay();
     play.enter(ride.rig.pose);
@@ -254,7 +287,8 @@ describe("createPlay", () => {
     shut.leave();
     run(shut, 2.8);
     expect(shut.pose).not.toBeNull();
-    run(shut, 1);
+    // Once more without anybody in his way.
+    run(shut, 4);
     expect(shut.pose).toBeNull();
     expect(warned).toHaveBeenCalledOnce();
   });

@@ -236,6 +236,11 @@ adding or reshaping anything, and commit the file: the browser keeps its camera 
 what stands between it and its target (`src/scene/clearance.ts`). Two runs differ by one step of 25 cm in about one cell of a
 hundred, because bevelled stones never come out quite the same.
 
+`node art/run-blender.mjs art/land/drive-map.py` writes `public/scene/land/drive-map.json` for play: the height of the ground,
+what stands on it in layers, where the scooter may not go, and how much sun reaches him in each look. It bakes nothing and needs
+no GPU. Run it after the same changes as `clearance.py`, and also when the ground, the road, the rider's size or a look's sun
+changes; commit the file and run `pnpm test`, which drives on it.
+
 `node art/run-blender.mjs art/check-ride.py` drives the rider's real outline round the road and lists what it touches. Run it
 after moving anything beside the road.
 

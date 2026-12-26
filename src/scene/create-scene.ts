@@ -400,6 +400,7 @@ export async function createScene(
   const dispose = () => {
     disposed = true;
     play?.leave();
+    delete canvas.dataset.playing;
     ended.abort();
     renderer.setAnimationLoop(null);
     gestures?.dispose();
