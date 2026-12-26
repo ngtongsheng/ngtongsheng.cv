@@ -12,6 +12,8 @@ const TURNING = 0.05;
 export const ZOOM_STEP = 1.28;
 /** Steps from the whole island to the nearest place, about 12 m away. */
 const STEPS = 9;
+/** It starts one step in from the whole island. */
+const START = 1 / STEPS;
 /** Nearer than this share of the way it does not turn by itself. */
 const HALF_WAY = 0.5;
 /** Seconds without a gesture until it turns again, and how softly it stops and starts. */
@@ -77,7 +79,7 @@ interface Place {
   z: number;
 }
 
-/** The end of the zoom that is reached, or null in between. A new orbit is at "out". */
+/** The end of the zoom that is reached, or null in between. A new orbit is in between. */
 export type ZoomLimit = "in" | "out" | null;
 
 export interface Orbit {
@@ -87,7 +89,7 @@ export interface Orbit {
   zoomBy(steps: number, toward?: Spot): void;
   /** While held, as during a drag, it does not turn by itself. */
   hold(held: boolean): void;
-  /** For coming back to it from elsewhere, unseen: as it was, but whole when it was close to a spot where no place is. */
+  /** For coming back to it from elsewhere, unseen: as it was, but as at the start when it was close to a spot where no place is. */
   resume(): void;
   advance(seconds: number): void;
   shot(aspect: number): Shot;
@@ -268,7 +270,7 @@ function spotOf(shot: Shot, place: Vector3, aspect: number): Spot {
   return { x: way.dot(right) / tall / aspect, y: way.dot(up) / tall, aspect };
 }
 
-/** Starts in the south with the whole island in sight, turning. With `reducedMotion` only gestures move it, at once. */
+/** Starts in the south, one step in from the whole island, turning. With `reducedMotion` only gestures move it, at once. */
 export function createOrbit({
   reducedMotion,
   onZoomLimit,
@@ -277,8 +279,8 @@ export function createOrbit({
   onZoomLimit?: (limit: ZoomLimit) => void;
 }): Orbit {
   // `level` is the height of the ground that the gestures went to, which the near camera stands on.
-  const now = { angle: 0, near: 0, level: 0, target: { ...MIDDLE } };
-  const goal = { angle: 0, near: 0, level: 0, target: { ...MIDDLE } };
+  const now = { angle: 0, near: START, level: 0, target: { ...MIDDLE } };
+  const goal = { angle: 0, near: START, level: 0, target: { ...MIDDLE } };
   /** What the last steps nearer went to, and where the pointer was. */
   let grip: { spot: Spot; place: Vector3 } | null = null;
   let held = false;
@@ -375,10 +377,11 @@ export function createOrbit({
       held = false;
       quiet = 0;
       if (goal.near < HALF_WAY || isAtPlace(goal.target)) return;
-      goal.near = goal.level = 0;
+      goal.near = START;
+      goal.level = 0;
       goal.target = { ...MIDDLE };
       Object.assign(now, goal, { target: { ...MIDDLE } });
-      onZoomLimit?.("out");
+      onZoomLimit?.(null);
     },
     advance(seconds) {
       const delta = Math.min(seconds, LONGEST_FRAME);

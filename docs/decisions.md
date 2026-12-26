@@ -11,3 +11,6 @@
 2026-12-26 · Everybody first loads soft pictures; sharp ones follow on the first zoom in. Why: from far away nobody sees the difference, and the first download stays under 5 MB on a computer and 4 MB on a phone.
 
 2026-12-26 · Visitors can drive the scooter round the island themselves. Ground, obstacles and camera all read one map made from the Blender scene, without a physics engine; nobody falls off, crashes or scores. Its code and map load after the button; only the stick and the help line are in the page. Why: the owner asked for a character to roam with, and roaming needs no more than knowing where things stand.
+
+## 2026-12-26 · Nearer start, farther play camera
+The page opens one zoom step in from the whole island; - still leads out to all of it. Play rests 7.5 m behind the rider, the wheel goes from 4 to 11 m. Why: owner's wish.

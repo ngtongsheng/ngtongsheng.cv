@@ -87,15 +87,15 @@ describe("createLookAround", () => {
     expect(Math.abs(around.look.round)).toBeLessThan(0.02);
   });
 
-  it("changes the distance with the wheel between 4 and 9 m, not with a pinch", () => {
+  it("changes the distance with the wheel between 4 and 11 m, not with a pinch", () => {
     const wheel = (deltaY: number, ctrlKey = false) =>
       send("wheel", pad, { deltaY, deltaMode: 0, ctrlKey });
     expect(wheel(100, true).defaultPrevented).toBe(true);
-    expect(around.look.distance).toBe(6);
+    expect(around.look.distance).toBe(7.5);
     wheel(100);
-    expect(around.look.distance).toBe(6.5);
+    expect(around.look.distance).toBe(8);
     for (let i = 0; i < 30; i++) wheel(100);
-    expect(around.look.distance).toBe(9);
+    expect(around.look.distance).toBe(11);
     for (let i = 0; i < 30; i++) wheel(-100);
     expect(around.look.distance).toBe(4);
   });

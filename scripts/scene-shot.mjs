@@ -3,9 +3,9 @@
 //        [--sharp] [--still] [--phone] [--play "up:3,up+left:2"]
 // Screenshots a page in headless Chrome on the real GPU and reports fps, draw calls, the quality tier and console
 // errors, and what was loaded from /scene/. After the wait, --turn drags the island that many degrees further round,
-// counter-clockwise from above (--turn=-90 goes the other way), then --zoom presses "Zoom in" that many times; nine
-// reach the nearest place. After a zoom it waits for the sharp pictures and reports the slowest frames meanwhile.
-// --sharp zooms in and back out, for the picture from far away with sharp pictures. None of these work at a fixed
+// counter-clockwise from above (--turn=-90 goes the other way), then --zoom presses "Zoom in" that many times; the page
+// starts one step in, so eight reach the nearest place. After a zoom it waits for the sharp pictures and reports the slowest frames meanwhile.
+// --sharp zooms in and back out, for the picture from the start with sharp pictures. None of these work at a fixed
 // camera (?view=), which gets sharp pictures by itself. --still asks for reduced motion: the island does not turn. --ask then types into the chat box and submits;
 // the camera stays where it is, and on /scene-preview nothing is sent, only the answering motion starts. --series
 // writes numbered frames, out-01.jpg and so on, before it measures. --uncapped lifts the 60 Hz limit, so the
