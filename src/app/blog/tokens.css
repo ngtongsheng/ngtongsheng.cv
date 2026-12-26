@@ -35,10 +35,11 @@
   --page: var(--bg); /* the library paints the page with this one */
   --surface: #fffdf9;
   --surface-2: #f0eadc;
-  --ink-3: #5b6864; /* the quietest text; --ink and --ink-soft are the library's */
+  --ink-3: #56635f; /* the quietest text; --ink and --ink-soft are the library's */
   --line: #ddd5c3;
   --line-strong: #a39a85;
   --grid: #eae3d2;
+  --paper-line: #e6dec9; /* the grid paper under every figure */
 
   /* structure: headings, nav, gates. Not a meaning hue. */
   --accent: #2d3b63;

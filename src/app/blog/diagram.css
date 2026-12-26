@@ -237,7 +237,7 @@ svg.dg {
   text-anchor: middle;
 }
 .dg .cap-s {
-  fill: #cfc9dd;
+  fill: color-mix(in srgb, var(--ink) 20%, white);
   font-size: 14px;
   text-anchor: middle;
 }
@@ -249,16 +249,16 @@ svg.dg {
   stroke-linejoin: round;
 }
 .dg .dial {
-  fill: #1e1a2b;
+  fill: var(--ink);
 }
 .dg .dial-in {
-  fill: #2c2740;
-  stroke: #6a6482;
+  fill: color-mix(in srgb, var(--ink) 90%, white);
+  stroke: color-mix(in srgb, var(--ink) 55%, white);
   stroke-width: 1;
 }
 .dg .dial-n {
   fill: none;
-  stroke: #6a6482;
+  stroke: color-mix(in srgb, var(--ink) 55%, white);
   stroke-width: 7;
   stroke-dasharray: 3.2 6.45;
 }

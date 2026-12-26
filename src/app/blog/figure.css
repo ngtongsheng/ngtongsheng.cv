@@ -22,15 +22,21 @@ figure.fig > img {
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
 }
+/* One card for every figure, on faint grid paper. The grid stays with the drawing when it scrolls. */
 .fig-scroll {
   overflow-x: auto;
-  background: var(--surface);
+  background: var(--bg);
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
   scrollbar-width: thin;
 }
+/* The paper is on the drawing itself, so it scrolls with it. */
 .fig .fig-scroll svg.dg {
   display: block;
+  background-image:
+    linear-gradient(var(--paper-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--paper-line) 1px, transparent 1px);
+  background-size: 32px 32px;
   border-radius: var(--radius-card);
 }
 figcaption {
