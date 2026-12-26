@@ -190,6 +190,11 @@ code {
   padding-bottom: var(--space-8);
   overflow-x: auto;
   scrollbar-width: none;
+  /* The bar stops only where an item starts, so the left edge never cuts a word. */
+  scroll-snap-type: x mandatory;
+}
+.snav .wrap > * {
+  scroll-snap-align: start;
 }
 .snav .wrap::-webkit-scrollbar {
   display: none;
@@ -197,6 +202,8 @@ code {
 .snav-title {
   flex: none;
   margin-right: var(--space-8);
+  /* At rest the title keeps the bar's side padding. */
+  scroll-margin-left: var(--pad);
   font-weight: var(--weight-title);
   white-space: nowrap;
 }

@@ -10,6 +10,7 @@
   --home-line: color-mix(in srgb, var(--home-ink) 22%, transparent);
   /* The logo has no tile. The dusk sky behind it is light, although the page is dark. */
   --home-mark: #16181d;
+  --home-halo: rgb(255 255 255 / 0.9);
   --ui: var(--font-app);
   /* Space between the screen's sides and the controls: 12px on the narrowest phones, 24px from 500px on. */
   --edge: clamp(12px, calc(8vw - 16px), 24px);
@@ -23,6 +24,7 @@
 
 [data-phase="night"] {
   --home-mark: #eceef2;
+  --home-halo: rgb(0 0 0 / 0.8);
 }
 
 /* The library paints :root with its light page. Pages with the island keep the dark ground behind it. */
@@ -629,6 +631,11 @@ body:has(.talk input:focus:not(:placeholder-shown)) .island {
 /* Only the logo, the music and the way out stay while the visitor drives. `visibility` keeps the chat's scroll place. */
 body:has(.talk[inert]) :is(.talk, .notice, .zoom, .blog-link, .cv-download, .linkedin) {
   visibility: hidden;
+}
+
+/* On the road the mark passes over roofs and trees, so it gets an edge in the opposite shade. */
+body:has(.talk[inert]) .logo {
+  filter: drop-shadow(0 0 2px var(--home-halo)) drop-shadow(0 0 5px var(--home-halo));
 }
 
 /* Small print at the bottom edge. It has a surface because a light road and dark woods both pass behind it. */

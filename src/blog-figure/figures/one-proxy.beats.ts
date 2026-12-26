@@ -112,14 +112,15 @@ export const onwardCalls: { words: string; legs: [Leg, Leg] }[] = [
         seconds: 0.5,
         route: [
           [890, 270],
-          [925, 270],
+          // It waits under the arrow, clear of the arrow's label.
+          [925, 300],
         ],
       },
       {
         at: spoken("company", 2),
         seconds: 0.7,
         route: [
-          [925, 270],
+          [925, 300],
           [925, 307],
           [1003, 307],
         ],

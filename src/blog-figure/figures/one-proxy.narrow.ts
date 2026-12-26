@@ -38,6 +38,7 @@ export const narrowFrames: CameraFrame[] = [
   { at: spoken("placeholders") + 0.6, area: at(555, 575, 250), seconds: 0.8 },
   { at: spoken("scrubbed reply") + 0.55, area: at(480, 340, 250), seconds: 2 },
   { at: before(spoken("so every call")), area: at(770, 230, 300) },
-  // The whole figure at the end, small for a moment: the figure that can be swiped comes back right after it.
-  { at: before(spoken("and every")), area: { x: 0, y: 0, width: 1200, height: 660 }, seconds: 2 },
+  // The proxy and the scrubber, not the whole figure, which is too small to read here. The still figure, which can
+  // be swiped, comes back at the end.
+  { at: before(spoken("and every")), area: at(755, 470, 330), seconds: 1.2 },
 ];

@@ -33,9 +33,10 @@ export function BlogScrollSpy() {
       for (const bar of [link.parentElement, link.closest(".snav")]) {
         if (!bar) continue;
         const box = bar.getBoundingClientRect();
-        bar.scrollBy({
-          left: target.left + target.width / 2 - (box.left + box.width / 2),
-          top: target.top + target.height / 2 - (box.top + box.height / 2),
+        // To a place and not by a distance: the bar's snap stops then take the nearest one, not the next one onward.
+        bar.scrollTo({
+          left: bar.scrollLeft + target.left + target.width / 2 - (box.left + box.width / 2),
+          top: bar.scrollTop + target.top + target.height / 2 - (box.top + box.height / 2),
           behavior,
         });
       }
