@@ -1,0 +1,18 @@
+# Written by Copier. Do not edit by hand; change an answer with `copier update -d name=value`.
+_commit: v1.3.1
+_src_path: gh:ngtongsheng/project-template
+app: false
+audience: personal
+ci_os: ubuntu-latest
+ci_tag_os: []
+copyright_holder: Tong Sheng Ng
+copyright_year: 2026
+default_branch: dev
+languages:
+- node
+licence: mit
+node_dir: .
+project_name: ngtongsheng.cv
+summary: Interactive 3D resume of Tong Sheng Ng, where visitors talk to a guide that
+    answers only from the profile.
+visibility: public
