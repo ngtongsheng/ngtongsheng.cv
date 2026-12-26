@@ -44,7 +44,8 @@ Why: controls look the same as in the owner's apps, while a long read needs larg
 colours each carry a meaning that the library does not know.
 Rejected: everything from the library, which has no reading text or meaning colours; nothing from it, which keeps two sets
 of controls.
-Replaced by: "Blog figures take the library's card corner", for the figure corner only.
+Replaced by: "Blog figures take the library's card corner", for the figure corner only; "Home page on the design
+library", for the home page's use of the library.
 
 ## 2026-12-26 · Blog figures take the library's card corner
 Figures, their frames and videos use `--radius-card` of the design library (20 px), not an 8 px corner of the blog's own.
@@ -56,3 +57,12 @@ sharing only. The kit that built the chapter videos (Python scenes, HyperFrames)
 `public/blog/video/`, apart from the one the first playing figure replaces.
 Why: one picture instead of a figure plus a video, a small download, and one way of making both.
 Rejected: two kits side by side; a video box above each figure; remaking all old videos.
+
+## 2026-12-26 · Home page on the design library
+The home page takes its font, sizes, spacing, corners, buttons and focus ring from `@ngtongsheng/design-system`. It
+keeps two sets of control colours of its own, light for dawn and day, dark for dusk and night. Play is the only yellow
+control. Inter stays, only because the cafe sign is painted with it.
+Why: controls match the blog and the owner's apps, while the page lies over an island whose sky changes with the time of
+day, and Play has to be the button seen first.
+Rejected: the library's colours for every control, one set for all four looks; nothing from the library, which keeps two
+sets of controls.

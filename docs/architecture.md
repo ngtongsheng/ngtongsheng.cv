@@ -8,21 +8,23 @@ Private company links tailor the answers, the cafe sign and the CV.
 ## Parts
 - `src/app/`: the routes. The page, company pages (`[company]/[role]/`), the blog, `scene-preview/` (the island
   workbench, 404 on the live site), `robots.ts`, `sitemap.ts` and the API: session, conversation, job post, CV, company
-  logo and retention. `src/proxy.ts` sets the Content Security Policy.
+  logo and retention. `globals.css` loads `base.css` of the design library and styles the pages with the island.
+  `src/proxy.ts` sets the Content Security Policy.
 - `src/app/blog/`: `layout.tsx` loads `base.css` of the design library
   (`@ngtongsheng/design-system`), then `tokens.css` with the site's own values, then the rules: `post.css` (post page),
-  `figure.css` (figures and videos), `diagram.css` (SVG drawings), `playing-figure.css`, `header.css` and `list.css`. The first and
-  `post.css` also style bare elements and `:root`, so they must never reach the island: links between the blog and the home
-  page are plain `<a>`, and the full page load drops them.
+  `figure.css` (figures and videos), `diagram.css` (SVG drawings), `playing-figure.css`, `header.css` and `list.css`.
+  `base.css` reaches the home page too. The blog's own `tokens.css` and `post.css` style bare elements and `:root`, so
+  they must never reach the island: links between the blog and the home page are plain `<a>`, and the full page load
+  drops them.
 - `src/config/`: server environment, checked on first use (`env.ts`), and the site's own values (`site.ts`).
 - `src/conversation/`: the chat in the browser: welcome, messages, job post upload and the bot check widget.
 - `src/cv/`: the CV PDF: its lines, the plan that tailors them and the download button.
 - `src/eval/`: the questions for the answer check, and the filter that drops owner and test chats from an export.
 - `src/blog-figure/`: figures of a post that play with a voice. It adds controls to each `figure[data-figure]` and draws a
   copy of its SVG from the sound's current time. `figures/` has the drawing, the moments and the spoken words of each one.
-- `src/identity/`: the logo and the CV and music buttons.
+- `src/identity/`: the logo and the top right row: Writing, Download CV, LinkedIn and music.
 - `src/profile/`: the facts the guide answers from, and its instructions.
-- `src/scene/`: the 3D island: loading, camera, characters, water, sky and Play.
+- `src/scene/`: the 3D island: loading, camera, characters, water, sky, the zoom buttons and Play.
 - `src/server/`: what the API routes use: model calls, sessions, limits, daily cap, output rules, PDF reading,
   company pages and the database.
 - `db/`: SQL migrations, applied by `pnpm migrate`.
