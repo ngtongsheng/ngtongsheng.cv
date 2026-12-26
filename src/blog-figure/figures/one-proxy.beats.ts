@@ -327,3 +327,30 @@ export const wideFrames: CameraFrame[] = [
   { at: spoken("scrubbed reply") + 0.55, area: area(192, 163, 373, 205), seconds: 2 },
   { at: before(spoken("so every call")), area: area(0, 0, 1200, 660), seconds: 2 },
 ];
+
+export type Sound = { kind: "pop" | "thud" | "swish" | "pen" | "hum"; at: number; seconds?: number };
+
+const pop = (at: number): Sound => ({ kind: "pop", at });
+const thud = (at: number): Sound => ({ kind: "thud", at });
+const swish = ({ at, seconds }: Leg): Sound => ({ kind: "swish", at, seconds });
+
+/** What is heard under the voice. Each sound hangs on the moment of the thing that makes it. */
+export const sounds: Sound[] = [
+  // A box lands, an arrow is drawn. What is there from the first picture on is silent.
+  ...Object.values(boxMoments)
+    .filter(({ start }) => start > 0)
+    .map(({ start }) => pop(start + 0.12)),
+  ...arrowMoments.map(({ start, seconds = 0.9 }): Sound => ({ kind: "pen", at: start, seconds })),
+  // Paper on its way.
+  ...[...callLegs, firstReply.leg, ...reply.legs, ...onwardCalls.flatMap(({ legs }) => legs)].map(swish),
+  // What the paper is given, and what is stamped on it.
+  pop(call.born + 0.12),
+  pop(call.token + 0.12),
+  thud(call.scopeTick),
+  thud(call.methodTick),
+  pop(call.key + 0.55),
+  pop(leases.first + 0.12),
+  pop(leases.second + 0.12),
+  ...denials.flatMap(({ lands, stamped }) => [pop(lands), thud(stamped)]),
+  { kind: "hum", at: reply.scrubbed[0], seconds: reply.scrubbed[1] - reply.scrubbed[0] },
+];

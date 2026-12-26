@@ -1,12 +1,16 @@
-// Usage: pnpm figure:render <name> --stills <seconds...> [--size <width>x<height>]
-// Pictures of a playing figure at the given seconds, in video/out/<name>/. The figure is the one with
-// data-figure="<name>" in a blog article, drawn by the same code and CSS as on the site.
+// Usage: pnpm figure:render <name> [--stills <seconds...>] [--size <width>x<height>]
+// The film of a playing figure, or with --stills pictures of it at the given seconds, in video/out/<name>/.
+// The figure is the one with data-figure="<name>" in a blog article, drawn by the same code and CSS as on the site,
+// with the line that is being said in a band below it. The film needs `pnpm figure:sound <name>` first.
+import { existsSync } from "node:fs";
 import { glob, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { createRequire, stripTypeScriptTypes } from "node:module";
 import { extname, join, relative } from "node:path";
+import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { withChrome } from "../scripts/headless-chrome.mjs";
+import { filmFigure } from "./film.mjs";
 
 const ROOT = join(import.meta.dirname, "..");
 /** In the order of src/app/blog/layout.tsx. */
@@ -14,11 +18,13 @@ const STYLES = [
   "node_modules/@ngtongsheng/design-system/src/tokens/base.css",
   ...["tokens", "post", "figure", "diagram", "playing-figure"].map((name) => `src/app/blog/${name}.css`),
 ];
+/** Where a film goes in public/blog/video/, if not under the figure's name. */
+const FILM_NAMES = { "one-proxy": "setup-01-one-proxy" };
 /** Also the only kinds of file the server gives out. */
 const CONTENT_TYPES = { ".ts": "text/javascript", ".css": "text/css", ".woff2": "font/woff2" };
 
 function usage(problem) {
-  console.error(`${problem}\nUsage: pnpm figure:render <name> --stills <seconds...> [--size <width>x<height>]`);
+  console.error(`${problem}\nUsage: pnpm figure:render <name> [--stills <seconds...>] [--size <width>x<height>]`);
   process.exit(2);
 }
 
@@ -45,17 +51,31 @@ async function figureSvg(name) {
 
 function pageHtml(name, svg, { width, height }) {
   const links = STYLES.map((path) => `<link rel="stylesheet" href="/${path}">`).join("\n");
+  const band = Math.round((height * 150) / 1080);
+  const picture = height - band;
   return `<!doctype html>
 <meta charset="utf-8">
 ${links}
 <style>
-  .fig-scroll.is-playing { position: fixed; inset: 0; width: ${width}px; height: ${height}px; border: 0; border-radius: 0; }
+  .fig-scroll.is-playing { position: fixed; top: 0; left: 0; width: ${width}px; height: ${picture}px; border: 0; border-radius: 0; }
+  .film-caption {
+    position: fixed; left: 0; bottom: 0; box-sizing: border-box; width: ${width}px; height: ${band}px; margin: 0;
+    display: flex; align-items: center; justify-content: center; padding: 0 ${band / 3}px; max-width: none;
+    background: var(--surface); border-top: 1px solid var(--line); text-align: center;
+    font: var(--weight-label) ${(band * 40) / 150}px / 1.3 var(--font-app); color: var(--ink);
+  }
 </style>
-<div class="blog-page"><div class="post"><figure class="fig"><div class="fig-scroll is-playing">${svg}</div></figure></div></div>
+<div class="blog-page"><div class="post"><figure class="fig"><div class="fig-scroll is-playing">${svg}</div></figure><p class="film-caption"></p></div></div>
 <script type="module">
   import { draw } from "/src/blog-figure/figures/${name}.ts";
+  import { timing } from "/src/blog-figure/figures/${name}.timing.ts";
+  import { captionAt } from "/src/blog-figure/script.ts";
   const drawing = draw(document.querySelector("svg.dg"));
-  window.seek = (time) => drawing.seek(time, { width: ${width}, height: ${height} });
+  const caption = document.querySelector(".film-caption");
+  window.seek = (time) => {
+    drawing.seek(time, { width: ${width}, height: ${picture} });
+    caption.textContent = captionAt(timing.lines, time);
+  };
   // Lays out every text once, so that the browser asks for all the fonts.
   window.seek(1e6);
   document.body.getBoundingClientRect();
@@ -119,7 +139,7 @@ const [name, ...seconds] = positionals;
 const [, width, height] = values.size.match(/^(\d+)x(\d+)$/) ?? [];
 if (!name) usage("Which figure?");
 if (!width || !height) usage(`Not a size: ${values.size}`);
-if (!values.stills || seconds.length === 0) usage("Which seconds?");
+if (Boolean(values.stills) !== seconds.length > 0) usage("--stills and the seconds belong together");
 const wrong = seconds.find((second) => !/^\d+(\.\d+)?$/.test(second));
 if (wrong) usage(`Not a number of seconds: ${wrong}`);
 
@@ -132,18 +152,34 @@ function watch(method, params) {
     problems.push(`${params.response.status} ${params.response.url}`);
 }
 try {
-  const out = join(ROOT, "video/out", name);
-  await mkdir(out, { recursive: true });
-  await withChrome({ onEvent: watch }, async (send) => {
-    await openFigure(send, `http://127.0.0.1:${server.address().port}/`, size);
-    for (const second of seconds) {
-      await evaluate(send, `window.seek(${second})`);
-      const { data } = await send("Page.captureScreenshot", { format: "jpeg", quality: 92 });
-      const file = join(out, `still-${second}-${values.size}.jpg`);
-      await writeFile(file, data, "base64");
-      console.log(relative(process.cwd(), file));
-    }
-  });
+  const folder = join(ROOT, "video/out", name);
+  await mkdir(folder, { recursive: true });
+  const url = `http://127.0.0.1:${server.address().port}/`;
+  const openPage = (use) =>
+    withChrome({ onEvent: watch }, async (send) => {
+      await openFigure(send, url, size);
+      return use(async (second) => {
+        await evaluate(send, `window.seek(${second})`);
+        const { data } = await send("Page.captureScreenshot", { format: "jpeg", quality: 95 });
+        return data;
+      });
+    });
+  if (values.stills) {
+    await openPage(async (picture) => {
+      for (const second of seconds) {
+        const file = join(folder, `still-${second}-${values.size}.jpg`);
+        await writeFile(file, await picture(second), "base64");
+        console.log(relative(process.cwd(), file));
+      }
+    });
+  } else {
+    const sound = join(folder, "mix.wav");
+    if (!existsSync(sound)) throw new Error(`No sound yet: run pnpm figure:sound ${name}`);
+    const timing = pathToFileURL(join(ROOT, "src/blog-figure/figures", `${name}.timing.ts`)).href;
+    const { length } = (await import(timing)).timing;
+    const out = join(ROOT, "public/blog/video", `${FILM_NAMES[name] ?? name}.mp4`);
+    await filmFigure({ openPage, length, sound, folder, out });
+  }
 } catch (error) {
   problems.push(error.message);
 } finally {

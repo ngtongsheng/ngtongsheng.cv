@@ -11,6 +11,7 @@
     "format": "biome format --write --vcs-enabled=true --vcs-client-kind=git --vcs-use-ignore-file=true",
     "blog:shot": "node scripts/blog-shot.mjs",
     "figure:render": "node video/render.mjs",
+    "figure:sound": "node video/sound.mjs",
     "figure:voice": "uv run video/voice.py",
     "scene:bake": "node scripts/scene-bake.mjs",
     "scene:shot": "node scripts/scene-shot.mjs",
