@@ -365,6 +365,7 @@ const chrome = spawn(
   CHROME,
   [
     "--headless=new",
+    "--mute-audio",
     "--remote-debugging-port=0",
     `--user-data-dir=${profileDir}`,
     "--use-angle=d3d11",
