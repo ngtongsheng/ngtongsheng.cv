@@ -7,26 +7,21 @@ All values are synthetic or rounded.
 <div class="page">
 <header class="hero">
   <div class="wrap">
-    <p class="eyebrow">Support automation, an AI customer-service agent</p>
     <h1>An agent harness for support tickets, built on the Temporal engine we already run</h1>
     <p class="lede">Support tickets need the same few moves again and again, and a person makes most of them. I did not write a new agent runtime. I added an agent harness to Temporal, the durable workflow engine the company already runs, so each ticket gets one workflow.</p>
-    <section class="legend-card" aria-label="Colour legend">
-      <h2>What the colours mean</h2>
-      <p>Every diagram on this page uses the same colours.</p>
-      <ul class="legend">
-        <li><span class="sw human"></span><span><b>A person:</b> a step a person takes</span></li>
-        <li><span class="sw co"></span><span><b>Already ran:</b> the company engine and its services</span></li>
-        <li><span class="sw me"></span><span><b>Agent harness:</b> the layer the agent runs in</span></li>
-        <li><span class="sw hi"></span><span><b>Focus:</b> the part the story turns on</span></li>
-        <li><span class="sw alone"></span><span><b>Acts alone:</b> runs without asking, then passes a check</span></li>
-        <li><span class="sw draft"></span><span><b>Waits:</b> needs a person before it goes on</span></li>
-        <li><span class="sw deny"></span><span><b>Denied:</b> stopped, refused or never allowed</span></li>
-        <li><span class="sw warn"></span><span><b>Careful:</b> shadow mode or a default that stays off</span></li>
-        <li><span class="sw learn"></span><span><b>Lesson:</b> something a failure taught me</span></li>
-        <li><span class="sw "></span><span><b>Plain:</b> a neutral step; dashed means outside the system</span></li>
-      </ul>
-    </section>
-    <div class="leverage"><b>Result</b><span>One agent works support tickets across several live markets, and a person stays at the destructive steps.</span></div>
+    <p class="result"><b>Result:</b> One agent works support tickets across several live markets, and a person stays at the destructive steps.</p>
+    <ul class="key" aria-label="Colour key">
+      <li><span class="sw human"></span>A person</li>
+      <li><span class="sw co"></span>Already ran</li>
+      <li><span class="sw me"></span>Agent harness</li>
+      <li><span class="sw hi"></span>Where the story turns</li>
+      <li><span class="sw alone"></span>Acts alone</li>
+      <li><span class="sw draft"></span>Waits for a person</li>
+      <li><span class="sw deny"></span>Denied</li>
+      <li><span class="sw warn"></span>Shadow mode or off by default</li>
+      <li><span class="sw learn"></span>Lesson</li>
+      <li><span class="sw"></span>Plain; dashed is outside the system</li>
+    </ul>
   </div>
 </header>
 
@@ -46,7 +41,7 @@ All values are synthetic or rounded.
 <main class="wrap">
 
 <section class="sec" id="overview">
-  <div class="sec-head"><span class="sec-n">00</span><h2>The harness is a thin layer on an engine that already ran</h2></div>
+  <h2>The harness is a thin layer on an engine that already ran</h2>
   <video class="chap-video" controls preload="none" playsinline poster="/blog/video/tickets-01-thin-layer.jpg" aria-label="Video: The harness is a thin layer on an engine that already ran"><source src="/blog/video/tickets-01-thin-layer.mp4" type="video/mp4"><track kind="captions" src="/blog/video/tickets-01-thin-layer.vtt" srclang="en" label="English" default></video>
   <p class="prose">The top layer ran before the agent did. A ticketing trigger reaches a gateway, an event stream and a worker, and the worker starts a Temporal workflow. The layer below it is the agent harness. Playbooks say what the agent may do, tools let it act, and guardrails and gates decide what runs. A watchdog checks the whole thing without a model. An agent has to remember a ticket across hours and days, survive a restart and never answer one message twice, which is a lot to build into a new runtime. So I started from the engine and asked what it was missing. The worker starts one workflow for each ticket and derives its id from the ticket id, so a redelivered event finds the workflow that already exists.</p>
   <figure class="fig">
@@ -166,9 +161,9 @@ All values are synthetic or rounded.
 </section>
 
 <section class="chap" id="loop">
-  <div class="chap-head"><div class="chap-n">1</div><div class="chap-t"><h2>The agent loop is a workflow loop</h2><p class="chap-job">An agent turn is a loop. The model proposes a step, a tool runs and the result goes back to the model. A durable workflow is also a loop that holds state and timers. The engine already had the shape I needed, so I put the loop inside it.</p></div></div>
+  <div class="chap-head"><h2>The agent loop is a workflow loop</h2><p class="chap-job">An agent turn is a loop. The model proposes a step, a tool runs and the result goes back to the model. A durable workflow is also a loop that holds state and timers. The engine already had the shape I needed, so I put the loop inside it.</p></div>
   <video class="chap-video" controls preload="none" playsinline poster="/blog/video/tickets-02-agent-loop.jpg" aria-label="Video: The agent loop is a workflow loop"><source src="/blog/video/tickets-02-agent-loop.mp4" type="video/mp4"><track kind="captions" src="/blog/video/tickets-02-agent-loop.vtt" srclang="en" label="English" default></video>
-  <div class="sub-head"><span class="sub-n">1.1</span><h3>Each step is a model call and a tool run, up to a cap per turn</h3></div>
+  <h3>Each step is a model call and a tool run, up to a cap per turn</h3>
   <figure class="fig">
     <div class="fig-scroll">
 <svg class="dg" viewBox="0 0 1200 320" role="img" aria-label="The agent turn is a loop inside the workflow. An event wakes the workflow. Each step asks a small fast model through the LLM gateway, and the model proposes a tool call. A read tool runs and its result returns to the next step. A decision tool goes back to the workflow as a proposal that code checks. A turn has a step limit.">
@@ -217,7 +212,7 @@ All values are synthetic or rounded.
     <figcaption><b>A read tool loops back, and a decision tool leaves the loop for the guardrails.</b> Each model call and each tool run is a separate activity. A read tool result starts the next step, and a decision tool ends the turn.</figcaption>
   </figure>
   <p class="prose">A small fast model runs through an in-cluster LLM gateway. It classifies intake at low reasoning effort and runs turns at medium. A turn has a step limit, and the tool choice is required, so every step ends in a tool call. Read tools fetch facts, and decision tools propose an action. Before the first reply the workflow also reads the requester and scores the customer's sentiment once with the same small model. The score goes into every turn as context, so a playbook can say to acknowledge frustration first.</p>
-  <div class="sub-head"><span class="sub-n">1.2</span><h3>The wait windows are timers, so a ticket can sleep for days</h3></div>
+  <h3>The wait windows are timers, so a ticket can sleep for days</h3>
   <figure class="fig">
     <div class="fig-scroll">
 <svg class="dg" viewBox="0 0 1200 385" role="img" aria-label="The ticket lifecycle with its timers. A created ticket is classified, then claimed with an assignee and a tag. The workflow works it in the turn loop and waits for the customer. When the customer-wait window ends, one nudge goes out, and then the ticket closes out. A customer reply sends the workflow back into the loop, and a take-over or escalation hands it to a person.">
@@ -287,9 +282,9 @@ All values are synthetic or rounded.
 </section>
 
 <section class="chap" id="code">
-  <div class="chap-head"><div class="chap-n">2</div><div class="chap-t"><h2>The model proposes and code disposes</h2><p class="chap-job">A model that can close tickets and deactivate customers will sometimes propose the wrong thing. I put the closure rule in the prompt first, and prose alone failed. So the model proposes, and code decides what runs.</p></div></div>
+  <div class="chap-head"><h2>The model proposes and code disposes</h2><p class="chap-job">A model that can close tickets and deactivate customers will sometimes propose the wrong thing. I put the closure rule in the prompt first, and prose alone failed. So the model proposes, and code decides what runs.</p></div>
   <video class="chap-video" controls preload="none" playsinline poster="/blog/video/tickets-03-model-proposes.jpg" aria-label="Video: The model proposes and code disposes"><source src="/blog/video/tickets-03-model-proposes.mp4" type="video/mp4"><track kind="captions" src="/blog/video/tickets-03-model-proposes.vtt" srclang="en" label="English" default></video>
-  <div class="sub-head"><span class="sub-n">2.1</span><h3>Three checks in code stand between a proposal and a tool</h3></div>
+  <h3>Three checks in code stand between a proposal and a tool</h3>
   <figure class="fig">
     <div class="fig-scroll">
 <svg class="dg" viewBox="0 0 1200 330" role="img" aria-label="Every proposal passes three checks in code. The model proposes one tool call. Code checks that the tool is on the allow-list, that the confidence clears a floor and that the text passes its checks. A call that fails any check is refused and nothing runs. A passing call goes to shadow mode or the approval pause, and only then does the tool run.">
@@ -343,7 +338,7 @@ All values are synthetic or rounded.
     <figcaption><b>Three checks in code stand between a proposal and a tool.</b> A decision tool is schema only, so a proposal executes nothing. Code decides what runs.</figcaption>
   </figure>
   <p class="prose">The decision tools are schema only. Calling one executes nothing, it only describes what the model wants. Code then checks the allow-list, a confidence floor and the text. Only after that do shadow mode and the approval pause get their say.</p>
-  <div class="sub-head"><span class="sub-n">2.2</span><h3>The voice comes from the playbook, and one rule holds for every playbook</h3></div>
+  <h3>The voice comes from the playbook, and one rule holds for every playbook</h3>
   <figure class="fig">
     <div class="fig-scroll">
 <svg class="dg" viewBox="0 0 1200 460" role="img" aria-label="How the agent keeps our voice. A sentiment score scored once before the first reply, the playbook&#x27;s policy with its tone rules, and the playbook&#x27;s example exchanges all feed the agent turn. The turn produces a reply in our voice from a normal agent account. A global guard says the agent never claims to be human. If a customer asks whether it is a bot, the agent answers honestly or escalates silently to a person.">
@@ -402,7 +397,7 @@ All values are synthetic or rounded.
     <figcaption><b>The voice comes from the playbook, and one rule holds for every playbook.</b> Tone sits in each playbook, next to the rules it follows, and one global guard keeps the agent honest about what it is.</figcaption>
   </figure>
   <p class="prose">Before the first reply the workflow scores the customer's sentiment, and every turn reads it. Each playbook carries its own tone rules in its policy and shows a few example exchanges of what a good reply sounds like. Replies go out from a normal agent account. One guard holds for every playbook. The agent never claims to be human, so if a customer asks whether it is a bot, it answers honestly or hands the ticket to a person without a word.</p>
-  <div class="sub-head"><span class="sub-n">2.3</span><h3>One example playbook, account closure, runs through checks the model cannot talk its way past</h3></div>
+  <h3>One example playbook, account closure, runs through checks the model cannot talk its way past</h3>
   <figure class="fig">
     <div class="fig-scroll">
 <svg class="dg" viewBox="0 0 1200 530" role="img" aria-label="An account closure from request to outcome. The customer asks to close and an identity check runs. An already inactive account has nothing to close. A premium customer is offered a call with their contact point first. If they accept, the agent escalates so a person schedules and makes the call, and it never places the call. A declined call is never a reason to escalate, and the flow goes on. Eligibility is computed in code from balance and pending money. An eligible account is closed, and the close is a destructive step that pauses for human approval. Pending money, a suspension or a compliance hold escalates with a closed-set reason. A data error or no data never closes and escalates silently.">
@@ -483,7 +478,7 @@ All values are synthetic or rounded.
     <figcaption><b>A closure runs through checks the model cannot talk its way past.</b> Eligibility comes from balance and pending money computed in code, never from model prose. A data error is never a zero balance.</figcaption>
   </figure>
   <p class="prose">Account closure is one of the example playbooks. Two state machines run on every ticket. The lifecycle is the one in chapter 1, and the account-status machine has many states and gates closure. Suspended, blocked and blacklisted accounts are human-only. Eligibility comes from balance and pending money computed in code, so an unknown balance is never read as zero.</p>
-  <div class="sub-head"><span class="sub-n">2.4</span><h3>The same flow reads as a ticket thread, with an internal note at each decision</h3></div>
+  <h3>The same flow reads as a ticket thread, with an internal note at each decision</h3>
   <figure class="fig">
     <div class="fig-scroll">
 <svg class="dg" viewBox="0 0 1200 940" role="img" aria-label="An example support ticket for the account closure flow, as it appears in the ticketing platform. The customer asks to close the account. The agent&#x27;s first internal note starts the session with a sentiment read and the customer facts. The agent offers a call, the customer declines, and an internal note says the close waits for approval. A person approves, the agent tells the customer the account is closed, and the ticket is solved.">
@@ -590,9 +585,9 @@ All values are synthetic or rounded.
 </section>
 
 <section class="chap" id="people">
-  <div class="chap-head"><div class="chap-n">3</div><div class="chap-t"><h2>People keep the destructive steps, and markets open one gate at a time</h2><p class="chap-job">Most of what the agent does is easy to take back. Deactivating a customer is not, and a reply that is fine in one market can break a rule in another. I wanted a person at the first and a gate at the second.</p></div></div>
+  <div class="chap-head"><h2>People keep the destructive steps, and markets open one gate at a time</h2><p class="chap-job">Most of what the agent does is easy to take back. Deactivating a customer is not, and a reply that is fine in one market can break a rule in another. I wanted a person at the first and a gate at the second.</p></div>
   <video class="chap-video" controls preload="none" playsinline poster="/blog/video/tickets-04-people-and-gates.jpg" aria-label="Video: People keep the destructive steps, and markets open one gate at a time"><source src="/blog/video/tickets-04-people-and-gates.mp4" type="video/mp4"><track kind="captions" src="/blog/video/tickets-04-people-and-gates.vtt" srclang="en" label="English" default></video>
-  <div class="sub-head"><span class="sub-n">3.1</span><h3>A destructive step waits for a person, and the wait has an end</h3></div>
+  <h3>A destructive step waits for a person, and the wait has an end</h3>
   <figure class="fig">
     <div class="fig-scroll">
 <svg class="dg" viewBox="0 0 1200 410" role="img" aria-label="A person stays at the destructive step. The agent wants to deactivate a customer. The workflow pauses and waits for an approval signal with a timeout. A person approves on the ticket and the tool runs, or the timeout passes and nothing runs. A person can take over by reassigning the ticket, and an escalation sets a group and a tag from a closed set of reasons.">
@@ -654,7 +649,7 @@ All values are synthetic or rounded.
     <figcaption><b>A destructive step waits for a person, and the wait has an end.</b> The workflow waits for the approval signal and gives up after a set time. A take-over or an escalation hands the ticket to a person.</figcaption>
   </figure>
   <p class="prose">Deactivating a customer is the destructive tool. The workflow pauses on it and waits for the approval signal, with a timeout. A person can also take over by reassigning the ticket. An escalation sets a group and a tag from a closed set of reasons.</p>
-  <div class="sub-head"><span class="sub-n">3.2</span><h3>A market opens only when four independent gates agree</h3></div>
+  <h3>A market opens only when four independent gates agree</h3>
   <figure class="fig">
     <div class="fig-scroll">
 <svg class="dg" viewBox="0 0 1200 320" role="img" aria-label="Four independent gates open a market. A ticket passes a trigger filter, an enabled-regions config, the playbook&#x27;s own regions and the ticket&#x27;s region. If any gate is closed the agent does not act.">
@@ -714,9 +709,9 @@ All values are synthetic or rounded.
 </section>
 
 <section class="chap" id="watch">
-  <div class="chap-head"><div class="chap-n">4</div><div class="chap-t"><h2>Watching without a model</h2><p class="chap-job">The agent stopped for several days and nothing told me. The model provider had failed. I did not want a second model to judge the first, so I built a watcher from joins.</p></div></div>
+  <div class="chap-head"><h2>Watching without a model</h2><p class="chap-job">The agent stopped for several days and nothing told me. The model provider had failed. I did not want a second model to judge the first, so I built a watcher from joins.</p></div>
   <video class="chap-video" controls preload="none" playsinline poster="/blog/video/tickets-05-watching-without-a-model.jpg" aria-label="Video: Watching without a model"><source src="/blog/video/tickets-05-watching-without-a-model.mp4" type="video/mp4"><track kind="captions" src="/blog/video/tickets-05-watching-without-a-model.vtt" srclang="en" label="English" default></video>
-  <div class="sub-head"><span class="sub-n">4.1</span><h3>A watchdog made of joins replaces days of silence with an alert</h3></div>
+  <h3>A watchdog made of joins replaces days of silence with an alert</h3>
   <figure class="fig">
     <div class="fig-scroll">
 <svg class="dg" viewBox="0 0 1200 500" role="img" aria-label="Before and after the watchdog. Before, the model provider failed, the agent stopped for several days and nothing told anyone. After, a watchdog reads the observability sheet and the ticketing platform twice each and joins them with no model. A definite signal raises an outage alert in a chat channel and arms a rollback. Anything else is reported only. A coverage invariant, one owner per region, replaces counts of silent windows.">
@@ -783,9 +778,9 @@ All values are synthetic or rounded.
 </section>
 
 <section class="chap" id="hands">
-  <div class="chap-head"><div class="chap-n">5</div><div class="chap-t"><h2>The AI runs the tests, and non-developers add the playbooks</h2><p class="chap-job">A change to a support agent is only proven when real tickets run through the whole chain. A new playbook should not wait for a developer either, because the people who know the policy sit in support. I put the AI on both jobs.</p></div></div>
+  <div class="chap-head"><h2>The AI runs the tests, and non-developers add the playbooks</h2><p class="chap-job">A change to a support agent is only proven when real tickets run through the whole chain. A new playbook should not wait for a developer either, because the people who know the policy sit in support. I put the AI on both jobs.</p></div>
   <video class="chap-video" controls preload="none" playsinline poster="/blog/video/tickets-06-ai-tests-and-playbooks.jpg" aria-label="Video: The AI runs the tests, and non-developers add the playbooks"><source src="/blog/video/tickets-06-ai-tests-and-playbooks.mp4" type="video/mp4"><track kind="captions" src="/blog/video/tickets-06-ai-tests-and-playbooks.vtt" srclang="en" label="English" default></video>
-  <div class="sub-head"><span class="sub-n">5.1</span><h3>One sentence starts a smoke test, and the AI does the rest</h3></div>
+  <h3>One sentence starts a smoke test, and the AI does the rest</h3>
   <figure class="fig">
     <div class="fig-scroll">
 <svg class="dg" viewBox="0 0 1200 320" role="img" aria-label="A hands-off smoke test. I tell the AI to run a smoke test. It sets itself up by starting the worker stack and building one staging customer for each account state. It drives real tickets through the live chain in live mode, and asserts on every end-to-end scenario against ticket state and stored rows. It writes a transcript, a summary, a parity table and a defect log, and reports back. After the first sentence nobody starts or approves anything.">
@@ -846,7 +841,7 @@ All values are synthetic or rounded.
     <figcaption><b>The AI runs the whole smoke test on its own and reports back.</b> One sentence starts the run. The AI sets up, drives, asserts, writes the evidence and reports back.</figcaption>
   </figure>
   <p class="prose">I tell the AI to run a smoke test for a playbook. It starts the worker stack, builds one staging customer for each account state and drives real tickets through the live chain in live mode. It asserts on every end-to-end scenario and writes a transcript, a summary, a parity table and a defect log. Then it reports back.</p>
-  <div class="sub-head"><span class="sub-n">5.2</span><h3>A support analyst adds a playbook with no git account</h3></div>
+  <h3>A support analyst adds a playbook with no git account</h3>
   <figure class="fig">
     <div class="fig-scroll">
 <svg class="dg" viewBox="0 0 1200 465" role="img" aria-label="A non-developer adds a playbook with no git account. The requester asks in plain words. An existing data knowledge skill carries what each customer data tool returns, the ticket fields and the account-state classes. The AI skill sets up access and a branch, interviews in plain words, writes one playbook file, runs the checks and opens a draft merge request to the owners. A new tool, region or support group, an edit to an existing playbook or a lower safety value stops for a developer. The playbook runs in shadow, and the owners review it and decide when it goes live.">
@@ -925,9 +920,9 @@ All values are synthetic or rounded.
 </section>
 
 <section class="chap" id="pick">
-  <div class="chap-head"><div class="chap-n">6</div><div class="chap-t"><h2>A weekly skill picks the next playbook worth writing</h2><p class="chap-job">Support sees many ticket types and nobody can read them all. Choosing the next playbook by feel meant guessing which type was worth the work. I gave that choice to a skill that reads the data warehouse and the real threads.</p></div></div>
+  <div class="chap-head"><h2>A weekly skill picks the next playbook worth writing</h2><p class="chap-job">Support sees many ticket types and nobody can read them all. Choosing the next playbook by feel meant guessing which type was worth the work. I gave that choice to a skill that reads the data warehouse and the real threads.</p></div>
   <video class="chap-video" controls preload="none" playsinline poster="/blog/video/tickets-07-weekly-playbook-pick.jpg" aria-label="Video: A weekly skill picks the next playbook worth writing"><source src="/blog/video/tickets-07-weekly-playbook-pick.mp4" type="video/mp4"><track kind="captions" src="/blog/video/tickets-07-weekly-playbook-pick.vtt" srclang="en" label="English" default></video>
-  <div class="sub-head"><span class="sub-n">6.1</span><h3>The skill ranks by agent effort, skips what was decided and pitches the rest</h3></div>
+  <h3>The skill ranks by agent effort, skips what was decided and pitches the rest</h3>
   <figure class="fig">
     <div class="fig-scroll">
 <svg class="dg" viewBox="0 0 1200 420" role="img" aria-label="A weekly skill picks the next playbook. It asks the data warehouse which ticket types cost agents the most replies, skips types already decided in a ledger, reads a sample of real threads and judges the pattern. A hard blocker rejects the type. Otherwise it proposes the type with a score, posts a report and adds a ledger row. A person accepts or rejects, then writes the playbook.">

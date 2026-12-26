@@ -1,0 +1,492 @@
+/* The SVG diagrams of the posts: boxes, arrows, bars and their meaning colours. */
+
+/* ---------- SVG diagram primitives ---------- */
+svg.dg {
+  display: block;
+  width: 100%;
+  min-width: 880px;
+  height: auto;
+  font-family: var(--font-body);
+  font-size: 14px;
+}
+.dg text {
+  fill: var(--ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+}
+.dg .t {
+  font-weight: 650;
+}
+.dg .s {
+  fill: var(--ink-3);
+  font-size: 13px;
+}
+.dg .m {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  fill: var(--ink-soft);
+}
+.dg .h {
+  font: 600 12.5px var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  fill: var(--ink-3);
+}
+.dg .c {
+  text-anchor: middle;
+}
+.dg .e {
+  text-anchor: end;
+}
+.dg .t-lg {
+  font-size: 17px;
+}
+.dg .lbl {
+  fill: var(--ink-soft);
+  font-size: 13px;
+}
+.dg .acc-t {
+  fill: var(--accent);
+  font-weight: 600;
+}
+.dg .ok-t {
+  fill: var(--ok);
+  font-weight: 600;
+}
+.dg .bad-t {
+  fill: var(--bad);
+  font-weight: 600;
+}
+.dg .warn-t {
+  fill: var(--warn);
+  font-weight: 600;
+}
+
+.dg .d-box {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  stroke-width: var(--dg-stroke);
+}
+.dg .d-box.hi {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+}
+.dg .d-box.ext {
+  fill: var(--surface-2);
+  stroke-dasharray: 5 4;
+}
+.dg .d-box.human {
+  fill: var(--ink);
+  stroke: var(--ink);
+}
+.dg text.on-ink {
+  fill: var(--bg);
+}
+.dg .d-human-glyph {
+  fill: var(--bg);
+  stroke: none;
+}
+
+.dg .d-lane {
+  fill: var(--lane);
+}
+.dg .d-lane-h {
+  fill: var(--surface-2);
+  stroke: var(--line);
+  stroke-width: var(--dg-stroke);
+}
+.dg .d-sep {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.dg .a {
+  fill: none;
+  stroke: var(--ink-soft);
+  stroke-width: var(--dg-stroke);
+}
+.dg .a.gate {
+  stroke: var(--accent);
+}
+.dg .a.async {
+  stroke-dasharray: 6 5;
+}
+.dg .a.ok {
+  stroke: var(--ok);
+}
+.dg .a.bad {
+  stroke: var(--bad);
+}
+.dg .mk {
+  fill: var(--ink-soft);
+}
+.dg .mk.acc {
+  fill: var(--accent);
+}
+.dg .mk.ok {
+  fill: var(--ok);
+}
+.dg .mk.bad {
+  fill: var(--bad);
+}
+
+.dg .d-gate {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: var(--dg-stroke);
+}
+.dg .d-badge {
+  fill: var(--accent);
+}
+.dg text.d-badge-n {
+  fill: var(--accent-ink);
+  font-size: 13px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+.dg .d-tag {
+  fill: var(--accent);
+}
+.dg text.d-tag-t {
+  fill: var(--accent-ink);
+  font: 700 11.5px var(--font-mono);
+  letter-spacing: 0.06em;
+  text-anchor: middle;
+}
+
+.dg .d-layer {
+  fill: var(--surface);
+  stroke: var(--line);
+  stroke-width: var(--dg-stroke);
+}
+.dg .d-layer.hi {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+}
+.dg .d-chip {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  stroke-width: var(--dg-stroke);
+}
+
+.dg .d-state {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  stroke-width: var(--dg-stroke);
+}
+.dg .d-state.hi {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+}
+.dg .d-state.ok {
+  fill: var(--ok-soft);
+  stroke: var(--ok);
+}
+.dg .d-state.bad {
+  fill: var(--bad-soft);
+  stroke: var(--bad);
+}
+.dg .d-state-ring {
+  fill: none;
+  stroke: var(--ok);
+  stroke-width: var(--dg-stroke);
+}
+.dg .d-init {
+  fill: var(--ink);
+}
+
+.dg .grid-l {
+  stroke: var(--grid);
+  stroke-width: 1;
+}
+.dg .axis {
+  stroke: var(--line-strong);
+  stroke-width: 1.4;
+}
+.dg .bar {
+  fill: var(--bar-muted);
+}
+.dg .bar.hi {
+  fill: var(--accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dg .bar {
+    transition: opacity 0.15s ease;
+  }
+}
+.dg g.bar-g:hover .bar {
+  opacity: 0.8;
+}
+
+.dg .plate {
+  fill: color-mix(in srgb, #ffffff 55%, transparent);
+  stroke: var(--line-strong);
+  stroke-width: var(--dg-stroke);
+}
+.dg .cap {
+  fill: var(--ink);
+  stroke: var(--ink);
+  stroke-width: var(--dg-stroke);
+}
+.dg .cap.hi {
+  stroke: var(--accent);
+}
+.dg .cap-t {
+  fill: #ffffff;
+  font-weight: 650;
+  text-anchor: middle;
+}
+.dg .cap-s {
+  fill: #cfc9dd;
+  font-size: 14px;
+  text-anchor: middle;
+}
+.dg .cap-ic {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dg .dial {
+  fill: #1e1a2b;
+}
+.dg .dial-in {
+  fill: #2c2740;
+  stroke: #6a6482;
+  stroke-width: 1;
+}
+.dg .dial-n {
+  fill: none;
+  stroke: #6a6482;
+  stroke-width: 7;
+  stroke-dasharray: 3.2 6.45;
+}
+.dg .dial-tick {
+  stroke: #ffffff;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.dg .d-box.co,
+.dg .d-chip.co,
+.dg .d-layer.co {
+  fill: var(--sky-soft);
+  stroke: var(--sky);
+}
+.dg .d-box.me,
+.dg .d-chip.me,
+.dg .d-layer.me {
+  fill: var(--sage-soft);
+  stroke: var(--sage);
+}
+.dg .d-box.alone,
+.dg .d-chip.alone,
+.dg .d-layer.alone {
+  fill: var(--ok-soft);
+  stroke: var(--ok);
+}
+.dg .d-box.draft,
+.dg .d-chip.draft,
+.dg .d-layer.draft {
+  fill: var(--peach-soft);
+  stroke: var(--peach);
+}
+.dg .d-box.deny,
+.dg .d-chip.deny,
+.dg .d-layer.deny {
+  fill: var(--bad-soft);
+  stroke: var(--bad);
+}
+.dg .d-box.warn,
+.dg .d-chip.warn,
+.dg .d-layer.warn {
+  fill: var(--warn-soft);
+  stroke: var(--warn);
+}
+.dg .d-box.learn,
+.dg .d-chip.learn,
+.dg .d-layer.learn {
+  fill: var(--purple-soft);
+  stroke: var(--purple);
+}
+.dg .d-state.draft {
+  fill: var(--peach-soft);
+  stroke: var(--peach);
+}
+.dg .d-state.learn {
+  fill: var(--purple-soft);
+  stroke: var(--purple);
+}
+.dg .d-state.alone {
+  fill: var(--ok-soft);
+  stroke: var(--ok);
+}
+.dg .d-gate.alone {
+  fill: var(--ok-soft);
+  stroke: var(--ok);
+}
+.dg .d-gate.draft {
+  fill: var(--peach-soft);
+  stroke: var(--peach);
+}
+.dg .d-gate.deny {
+  stroke: var(--bad);
+}
+.dg .d-gate.learn {
+  stroke: var(--purple);
+}
+
+.dg .a.draft {
+  stroke: var(--peach);
+}
+.dg .a.learn {
+  stroke: var(--purple);
+}
+.dg .a.co {
+  stroke: var(--sky);
+}
+.dg .a.warn {
+  stroke: var(--warn);
+}
+.dg .mk.draft {
+  fill: var(--peach);
+}
+.dg .mk.learn {
+  fill: var(--purple);
+}
+.dg .mk.co {
+  fill: var(--sky);
+}
+.dg .mk.warn {
+  fill: var(--warn);
+}
+.dg .co-t {
+  fill: var(--sky);
+  font-weight: 600;
+}
+.dg .me-t {
+  fill: var(--sage);
+  font-weight: 600;
+}
+.dg .draft-t {
+  fill: var(--peach);
+  font-weight: 600;
+}
+.dg .learn-t {
+  fill: var(--purple);
+  font-weight: 600;
+}
+.dg .d-badge.draft {
+  fill: var(--peach);
+}
+.dg .d-badge.learn {
+  fill: var(--purple);
+}
+.dg .d-badge.alone {
+  fill: var(--ok);
+}
+.dg .d-badge.deny {
+  fill: var(--bad);
+}
+.dg .bar.deny {
+  fill: var(--bad);
+}
+.dg .bar.warn {
+  fill: var(--warn);
+}
+.dg .bar.learn {
+  fill: var(--purple);
+}
+.dg .bar.alone {
+  fill: var(--ok);
+}
+.dg .bar.draft {
+  fill: var(--peach);
+}
+.dg .bar.co {
+  fill: var(--sky);
+}
+.dg .bar.rule {
+  fill: var(--line-strong);
+}
+.dg .d-lane-h.alone {
+  fill: var(--ok-soft);
+  stroke: var(--ok);
+}
+.dg .d-lane-h.draft {
+  fill: var(--peach-soft);
+  stroke: var(--peach);
+}
+.dg .d-lane-h.deny {
+  fill: var(--bad-soft);
+  stroke: var(--bad);
+}
+
+.dg.lg text {
+  font-size: 15px;
+}
+.dg.lg .t {
+  font-size: 17px;
+}
+.dg.lg .s {
+  font-size: 16px;
+}
+.dg.lg .lbl {
+  font-size: 16px;
+}
+.dg.lg .h {
+  font-size: 14px;
+}
+.dg.lg text.d-badge-n {
+  font-size: 13px;
+}
+.dg .d-melane {
+  fill: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.dg .d-band.a {
+  fill: var(--lane);
+  /* "a" is also the arrow class, and .dg .a strokes arrows: without this every band gets a dark outline. */
+  stroke: none;
+}
+.dg .d-band.b {
+  fill: var(--surface-2);
+}
+.dg .d-sep.dash {
+  stroke-dasharray: 6 5;
+  stroke: var(--line-strong);
+}
+.dg .d-lane-h.learn {
+  fill: var(--purple-soft);
+  stroke: var(--purple);
+}
+
+/* ---------- classes that replace inline style attributes (CSP forbids style=) ---------- */
+.dg .cap-t.fs-22 {
+  font-size: 22px;
+}
+.dg .cap-t.fs-34 {
+  font-size: 34px;
+}
+.dg .t.fs-38 {
+  font-size: 38px;
+}
+.dg .t.fs-48 {
+  font-size: 48px;
+}
+.dg text.fs-12 {
+  font-size: 12px;
+}
+.dg text.fs-13 {
+  font-size: 13px;
+}
+.dg text.fs-19 {
+  font-size: 19px;
+}
+
+/* ticket thread diagram: badge text must stay white on dark pill */
+.dg text.badge-text {
+  fill: #fffdf9;
+  font-size: 12px;
+  font-weight: 700;
+}

@@ -5,6 +5,8 @@ import { BlogScrollSpy } from "./scroll-spy";
 import "@ngtongsheng/design-system/base.css";
 import "./tokens.css";
 import "./post.css";
+import "./figure.css";
+import "./diagram.css";
 import "./header.css";
 import "./list.css";
 

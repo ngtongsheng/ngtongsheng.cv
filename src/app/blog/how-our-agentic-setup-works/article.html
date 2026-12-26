@@ -11,42 +11,37 @@ Internal figures are left out; the blocks describe the design only.
 <div class="page">
 <header class="hero">
   <div class="wrap">
-    <p class="eyebrow">Our agentic setup, for developers and non-developers</p>
     <h1>How our agentic setup works</h1>
     <p class="lede">A developer wants an agent that can reach company systems. A support analyst wants the same, with no toolchain and no keys. I want both on one safe path, so we open it to non-developers first and let everyone else share it.</p>
-    <section class="legend-card" aria-label="Colour legend">
-      <h2>What the colours mean</h2>
-      <p>Every diagram on this page uses the same colours.</p>
-      <ul class="legend">
-        <li><span class="sw human"></span><span><b>A person:</b> a step a human does</span></li>
-        <li><span class="sw co"></span><span><b>Platform:</b> a shared company part</span></li>
-        <li><span class="sw hi"></span><span><b>Focus:</b> the part the story turns on</span></li>
-        <li><span class="sw alone"></span><span><b>Passes:</b> acts alone, then passes a check</span></li>
-        <li><span class="sw draft"></span><span><b>Waits:</b> a draft that needs a person</span></li>
-        <li><span class="sw deny"></span><span><b>Denied:</b> stopped or withheld</span></li>
-        <li><span class="sw warn"></span><span><b>Limit:</b> measured, best effort, or sent to a developer</span></li>
-        <li><span class="sw "></span><span><b>Plain:</b> a neutral step; dashed means outside the platform</span></li>
-      </ul>
-    </section>
+    <ul class="key" aria-label="Colour key">
+      <li><span class="sw human"></span>A person</li>
+      <li><span class="sw co"></span>Platform</li>
+      <li><span class="sw hi"></span>Where the story turns</li>
+      <li><span class="sw alone"></span>Acts alone, then passes</li>
+      <li><span class="sw draft"></span>Waits for a person</li>
+      <li><span class="sw deny"></span>Denied</li>
+      <li><span class="sw warn"></span>Limit</li>
+      <li><span class="sw"></span>Plain; dashed is outside the platform</li>
+    </ul>
   </div>
 </header>
 
 <nav class="snav" aria-label="Sections">
   <div class="wrap">
     <span class="snav-title">Agentic setup</span>
-    <a href="#overview"><i>00</i>Overview</a>
-    <a href="#open"><i>01</i>Non-developers</a>
-    <a href="#n8n"><i>02</i>n8n</a>
-    <a href="#shared"><i>03</i>CLI and skills</a>
-    <a href="#keys"><i>04</i>Keys</a>
-    <a href="#scrub"><i>05</i>Scrubbing</a>
+    <a href="#overview">Overview</a>
+    <a href="#open">Non-developers</a>
+    <a href="#n8n">n8n</a>
+    <a href="#shared">CLI and skills</a>
+    <a href="#keys">Keys</a>
+    <a href="#scrub">Scrubbing</a>
   </div>
 </nav>
 
 <main class="wrap">
 
 <section class="sec" id="overview">
-  <div class="sec-head"><span class="sec-n">00</span><h2>One proxy sits between every user and every company system</h2></div>
+  <h2>One proxy sits between every user and every company system</h2>
   <video class="chap-video" controls preload="none" playsinline poster="/blog/video/setup-01-one-proxy.jpg" aria-label="Video: One proxy sits between every user and every company system"><source src="/blog/video/setup-01-one-proxy.mp4" type="video/mp4"><track kind="captions" src="/blog/video/setup-01-one-proxy.vtt" srclang="en" label="English" default></video>
   <p class="prose">Here is how it works for any user, developer or not. A person works through an agent host on a laptop. The agent calls an internal CLI with a short-lived token. Every call goes through one credential proxy, and the reply is scrubbed on the way back. The same proxy fronts the LLM gateway.</p>
   <figure class="fig">
@@ -163,9 +158,9 @@ Support playbooks
 - Stop rules send new tools, new regions and changes to existing playbooks to a developer.
 -->
 <section class="chap" id="open">
-  <div class="chap-head"><div class="chap-n">1</div><div class="chap-t"><h2>Opening it to non-developers</h2><p class="chap-job">A support analyst needs an answer from a company system, and an ops lead needs a workflow. The usual path asks for a toolchain, a code host account and a set of secrets, and each one is a reason to wait for a developer. Everything else on this page exists to make this path safe.</p></div></div>
+  <div class="chap-head"><h2>Opening it to non-developers</h2><p class="chap-job">A support analyst needs an answer from a company system, and an ops lead needs a workflow. The usual path asks for a toolchain, a code host account and a set of secrets, and each one is a reason to wait for a developer. Everything else on this page exists to make this path safe.</p></div>
   <video class="chap-video" controls preload="none" playsinline poster="/blog/video/setup-02-opening-it-to-non-developers.jpg" aria-label="Video: Opening it to non-developers"><source src="/blog/video/setup-02-opening-it-to-non-developers.mp4" type="video/mp4"><track kind="captions" src="/blog/video/setup-02-opening-it-to-non-developers.vtt" srclang="en" label="English" default></video>
-  <div class="sub-head"><span class="sub-n">1.1</span><h3>One install and one sign-in replace the toolchain</h3></div>
+  <h3>One install and one sign-in replace the toolchain</h3>
   <figure class="fig">
     <div class="fig-scroll">
 <svg class="dg" viewBox="-8 0 1216 330" role="img" aria-label="Five steps from nothing to read-only access. A one-line installer sets up git, a runtime manager and a pinned runtime. A browser sign-in follows. The platform issues a short-lived token, the smallest set of permissions applies, and access starts read only. A headless session logs in in two steps and then resumes.">
@@ -222,7 +217,7 @@ Support playbooks
   </figure>
   <p class="prose">The one-line installer sets up git, a runtime manager, a pinned runtime and the platform binary. Sign-in is a browser step. The proxy then issues its own token, valid for a short time and renewable. A non-developer gets the smallest set of permissions. A headless session logs in in two steps.</p>
   <p class="prose">What changed is that a non-developer needs no toolchain setup, no code host account and no secret to start.</p>
-  <div class="sub-head"><span class="sub-n">1.2</span><h3>A change ships without a code host account</h3></div>
+  <h3>A change ships without a code host account</h3>
   <figure class="fig">
     <div class="fig-scroll">
 <svg class="dg" viewBox="0 0 1200 300" role="img" aria-label="How a non-developer ships a change without a code host account. A non-developer clones through read-only git on the proxy, pushes only to one branch prefix, and opens a draft merge request that code owners review. A push to any other branch is denied.">
@@ -270,7 +265,7 @@ Support playbooks
     <figcaption><b>A change from a non-developer arrives as a draft that code owners review.</b> The proxy allows a push to one branch prefix only, and the merge request opens as a draft.</figcaption>
   </figure>
   <p class="prose">Git goes through the proxy, which exists for restricted users who must not have direct access. A push is allowed to one branch prefix only. It opens a draft merge request that code owners review.</p>
-  <div class="sub-head"><span class="sub-n">1.3</span><h3>A support playbook goes in without git</h3></div>
+  <h3>A support playbook goes in without git</h3>
   <figure class="fig">
     <div class="fig-scroll">
 <svg class="dg" viewBox="0 0 1200 380" role="img" aria-label="How a support playbook is added in shadow mode. A non-developer describes the playbook in plain words. The playbook skill adds it in shadow mode with no git knowledge, and the skill never sets it to enabled. Owners review it. A new tool, a new region or a change to an existing playbook stops and goes to a developer.">
@@ -321,9 +316,9 @@ Support playbooks
 </section>
 
 <section class="chap" id="n8n">
-  <div class="chap-head"><div class="chap-n">2</div><div class="chap-t"><h2>A non-developer builds an n8n workflow</h2><p class="chap-job">An ops analyst knows exactly which workflow they need. The usual path hands the work to a developer, because a mistake on a live workflow messages real people, and a log can hold customer data. There are two ways in. The analyst can work on the code repo like a developer, or build their own workflow in n8n. In both, every risky step stays off the live workflow.</p></div></div>
+  <div class="chap-head"><h2>A non-developer builds an n8n workflow</h2><p class="chap-job">An ops analyst knows exactly which workflow they need. The usual path hands the work to a developer, because a mistake on a live workflow messages real people, and a log can hold customer data. There are two ways in. The analyst can work on the code repo like a developer, or build their own workflow in n8n. In both, every risky step stays off the live workflow.</p></div>
   <video class="chap-video" controls preload="none" playsinline poster="/blog/video/setup-03-non-developer-builds-n8n-workflow.jpg" aria-label="Video: A non-developer builds an n8n workflow"><source src="/blog/video/setup-03-non-developer-builds-n8n-workflow.mp4" type="video/mp4"><track kind="captions" src="/blog/video/setup-03-non-developer-builds-n8n-workflow.vtt" srclang="en" label="English" default></video>
-  <div class="sub-head"><span class="sub-n">2.1</span><h3>A non-developer works on the code repo like a developer</h3></div>
+  <h3>A non-developer works on the code repo like a developer</h3>
   <p class="prose">Some workflows take in customer data or call a company API. Those live in a code repo, and nobody edits them in n8n. A non-developer still changes them, with the AI doing the file work.</p>
   <figure class="fig">
     <div class="fig-scroll">
@@ -402,7 +397,7 @@ Support playbooks
     <figcaption><b>A workflow that holds customer data changes only through a reviewed merge.</b> Teal is the Dev path, where owners test a throwaway copy. The deployer is the only way into prod.</figcaption>
   </figure>
   <p class="prose">The author asks the AI to change the workflow file, and the same checks run on the laptop and in CI. A push to Dev maps credentials and hosts to staging and stops on anything it cannot map. A non-developer opens the merge request through the credential proxy, with no code host account. A developer reviews and merges, and then the deployer writes the prod workflow and reads it back. A workflow that calls a model also runs an eval on an inactive copy before the merge.</p>
-  <div class="sub-head"><span class="sub-n">2.2</span><h3>A non-developer builds their own n8n workflow</h3></div>
+  <h3>A non-developer builds their own n8n workflow</h3>
   <p class="prose">A person with no toolchain still needs a safe way into n8n. They run one setup, sign in once in the browser and create their own key on the n8n API page. They paste it into a dialog, never into chat.</p>
   <figure class="fig">
     <div class="fig-scroll">
@@ -527,9 +522,9 @@ Marketplace
 - The reason on record is to reach internal systems without per-service credential juggling.
 -->
 <section class="chap" id="shared">
-  <div class="chap-head"><div class="chap-n">3</div><div class="chap-t"><h2>Everyone gets the same two things: the CLI and the skills</h2><p class="chap-job">A person who wants an agent to reach a company system needs two things. They need a way to call the system, and they need instructions that tell the agent how to use it safely. If each team handed out its own, nobody would share a door or a rulebook.</p></div></div>
+  <div class="chap-head"><h2>Everyone gets the same two things: the CLI and the skills</h2><p class="chap-job">A person who wants an agent to reach a company system needs two things. They need a way to call the system, and they need instructions that tell the agent how to use it safely. If each team handed out its own, nobody would share a door or a rulebook.</p></div>
   <video class="chap-video" controls preload="none" playsinline poster="/blog/video/setup-04-the-cli-and-the-skills.jpg" aria-label="Video: Everyone gets the same two things: the CLI and the skills"><source src="/blog/video/setup-04-the-cli-and-the-skills.mp4" type="video/mp4"><track kind="captions" src="/blog/video/setup-04-the-cli-and-the-skills.vtt" srclang="en" label="English" default></video>
-  <div class="sub-head"><span class="sub-n">3.1</span><h3>The internal CLI is one door, and the desktop extension is a second</h3></div>
+  <h3>The internal CLI is one door, and the desktop extension is a second</h3>
   <figure class="fig">
     <div class="fig-scroll">
 <svg class="dg" viewBox="0 0 1200 390" role="img" aria-label="The internal CLI is one door. An agent host calls the internal CLI, which has one command per system. The CLI calls the credential proxy, and the proxy calls the company systems. The desktop extension is a second way in. It serves the same CLI as tools, and a toggle adds a permission at the next login. The extension checks for updates hourly, and a shadow server validates a candidate first.">
@@ -584,7 +579,7 @@ Marketplace
     <figcaption><b>The internal CLI is one door to the systems, and the desktop extension is a second way in.</b> The extension serves the CLI as tools, so a desktop user reaches the same systems through the same proxy.</figcaption>
   </figure>
   <p class="prose">Each company system has its own command in the internal CLI. The desktop extension serves the CLI as tools. Only the BI tool and the spreadsheet database default on, and a toggle adds a permission at the next login. The extension checks for updates hourly, and a shadow server validates a candidate before it updates.</p>
-  <div class="sub-head"><span class="sub-n">3.2</span><h3>Skills reach every laptop without anyone pulling them</h3></div>
+  <h3>Skills reach every laptop without anyone pulling them</h3>
   <figure class="fig">
     <div class="fig-scroll">
 <svg class="dg" viewBox="0 0 1200 380" role="img" aria-label="How skills reach a laptop. Skills and guard hooks are built from plugin sources into a marketplace release. A one-line install sets up a laptop. A session-start hook runs a background sync, daily by default, and several agent hosts get the same skills. The sync merges managed instructions between markers without overwriting a person&#x27;s own text, and the self-update checks a SHA-256 and needs no personal code host login.">
@@ -673,9 +668,9 @@ Not claimed
 Single egress for all agent traffic is a target design only. Presidio is not universal, since only the opted-in services use it. No claim that customer data never leaks. A read-write support desk passthrough, a shadow mode for one region and context-aware masking are not merged, so the page does not claim them.
 -->
 <section class="chap" id="keys">
-  <div class="chap-head"><div class="chap-n">4</div><div class="chap-t"><h2>Keys never reach the laptop</h2><p class="chap-job">Every company system has its own credential, and each credential on a laptop is one more thing to leak, rotate or forget. That holds for a developer as much as for a non-developer. We keep the credentials in one place, and the laptop holds a short-lived token.</p></div></div>
+  <div class="chap-head"><h2>Keys never reach the laptop</h2><p class="chap-job">Every company system has its own credential, and each credential on a laptop is one more thing to leak, rotate or forget. That holds for a developer as much as for a non-developer. We keep the credentials in one place, and the laptop holds a short-lived token.</p></div>
   <video class="chap-video" controls preload="none" playsinline poster="/blog/video/setup-05-keys-never-reach-the-laptop.jpg" aria-label="Video: Keys never reach the laptop"><source src="/blog/video/setup-05-keys-never-reach-the-laptop.mp4" type="video/mp4"><track kind="captions" src="/blog/video/setup-05-keys-never-reach-the-laptop.vtt" srclang="en" label="English" default></video>
-  <div class="sub-head"><span class="sub-n">4.1</span><h3>Two gates run in order, and an unclear call is denied</h3></div>
+  <h3>Two gates run in order, and an unclear call is denied</h3>
   <figure class="fig">
     <div class="fig-scroll">
 <svg class="dg" viewBox="0 0 1200 440" role="img" aria-label="The two gates in order. The CLI sends a short-lived token. The proxy first checks the scope on the token, then maps the method to a permission, and only then adds the upstream credential and calls the company system. A call that fails either gate is denied, and a timeout or a server error fails closed.">
@@ -731,7 +726,7 @@ Single egress for all agent traffic is a target design only. Presidio is not uni
     <figcaption><b>Two gates run in order, and anything unclear is denied.</b> Scope comes first, then a per method check. The proxy alone holds the upstream credential.</figcaption>
   </figure>
   <p class="prose">The first gate checks the scope on the token. The second maps the method to a permission, so a read needs read access and a DELETE needs delete access. Only after both gates does the proxy add the upstream credential. A timeout or a server error fails closed.</p>
-  <div class="sub-head"><span class="sub-n">4.2</span><h3>LLM keys are short leases with a budget</h3></div>
+  <h3>LLM keys are short leases with a budget</h3>
   <figure class="fig">
     <div class="fig-scroll">
 <svg class="dg" viewBox="0 0 1200 335" role="img" aria-label="How LLM access works. The agent host asks the credential proxy for a key. The proxy alone holds the master key and issues a short-lived virtual key lease, with a monthly budget and a rate limit. The lease goes to the laptop, and model calls to the LLM gateway carry it. An incomplete setup fails closed and issues no lease.">
@@ -781,9 +776,9 @@ Single egress for all agent traffic is a target design only. Presidio is not uni
 </section>
 
 <section class="chap" id="scrub">
-  <div class="chap-head"><div class="chap-n">5</div><div class="chap-t"><h2>Customer data is scrubbed on the way out</h2><p class="chap-job">A support ticket holds a name, a phone number and a story. A workflow log holds whatever the workflow touched. An agent that reads either one must not see the customer behind it.</p></div></div>
+  <div class="chap-head"><h2>Customer data is scrubbed on the way out</h2><p class="chap-job">A support ticket holds a name, a phone number and a story. A workflow log holds whatever the workflow touched. An agent that reads either one must not see the customer behind it.</p></div>
   <video class="chap-video" controls preload="none" playsinline poster="/blog/video/setup-06-customer-data-is-scrubbed.jpg" aria-label="Video: Customer data is scrubbed on the way out"><source src="/blog/video/setup-06-customer-data-is-scrubbed.mp4" type="video/mp4"><track kind="captions" src="/blog/video/setup-06-customer-data-is-scrubbed.vtt" srclang="en" label="English" default></video>
-  <div class="sub-head"><span class="sub-n">5.1</span><h3>Four filters run in order, and any failure withholds the field</h3></div>
+  <h3>Four filters run in order, and any failure withholds the field</h3>
   <figure class="fig">
     <div class="fig-scroll">
 <svg class="dg" viewBox="0 0 1200 360" role="img" aria-label="The scrub pipeline. A raw ticket or workflow log passes a field allowlist, a known value scrub, Presidio with typed placeholders and a shape scan, then reaches the agent as clean text. If the analyzer is down, a call times out, the text is too large or a recall check fails, the field becomes withheld plus its length.">
@@ -843,7 +838,7 @@ Single egress for all agent traffic is a target design only. Presidio is not uni
     <figcaption><b>Four filters run in order, and any failure withholds the field.</b> Each stage removes something the next one would otherwise see.</figcaption>
   </figure>
   <p class="prose">Presidio runs as an analyzer service in the cluster. The proxy replaces each span it returns with a typed placeholder such as PERSON or EMAIL. It looks for a set of entity types, among them names, emails, phone numbers and card numbers. When the analyzer fails, the field is withheld.</p>
-  <div class="sub-head"><span class="sub-n">5.2</span><h3>A second check runs before the agent reads anything</h3></div>
+  <h3>A second check runs before the agent reads anything</h3>
   <figure class="fig">
     <div class="fig-scroll">
 <svg class="dg" viewBox="0 0 1200 760" role="img" aria-label="The second PII check. An agent asks for a ticket, a log or a record. The proxy fetches it, Presidio masks what it recognises, and a decision model gate asks on every request whether the text still holds PII. If no, the clean text goes to the agent. If yes, a span model finds the PII, the proxy masks the spans it returns, and the same gate asks again. If the answer is no the clean text goes to the agent, and if it is still yes the text is withheld and the agent gets nothing.">

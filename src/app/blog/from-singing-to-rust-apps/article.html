@@ -9,28 +9,17 @@ The app pictures use invented songs, paths and sizes.
 <div class="page">
 <header class="hero">
   <div class="wrap">
-    <p class="eyebrow">Side projects, all from one hobby</p>
     <h1>From singing online to my own suite of Rust apps</h1>
     <p class="lede">I sing online in a party app on my Mac, and I needed karaoke tracks for it. That led to my first vibe-coded app, and then to three projects in Rust: a mixer controller, a stem splitter and a new sing app. This is how each one led to the next, and how they fit together.</p>
-    <section class="legend-card" aria-label="Colour legend">
-      <h2>What the colours mean</h2>
-      <p>Every diagram on this page uses the same colours.</p>
-      <ul class="legend">
-        <li><span class="sw co"></span><span><b>My apps and commands:</b> what I open or type</span></li>
-        <li><span class="sw me"></span><span><b>Shared Rust code:</b> the engine under sstem and Stem</span></li>
-        <li><span class="sw learn"></span><span><b>Kept on disk:</b> downloads, stems and records</span></li>
-        <li><span class="sw alone"></span><span><b>Good end:</b> solved, finished, or passed a check</span></li>
-        <li><span class="sw warn"></span><span><b>Slower or weaker path:</b> a retry, or the CPU</span></li>
-        <li><span class="sw deny"></span><span><b>Stop:</b> an error, or a failed check</span></li>
-        <li><span class="sw human"></span><span><b>A person:</b> me, or someone at the keyboard</span></li>
-        <li><span class="sw"></span><span><b>Plain:</b> a neutral part; a diamond is a decision, and dashed means made by others or never measured</span></li>
-      </ul>
-    </section>
-    <ul class="tiles">
-      <li class="tile"><div class="tile-n">5</div><div class="tile-l">Programs in the chain</div><div class="tile-s">Three are public, two are private</div></li>
-      <li class="tile"><div class="tile-n">10 Jun</div><div class="tile-l">Singray starts on GitHub</div><div class="tile-s">2026. My first vibe-coded app</div></li>
-      <li class="tile"><div class="tile-n">13 Dec</div><div class="tile-l">First commit of sstem</div><div class="tile-s">2026. The splitter in Rust</div></li>
-      <li class="tile"><div class="tile-n">56</div><div class="tile-l">UVR models sstem can run</div><div class="tile-s">Each matches the Python reference to at least 40 dB</div></li>
+    <ul class="key" aria-label="Colour key">
+      <li><span class="sw co"></span>My apps and commands</li>
+      <li><span class="sw me"></span>Shared Rust code</li>
+      <li><span class="sw learn"></span>Kept on disk</li>
+      <li><span class="sw alone"></span>Good end</li>
+      <li><span class="sw warn"></span>Slower or weaker path</li>
+      <li><span class="sw deny"></span>Stop</li>
+      <li><span class="sw human"></span>A person</li>
+      <li><span class="sw"></span>Plain; a diamond is a decision, dashed is made by others or never measured</li>
     </ul>
   </div>
 </header>
@@ -38,22 +27,22 @@ The app pictures use invented songs, paths and sizes.
 <nav class="snav" aria-label="Sections">
   <div class="wrap">
     <span class="snav-title">Singing to Rust apps</span>
-    <a href="#overview"><i>00</i>The chain</a>
-    <a href="#sing"><i>01</i>Karaoke tracks</a>
-    <a href="#suite"><i>02</i>My own suite</a>
-    <a href="#splitter"><i>03</i>The splitter</a>
-    <a href="#app"><i>04</i>The window</a>
-    <a href="#dropped"><i>05</i>What I dropped</a>
-    <a href="#circle"><i>06</i>The circle closes</a>
-    <a href="#fit"><i>07</i>How it fits</a>
-    <a href="#limits"><i>08</i>Unfinished</a>
+    <a href="#overview">The chain</a>
+    <a href="#sing">Karaoke tracks</a>
+    <a href="#suite">My own suite</a>
+    <a href="#splitter">The splitter</a>
+    <a href="#app">The window</a>
+    <a href="#dropped">What I dropped</a>
+    <a href="#circle">The circle closes</a>
+    <a href="#fit">How it fits</a>
+    <a href="#limits">Unfinished</a>
   </div>
 </nav>
 
 <main class="wrap">
 
 <section class="sec" id="overview">
-  <div class="sec-head"><span class="sec-n">00</span><h2>One hobby started a chain of tools</h2></div>
+  <h2>One hobby started a chain of tools</h2>
   <p class="prose">All of these tools grew out of singing online. I wanted my own karaoke tracks. Each tool solved one part of that and showed me the next part.</p>
   <figure class="fig">
     <div class="fig-scroll">
@@ -157,14 +146,14 @@ The app pictures use invented songs, paths and sizes.
 </section>
 
 <section class="chap" id="sing">
-  <div class="chap-head"><div class="chap-n">1</div><div class="chap-t"><h2>It started with karaoke tracks for a party app</h2><p class="chap-job">I sing in a party app on my Mac, through a Yamaha AG06 mixer. The app lets me upload my own karaoke tracks, so I needed a way to make them.</p></div></div>
-  <div class="sub-head"><span class="sub-n">1.1</span><h3>UVR made the first tracks</h3></div>
+  <div class="chap-head"><h2>It started with karaoke tracks for a party app</h2><p class="chap-job">I sing in a party app on my Mac, through a Yamaha AG06 mixer. The app lets me upload my own karaoke tracks, so I needed a way to make them.</p></div>
+  <h3>UVR made the first tracks</h3>
   <p class="prose">A karaoke track is a song without its singer. <a href="https://github.com/Anjok07/ultimatevocalremovergui">Ultimate Vocal Remover</a> (UVR) takes a song apart into vocals and instrumental, which are called stems. I split songs with it and uploaded the instrumental into the party app.</p>
   <p class="prose">UVR is a window where you pick a file, a model and the settings. The split is only one step, though. The song has to come from somewhere, and the track has to be played while I sing.</p>
-  <div class="sub-head"><span class="sub-n">1.2</span><h3>Singray took the splitting out of the UVR window</h3></div>
+  <h3>Singray took the splitting out of the UVR window</h3>
   <p class="prose">Singray was my first ever vibe-coded app, and it works. It is a desktop karaoke app: add a song, get the stems, time the lyrics by tapping along, then sing with the words lighting up.</p>
   <p class="prose">The part that mattered later is how it splits. Singray does not open UVR. It starts a small Python script for each song, and the script runs one of UVR's karaoke models through <a href="https://pypi.org/project/audio-separator/">audio-separator</a>. The script reports its progress as lines of JSON, and the app reads them. The splitting logic no longer depended on the UVR window.</p>
-  <div class="sub-head"><span class="sub-n">1.3</span><h3>The mixer sends the track into the party app</h3></div>
+  <h3>The mixer sends the track into the party app</h3>
   <p class="prose">Singray builds the karaoke track and plays it. The mixer takes that sound and my microphone, and its loopback passes both on to the party app.</p>
   <figure class="fig">
     <div class="fig-scroll">
@@ -200,17 +189,17 @@ The app pictures use invented songs, paths and sizes.
 </section>
 
 <section class="chap" id="suite">
-  <div class="chap-head"><div class="chap-n">2</div><div class="chap-t"><h2>Then I wanted a suite of my own, in Rust</h2><p class="chap-job">Singray works. I still decided to start over, to learn, and to build more.</p></div></div>
-  <div class="sub-head"><span class="sub-n">2.1</span><h3>Some apps are for me, and some are for everyone</h3></div>
+  <div class="chap-head"><h2>Then I wanted a suite of my own, in Rust</h2><p class="chap-job">Singray works. I still decided to start over, to learn, and to build more.</p></div>
+  <h3>Some apps are for me, and some are for everyone</h3>
   <p class="prose">The plan is a set of small apps, all in Rust. Some are for personal use and some are open source. The new sing app is a rewrite of Singray and stays private for now. So does the mixer controller. The splitter and its window are public.</p>
   <p class="prose">Starting over also let me cut the work differently. In Singray, the splitting is a script inside one app. In the suite it is a tool of its own, and the sing app is one of the programs that call it.</p>
-  <div class="sub-head"><span class="sub-n">2.2</span><h3>The mixer got its own controller</h3></div>
+  <h3>The mixer got its own controller</h3>
   <p class="prose">Yamaha has an app for its AG mixers, called AG Controller. The mixer had become part of my setup, so I built my own replacement. It is my own controller for the AG06MK2, unofficial and not made by Yamaha.</p>
   <p class="prose">It has nothing to do with splitting songs. It is in this story because the mixer is where my voice and the track meet.</p>
 </section>
 
 <section class="chap" id="splitter">
-  <div class="chap-head"><div class="chap-n">3</div><div class="chap-t"><h2>The splitter had to match Python before anything else</h2><p class="chap-job">sstem is one command that splits a song on your own computer. A port can sound fine and still be wrong, so the first question was whether Rust gives the same stems as Python.</p></div></div>
+  <div class="chap-head"><h2>The splitter had to match Python before anything else</h2><p class="chap-job">sstem is one command that splits a song on your own computer. A port can sound fine and still be wrong, so the first question was whether Rust gives the same stems as Python.</p></div>
   <p class="prose"><code>sstem separate song.mp3 --out stems</code> writes a vocals file and an instrumental file. The model works on a spectrum, not on the sound itself, and it predicts one stem. The other stem is what remains of the mix.</p>
   <figure class="fig">
     <div class="fig-scroll">
@@ -289,10 +278,10 @@ The app pictures use invented songs, paths and sizes.
     <figcaption><b>Decoding comes before the model on purpose.</b> A broken file then never costs a download of several hundred megabytes. Steps 5 to 7 overlap: while the model runs one batch, the next is prepared and the previous one is turned back into sound. Both presets work this way. UVR's VR models take a different path through steps 5 to 8.</figcaption>
   </figure>
   <p class="prose">I built it with coding agents. An agent will happily report that something works, so each risky step got a limit in numbers before it started. This chapter and chapter 5 are about those limits, including one that stopped a feature.</p>
-  <div class="sub-head"><span class="sub-n">3.1</span><h3>The first speed run failed, and the model was not the reason</h3></div>
+  <h3>The first speed run failed, and the model was not the reason</h3>
   <p class="prose">The first test had two limits: at least 40 dB signal-to-noise ratio against PyTorch on each stem, and at most 1.5 times PyTorch's time. The output passed, with 47.88 dB for vocals and 52.48 dB for instrumental. The speed did not. Splitting the 68 s test clip took 16.42 s, and PyTorch took 7.89 s.</p>
   <p class="prose">The cause was how ONNX Runtime, the library that runs the model, reserves GPU memory. By default its pool grows in powers of two, which took 14.7 GB on a 16 GB card, and the Windows driver started to page. One setting brought the time down to 6.57 s. Half precision then took it to 3.28 s with about half the memory, and changed the separation score by less than 0.01 dB. These times leave out loading the model. The full record is in <a href="https://github.com/ngtongsheng/sstem/blob/v0.2.0/docs/spike.md">the spike report</a>.</p>
-  <div class="sub-head"><span class="sub-n">3.2</span><h3>A batch that does not fit no longer ends the run</h3></div>
+  <h3>A batch that does not fit no longer ends the run</h3>
   <p class="prose">Memory came back as a problem. Songs are split in batches of chunks, and a batch can be too big for the card. The answer is to halve it and try again. In the diagram, a diamond is a decision, and an arrow that turns back is a loop.</p>
   <figure class="fig">
     <div class="fig-scroll">
@@ -406,7 +395,7 @@ The app pictures use invented songs, paths and sizes.
     <figcaption><b>Three things can go wrong with the card, and two of them end on the CPU.</b> No usable card and a model that will not load both switch the run to the CPU, and sstem reports the reason. Running out of memory in the middle halves the batch instead, and if one chunk is still too much, the run stops. If you force the card with <code>--device cuda</code>, the run fails and does not switch.</figcaption>
   </figure>
   <p class="prose">At first the retry could not work. Without a cap, running out of memory broke the CUDA context, and every later load in the same process failed too. Now the pool is capped 1 GB below what is free. In the test a batch of four dropped to two and then to one, and the output was bit for bit the same as a run with one chunk at a time.</p>
-  <div class="sub-head"><span class="sub-n">3.3</span><h3>56 UVR models had to match as well</h3></div>
+  <h3>56 UVR models had to match as well</h3>
   <p class="prose">I came from UVR, and two presets are not much next to its list. But every model I add is another chance to be wrong without noticing. So each one is compared with audio-separator, the same library Singray uses.</p>
   <figure class="fig">
     <div class="fig-scroll">
@@ -451,13 +440,13 @@ The app pictures use invented songs, paths and sizes.
   </figure>
   <p class="prose">The karaoke model that Singray uses by default is one of the 56. UVR publishes 26 of them as PyTorch files, and sstem runs only ONNX files, so it converts each of those once on your machine with its own copy of Python. One more model, <code>MGM_HIGHEND_v4</code>, is refused by PyTorch's safe loading mode. I left it out and kept the check. These choices are in <a href="https://github.com/ngtongsheng/sstem/blob/v0.2.0/docs/decisions.md">docs/decisions.md</a>.</p>
   <p class="prose">Quality was measured only for the two presets. On the 50 test tracks of MUSDB18-HQ, <code>best</code> reaches a median of 11.60 dB for vocals and <code>fast</code> 8.88 dB. The method and its caveats are in <a href="https://github.com/ngtongsheng/sstem/blob/v0.2.0/docs/models.md">docs/models.md</a>.</p>
-  <div class="sub-head"><span class="sub-n">3.4</span><h3>The first run sets itself up</h3></div>
+  <h3>The first run sets itself up</h3>
   <p class="prose">sstem downloads the model and the GPU libraries on first use, checks them against a pinned SHA-256 and keeps them in one cache folder. On a Windows PC with an NVIDIA card that is 1.36 GB of libraries and 458 MB for <code>best</code>. You do not install the CUDA toolkit. A driver that reports CUDA 13.2 or newer is still yours to install, and so is the Visual C++ redistributable on Windows.</p>
 </section>
 
 <section class="chap" id="app">
-  <div class="chap-head"><div class="chap-n">4</div><div class="chap-t"><h2>Stem is the same engine with a window</h2><p class="chap-job">A command is fine for a program. For listening to two stems and setting their levels, a window is better.</p></div></div>
-  <div class="sub-head"><span class="sub-n">4.1</span><h3>You add songs and press one button</h3></div>
+  <div class="chap-head"><h2>Stem is the same engine with a window</h2><p class="chap-job">A command is fine for a program. For listening to two stems and setting their levels, a window is better.</p></div>
+  <h3>You add songs and press one button</h3>
   <p class="prose">Stem is a Windows app built with Tauri and React. It calls the same Rust code as the command and shares its downloads unless you move the folder. You add songs, pick a model and split.</p>
   <figure class="fig">
     <img src="/blog/from-singing-to-rust-apps/main-splitting.png" width="1600" height="1040" loading="lazy" alt="The main screen of Stem while it splits three songs. One is done, one is splitting and one is downloading. The model and its options are on the right.">
@@ -467,7 +456,7 @@ The app pictures use invented songs, paths and sizes.
     <img src="/blog/from-singing-to-rust-apps/choose-model.png" width="1600" height="1040" loading="lazy" alt="The Choose a model window in Stem, with model cards in three columns: presets, MDX-Net and VR. Each card shows its stems and download size.">
     <figcaption><b>UVR models next to the two presets.</b> Each card shows the stems a model makes and its download size.</figcaption>
   </figure>
-  <div class="sub-head"><span class="sub-n">4.2</span><h3>What you hear is what you export</h3></div>
+  <h3>What you hear is what you export</h3>
   <p class="prose">When a song is done, the player gives each stem its own lane with volume, mute and solo. Export saves the separate stems, or one mixed file that sounds like what you just heard. The <a href="https://github.com/ngtongsheng/sstem/blob/v0.2.0/docs/app.md">app guide</a> covers installing and using it.</p>
   <figure class="fig">
     <img src="/blog/from-singing-to-rust-apps/player.png" width="1600" height="1040" loading="lazy" alt="The player in Stem with a vocals lane and a backing lane. Each lane has mute and solo buttons, a waveform and a volume slider.">
@@ -476,9 +465,9 @@ The app pictures use invented songs, paths and sizes.
 </section>
 
 <section class="chap" id="dropped">
-  <div class="chap-head"><div class="chap-n">5</div><div class="chap-t"><h2>I dropped the feature that failed its own limit</h2><p class="chap-job">A 128 kbps MP3 or AAC file has lost some of its treble. A model called Apollo estimates what could have been there. I tested it as a step for sstem, and it is not in there.</p></div></div>
+  <div class="chap-head"><h2>I dropped the feature that failed its own limit</h2><p class="chap-job">A 128 kbps MP3 or AAC file has lost some of its treble. A model called Apollo estimates what could have been there. I tested it as a step for sstem, and it is not in there.</p></div>
   <p class="prose">The encoder removed that sound, and no model brings it back. Apollo fills in plausible treble. The question was whether that is worth having.</p>
-  <div class="sub-head"><span class="sub-n">5.1</span><h3>Five limits, and the second one failed</h3></div>
+  <h3>Five limits, and the second one failed</h3>
   <p class="prose">I set five limits before the test, and all of them had to pass.</p>
   <figure class="fig">
     <div class="fig-scroll">
@@ -540,15 +529,15 @@ The app pictures use invented songs, paths and sizes.
     <figcaption><b>One limit passed, one failed and three were never measured.</b> The first was tested on 20 clips. The second compared the converted ONNX model with the PyTorch original.</figcaption>
   </figure>
   <p class="prose">No sample could differ by more than 1e-3, and the largest difference was 1.44e-02. So I stopped there. I do not know how fast it would run in sstem, how much memory it would take or whether anyone would like the result.</p>
-  <div class="sub-head"><span class="sub-n">5.2</span><h3>Neither result means quite what it says</h3></div>
+  <h3>Neither result means quite what it says</h3>
   <p class="prose">The pass is weaker than it looks. The treble score ignores everything below a floor, set at 80 dB under the loudest part of the spectrum. Move the floor up to 60 dB under it and the gain drops to +1.6% for AAC and +9.3% for MP3. Most of the improvement sits in very quiet treble, and I have no evidence that anyone hears it.</p>
   <p class="prose">The failure is not what I expected either. I took apart 5 of the 40 clip and codec pairs, including the worst ones. Given the same spectrum as input, the ONNX model and PyTorch differ by at most 3.36e-06. On those five, most of the error came from the step before the network, where the two sides computed the spectrum separately and rounded differently.</p>
   <p class="prose">I kept the result anyway. If I move a limit after seeing the number, the next limit means nothing. The weak gain with the higher floor is the better reason to wait. The <a href="https://github.com/ngtongsheng/sstem/blob/v0.2.0/docs/upscale-spike.md">full report</a> has every table.</p>
 </section>
 
 <section class="chap" id="circle">
-  <div class="chap-head"><div class="chap-n">6</div><div class="chap-t"><h2>The sing app calls sstem, and the circle closes</h2><p class="chap-job">The new sing app does not know how to split a song on Windows. It starts sstem, follows along and picks up the stems.</p></div></div>
-  <div class="sub-head"><span class="sub-n">6.1</span><h3>One command, and an answer made for a program</h3></div>
+  <div class="chap-head"><h2>The sing app calls sstem, and the circle closes</h2><p class="chap-job">The new sing app does not know how to split a song on Windows. It starts sstem, follows along and picks up the stems.</p></div>
+  <h3>One command, and an answer made for a program</h3>
   <p class="prose">This is the shape Singray already had: start a separate program for each song and read its progress as JSON. The difference is that the program is now a tool of my own, and anything else can call it the same way. A coding agent gets exactly what the sing app gets.</p>
   <figure class="fig fig-lanes">
     <div class="fig-scroll">
@@ -651,13 +640,13 @@ The app pictures use invented songs, paths and sizes.
   </figure>
   <p class="prose">The sing app runs sstem as a child process and reads the events from stderr. If I cancel, it stops sstem and everything sstem has started. If sstem gives up with code 5, out of memory, the sing app runs the song again on the CPU. That decision belongs to the caller. sstem itself only halves the batch and then stops.</p>
   <p class="prose">An agent can do the same without the sing app. <code>sstem describe</code> prints all the codes and the schema of every output, and the repo has <a href="https://github.com/ngtongsheng/sstem/blob/v0.2.0/skills/sstem/SKILL.md">a ready-made agent skill</a>. sstem asks questions only when you type it alone in a terminal, so a script never waits on a prompt.</p>
-  <div class="sub-head"><span class="sub-n">6.2</span><h3>Running it again is safe</h3></div>
+  <h3>Running it again is safe</h3>
   <p class="prose">Programs retry. Beside the stems, sstem keeps a small record of the audio and the options. The same command again finds that record and returns the finished stems. If ten songs were asked for and two failed, a rerun works on those two.</p>
   <p class="prose">So the karaoke track I started out looking for can now come from my own tools, from the app down to the splitter. For now that holds on Windows.</p>
 </section>
 
 <section class="chap" id="fit">
-  <div class="chap-head"><div class="chap-n">7</div><div class="chap-t"><h2>How the suite fits together: small apps around one engine</h2><p class="chap-job">On Windows, splitting lives in one place. A person, an agent, Stem and the sing app all end up in the same Rust code.</p></div></div>
+  <div class="chap-head"><h2>How the suite fits together: small apps around one engine</h2><p class="chap-job">On Windows, splitting lives in one place. A person, an agent, Stem and the sing app all end up in the same Rust code.</p></div>
   <figure class="fig">
     <div class="fig-scroll">
 <svg class="dg lg" viewBox="0 0 1200 1076" role="img" aria-label="The suite in layers. A person opens the sing app or Stem, types the sstem command, or opens the mixer controller. A coding agent or a script calls the sstem command. The sing app runs the sstem command as a child process. The mixer controller stands beside this and talks only to the AG06 mixer. The command and Stem call the same Rust code: sstem-batch takes the songs, sstem-core turns audio into stems, sstem-runtime handles downloads, cache, device and queue, sstem-dsp holds the audio maths, and sstem-engine is the only part that talks to ONNX Runtime. ONNX Runtime runs the model on an NVIDIA card, on Apple silicon or on the CPU. The cache folder keeps models, ONNX Runtime, NVIDIA libraries, tools and locks. Outside are the model hosts, the library publishers, yt-dlp for links and ffmpeg for Opus and M4A. Stems and a record of the run go to the output folder.">
@@ -785,7 +774,7 @@ The app pictures use invented songs, paths and sizes.
 </section>
 
 <section class="chap" id="limits">
-  <div class="chap-head"><div class="chap-n">8</div><div class="chap-t"><h2>The circle is closed, but the suite is not finished</h2><p class="chap-job">The parts are connected. These are the gaps I know about.</p></div></div>
+  <div class="chap-head"><h2>The circle is closed, but the suite is not finished</h2><p class="chap-job">The parts are connected. These are the gaps I know about.</p></div>
   <p class="prose"><strong>The private apps are still being built.</strong> The sing app uses sstem on Windows only. The mixer controller is not finished either.</p>
   <p class="prose"><strong>Only NVIDIA cards are fast on Windows.</strong> PCs with AMD and Intel cards run on the CPU. There <code>best</code> needs about 21 GB of memory, and <code>fast</code> stayed under 3 GB of RAM on a song of about 4 minutes. Stem starts on <code>best</code>, so change the model first on such a PC.</p>
   <p class="prose"><strong><code>best</code> is slow on an M1.</strong> A song of 245 s took between 668 and 820 s, which is longer than listening to it. This is in <a href="https://github.com/ngtongsheng/sstem/blob/v0.2.0/docs/debt.md">the debt list</a>, with the cause not yet investigated.</p>
