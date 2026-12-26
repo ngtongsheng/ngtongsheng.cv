@@ -167,6 +167,10 @@ code {
   background: var(--ink);
   border-color: var(--ink);
 }
+.sw.dash {
+  background: var(--surface-2);
+  border-style: dashed;
+}
 
 /* ---------- chapter navigation: a bar at the top, a side list on wide screens ---------- */
 .snav {

@@ -26,12 +26,31 @@ export function BlogScrollSpy() {
 
     if (sections.length === 0) return;
 
+    // Scrolls only the chapter bar (a row on a phone, a side list on a wide screen), never the page.
+    const reveal = (link: HTMLAnchorElement) => {
+      const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+      const target = link.getBoundingClientRect();
+      for (const bar of [link.parentElement, link.closest(".snav")]) {
+        if (!bar) continue;
+        const box = bar.getBoundingClientRect();
+        bar.scrollBy({
+          left: target.left + target.width / 2 - (box.left + box.width / 2),
+          top: target.top + target.height / 2 - (box.top + box.height / 2),
+          behavior,
+        });
+      }
+    };
+
+    let shownId = "";
     const setCurrent = (id: string) => {
+      const changed = id !== shownId;
+      shownId = id;
       for (const entry of sections) {
         const isCurrent = entry.id === id;
         entry.link.classList.toggle("is-current", isCurrent);
         if (isCurrent) {
           entry.link.setAttribute("aria-current", "location");
+          if (changed) reveal(entry.link);
         } else {
           entry.link.removeAttribute("aria-current");
         }
