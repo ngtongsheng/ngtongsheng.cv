@@ -17,6 +17,13 @@ function run(orbit: Orbit, seconds: number) {
 const still = () => createOrbit({ reducedMotion: true });
 const live = () => createOrbit({ reducedMotion: false });
 
+/** Out to the whole island, one step from where it starts. */
+function fromAfar(orbit: Orbit) {
+  orbit.zoomBy(-1);
+  run(orbit, 3);
+  return orbit;
+}
+
 /** Counter-clockwise from the south, seen from above. */
 function angleOf(orbit: Orbit) {
   const { eye, target } = orbit.shot(DESKTOP);
@@ -75,7 +82,7 @@ describe("coming back to it", () => {
     }
   });
 
-  it("is whole when it was close to bare ground", () => {
+  it("is as at the start when it was close to bare ground", () => {
     const orbit = zoomedTo({ x: 12, z: 34 });
     orbit.resume();
     expect(distanceOf(orbit)).toBeCloseTo(distanceOf(still()), 1);
@@ -231,27 +238,35 @@ describe("zooming", () => {
     expect(rise()).toBeLessThan(resting);
   });
 
-  it("reports the end of the range after nine single steps either way", () => {
-    let limit: ZoomLimit = "out";
+  it("starts one step in: one out reaches the whole island, eight in the end", () => {
+    let limit: ZoomLimit = null;
     const orbit = createOrbit({
       reducedMotion: true,
       onZoomLimit: (next) => {
         limit = next;
       },
     });
-    for (const [steps, end] of [
-      [1, "in"],
-      [-1, "out"],
-    ] as const) {
-      for (let step = 0; step < 8; step++) orbit.zoomBy(steps);
-      expect(limit).toBeNull();
-      orbit.zoomBy(steps);
-      expect(limit).toBe(end);
-    }
+    const start = distanceOf(orbit);
+    orbit.zoomBy(-1);
+    orbit.advance(FRAME);
+    expect(limit).toBe("out");
+    expect(distanceOf(orbit)).toBeGreaterThan(start * 1.2);
+    orbit.zoomBy(1);
+    orbit.advance(FRAME);
+    expect(limit).toBeNull();
+    expect(distanceOf(orbit)).toBeCloseTo(start);
+    for (let step = 0; step < 7; step++) orbit.zoomBy(1);
+    expect(limit).toBeNull();
+    orbit.zoomBy(1);
+    expect(limit).toBe("in");
+    for (let step = 0; step < 8; step++) orbit.zoomBy(-1);
+    expect(limit).toBeNull();
+    orbit.zoomBy(-1);
+    expect(limit).toBe("out");
   });
 
   it("goes toward the edge of the island when the pointer is on the sky", () => {
-    const orbit = still();
+    const orbit = fromAfar(still());
     // Nearer than this, the windmill comes under the pointer.
     for (let step = 0; step < 5; step++) {
       orbit.zoomBy(1, { x: 0.9, y: 0.95, aspect: DESKTOP });
@@ -264,7 +279,7 @@ describe("zooming", () => {
   });
 
   it("leads back to the middle on the way out", () => {
-    const orbit = live();
+    const orbit = fromAfar(live());
     orbit.zoomBy(5, { x: 0.5, y: -0.3, aspect: DESKTOP });
     run(orbit, 2);
     const away = () => {
@@ -284,7 +299,7 @@ describe("zooming", () => {
 
   it.each([1, 2, 3])("keeps its limits in 1000 random gestures, %i", (seed) => {
     const roll = dice(seed);
-    const orbit = live();
+    const orbit = fromAfar(live());
     const far = [DESKTOP, 0.9, PHONE].map((aspect) =>
       distanceOf(orbit, aspect),
     );
@@ -412,7 +427,7 @@ describe("the whole island", () => {
     { name: "a square", aspect: 0.9, chat: -1 },
     { name: "a very wide window", aspect: 21 / 9, chat: -1 },
   ])("fits on $name from every side", ({ aspect, chat }) => {
-    const orbit = still();
+    const orbit = fromAfar(still());
     for (let side = 0; side < 36; side++) {
       for (const lean of [-0.5, 0, 0.5])
         for (const place of rim) {

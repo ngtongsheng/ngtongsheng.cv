@@ -9,8 +9,8 @@ import type { Look } from "./look-around";
 
 /** Metres above the ground where the line to the camera starts, over his head. The camera moves on a ball around it. */
 const HEAD = 1.9;
-/** 3.1 m above the ground at 6 m: any lower, and he hides the road ahead. */
-const RISE = Math.asin(1.2 / 6);
+/** 3.4 m above the ground at 7.5 m: any lower, and he hides the road ahead. */
+const RISE = Math.asin(1.5 / 7.5);
 const NEAREST = 2;
 /** What it looks at: metres beyond him and above the ground. Close to him or steeply from above it looks at himself. */
 const LOOKS = { ahead: 3, above: 1.3, from: 6, steep: MathUtils.degToRad(55) };
@@ -51,9 +51,9 @@ const FORESEEN = [0.1, 0.2, 0.3, 0.45];
 const VIEW = { usual: 50, upright: 62 };
 const FSTOP = 5.6;
 /** Per second: how fast it swings round behind him, follows him up and down, comes closer and goes back, rises and sinks. */
-const PACE = { swing: 4, height: 6, closer: 20, back: 3, rise: 8, sink: 1.5 };
+const PACE = { swing: 4, height: 6, closer: 20, back: 2, rise: 8, sink: 1.5 };
 /** At most, in radians and metres per second. */
-const MOST = { swing: 3, rise: 2.5, closer: 28, turn: 3.6 };
+const MOST = { swing: 3, rise: 2.5, closer: 22, turn: 3.6 };
 /** Metres in one frame that he cannot have driven: he was put there. */
 const PUT = 2;
 

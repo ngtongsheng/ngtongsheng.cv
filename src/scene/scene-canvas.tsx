@@ -83,7 +83,7 @@ export function SceneCanvas({
   const islandRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [scene, setScene] = useState<CornerScene | null>(null);
-  const [zoomLimit, setZoomLimit] = useState<ZoomLimit>("out");
+  const [zoomLimit, setZoomLimit] = useState<ZoomLimit>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -123,7 +123,7 @@ export function SceneCanvas({
         // The effect may have been cleaned up while the last frame was being prepared.
         if (abort.signal.aborted) return built.dispose();
         started = built;
-        setZoomLimit("out");
+        setZoomLimit(null);
         setScene(built);
       })
       .catch((error: unknown) => {

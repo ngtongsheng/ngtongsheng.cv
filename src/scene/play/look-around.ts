@@ -3,7 +3,7 @@ import { MathUtils } from "three";
 import { eased } from "../characters/rider-rig";
 
 /** Metres between his head and the camera. */
-const DISTANCE = { usual: 6, nearest: 4, farthest: 9 };
+const DISTANCE = { usual: 7.5, nearest: 4, farthest: 11 };
 /** Radians up and down from where the camera is by itself. */
 const UP = { least: -0.2, most: 0.9 };
 /** Radians for a drag across the whole picture. */

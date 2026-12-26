@@ -16,7 +16,7 @@ import { createScooter, type ScooterMotion } from "./scooter";
 import type { Steering } from "./steering";
 
 const FRAME = 1 / 60;
-const USUAL: Look = { round: 0, up: 0, distance: 6 };
+const USUAL: Look = { round: 0, up: 0, distance: 7.5 };
 /** The head that the camera keeps its distance from is this far above the ground. */
 const HEAD = 1.9;
 
@@ -100,9 +100,9 @@ describe("createFollowCamera", () => {
   });
 
   it.each([
-    { round: 0, up: 0, distance: 9 },
+    { round: 0, up: 0, distance: 11 },
     { round: 1.6, up: 0.9, distance: 4 },
-    { round: -2.8, up: -0.2, distance: 9 },
+    { round: -2.8, up: -0.2, distance: 11 },
   ])("keeps out of things while the visitor looks around: %o", (look) => {
     const next = random(8);
     for (const place of openPlaces(60, next)) {
@@ -146,7 +146,7 @@ describe("createFollowCamera", () => {
     );
     const away = () => camera.shot(1).focus;
     for (post = -1; post < 1; post += 0.06) camera.advance(FRAME, start, USUAL);
-    expect(away()).toBeCloseTo(6);
+    expect(away()).toBeCloseTo(7.5);
     post = 0;
     for (let frame = 0; frame < 60; frame++)
       camera.advance(FRAME, start, USUAL);

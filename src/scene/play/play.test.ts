@@ -295,9 +295,9 @@ describe("createPlay", () => {
 
   it("flies in and out over everything, and turns back on the way", () => {
     for (const [zoom, turn] of [
-      [0, 0],
-      [0, 2],
-      [0, 4],
+      [-1, 0],
+      [-1, 2],
+      [-1, 4],
       [9, 0],
       [9, 3],
     ] as const) {
@@ -347,7 +347,7 @@ describe("createPlay", () => {
     expect(play.near).toBe(true);
     expect(
       play.shot(orbit, 1).eye.distanceTo(ride.rig.pose.position),
-    ).toBeLessThan(8);
+    ).toBeLessThan(9);
     play.leave();
     frame(play);
     expect(play.shot(orbit, 1)).toBe(orbit);
