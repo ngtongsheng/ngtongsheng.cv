@@ -166,6 +166,17 @@ export function Conversation({ company }: { company?: CompanyContext & { link: C
     if (list && messages.length > 0) list.scrollTop = list.scrollHeight;
   }, [messages]);
 
+  // Also when the list itself shrinks, as it does when a screen keyboard opens.
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const observer = new ResizeObserver(() => {
+      list.scrollTop = list.scrollHeight;
+    });
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, []);
+
   useEffect(() => () => stopStream.current?.abort(), []);
 
   function showGuideText(text: string) {
@@ -266,7 +277,7 @@ export function Conversation({ company }: { company?: CompanyContext & { link: C
           </button>
         </form>
       </section>
-      {/* Outside .talk: its transform would pin a fixed child to the conversation instead of the page. */}
+      {/* Outside .talk: it has its own row in the page's grid. */}
       <p className="notice">Conversations are saved for 90 days and handled by an AI provider.</p>
     </>
   );
