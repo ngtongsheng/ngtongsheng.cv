@@ -71,3 +71,11 @@ sets of controls.
 "How our agentic setup works" shows its old video again. The player, its figure and the video skill stay in the repo.
 Why: the owner does not want the new video released yet.
 Replaced by: nothing yet; this stands until the owner releases the figure.
+
+## 2026-12-27 · Sizes of the blog and of its figures
+Every size of the blog is in `rem`. From 960px wide the root is 17.6px, so the blog looks at 100% as it did at 110%; below
+that it is 16px. A figure keeps at least 16px of room inside its own `viewBox`, never by CSS padding. Its box titles, or its
+section labels (`by-label`), are 21 units, at least the article's text size. A phone shows drawings 1020px wide.
+Why: the owner read the blog at 110%, wanted one text per figure as large as the article, and padding moved the lanes out
+of line with their header.
+Rejected: `zoom`; padding around every drawing.

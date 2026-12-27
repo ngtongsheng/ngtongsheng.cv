@@ -4,7 +4,7 @@
 svg.dg {
   display: block;
   width: 100%;
-  min-width: 912px; /* 880px of drawing and its padding */
+  min-width: 880px; /* 1020px on a phone, see below */
   height: auto;
   font-family: var(--font-body);
   font-size: 14px;
@@ -14,7 +14,10 @@ svg.dg {
   font-family: var(--font-body);
   font-size: 14px;
 }
+/* Box titles are at least as large as the article text: 21 units come out at 17px or more on a drawing of up to
+   1259 units, and a phone shows every drawing 1020px wide for that. */
 .dg .t {
+  font-size: 21px;
   font-weight: 650;
 }
 .dg .s {
@@ -37,9 +40,6 @@ svg.dg {
 }
 .dg .e {
   text-anchor: end;
-}
-.dg .t-lg {
-  font-size: 17px;
 }
 .dg .lbl {
   fill: var(--ink-soft);
@@ -427,7 +427,7 @@ svg.dg {
   font-size: 15px;
 }
 .dg.lg .t {
-  font-size: 17px;
+  font-size: 21px;
 }
 .dg.lg .s {
   font-size: 16px;
@@ -480,8 +480,24 @@ svg.dg {
 .dg text.fs-13 {
   font-size: 13px;
 }
-.dg text.fs-19 {
-  font-size: 19px;
+.dg.lg text.fs-17 {
+  font-size: 17px;
+}
+.dg text.fs-14 {
+  font-size: 14px;
+}
+/* Boxes too narrow for large titles: here the section labels are the large text. */
+.dg.by-label .t {
+  font-size: 14px;
+}
+.dg.by-label .h {
+  font-size: 21px;
+  letter-spacing: 0;
+}
+@media screen and (max-width: 959px) {
+  svg.dg {
+    min-width: 1020px;
+  }
 }
 
 /* ticket thread diagram: badge text must stay white on dark pill */

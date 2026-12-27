@@ -24,9 +24,21 @@
 :root:has(.blog-page) {
   --font-body: "Hanken Grotesk", "Avenir Next", "Segoe UI", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --text-reading: 17px;
-  --text-section-title: clamp(22px, 2.6vw, 30px);
-  --text-page-title: clamp(30px, 4.6vw, 56px);
+  --text-reading: 1.0625rem;
+  --text-section-title: clamp(1.375rem, 2.6vw, 1.875rem);
+  --text-page-title: clamp(1.875rem, 4.6vw, 3.5rem);
+
+  /* The library's sizes in rem, so that they follow the root size below. */
+  --text-body: 0.875rem;
+  --text-large: 1.125rem;
+  --text-title: 1.375rem;
+  --space-8: 0.5rem;
+  --space-16: 1rem;
+  --space-24: 1.5rem;
+  --radius-bar: 0.25rem;
+  --radius-control: 0.75rem;
+  --radius-card: 1.25rem;
+  --size-control: 2.75rem;
 
   /* One stroke weight for every diagram box border and every arrow; highlights change colour, never weight. */
   --dg-stroke: 1.6;
@@ -64,4 +76,15 @@
 
   --bar-muted: #c9c1ad;
   --lane: #f5f0e4;
+}
+
+/* Every size of the blog is in rem, so the root size sets them all. The library's root is 14px; the blog counts from 16px.
+   On a computer it is 10% larger, because the owner read the blog at 110%. A phone, upright or on its side, is not. */
+:root:has(.blog-page) {
+  font-size: 100%;
+}
+@media (min-width: 960px) {
+  :root:has(.blog-page) {
+    font-size: 110%;
+  }
 }
