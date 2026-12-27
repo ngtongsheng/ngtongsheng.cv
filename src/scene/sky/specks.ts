@@ -38,8 +38,7 @@ function chance(i: number, which: number) {
 /** A point on the ground within `radius` of the middle of the places. */
 function spot(i: number, around: readonly PlaceName[], radius: number) {
   const middle = new Vector3();
-  for (const name of around)
-    middle.add(new Vector3().fromArray(layout.places[name].at));
+  for (const name of around) middle.add(new Vector3().fromArray(layout.places[name].at));
   middle.divideScalar(around.length);
   const far = radius * Math.sqrt(chance(i, 1));
   const way = 2 * Math.PI * chance(i, 2);
@@ -53,8 +52,7 @@ export function onIsland(x: number, z: number) {
   let inside = false;
   for (const [i, [ax = 0, , az = 0]] of layout.rim.entries()) {
     const [bx = 0, , bz = 0] = layout.rim.at(i - 1) ?? [];
-    if (az > z !== bz > z && x < ax + ((bx - ax) * (z - az)) / (bz - az))
-      inside = !inside;
+    if (az > z !== bz > z && x < ax + ((bx - ax) * (z - az)) / (bz - az)) inside = !inside;
   }
   return inside;
 }
@@ -182,11 +180,7 @@ const FIREFLY_DRIFT = `
   shine = 0.08 + 0.92 * smoothstep(0.0, 0.85, sin(time * (1.5 + 1.6 * seed.w) + 6.2832 * seed.z));
 `;
 
-export function createSpecks(
-  strengths: SkyLook["specks"],
-  time: IUniform<number>,
-  viewHeight: IUniform<number>,
-) {
+export function createSpecks(strengths: SkyLook["specks"], time: IUniform<number>, viewHeight: IUniform<number>) {
   const kinds = [
     {
       name: "pollen",
@@ -220,10 +214,7 @@ export function createSpecks(
   });
   const setFoliage = (share: number) => {
     for (const { points, count, strength } of kinds)
-      points.geometry.setDrawRange(
-        0,
-        strength > 0 ? Math.round(count * share) : 0,
-      );
+      points.geometry.setDrawRange(0, strength > 0 ? Math.round(count * share) : 0);
   };
   setFoliage(1);
   return {

@@ -14,8 +14,7 @@ export function MessageText({ text }: { text: string }) {
       skipHtml
       disallowedElements={["img"]}
       components={{
-        a: ({ href, children }) =>
-          href === allowedLink ? <a href={href}>{children}</a> : children,
+        a: ({ href, children }) => (href === allowedLink ? <a href={href}>{children}</a> : children),
       }}
     >
       {text}

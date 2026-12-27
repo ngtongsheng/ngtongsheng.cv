@@ -1,30 +1,33 @@
+# Owned by project-template: change it there. Steps of this repo belong in scripts/check.sh and scripts/audit.sh.
 name: CI
 
 on:
-  pull_request:
   push:
-    branches: [main]
+    branches: [dev]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
-  checks:
+  check:
     runs-on: ubuntu-latest
-    # Dummy values: the build must not need real secrets. Format matches src/config/env.ts.
-    env:
-      DATABASE_URL: postgres://ci:ci@localhost:5432/ci
-      DEEPSEEK_API_KEY: ci-dummy
-      TURNSTILE_SECRET_KEY: 1x0000000000000000000000000000000AA
-      NEXT_PUBLIC_TURNSTILE_SITE_KEY: 1x00000000000000000000AA
-      SESSION_SECRET: ci-dummy-session-secret-32-chars-minimum
-      VISITOR_KEY_SECRET: ci-dummy-visitor-secret-32-chars-minimum
-      CRON_SECRET: ci-dummy-cron-secret-32-chars-minimum
     steps:
-      - uses: actions/checkout@v7
-      - uses: jdx/mise-action@v5
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm check
-      - run: pnpm typecheck
-      - run: pnpm test
-      - run: pnpm build
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
+      - run: bash scripts/check.sh
+        shell: bash
+
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
+      - run: bash scripts/audit.sh
+        shell: bash

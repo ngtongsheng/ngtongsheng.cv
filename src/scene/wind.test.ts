@@ -17,12 +17,9 @@ describe("wind", () => {
     expect(windAnswer(node, still)).toMatchObject({ manner, reach });
   });
 
-  it.each(["fence-post", "paper-lantern", "flower-pot", "greenhouse-bush-400"])(
-    "leaves %s still",
-    (node) => {
-      expect(windAnswer(node, true).manner).toBe("still");
-    },
-  );
+  it.each(["fence-post", "paper-lantern", "flower-pot", "greenhouse-bush-400"])("leaves %s still", (node) => {
+    expect(windAnswer(node, true).manner).toBe("still");
+  });
 
   it("blows from the west, at unit strength", () => {
     const [x, z] = WIND_DIRECTION;

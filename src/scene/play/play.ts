@@ -36,11 +36,7 @@ export interface Play {
   /** Drives him to his lane until the visitor steers. */
   goHome(): void;
   /** Before the rider is shown: `shown` is where he was last, `bodies` are the people and animals. */
-  drive(
-    seconds: number,
-    shown: Readonly<RigPose>,
-    bodies?: readonly Body[],
-  ): void;
+  drive(seconds: number, shown: Readonly<RigPose>, bodies?: readonly Body[]): void;
   /** How much of the sun reaches him at a place, from 0 to 1. */
   sunAt(x: number, z: number): number;
   /** After the rider is shown. */
@@ -69,12 +65,7 @@ interface Visit {
   letGo: boolean;
 }
 
-export function createPlay(
-  map: DriveMap,
-  canvas: HTMLElement,
-  reducedMotion: boolean,
-  look: Manifest["look"],
-): Play {
+export function createPlay(map: DriveMap, canvas: HTMLElement, reducedMotion: boolean, look: Manifest["look"]): Play {
   const ground = { ...map, sandAt: createRoadSand(layout.road) };
   const lane = besidePath(parseRoad(layout), LANE);
   const flight = createFlight(reducedMotion);
@@ -93,9 +84,7 @@ export function createPlay(
         round: neighbours,
         map: map.keepingOff(
           // Nobody up on a roof or a shelf is in the way.
-          neighbours.flatMap(({ x, y, z, keeps }) =>
-            keeps && y - map.groundAt(x, z).y < HIGH ? [keeps] : [],
-          ),
+          neighbours.flatMap(({ x, y, z, keeps }) => (keeps && y - map.groundAt(x, z).y < HIGH ? [keeps] : [])),
         ),
       };
     return createWayHome(ways.map, lane);
@@ -130,9 +119,7 @@ export function createPlay(
     scooter.advance(
       seconds,
       steering,
-      neighbours.filter(
-        ({ x, y, z }) => !through && y - map.groundAt(x, z).y < HIGH,
-      ),
+      neighbours.filter(({ x, y, z }) => !through && y - map.groundAt(x, z).y < HIGH),
     );
     const { x, z, heading, speed, bend } = scooter.motion;
     const under = footingAt(map.groundAt, scooter.motion);
@@ -193,9 +180,7 @@ export function createPlay(
         move(seconds, drive, next);
       } else if (home.state === "stuck" && unseen) {
         const { x, z } = scooter.motion;
-        console.warn(
-          `The rider was stuck at ${x.toFixed(2)}, ${z.toFixed(2)} and was put on his lane`,
-        );
+        console.warn(`The rider was stuck at ${x.toFixed(2)}, ${z.toFixed(2)} and was put on his lane`);
         drive = null;
       } else if (home.state === "joined") drive = null;
       else move(seconds, drive, next);
@@ -221,9 +206,7 @@ export async function loadPlay(
 ): Promise<Play> {
   const response = await fetch(MAP, { signal });
   if (!response.ok) throw new Error(`${MAP} answered ${response.status}`);
-  const line = layout.road.line.map(
-    ([x = 0, y = 0, z = 0]) => [x, y, z] as const,
-  );
+  const line = layout.road.line.map(([x = 0, y = 0, z = 0]) => [x, y, z] as const);
   const map = createDriveMap(await response.json(), line);
   return createPlay(map, canvas, reducedMotion, look);
 }

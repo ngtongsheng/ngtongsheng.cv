@@ -1,21 +1,11 @@
 import "server-only";
 
-export function reply(
-  status: number,
-  error: string,
-  extra: Record<string, unknown> = {},
-): Response {
-  return Response.json(
-    { error, ...extra },
-    { status, headers: { "Cache-Control": "no-store" } },
-  );
+export function reply(status: number, error: string, extra: Record<string, unknown> = {}): Response {
+  return Response.json({ error, ...extra }, { status, headers: { "Cache-Control": "no-store" } });
 }
 
 // Reads at most maxBytes, so a chunked body with no Content-Length cannot be buffered whole.
-export async function readLimitedBody(
-  request: Request,
-  maxBytes: number,
-): Promise<Uint8Array | null> {
+export async function readLimitedBody(request: Request, maxBytes: number): Promise<Uint8Array | null> {
   const declared = Number(request.headers.get("content-length") ?? 0);
   if (declared > maxBytes || !request.body) return null;
   const reader = request.body.getReader();

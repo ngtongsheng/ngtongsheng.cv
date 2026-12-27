@@ -17,12 +17,7 @@ describe("phaseFor", () => {
   });
 
   it("changes phase on the hour it names and wraps at midnight", () => {
-    expect([5.25, 8.25, 17, 20.5].map(phaseFor)).toEqual([
-      "dawn",
-      "day",
-      "dusk",
-      "night",
-    ]);
+    expect([5.25, 8.25, 17, 20.5].map(phaseFor)).toEqual(["dawn", "day", "dusk", "night"]);
     expect(phaseFor(23.99)).toBe("night");
     expect(phaseFor(24)).toBe("night");
     expect(phaseFor(-12)).toBe("day");
@@ -36,11 +31,7 @@ describe("phaseScript", () => {
       getHours = () => Math.floor(hour);
       getMinutes = () => Math.round((hour % 1) * 60);
     };
-    new Function("Date", "document", "location", source)(
-      date,
-      { documentElement: { dataset } },
-      { search },
-    );
+    new Function("Date", "document", "location", source)(date, { documentElement: { dataset } }, { search });
     return dataset;
   }
 

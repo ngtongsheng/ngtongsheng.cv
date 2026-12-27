@@ -15,17 +15,13 @@ export async function createTestDatabase(): Promise<TestDatabase> {
       await pglite.exec(sql);
     },
     appliedNames: async () => {
-      const result = await pglite.query<{ name: string }>(
-        "SELECT name FROM schema_migration",
-      );
+      const result = await pglite.query<{ name: string }>("SELECT name FROM schema_migration");
       return result.rows.map((row) => row.name);
     },
   });
   const db: Database = {
-    query: async <T extends Row>(
-      text: string,
-      params: readonly unknown[] = [],
-    ) => (await pglite.query<T>(text, [...params])).rows,
+    query: async <T extends Row>(text: string, params: readonly unknown[] = []) =>
+      (await pglite.query<T>(text, [...params])).rows,
   };
   return { db, pglite };
 }

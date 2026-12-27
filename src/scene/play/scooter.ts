@@ -81,28 +81,18 @@ function nextSpeed(speed: number, wanted: Steering, sand: number, dt: number) {
   const { ahead, turn } = wanted;
   const toward = (goal: number, most: number) => {
     const gap = goal - speed;
-    const step = Math.min(
-      most * dt,
-      Math.abs(gap) * (1 - Math.exp(-PULL.soften * dt)),
-    );
+    const step = Math.min(most * dt, Math.abs(gap) * (1 - Math.exp(-PULL.soften * dt)));
     return speed + Math.sign(gap) * step;
   };
-  const lose = (rate: number) =>
-    Math.sign(speed) * Math.max(0, Math.abs(speed) - rate * dt);
+  const lose = (rate: number) => Math.sign(speed) * Math.max(0, Math.abs(speed) - rate * dt);
   if (ahead * speed < 0) return lose(PULL.brake * Math.abs(ahead));
   if (ahead < 0) return toward(ahead * TOP.reverse, PULL.reverse);
-  const top =
-    MathUtils.lerp(TOP.grass, TOP.sand, sand) *
-    (1 - SLOWER_IN_BENDS * Math.abs(turn)) *
-    ahead;
+  const top = MathUtils.lerp(TOP.grass, TOP.sand, sand) * (1 - SLOWER_IN_BENDS * Math.abs(turn)) * ahead;
   if (speed <= top && ahead > 0) return toward(top, PULL.ahead);
   return Math.sign(speed) * Math.max(top, Math.abs(lose(PULL.roll)));
 }
 
-export function createScooter(
-  ground: ScooterGround,
-  start: ScooterMotion,
-): Scooter {
+export function createScooter(ground: ScooterGround, start: ScooterMotion): Scooter {
   let motion = { ...start };
   /** From -1 to 1, like the turn that is wanted. */
   let bars = 0;
@@ -122,9 +112,7 @@ export function createScooter(
         ...body,
         radius: Math.min(
           body.radius,
-          ...circles.map(
-            ({ x, z, radius }) => Math.hypot(x - body.x, z - body.z) - radius,
-          ),
+          ...circles.map(({ x, z, radius }) => Math.hypot(x - body.x, z - body.z) - radius),
         ),
       }));
   };
@@ -134,8 +122,7 @@ export function createScooter(
     let worst = { lacks: Number.NEGATIVE_INFINITY, out: { x: 0, z: 0 } };
     for (const { x, z, radius } of outlineAt(place)) {
       const { metres, out } = ground.roomAt(x, z);
-      if (radius - metres > worst.lacks)
-        worst = { lacks: radius - metres, out };
+      if (radius - metres > worst.lacks) worst = { lacks: radius - metres, out };
       for (const body of around) {
         const away = Math.hypot(x - body.x, z - body.z);
         const lacks = radius + body.radius - away;
@@ -180,14 +167,8 @@ export function createScooter(
     const way = heading + turned / 2;
     const next = heading + turned;
     let to = pushOut({
-      x:
-        x +
-        REAR * (Math.sin(next) - Math.sin(heading)) +
-        Math.sin(way) * speed * dt,
-      z:
-        z +
-        REAR * (Math.cos(next) - Math.cos(heading)) +
-        Math.cos(way) * speed * dt,
+      x: x + REAR * (Math.sin(next) - Math.sin(heading)) + Math.sin(way) * speed * dt,
+      z: z + REAR * (Math.cos(next) - Math.cos(heading)) + Math.cos(way) * speed * dt,
       heading: next,
     });
     if (to.from) {
@@ -205,13 +186,10 @@ export function createScooter(
         if (swung.open) to = swung;
       }
     }
-    motion = to.open
-      ? { ...to.place, speed, bend }
-      : { x, z, heading, speed: 0, bend };
+    motion = to.open ? { ...to.place, speed, bend } : { x, z, heading, speed: 0, bend };
 
     const gone = Math.hypot(motion.x - wedged.x, motion.z - wedged.z);
-    if (!wanted.ahead || gone > WEDGED.metres)
-      wedged = { x: motion.x, z: motion.z, seconds: 0 };
+    if (!wanted.ahead || gone > WEDGED.metres) wedged = { x: motion.x, z: motion.z, seconds: 0 };
     else wedged.seconds += dt;
     if (wedged.seconds > WEDGED.after) turnFree(dt, wanted);
   };
@@ -223,9 +201,7 @@ export function createScooter(
     const goal = Math.atan2(way.x * ahead, way.z * ahead);
     const most = WEDGED.swing * dt;
     const tries = Math.floor((wedged.seconds - WEDGED.after) / WEDGED.each);
-    const swing =
-      MathUtils.clamp(shortTurn(goal - heading), -most, most) *
-      (tries % 2 ? -1 : 1);
+    const swing = MathUtils.clamp(shortTurn(goal - heading), -most, most) * (tries % 2 ? -1 : 1);
     const { open, place } = pushOut({ x, z, heading: heading + swing });
     if (open) motion = { ...motion, ...place };
   };
@@ -236,8 +212,7 @@ export function createScooter(
     },
     advance(seconds, steering, bodies = []) {
       const steps = Math.ceil(seconds / STEP - 1e-9);
-      for (let done = 0; done < steps; done++)
-        step(seconds / steps, steering, bodies);
+      for (let done = 0; done < steps; done++) step(seconds / steps, steering, bodies);
     },
   };
 }

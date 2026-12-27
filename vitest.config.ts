@@ -9,10 +9,7 @@ export default defineConfig({
     testTimeout: 60_000,
     // server-only throws outside React's server runtime; tests run server modules directly.
     alias: {
-      "server-only": new URL(
-        "./node_modules/server-only/empty.js",
-        import.meta.url,
-      ).pathname,
+      "server-only": new URL("./node_modules/server-only/empty.js", import.meta.url).pathname,
     },
   },
 });

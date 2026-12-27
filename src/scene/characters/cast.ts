@@ -111,12 +111,7 @@ const breath = new Vector3();
 const nod = new Matrix4();
 const turned = new Euler(0, 0, 0, "YXZ");
 
-function pose(
-  figure: Figure,
-  time: number,
-  visitor: Visitor | null,
-  seconds: number,
-) {
+function pose(figure: Figure, time: number, visitor: Visitor | null, seconds: number) {
   const { home, neck, phase, body, head, turn } = figure;
   const { x, z } = breath.setFromMatrixPosition(home);
   const { share, yaw } = figure.gaze(seconds, x, z, turn, visitor);
@@ -151,8 +146,7 @@ export function createCast(
   for (const figure of figures) {
     for (const { part, at, colour } of piecesOf(figure.person)) {
       const frame = new Matrix4();
-      if (at && at !== "head")
-        frame.copy(placeOf(model, `${figure.person.pose}-${at}`));
+      if (at && at !== "head") frame.copy(placeOf(model, `${figure.person.pose}-${at}`));
       const copies = parts.get(part) ?? [];
       copies.push({
         figure,
@@ -172,14 +166,12 @@ export function createCast(
     nodeNamed(model, part).traverse((object) => {
       if (!(object instanceof Mesh)) return;
       const { geometry, material } = object;
-      if (!(material instanceof MeshStandardMaterial))
-        throw new Error(`${part} has a material that takes no light`);
+      if (!(material instanceof MeshStandardMaterial)) throw new Error(`${part} has a material that takes no light`);
       sheltered(material);
       const mesh = new InstancedMesh(geometry, material, copies.length);
       mesh.name = part;
       mesh.receiveShadow = true;
-      for (const [i, { colour }] of copies.entries())
-        if (colour) mesh.setColorAt(i, new Color(colour));
+      for (const [i, { colour }] of copies.entries()) if (colour) mesh.setColorAt(i, new Color(colour));
       giveShelter(
         mesh,
         copies.map(({ figure }) => figure),
@@ -196,11 +188,7 @@ export function createCast(
     const { x, z } = new Vector3().setFromMatrixPosition(home);
     return stillBody([x, floor, z], BODY.person);
   });
-  const update = (
-    time: number,
-    visitor: Visitor | null = null,
-    seconds = 0,
-  ) => {
+  const update = (time: number, visitor: Visitor | null = null, seconds = 0) => {
     for (const figure of figures) pose(figure, time, visitor, seconds);
     for (const { mesh, copies } of drawn) {
       for (const [i, { figure, follows, frame }] of copies.entries())

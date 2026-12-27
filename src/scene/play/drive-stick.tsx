@@ -27,10 +27,7 @@ export function stickSteering(dx: number, dy: number): Steering {
 }
 
 /** Steers with the first pointer on the pad until the returned function is called. */
-export function listenForThumb(
-  pad: HTMLElement,
-  show: (thumb: Thumb | null) => void,
-): () => void {
+export function listenForThumb(pad: HTMLElement, show: (thumb: Thumb | null) => void): () => void {
   let held: { id: number; x: number; y: number } | null = null;
   const letGo = () => {
     held = null;
@@ -90,9 +87,7 @@ export function DriveStick() {
   const padRef = useRef<HTMLDivElement>(null);
   const [thumb, setThumb] = useState<Thumb | null>(null);
   const [steered, setSteered] = useState(false);
-  const [byThumb] = useState(
-    () => window.matchMedia("(pointer: coarse)").matches,
-  );
+  const [byThumb] = useState(() => window.matchMedia("(pointer: coarse)").matches);
 
   useEffect(() => {
     const pad = padRef.current;
@@ -128,21 +123,12 @@ export function DriveStick() {
               : undefined
           }
         >
-          <span
-            className="knob"
-            style={
-              thumb
-                ? { translate: `${thumb.dx / far}px ${thumb.dy / far}px` }
-                : undefined
-            }
-          />
+          <span className="knob" style={thumb ? { translate: `${thumb.dx / far}px ${thumb.dy / far}px` } : undefined} />
         </span>
       </div>
       {!steered && (
         <p className="drive-help">
-          {byThumb
-            ? "Thumb below: up drives, sideways steers"
-            : "Arrows or WASD drive, Esc leaves"}
+          {byThumb ? "Thumb below: up drives, sideways steers" : "Arrows or WASD drive, Esc leaves"}
         </p>
       )}
     </>

@@ -14,9 +14,7 @@ afterEach(async () => {
 });
 
 function downloads() {
-  return database.db.query(
-    "SELECT company_page_id, conversation_id, kind, reason, summary, line_ids FROM cv_download",
-  );
+  return database.db.query("SELECT company_page_id, conversation_id, kind, reason, summary, line_ids FROM cv_download");
 }
 
 const plan = {
@@ -26,11 +24,7 @@ const plan = {
 
 describe("recordCvDownload", () => {
   it("round-trips a tailored CV with its line order and no reason", async () => {
-    const conversationId = await createConversation(
-      database.db,
-      "visitor",
-      null,
-    );
+    const conversationId = await createConversation(database.db, "visitor", null);
 
     await recordCvDownload(database.db, {
       kind: "tailored",
@@ -62,17 +56,11 @@ describe("recordCvDownload", () => {
       conversationId: null,
     });
 
-    expect(await downloads()).toMatchObject([
-      { kind: "default", reason: "no-session" },
-    ]);
+    expect(await downloads()).toMatchObject([{ kind: "default", reason: "no-session" }]);
   });
 
   it("keeps the download when its conversation is deleted", async () => {
-    const conversationId = await createConversation(
-      database.db,
-      "visitor",
-      null,
-    );
+    const conversationId = await createConversation(database.db, "visitor", null);
     await recordCvDownload(database.db, {
       kind: "tailored",
       plan,
@@ -82,12 +70,8 @@ describe("recordCvDownload", () => {
     // Retention deletes conversations as this role, which has no UPDATE grant on cv_download.
     await database.pglite.exec("SET ROLE app_runtime");
 
-    await database.db.query("DELETE FROM conversation WHERE id = $1", [
-      conversationId,
-    ]);
+    await database.db.query("DELETE FROM conversation WHERE id = $1", [conversationId]);
 
-    expect(await downloads()).toMatchObject([
-      { conversation_id: null, summary: plan.summary },
-    ]);
+    expect(await downloads()).toMatchObject([{ conversation_id: null, summary: plan.summary }]);
   });
 });

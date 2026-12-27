@@ -5,16 +5,8 @@ import { CvDocument } from "@/cv/cv-document";
 import { type CvPlan, defaultPlan } from "@/cv/cv-plan";
 import { tailorCv } from "@/cv/cv-tailor";
 import { parseCompanyLink } from "@/server/company-link";
-import {
-  type CompanyPage,
-  conversationBelongsTo,
-  findCompanyPage,
-} from "@/server/company-page";
-import {
-  type CvDefaultReason,
-  type CvDownload,
-  recordCvDownload,
-} from "@/server/cv-download";
+import { type CompanyPage, conversationBelongsTo, findCompanyPage } from "@/server/company-page";
+import { type CvDefaultReason, type CvDownload, recordCvDownload } from "@/server/cv-download";
 import { getDatabase } from "@/server/database";
 import { getAnswerModel } from "@/server/deepseek";
 import { readJsonPost, reply } from "@/server/request-guard";
@@ -29,9 +21,7 @@ const FILENAME = "Tong-Sheng-Ng-CV.pdf";
 
 // The route segments of the company link the visitor is on, checked against the database. The public page omits it.
 const cvRequestSchema = z.strictObject({
-  link: z
-    .strictObject({ company: z.string().max(64), role: z.string().max(64) })
-    .optional(),
+  link: z.strictObject({ company: z.string().max(64), role: z.string().max(64) }).optional(),
 });
 
 function logFailure(what: string, error: unknown): void {
@@ -62,19 +52,14 @@ export function GET(): Promise<Response> {
   return pdfResponse(defaultPlan());
 }
 
-async function companyOnLink(
-  link: { company: string; role: string } | undefined,
-): Promise<CompanyPage | null> {
+async function companyOnLink(link: { company: string; role: string } | undefined): Promise<CompanyPage | null> {
   const parsed = link ? parseCompanyLink(link.company, link.role) : null;
   if (parsed === null) return null;
   return findCompanyPage(getDatabase(), parsed);
 }
 
 // No conversation id: these outcomes never confirmed that one belongs to this page.
-function unlinkedDefault(
-  reason: CvDefaultReason,
-  companyPageId: string | null,
-): CvDownload {
+function unlinkedDefault(reason: CvDefaultReason, companyPageId: string | null): CvDownload {
   return {
     kind: "default",
     reason,
@@ -88,16 +73,10 @@ function unlinkedDefault(
  * Tailored only with a valid session whose conversation belongs to the page the visitor is on. The job description
  * and messages come from the server-stored rows, never from the request.
  */
-async function planFor(
-  request: Request,
-  company: CompanyPage | null,
-): Promise<CvDownload> {
+async function planFor(request: Request, company: CompanyPage | null): Promise<CvDownload> {
   const env = getEnv();
   const companyPageId = company?.id ?? null;
-  const conversationId = verifySession(
-    readSessionCookie(request),
-    env.SESSION_SECRET,
-  );
+  const conversationId = verifySession(readSessionCookie(request), env.SESSION_SECRET);
   const visitorKey = visitorKeyFor(request, env.VISITOR_KEY_SECRET);
   if (conversationId === null || visitorKey === null) {
     return unlinkedDefault("no-session", companyPageId);
@@ -115,9 +94,7 @@ async function planFor(
     companyName: company?.companyName ?? null,
   });
   const ids = { companyPageId, conversationId };
-  return outcome.kind === "tailored"
-    ? { ...ids, ...outcome }
-    : { ...ids, ...outcome, plan: defaultPlan() };
+  return outcome.kind === "tailored" ? { ...ids, ...outcome } : { ...ids, ...outcome, plan: defaultPlan() };
 }
 
 /**

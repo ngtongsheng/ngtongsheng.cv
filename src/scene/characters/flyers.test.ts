@@ -27,10 +27,7 @@ function shortfall(at: Vector3, clear: Clear[], reach: number): number {
 }
 
 interface Layout {
-  places: Record<
-    string,
-    { at: [number, number, number]; radius: number; height: number }
-  >;
+  places: Record<string, { at: [number, number, number]; radius: number; height: number }>;
 }
 
 async function layout(): Promise<Layout> {
@@ -44,9 +41,7 @@ describe("the birds", () => {
     for (let flown = 0; flown < route.length; flown += 0.25)
       for (let i = 0; i < birds.count; i++) {
         const { position } = birdPlace(route, i, flown);
-        expect(
-          shortfall(position, birds.clear, BIRD_REACH),
-        ).toBeLessThanOrEqual(0);
+        expect(shortfall(position, birds.clear, BIRD_REACH)).toBeLessThanOrEqual(0);
       }
   });
 
@@ -58,25 +53,17 @@ describe("the birds", () => {
       if (!place || !island) throw new Error(`No ${name} to clear`);
       expect(island.height).toBeGreaterThan(place.at[1] + place.height + 1);
       const [x, z] = island.at;
-      expect(Math.hypot(place.at[0] - x, place.at[2] - z)).toBeLessThan(
-        island.radius,
-      );
+      expect(Math.hypot(place.at[0] - x, place.at[2] - z)).toBeLessThan(island.radius);
     }
   });
 });
 
 describe("the drone", () => {
   const route = createClosedPath(drone.path);
-  const along = Array.from(
-    { length: Math.ceil(route.length / 0.1) },
-    (_, i) => route.at(i * 0.1).position,
-  );
+  const along = Array.from({ length: Math.ceil(route.length / 0.1) }, (_, i) => route.at(i * 0.1).position);
 
   it("stays above the heights in the cast", () => {
-    for (const position of along)
-      expect(shortfall(position, drone.clear, DRONE_REACH)).toBeLessThanOrEqual(
-        0,
-      );
+    for (const position of along) expect(shortfall(position, drone.clear, DRONE_REACH)).toBeLessThanOrEqual(0);
   });
 
   it("clears every roof of the layout that it passes over by a metre", async () => {
@@ -84,34 +71,21 @@ describe("the drone", () => {
     const roofs = Object.entries(places).filter(([, { height }]) => height > 1);
     for (const position of along)
       for (const [name, { at, radius, height }] of roofs)
-        if (
-          Math.hypot(position.x - at[0], position.z - at[2]) <=
-          radius + DRONE_REACH
-        )
+        if (Math.hypot(position.x - at[0], position.z - at[2]) <= radius + DRONE_REACH)
           expect(position.y, name).toBeGreaterThanOrEqual(at[1] + height + 1);
   });
 
   it("never gets in front of the cafe sign in the cafe view", async () => {
     const file = await readFile(`public/scene/corner/${day.files.model.file}`);
     const node = nodeNamed(await modelIn(new Response(file)), "cafe-sign");
-    const sign = new Matrix4().compose(
-      node.position,
-      node.quaternion,
-      new Vector3(1, 1, 1),
-    );
+    const sign = new Matrix4().compose(node.position, node.quaternion, new Vector3(1, 1, 1));
     const { width, height } = node.userData;
     const board = [-1, 1].flatMap((right) =>
-      [-1, 1].map((up) =>
-        new Vector3((right * width) / 2, 0, (up * height) / 2).applyMatrix4(
-          sign,
-        ),
-      ),
+      [-1, 1].map((up) => new Vector3((right * width) / 2, 0, (up * height) / 2).applyMatrix4(sign)),
     );
     const { camera, aim } = createCamera();
     const corners = [-1, 1].flatMap((x) =>
-      [-1, 1].flatMap((y) =>
-        [-1, 1].map((z) => new Vector3(x, y * 0.5, z).multiplyScalar(0.7)),
-      ),
+      [-1, 1].flatMap((y) => [-1, 1].map((z) => new Vector3(x, y * 0.5, z).multiplyScalar(0.7))),
     );
     const point = new Vector3();
     const onScreen = (points: Vector3[]) =>
@@ -138,9 +112,7 @@ describe("the drone", () => {
           // Behind the eye there is nothing to see.
           point.copy(position).applyMatrix4(camera.matrixWorldInverse);
           if (point.z > -1) continue;
-          const box = onScreen(
-            corners.map((corner) => corner.clone().add(position)),
-          );
+          const box = onScreen(corners.map((corner) => corner.clone().add(position)));
           expect(box.intersectsBox(signBox)).toBe(false);
         }
       }

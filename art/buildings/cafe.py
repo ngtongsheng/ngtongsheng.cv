@@ -384,7 +384,7 @@ def _sign_text(collection, text):
     curve = bpy.data.curves.new("cafe-sign-text", "FONT")
     curve.body = text
     curve.font = bpy.data.fonts.load(
-        os.path.join(os.path.dirname(__file__), "../../public/blog/fonts/bricolage-grotesque-latin.woff2")
+        os.path.join(os.path.dirname(__file__), "../../video/assets/fonts/bricolage-grotesque-latin.woff2")
     )
     curve.align_x, curve.align_y = "CENTER", "CENTER"
     curve.size, curve.extrude = 0.36, 0.004

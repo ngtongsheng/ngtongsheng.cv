@@ -83,16 +83,11 @@ export function createVisitorClient(baseUrl: string) {
       { token: passingToken(), ...(extra.link ? { link: extra.link } : {}) },
       { ip, cookie: extra.cookie },
     );
-    const cookie = /^session=([^;]+)/.exec(
-      reply.headers.get("set-cookie") ?? "",
-    )?.[1];
+    const cookie = /^session=([^;]+)/.exec(reply.headers.get("set-cookie") ?? "")?.[1];
     return reply.status === 204 && cookie ? { cookie } : { refused: reply };
   }
 
-  async function session(
-    ip: string,
-    link?: { company: string; role: string },
-  ): Promise<string> {
+  async function session(ip: string, link?: { company: string; role: string }): Promise<string> {
     const started = await startSession(ip, { link });
     if ("refused" in started) {
       throw new Error(`session refused with ${started.refused.status}`);
@@ -110,11 +105,7 @@ export function createVisitorClient(baseUrl: string) {
 export type VisitorClient = ReturnType<typeof createVisitorClient>;
 
 /** Signs a cookie the way the server does, for cases that need a known secret (expiry) or a wrong one. */
-export function signCookie(
-  conversationId: string,
-  secret: string,
-  issuedAtMs = Date.now(),
-): string {
+export function signCookie(conversationId: string, secret: string, issuedAtMs = Date.now()): string {
   const payload = `${conversationId}.${Math.floor(issuedAtMs / 1000)}`;
   const mac = createHmac("sha256", secret).update(payload).digest("base64url");
   return `${payload}.${mac}`;

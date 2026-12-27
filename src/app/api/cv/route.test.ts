@@ -88,18 +88,15 @@ async function sessionFor(
 ): Promise<string> {
   const id = await createConversation(database.db, "visitor", companyPageId);
   for (const content of messages) {
-    await database.db.query(
-      "INSERT INTO message (conversation_id, role, content) VALUES ($1, 'user', $2)",
-      [id, content],
-    );
+    await database.db.query("INSERT INTO message (conversation_id, role, content) VALUES ($1, 'user', $2)", [
+      id,
+      content,
+    ]);
   }
   return signSession(id, env.SESSION_SECRET);
 }
 
-async function addCompanyPage(logo?: {
-  bytes: Uint8Array;
-  type: string;
-}): Promise<string> {
+async function addCompanyPage(logo?: { bytes: Uint8Array; type: string }): Promise<string> {
   const [row] = await database.db.query<{ id: string }>(
     `INSERT INTO company_page (company_slug, role_slug, code, company_name, role_title, job_description, company_context, logo, logo_type)
      VALUES ('acme', 'platform-lead', 'ab12', 'Acme', 'Platform Lead', 'Lead our automation platform.', '', $1, $2)
@@ -129,16 +126,12 @@ async function pdfText(response: Response): Promise<string> {
 
 // Image XObjects are written as plain dictionaries, so counting them shows whether a logo was drawn.
 async function imageCount(response: Response): Promise<number> {
-  const raw = Buffer.from(await response.clone().arrayBuffer()).toString(
-    "latin1",
-  );
+  const raw = Buffer.from(await response.clone().arrayBuffer()).toString("latin1");
   return raw.match(/\/Subtype \/Image/g)?.length ?? 0;
 }
 
 function filenameOf(response: Response): string | undefined {
-  return /filename="([^"]+)"/.exec(
-    response.headers.get("content-disposition") ?? "",
-  )?.[1];
+  return /filename="([^"]+)"/.exec(response.headers.get("content-disposition") ?? "")?.[1];
 }
 
 describe("POST /api/cv", () => {
@@ -169,16 +162,12 @@ describe("POST /api/cv", () => {
 
   it("tailors to the company page without naming the company", async () => {
     const pageId = await addCompanyPage();
-    const response = await POST(
-      request(await sessionFor(pageId, []), acmeLink),
-    );
+    const response = await POST(request(await sessionFor(pageId, []), acmeLink));
     expect(filenameOf(response)).toBe("Tong-Sheng-Ng-CV.pdf");
     const text = await pdfText(response);
     expect(text).not.toContain("Acme");
     expect(text).toContain(TAILORED_SUMMARY);
-    expect(JSON.stringify(model.doGenerateCalls[0]?.prompt)).toContain(
-      "Lead our automation platform.",
-    );
+    expect(JSON.stringify(model.doGenerateCalls[0]?.prompt)).toContain("Lead our automation platform.");
   });
 
   // The company logo belongs on the company page only, never on the CV.
@@ -255,13 +244,9 @@ describe("POST /api/cv", () => {
   it("records lookup-failed against the page already found", async () => {
     const pageId = await addCompanyPage();
     const cookie = await sessionFor(pageId);
-    await database.pglite.exec(
-      "ALTER TABLE conversation RENAME TO conversation_gone",
-    );
+    await database.pglite.exec("ALTER TABLE conversation RENAME TO conversation_gone");
     await POST(request(cookie, acmeLink));
-    expect(await recorded()).toMatchObject([
-      { reason: "lookup-failed", company_page_id: pageId },
-    ]);
+    expect(await recorded()).toMatchObject([{ reason: "lookup-failed", company_page_id: pageId }]);
   });
 
   it("still returns the tailored CV when recording fails", async () => {
@@ -275,9 +260,7 @@ describe("POST /api/cv", () => {
   it("refuses extra fields and other origins", async () => {
     const extra = await POST(request(undefined, { summary: "forged" }));
     expect(extra.status).toBe(400);
-    const crossSite = await POST(
-      request(undefined, {}, { origin: "https://evil.example" }),
-    );
+    const crossSite = await POST(request(undefined, {}, { origin: "https://evil.example" }));
     expect(crossSite.status).toBe(403);
   });
 });

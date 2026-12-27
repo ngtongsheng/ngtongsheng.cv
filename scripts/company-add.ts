@@ -14,17 +14,10 @@ import { type CompanyLogo, checkLogo } from "../src/server/logo-file.ts";
 const UNIQUE_VIOLATION = "23505";
 
 interface Inserter {
-  insert(
-    page: CompanyPageInput,
-    code: string,
-    logo: CompanyLogo | null,
-  ): Promise<void>;
+  insert(page: CompanyPageInput, code: string, logo: CompanyLogo | null): Promise<void>;
 }
 
-async function readLogo(
-  logoFile: string | undefined,
-  directory: string,
-): Promise<CompanyLogo | null> {
+async function readLogo(logoFile: string | undefined, directory: string): Promise<CompanyLogo | null> {
   if (logoFile === undefined) return null;
   const file = path.resolve(directory, logoFile);
   let bytes: Uint8Array;
@@ -57,9 +50,7 @@ export async function addCompanyPage(
 ): Promise<string> {
   const parsed = companyPageInput.safeParse(json);
   if (!parsed.success) {
-    const problems = parsed.error.issues.map(
-      (issue) => `${issue.path.join(".") || "file"}: ${issue.message}`,
-    );
+    const problems = parsed.error.issues.map((issue) => `${issue.path.join(".") || "file"}: ${issue.message}`);
     throw new Error(`Invalid company file\n${problems.join("\n")}`);
   }
   const logo = await readLogo(parsed.data.logoFile, logoDirectory);
@@ -93,12 +84,7 @@ function neonInserter(pool: Pool): Inserter {
           ],
         );
       } catch (error) {
-        if (
-          typeof error === "object" &&
-          error !== null &&
-          "code" in error &&
-          error.code === UNIQUE_VIOLATION
-        ) {
+        if (typeof error === "object" && error !== null && "code" in error && error.code === UNIQUE_VIOLATION) {
           throw new Error(
             "A page for this company and role already exists. Change the role title. To retire the old page, run `pnpm company:off <old link>`; its title stays taken.",
           );
@@ -120,14 +106,7 @@ async function main(): Promise<void> {
   const json: unknown = JSON.parse(await readFile(file, "utf8"));
   const pool = new Pool({ connectionString: url });
   try {
-    console.log(
-      await addCompanyPage(
-        json,
-        neonInserter(pool),
-        siteUrl,
-        path.dirname(path.resolve(file)),
-      ),
-    );
+    console.log(await addCompanyPage(json, neonInserter(pool), siteUrl, path.dirname(path.resolve(file))));
   } finally {
     await pool.end();
   }

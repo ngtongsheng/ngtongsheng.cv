@@ -9,10 +9,7 @@ let stop: () => void;
 
 beforeEach(() => {
   turned = new EventTarget();
-  vi.stubGlobal(
-    "window",
-    Object.assign(new EventTarget(), { matchMedia: () => turned }),
-  );
+  vi.stubGlobal("window", Object.assign(new EventTarget(), { matchMedia: () => turned }));
   vi.stubGlobal("document", new EventTarget());
   pad = Object.assign(new EventTarget(), {
     setPointerCapture() {},
@@ -91,22 +88,16 @@ describe("listenForThumb", () => {
     expect(withThumb(LET_GO)).toEqual(LET_GO);
   });
 
-  it.each(["pointerup", "pointercancel", "lostpointercapture"])(
-    "lets go on %s",
-    (type) => {
-      push();
-      pointer(type, 100, 500);
-      expect(withThumb(LET_GO)).toEqual(LET_GO);
-      expect(shown).toBeNull();
-    },
-  );
+  it.each(["pointerup", "pointercancel", "lostpointercapture"])("lets go on %s", (type) => {
+    push();
+    pointer(type, 100, 500);
+    expect(withThumb(LET_GO)).toEqual(LET_GO);
+    expect(shown).toBeNull();
+  });
 
   it.each([
     ["the window loses focus", () => window.dispatchEvent(new Event("blur"))],
-    [
-      "the tab is hidden",
-      () => document.dispatchEvent(new Event("visibilitychange")),
-    ],
+    ["the tab is hidden", () => document.dispatchEvent(new Event("visibilitychange"))],
     ["the phone is turned", () => turned.dispatchEvent(new Event("change"))],
     ["it ends", () => stop()],
   ])("lets go when %s, and the same finger steers no more", (_, happens) => {

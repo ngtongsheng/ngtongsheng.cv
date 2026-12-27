@@ -1,29 +1,15 @@
-# Explainer video kit
+# Playing figures
 
-Builds narrated 16:9 explainer videos (1920x1080, 30fps, H.264 + AAC, Kokoro
-voice, WebVTT captions) with hyperframes. Used for the chapter videos of
-`/blog/how-i-automate-my-work`.
+Scripts for the figures of a post that play with a voice (`src/blog-figure/`). How to make one:
+[.claude/skills/video/SKILL.md](../.claude/skills/video/SKILL.md). Needs `uv`, `ffmpeg` and Chrome.
 
-## Setup (once per machine)
+| Command | Does |
+|---|---|
+| `pnpm figure:voice <name>` | speaks `figures/<name>.json` and writes the word timings |
+| `pnpm figure:sound <name>` | mixes the voice with the effects into the MP3 |
+| `pnpm figure:render <name> --stills 10 40` | pictures of the figure at those seconds |
+| `pnpm figure:render <name>` | the MP4 |
 
-```bash
-bash video/setup.sh
-```
+Work files go to `video/out/`, which is gitignored.
 
-It installs espeak-ng, Python 3.12 (mise), a venv at
-`~/.local/share/video-kit/venv` with Kokoro, downloads the voice model and
-warms up the pinned hyperframes. It ends with `setup ok`.
-
-## Use
-
-Follow the repo skill `.claude/skills/video/SKILL.md`; its `references/house-style.md` holds the signed-off look as
-rules. Quick start on a new machine:
-
-```bash
-bash video/setup.sh                                                    # once, ends with `setup ok`
-~/.local/share/video-kit/venv/bin/python video/build.py video/content/<slug>.json --no-render
-npx hyperframes@0.10.15 check video/out/<slug> --at <settle points>    # printed by the build
-~/.local/share/video-kit/venv/bin/python video/build.py video/content/<slug>.json
-```
-
-Renders go to `video/out/` and cached audio to `video/.cache/`; both are gitignored.
+`assets/fonts/bricolage-grotesque-latin.woff2` is read by `art/buildings/cafe.py`.

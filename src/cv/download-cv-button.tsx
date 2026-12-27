@@ -20,11 +20,7 @@ function saveFile(href: string, filename: string): void {
 }
 
 function filenameOf(response: Response): string {
-  return (
-    /filename="([^"]+)"/.exec(
-      response.headers.get("content-disposition") ?? "",
-    )?.[1] ?? DEFAULT_FILENAME
-  );
+  return /filename="([^"]+)"/.exec(response.headers.get("content-disposition") ?? "")?.[1] ?? DEFAULT_FILENAME;
 }
 
 /**
@@ -39,10 +35,7 @@ async function downloadCv(link: CompanyLinkParams | undefined): Promise<void> {
       body: JSON.stringify(link ? { link } : {}),
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
-    if (
-      !response.ok ||
-      response.headers.get("content-type") !== "application/pdf"
-    ) {
+    if (!response.ok || response.headers.get("content-type") !== "application/pdf") {
       throw new Error("No PDF");
     }
     const url = URL.createObjectURL(await response.blob());
@@ -64,13 +57,7 @@ export function DownloadCvButton({ link }: { link?: CompanyLinkParams }) {
   }
 
   return (
-    <button
-      type="button"
-      className="cv-download"
-      onClick={download}
-      disabled={preparing}
-      aria-live="polite"
-    >
+    <button type="button" className="cv-download" onClick={download} disabled={preparing} aria-live="polite">
       {preparing ? "Preparing…" : "Download CV"}
     </button>
   );

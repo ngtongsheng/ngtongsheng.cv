@@ -60,12 +60,7 @@ const AWNING_SWAY = `
 `;
 
 /** Surface colour and light in one texture: light = range * s / (1 - s). */
-export function bakedMaterial(
-  map: Texture,
-  range: number,
-  time: IUniform<number>,
-  awning = false,
-): ShaderMaterial {
+export function bakedMaterial(map: Texture, range: number, time: IUniform<number>, awning = false): ShaderMaterial {
   return new ShaderMaterial({
     side: DoubleSide,
     uniforms: { map: { value: map }, range: { value: range }, time },

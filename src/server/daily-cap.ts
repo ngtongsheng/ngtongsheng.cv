@@ -18,13 +18,11 @@ const TOKENS_PER_MESSAGE = 16;
  */
 export function worstCaseMicroUsd(promptTexts: readonly string[]): number {
   const inputTokens = promptTexts.reduce(
-    (total, text) =>
-      total + Buffer.byteLength(text, "utf8") + TOKENS_PER_MESSAGE,
+    (total, text) => total + Buffer.byteLength(text, "utf8") + TOKENS_PER_MESSAGE,
     0,
   );
   return Math.ceil(
-    inputTokens * PRICE_USD_PER_MILLION_TOKENS.inputCacheMiss +
-      MAX_OUTPUT_TOKENS * PRICE_USD_PER_MILLION_TOKENS.output,
+    inputTokens * PRICE_USD_PER_MILLION_TOKENS.inputCacheMiss + MAX_OUTPUT_TOKENS * PRICE_USD_PER_MILLION_TOKENS.output,
   );
 }
 
@@ -32,10 +30,7 @@ export function worstCaseMicroUsd(promptTexts: readonly string[]): number {
 export function usageMicroUsd(usage: LanguageModelUsage): number | null {
   const { inputTokens, outputTokens } = usage;
   if (inputTokens === undefined || outputTokens === undefined) return null;
-  const cacheRead = Math.min(
-    usage.inputTokenDetails.cacheReadTokens ?? 0,
-    inputTokens,
-  );
+  const cacheRead = Math.min(usage.inputTokenDetails.cacheReadTokens ?? 0, inputTokens);
   return Math.ceil(
     (inputTokens - cacheRead) * PRICE_USD_PER_MILLION_TOKENS.inputCacheMiss +
       cacheRead * PRICE_USD_PER_MILLION_TOKENS.inputCacheHit +
@@ -66,16 +61,10 @@ async function settleStaleReservations(db: Database): Promise<void> {
  * Holds the worst-case cost against today's (UTC) cap. The check and the hold are one UPDATE, so concurrent
  * requests can never hold more than the cap between them. Returns the reservation id, or null when over cap.
  */
-export async function reserveSpend(
-  db: Database,
-  microUsd: number,
-): Promise<string | null> {
+export async function reserveSpend(db: Database, microUsd: number): Promise<string | null> {
   const day = new Date().toISOString().slice(0, 10);
   await settleStaleReservations(db);
-  await db.query(
-    "INSERT INTO daily_spend (day) VALUES ($1) ON CONFLICT (day) DO NOTHING",
-    [day],
-  );
+  await db.query("INSERT INTO daily_spend (day) VALUES ($1) ON CONFLICT (day) DO NOTHING", [day]);
   const rows = await db.query<{ id: string }>(
     `WITH held AS (
        UPDATE daily_spend
@@ -96,11 +85,7 @@ export async function reserveSpend(
  * Replaces the hold with the real cost; with no reported usage the whole hold counts as spent.
  * Settling twice, or after the hold went stale, changes nothing.
  */
-export async function settleSpend(
-  db: Database,
-  reservationId: string,
-  microUsd: number | null,
-): Promise<void> {
+export async function settleSpend(db: Database, reservationId: string, microUsd: number | null): Promise<void> {
   await db.query(
     `WITH released AS (
        DELETE FROM spend_reservation WHERE id = $1 RETURNING day, reserved_usd

@@ -54,9 +54,7 @@ const catSchema = z.object({
   /** How far a sleeping cat has its head turned, positive to its left. */
   look: z.number().optional(),
   /** What the seat lies on, when it is not level: `down` is the turn that faces downhill, `lift` off the surface. */
-  slope: z
-    .object({ down: z.number(), angle: z.number(), lift: z.number() })
-    .optional(),
+  slope: z.object({ down: z.number(), angle: z.number(), lift: z.number() }).optional(),
 });
 const point = z.tuple([z.number(), z.number(), z.number()]);
 const strollSchema = z.object({
@@ -104,9 +102,7 @@ const flightSchema = z.object({
 });
 const butterflySchema = z.object({
   colours: z.array(colour).min(1),
-  haunts: z
-    .array(z.object({ at: point, count: z.number().int().positive() }))
-    .min(1),
+  haunts: z.array(z.object({ at: point, count: z.number().int().positive() })).min(1),
 });
 const castSchema = z.object({
   people: z.array(personSchema),
@@ -171,11 +167,8 @@ export async function loadCast(
   try {
     const list = parseCast(castList);
     const { seats, pond } = parseLayout(places);
-    const manifest = parseCharacters(
-      await (await get(`${FOLDER}characters.json`, signal)).json(),
-    );
-    const model = async ({ file }: { file: string }) =>
-      modelIn(await get(FOLDER + file, signal), signal);
+    const manifest = parseCharacters(await (await get(`${FOLDER}characters.json`, signal)).json());
+    const model = async ({ file }: { file: string }) => modelIn(await get(FOLDER + file, signal), signal);
     const [people, animals, airAndWater] = await Promise.all([
       model(manifest.files.people),
       model(manifest.files.animals),
@@ -187,20 +180,12 @@ export async function loadCast(
       createAnimals(animals, list, seats, look),
       createFlyers(airAndWater, list, look),
       // Without a pond in the layout there is nowhere to swim.
-      pond
-        ? createPondLife(
-            airAndWater,
-            list.pond,
-            at ? { ...pond, at } : pond,
-            look,
-          )
-        : null,
+      pond ? createPondLife(airAndWater, list.pond, at ? { ...pond, at } : pond, look) : null,
     );
     if (joined && lookHabits[look.look].moonlit) moonlit(joined.group);
     return joined;
   } catch (error) {
-    if (!signal?.aborted)
-      console.error("The characters could not join the scene", error);
+    if (!signal?.aborted) console.error("The characters could not join the scene", error);
     return null;
   }
 }

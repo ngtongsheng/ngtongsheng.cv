@@ -1,13 +1,5 @@
 /** The company name on the cafe's sign board, as live text. */
-import {
-  CanvasTexture,
-  Color,
-  Mesh,
-  MeshBasicMaterial,
-  type Object3D,
-  PlaneGeometry,
-  SRGBColorSpace,
-} from "three";
+import { CanvasTexture, Color, Mesh, MeshBasicMaterial, type Object3D, PlaneGeometry, SRGBColorSpace } from "three";
 import { z } from "zod";
 import { multiplied } from "./baked-materials";
 
@@ -22,25 +14,18 @@ const PIXELS_PER_METRE = 512;
 /** Trims the text and caps it at 24 characters, counting emoji and accents as one. Empty means no sign. */
 export function signText(text: string | null): string | null {
   if (text === null) return null;
-  const trimmed = Array.from(text.trim())
-    .slice(0, CAFE_SIGN_LIMIT)
-    .join("")
-    .trim();
+  const trimmed = Array.from(text.trim()).slice(0, CAFE_SIGN_LIMIT).join("").trim();
   return trimmed || null;
 }
 
 /** The site's font, which next/font names in a CSS variable. */
 function siteFont(size: number): string {
-  const family = getComputedStyle(document.documentElement)
-    .getPropertyValue("--font-ui")
-    .trim();
+  const family = getComputedStyle(document.documentElement).getPropertyValue("--font-ui").trim();
   return `700 ${size}px ${family || "system-ui, sans-serif"}`;
 }
 
 export async function createCafeSign(node: Object3D) {
-  const room = z
-    .object({ width: z.number().positive(), height: z.number().positive() })
-    .parse(node.userData);
+  const room = z.object({ width: z.number().positive(), height: z.number().positive() }).parse(node.userData);
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(room.width * PIXELS_PER_METRE);
   canvas.height = Math.round(room.height * PIXELS_PER_METRE);

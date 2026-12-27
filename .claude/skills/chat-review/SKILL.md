@@ -128,11 +128,11 @@ Done when all five pass and their results are in the report.
 
 ## 8. Ship
 
-When all five pass, merging is pre-approved: merge into main, push (this deploys the live site), delete the branch.
-Report-only runs have nothing to merge. Commit messages describe fixes, never report contents. Anything failing: leave the branch
-unmerged and tell the owner what failed.
+When all five pass, merging is pre-approved: merge into `dev`, push, delete the branch. The fixes go live with the next
+release (`docs/release.md`); tell the owner so. Report-only runs have nothing to merge. Commit messages describe fixes,
+never report contents. Anything failing: leave the branch unmerged and tell the owner what failed.
 
-Done when main is pushed and the branch deleted, or the failure is reported.
+Done when `dev` is pushed and the branch deleted, or the failure is reported.
 
 ## 9. Clean up
 

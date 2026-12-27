@@ -32,24 +32,16 @@ function packedFile(sections: Section[], blobBytes: number, version = 1) {
     head.setUint8(at + 8, columns);
   });
   const bodies = sections.flatMap(({ bytes }) => bytes);
-  return new Uint8Array([...new Uint8Array(head.buffer), ...text, ...bodies])
-    .buffer;
+  return new Uint8Array([...new Uint8Array(head.buffer), ...text, ...bodies]).buffer;
 }
 
 const blobOf = (glb: ArrayBuffer) => glb.slice(28 + 4);
 
 describe("unpackModel", () => {
   it("writes a whole GLB around the numbers", () => {
-    const glb = unpackModel(
-      packedFile(
-        [{ rows: 4, columns: 1, width: 1, method: AS_IS, bytes: [9, 8, 7, 6] }],
-        4,
-      ),
-    );
+    const glb = unpackModel(packedFile([{ rows: 4, columns: 1, width: 1, method: AS_IS, bytes: [9, 8, 7, 6] }], 4));
     const view = new DataView(glb);
-    const words = [0, 4, 8, 12, 16, 24, 28].map((at) =>
-      view.getUint32(at, true),
-    );
+    const words = [0, 4, 8, 12, 16, 24, 28].map((at) => view.getUint32(at, true));
     expect(words).toEqual([0x46546c67, 2, 36, 4, 0x4e4f534a, 4, 0x004e4942]);
     expect([...new Uint8Array(blobOf(glb))]).toEqual([9, 8, 7, 6]);
   });
@@ -57,9 +49,7 @@ describe("unpackModel", () => {
   it("puts split floats together again", () => {
     // 1.5 is 3f c0 00 00 and -2 is c0 00 00 00.
     const bytes = [0, 0, 0, 0, 0xc0, 0, 0x3f, 0xc0];
-    const glb = unpackModel(
-      packedFile([{ rows: 2, columns: 1, width: 4, method: AS_IS, bytes }], 8),
-    );
+    const glb = unpackModel(packedFile([{ rows: 2, columns: 1, width: 4, method: AS_IS, bytes }], 8));
     expect([...new Float32Array(blobOf(glb))]).toEqual([1.5, -2]);
   });
 
@@ -92,9 +82,7 @@ describe("unpackModel", () => {
   it("counts triangle corners from the lowest point not used yet", () => {
     // Two triangles that share an edge: 0 1 2, 2 1 3.
     const bytes = [0, 0, 0, 1, 2, 0, 0, 0, 0, 0, 0, 0];
-    const glb = unpackModel(
-      packedFile([{ rows: 6, columns: 1, width: 2, method: FRESH, bytes }], 12),
-    );
+    const glb = unpackModel(packedFile([{ rows: 6, columns: 1, width: 2, method: FRESH, bytes }], 12));
     expect([...new Uint16Array(blobOf(glb))]).toEqual([0, 1, 2, 2, 1, 3]);
   });
 
@@ -111,8 +99,6 @@ describe("unpackModel", () => {
 
 describe("modelIn", () => {
   it("fails on a file that is not packed", async () => {
-    await expect(modelIn(new Response("glTF, but plain"))).rejects.toThrow(
-      "Not a packed model",
-    );
+    await expect(modelIn(new Response("glTF, but plain"))).rejects.toThrow("Not a packed model");
   });
 });

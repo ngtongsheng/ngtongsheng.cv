@@ -6,8 +6,7 @@ import { STRIDE, strollAt } from "./strolls";
 
 const legs = [0, 1, 2, 3];
 const stroll = { speed: 0.32, walk: 2.4, rest: 5 };
-const frames = (seconds: number) =>
-  Array.from({ length: seconds * 60 }, (_, i) => i / 60);
+const frames = (seconds: number) => Array.from({ length: seconds * 60 }, (_, i) => i / 60);
 
 describe("walking", () => {
   it("keeps a planted foot where it is while the body moves on", () => {
@@ -24,10 +23,7 @@ describe("walking", () => {
 
   it("has all four feet down after whole strides", () => {
     for (const leg of legs)
-      for (const strides of [0, 1, 7])
-        expect(footStep(leg, strides * STRIDE, STRIDE, 0.04).lift).toBeCloseTo(
-          0,
-        );
+      for (const strides of [0, 1, 7]) expect(footStep(leg, strides * STRIDE, STRIDE, 0.04).lift).toBeCloseTo(0);
   });
 
   it("stretches a leg from its hip to its foot", () => {
@@ -76,12 +72,7 @@ describe("a grazing sheep", () => {
     roamingPlace({ ...seat, at: [1, 0, 2] }, 0.6, 0, at);
     expect(at.toArray()).toEqual([1, 0, 2]);
     const next = new Vector3();
-    const { heading } = roamingPlace(
-      { ...seat, at: [1, 0, 2] },
-      -0.6,
-      0.01,
-      next,
-    );
+    const { heading } = roamingPlace({ ...seat, at: [1, 0, 2] }, -0.6, 0.01, next);
     expect(next.x - 1).toBeCloseTo(Math.sin(heading) * 0.01, 3);
     expect(next.z - 2).toBeCloseTo(Math.cos(heading) * 0.01, 3);
   });

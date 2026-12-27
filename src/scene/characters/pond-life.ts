@@ -101,13 +101,8 @@ function paddled(i: number, speed: number, time: number): number {
   return speed * time + 0.05 * Math.sin(time * 2.3 + i * 2) - i * DUCK_GAP;
 }
 
-function duckLoop(
-  [x, y, z]: Pond["at"],
-  loop: CastList["pond"]["ducks"]["loop"],
-): ClosedPath {
-  return createClosedPath(
-    loop.map(([right, front]) => [x + right, y, z + front] as const),
-  );
+function duckLoop([x, y, z]: Pond["at"], loop: CastList["pond"]["ducks"]["loop"]): ClosedPath {
+  return createClosedPath(loop.map(([right, front]) => [x + right, y, z + front] as const));
 }
 
 export function createPondLife(
@@ -117,9 +112,7 @@ export function createPondLife(
   look: Pick<Manifest, "look" | "shadow">,
 ): Cast {
   const flock = createFlock(model);
-  const paddlers = Array.from({ length: ducks.count }, () =>
-    flock.copy("duck"),
-  );
+  const paddlers = Array.from({ length: ducks.count }, () => flock.copy("duck"));
   const leaper = flock.copy("fish");
   flock.build();
 
@@ -135,10 +128,7 @@ export function createPondLife(
   shadows.name = "duck-shadows";
   shadows.frustumCulled = false;
   // The rings behind the ducks, then one where the fish leaves and one where it lands.
-  const ripples = createRipples(
-    ducks.count * WAKE + 2,
-    skyLooks[look.look].water.ring,
-  );
+  const ripples = createRipples(ducks.count * WAKE + 2, skyLooks[look.look].water.ring);
 
   const from = new Vector3(x + fish.from[0], level, z + fish.from[1]);
   const to = new Vector3(x + fish.to[0], level, z + fish.to[1]);
@@ -160,9 +150,7 @@ export function createPondLife(
       position.y += Math.sin(time * 2.2 + i * 2) * 0.012;
       turn
         .setFromAxisAngle(UP, heading + Math.sin(time * 3 + i) * 0.08)
-        .multiply(
-          roll.setFromAxisAngle(forward, Math.sin(time * 1.7 + i * 3) * 0.06),
-        );
+        .multiply(roll.setFromAxisAngle(forward, Math.sin(time * 1.7 + i * 3) * 0.06));
       duck.put(root.compose(position, turn, size));
       const patch = patches[i];
       if (patch) {
@@ -174,12 +162,7 @@ export function createPondLife(
         const age = (time * 0.55 + k / WAKE + i * 0.27) % 1;
         const behind = route.at(distance - 0.16 - age * 0.4).position;
         behind.y = level;
-        ripples.put(
-          i * WAKE + k,
-          behind,
-          0.13 + age * 0.3,
-          0.26 * (1 - age) * Math.min(age * 5, 1),
-        );
+        ripples.put(i * WAKE + k, behind, 0.13 + age * 0.3, 0.26 * (1 - age) * Math.min(age * 5, 1));
       }
     }
     shadows.instanceMatrix.needsUpdate = true;
@@ -205,12 +188,7 @@ export function createPondLife(
     ].entries()) {
       const spread = age / SPREAD;
       const alive = spread >= 0 && spread < 1;
-      ripples.put(
-        ducks.count * WAKE + i,
-        centre,
-        0.14 + Math.max(0, spread) * 0.75,
-        alive ? 0.85 * (1 - spread) : 0,
-      );
+      ripples.put(ducks.count * WAKE + i, centre, 0.14 + Math.max(0, spread) * 0.75, alive ? 0.85 * (1 - spread) : 0);
     }
   };
 

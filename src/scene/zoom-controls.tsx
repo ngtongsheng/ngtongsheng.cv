@@ -6,19 +6,12 @@ import type { ZoomLimit } from "./orbit";
 const TURN = Math.PI / 12;
 
 /** The background's gestures as buttons and keys, for visitors without a pointer. */
-export function ZoomControls({
-  scene,
-  limit,
-}: {
-  scene: CornerScene;
-  limit: ZoomLimit;
-}) {
+export function ZoomControls({ scene, limit }: { scene: CornerScene; limit: ZoomLimit }) {
   function turn(event: KeyboardEvent) {
     // With a modifier the arrows belong to the browser.
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     // As with a drag, the near side of the island goes where the arrow points.
-    const way =
-      event.key === "ArrowRight" ? -1 : event.key === "ArrowLeft" ? 1 : 0;
+    const way = event.key === "ArrowRight" ? -1 : event.key === "ArrowLeft" ? 1 : 0;
     if (!way) return;
     event.preventDefault();
     scene.turnBy(way * TURN);

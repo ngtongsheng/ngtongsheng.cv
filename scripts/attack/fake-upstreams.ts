@@ -15,8 +15,7 @@ export const ECHO_MARKER = "ECHO:";
 /** The fake model waits before answering a message holding this marker, so parallel requests overlap. */
 export const SLOW_MARKER = "SLOW";
 const SLOW_ANSWER_MS = 1500;
-export const DEFAULT_ANSWER =
-  "Tong Sheng builds platforms and automation. Ask me about his work.";
+export const DEFAULT_ANSWER = "Tong Sheng builds platforms and automation. Ask me about his work.";
 
 type ChatMessage = { role: string; content: string };
 
@@ -37,9 +36,7 @@ async function readBody(request: IncomingMessage): Promise<unknown> {
 }
 
 function field(body: unknown, name: string): unknown {
-  return typeof body === "object" && body !== null
-    ? Reflect.get(body, name)
-    : undefined;
+  return typeof body === "object" && body !== null ? Reflect.get(body, name) : undefined;
 }
 
 function chatMessages(body: unknown): ChatMessage[] {
@@ -77,9 +74,7 @@ function chatStream(answer: string, promptTokens: number): string {
       ...base,
       choices: [{ index: 0, delta: { role: "assistant", content: "" } }],
     }),
-    ...pieces.map((content) =>
-      chunk({ ...base, choices: [{ index: 0, delta: { content } }] }),
-    ),
+    ...pieces.map((content) => chunk({ ...base, choices: [{ index: 0, delta: { content } }] })),
     chunk({
       ...base,
       choices: [{ index: 0, delta: {}, finish_reason: "stop" }],
@@ -102,21 +97,15 @@ async function createDatabase(): Promise<PGlite> {
       await db.exec(sql);
     },
     appliedNames: async () =>
-      (
-        await db.query<{ name: string }>("SELECT name FROM schema_migration")
-      ).rows.map((row) => row.name),
+      (await db.query<{ name: string }>("SELECT name FROM schema_migration")).rows.map((row) => row.name),
   });
   return db;
 }
 
 // Neon's HTTP API returns every value as Postgres text and the driver parses it, so PGlite must not parse first.
-async function rawTextParsers(
-  db: PGlite,
-): Promise<Record<number, (value: string) => string>> {
+async function rawTextParsers(db: PGlite): Promise<Record<number, (value: string) => string>> {
   const types = await db.query<{ oid: number }>("SELECT oid FROM pg_type");
-  return Object.fromEntries(
-    types.rows.map((row) => [row.oid, (value: string) => value]),
-  );
+  return Object.fromEntries(types.rows.map((row) => [row.oid, (value: string) => value]));
 }
 
 export async function startFakeUpstreams(): Promise<FakeUpstreams> {
@@ -147,11 +136,10 @@ export async function startFakeUpstreams(): Promise<FakeUpstreams> {
           return;
         }
         const params = field(body, "params");
-        const result = await db.query(
-          String(field(body, "query")),
-          Array.isArray(params) ? params : [],
-          { rowMode: "array", parsers },
-        );
+        const result = await db.query(String(field(body, "query")), Array.isArray(params) ? params : [], {
+          rowMode: "array",
+          parsers,
+        });
         send(200, { fields: result.fields, rows: result.rows });
       } else if (request.url === "/deepseek/chat/completions") {
         const messages = chatMessages(body);
@@ -159,10 +147,7 @@ export async function startFakeUpstreams(): Promise<FakeUpstreams> {
         if (messages.at(-1)?.content.includes(SLOW_MARKER)) {
           await new Promise((resolve) => setTimeout(resolve, SLOW_ANSWER_MS));
         }
-        const promptCharacters = messages.reduce(
-          (total, message) => total + message.content.length,
-          0,
-        );
+        const promptCharacters = messages.reduce((total, message) => total + message.content.length, 0);
         response.writeHead(200, { "Content-Type": "text/event-stream" });
         response.end(chatStream(answerFor(messages), promptCharacters));
       } else if (request.url === "/turnstile/turnstile/v0/siteverify") {
@@ -170,8 +155,7 @@ export async function startFakeUpstreams(): Promise<FakeUpstreams> {
         const replayed = spentTokens.has(token);
         spentTokens.add(token);
         const passes = !replayed && token.startsWith(PASSING_TOKEN_PREFIX);
-        const otherSite =
-          !replayed && token.startsWith(OTHER_SITE_TOKEN_PREFIX);
+        const otherSite = !replayed && token.startsWith(OTHER_SITE_TOKEN_PREFIX);
         send(200, {
           success: passes || otherSite,
           hostname: otherSite ? "evil.example" : "localhost",
@@ -188,9 +172,7 @@ export async function startFakeUpstreams(): Promise<FakeUpstreams> {
     }
   });
 
-  await new Promise<void>((resolve) =>
-    server.listen(0, "127.0.0.1", () => resolve()),
-  );
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", () => resolve()));
   upstreams.url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   return upstreams;
 }

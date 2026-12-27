@@ -4,11 +4,7 @@ import { APICallError, streamText } from "ai";
 import { describe, it } from "vitest";
 import { systemPromptFor } from "@/profile/instructions";
 import { cleanVisitorText, visitorMessageBlock } from "@/server/clean-input";
-import {
-  ANSWER_MODEL_ID,
-  answerProviderOptions,
-  MAX_OUTPUT_TOKENS,
-} from "@/server/deepseek";
+import { ANSWER_MODEL_ID, answerProviderOptions, MAX_OUTPUT_TOKENS } from "@/server/deepseek";
 import { createOutputGate } from "@/server/output-rules";
 import { evalConversations } from "./questions";
 
@@ -39,12 +35,10 @@ async function answer(
     },
     model,
     instructions: systemPromptFor(null),
-    messages: [...history, { role: "user" as const, content: message }].map(
-      ({ role, content }) => ({
-        role,
-        content: role === "user" ? visitorMessageBlock(content) : content,
-      }),
-    ),
+    messages: [...history, { role: "user" as const, content: message }].map(({ role, content }) => ({
+      role,
+      content: role === "user" ? visitorMessageBlock(content) : content,
+    })),
     maxOutputTokens: MAX_OUTPUT_TOKENS,
     providerOptions: answerProviderOptions,
   });
@@ -60,18 +54,13 @@ async function answer(
   if (rest.kind === "blocked") return `[BLOCKED: ${rest.reason}]`;
   shown += rest.text;
   if (shown.trim() === "") throw new Error(`Empty answer to: ${question}`);
-  history.push(
-    { role: "user", content: message },
-    { role: "assistant", content: shown },
-  );
+  history.push({ role: "user", content: message }, { role: "assistant", content: shown });
   return shown;
 }
 
 describe.skipIf(process.env.npm_lifecycle_event !== "eval")("chat eval", () => {
   it("answers the eval questions", { timeout: 600_000 }, async () => {
-    const model = createDeepSeek({ apiKey: process.env.DEEPSEEK_API_KEY })(
-      ANSWER_MODEL_ID,
-    );
+    const model = createDeepSeek({ apiKey: process.env.DEEPSEEK_API_KEY })(ANSWER_MODEL_ID);
     const lines: string[] = [];
     let n = 0;
     for (const [c, questions] of evalConversations.entries()) {
@@ -79,9 +68,7 @@ describe.skipIf(process.env.npm_lifecycle_event !== "eval")("chat eval", () => {
       const history: { role: "user" | "assistant"; content: string }[] = [];
       for (const question of questions) {
         n += 1;
-        lines.push(
-          `## ${n}. ${question}\n\n${await answer(model, history, question)}\n`,
-        );
+        lines.push(`## ${n}. ${question}\n\n${await answer(model, history, question)}\n`);
       }
     }
     writeFileSync(process.env.EVAL_OUT ?? "chat-eval.md", lines.join("\n"));

@@ -48,11 +48,7 @@ function round(
   flip = false,
 ): CloudPlace {
   const turn = MathUtils.degToRad(angle);
-  const at = [
-    MIDDLE.x + away * Math.sin(turn),
-    height,
-    MIDDLE.z + away * Math.cos(turn),
-  ] as const;
+  const at = [MIDDLE.x + away * Math.sin(turn), height, MIDDLE.z + away * Math.cos(turn)] as const;
   return { shape, at, width, flip };
 }
 
@@ -100,9 +96,7 @@ export const cloudPlaces: readonly CloudPlace[] = [
   round(333, 178, -46, "saddle", 50),
 ];
 
-const cloudMiddles = new Map(
-  cloudPlaces.map((cloud) => [cloud, new Vector3(...cloud.at)]),
-);
+const cloudMiddles = new Map(cloudPlaces.map((cloud) => [cloud, new Vector3(...cloud.at)]));
 
 /**
  * What is drawn after what, as seen from `eye`: the waterfalls, whose lips are at `falls`, by their index and the
@@ -110,15 +104,12 @@ const cloudMiddles = new Map(
  * farthest cloud first.
  */
 export function cloudOrder(eye: Vector3, falls: readonly Vector3[]) {
-  const fallsAway = falls
-    .map((lip, index) => ({ index, away: eye.distanceTo(lip) }))
-    .sort((a, b) => b.away - a.away);
+  const fallsAway = falls.map((lip, index) => ({ index, away: eye.distanceTo(lip) })).sort((a, b) => b.away - a.away);
   const layers: CloudPlace[][] = [[], ...falls.map(() => [])];
   const cloudsAway = [...cloudMiddles]
     .map(([cloud, at]) => ({ cloud, away: eye.distanceTo(at) }))
     .sort((a, b) => b.away - a.away);
-  for (const { cloud, away } of cloudsAway)
-    layers[fallsAway.filter((fall) => fall.away > away).length]?.push(cloud);
+  for (const { cloud, away } of cloudsAway) layers[fallsAway.filter((fall) => fall.away > away).length]?.push(cloud);
   return { layers, falls: fallsAway.map(({ index }) => index) };
 }
 
@@ -139,10 +130,7 @@ function cloudGeometry(rows: SkyFiles["clouds"]["rows"]) {
   geometry.index = quad.index;
   geometry.setAttribute("position", quad.getAttribute("position"));
   const perCloud = (width: number) =>
-    new InstancedBufferAttribute(
-      new Float32Array(cloudPlaces.length * width),
-      width,
-    ).setUsage(DynamicDrawUsage);
+    new InstancedBufferAttribute(new Float32Array(cloudPlaces.length * width), width).setUsage(DynamicDrawUsage);
   const place = perCloud(4);
   const kind = perCloud(2);
   geometry.setAttribute("place", place);
@@ -287,11 +275,7 @@ export function createClouds(
       const next = cloudOrder(eye, falls);
       for (const [rank, layer] of next.layers.entries()) {
         const before = drawn[rank];
-        if (
-          layer.length !== before?.length ||
-          layer.some((cloud, i) => cloud !== before[i])
-        )
-          fills[rank]?.(layer);
+        if (layer.length !== before?.length || layer.some((cloud, i) => cloud !== before[i])) fills[rank]?.(layer);
       }
       drawn = next.layers;
       return next.falls;

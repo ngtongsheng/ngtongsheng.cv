@@ -5,18 +5,9 @@ import { siteConfig } from "@/config/site";
 import { systemPromptFor } from "@/profile/instructions";
 import { cleanVisitorText, visitorMessageBlock } from "./clean-input";
 import { companyPageOfConversation } from "./company-page";
-import {
-  reserveSpend,
-  settleSpend,
-  usageMicroUsd,
-  worstCaseMicroUsd,
-} from "./daily-cap";
+import { reserveSpend, settleSpend, usageMicroUsd, worstCaseMicroUsd } from "./daily-cap";
 import type { Database } from "./database";
-import {
-  ANSWER_TIMEOUT_MS,
-  answerProviderOptions,
-  MAX_OUTPUT_TOKENS,
-} from "./deepseek";
+import { ANSWER_TIMEOUT_MS, answerProviderOptions, MAX_OUTPUT_TOKENS } from "./deepseek";
 import { takeConversationMessage, takeVisitorMessage } from "./limits";
 import { type BlockedReason, createOutputGate } from "./output-rules";
 
@@ -25,10 +16,7 @@ export const MAX_MESSAGE_LENGTH = 2000;
 // The client sends one new message and nothing else. Strict, so history, roles, system text or model names are rejected.
 // Cleaned before the length checks, so a message of only hidden characters counts as empty.
 export const messageRequestSchema = z.strictObject({
-  message: z
-    .string()
-    .transform(cleanVisitorText)
-    .pipe(z.string().trim().min(1).max(MAX_MESSAGE_LENGTH)),
+  message: z.string().transform(cleanVisitorText).pipe(z.string().trim().min(1).max(MAX_MESSAGE_LENGTH)),
 });
 
 // Shown in place of an answer the output rules blocked, and the only copy stored.
@@ -52,10 +40,7 @@ export async function createConversation(
 }
 
 /** Company-link conversations have the job post already, so uploads are refused. Null if the conversation is gone. */
-export async function isCompanyConversation(
-  db: Database,
-  conversationId: string,
-): Promise<boolean | null> {
+export async function isCompanyConversation(db: Database, conversationId: string): Promise<boolean | null> {
   const [row] = await db.query<{ company_page_id: string | null }>(
     "SELECT company_page_id FROM conversation WHERE id = $1",
     [conversationId],
@@ -64,10 +49,7 @@ export async function isCompanyConversation(
 }
 
 // One running answer per conversation, claimed atomically so two tabs cannot interleave history.
-async function claimAnswer(
-  db: Database,
-  conversationId: string,
-): Promise<boolean> {
+async function claimAnswer(db: Database, conversationId: string): Promise<boolean> {
   const rows = await db.query(
     `UPDATE conversation SET answering_since = now()
      WHERE id = $1
@@ -79,26 +61,16 @@ async function claimAnswer(
   return rows.length > 0;
 }
 
-async function releaseAnswer(
-  db: Database,
-  conversationId: string,
-): Promise<void> {
-  await db.query(
-    "UPDATE conversation SET answering_since = NULL WHERE id = $1",
-    [conversationId],
-  );
+async function releaseAnswer(db: Database, conversationId: string): Promise<void> {
+  await db.query("UPDATE conversation SET answering_since = NULL WHERE id = $1", [conversationId]);
 }
 
 type StoredTurn = { role: "user" | "assistant"; content: string };
 
-async function loadHistory(
-  db: Database,
-  conversationId: string,
-): Promise<StoredTurn[]> {
-  return db.query<StoredTurn>(
-    "SELECT role, content FROM message WHERE conversation_id = $1 ORDER BY created_at",
-    [conversationId],
-  );
+async function loadHistory(db: Database, conversationId: string): Promise<StoredTurn[]> {
+  return db.query<StoredTurn>("SELECT role, content FROM message WHERE conversation_id = $1 ORDER BY created_at", [
+    conversationId,
+  ]);
 }
 
 async function storeMessage(
@@ -108,21 +80,21 @@ async function storeMessage(
   content: string,
   blockedReason: BlockedReason | null = null,
 ): Promise<void> {
-  await db.query(
-    "INSERT INTO message (conversation_id, role, content, blocked_reason) VALUES ($1, $2, $3, $4)",
-    [conversationId, role, content, blockedReason],
-  );
+  await db.query("INSERT INTO message (conversation_id, role, content, blocked_reason) VALUES ($1, $2, $3, $4)", [
+    conversationId,
+    role,
+    content,
+    blockedReason,
+  ]);
 }
 
 // Fixed order: system text (passed separately), stored history, then the new message. Visitor turns go in data
 // blocks; the role comes from the server-stored row, never from the text.
 function promptMessages(history: readonly StoredTurn[], message: string) {
-  return [...history, { role: "user" as const, content: message }].map(
-    ({ role, content }) => ({
-      role,
-      content: role === "user" ? visitorMessageBlock(content) : content,
-    }),
-  );
+  return [...history, { role: "user" as const, content: message }].map(({ role, content }) => ({
+    role,
+    content: role === "user" ? visitorMessageBlock(content) : content,
+  }));
 }
 
 function logFailure(what: string, error: unknown): void {
@@ -139,11 +111,7 @@ export type AnswerRequest = {
   message: string;
 };
 
-export type Refusal =
-  | "conversation-full"
-  | "verify-again"
-  | "visitor-day"
-  | "daily-cap";
+export type Refusal = "conversation-full" | "verify-again" | "visitor-day" | "daily-cap";
 
 export type AnswerOutcome =
   | { kind: "busy" }
@@ -156,11 +124,7 @@ export type AnswerOutcome =
     };
 
 // Conversation first: a visitor already over the daily limit loses nothing by also using a conversation slot.
-async function takeLimits(
-  db: Database,
-  conversationId: string,
-  visitorKey: string,
-): Promise<Refusal | null> {
+async function takeLimits(db: Database, conversationId: string, visitorKey: string): Promise<Refusal | null> {
   const conversation = await takeConversationMessage(db, conversationId);
   if (conversation !== "ok") return conversation;
   return (await takeVisitorMessage(db, visitorKey)) ? null : "visitor-day";
@@ -181,10 +145,7 @@ export async function answerMessage({
   message,
 }: AnswerRequest): Promise<AnswerOutcome> {
   if (!(await claimAnswer(db, conversationId))) return { kind: "busy" };
-  const release = () =>
-    releaseAnswer(db, conversationId).catch((error) =>
-      logFailure("release failed", error),
-    );
+  const release = () => releaseAnswer(db, conversationId).catch((error) => logFailure("release failed", error));
 
   let prompt: ReturnType<typeof promptMessages>;
   let systemPrompt: string;
@@ -196,14 +157,9 @@ export async function answerMessage({
       return { kind: "refused", reason: refusal };
     }
     // From the stored conversation, so no request field can change which company's context is used.
-    systemPrompt = systemPromptFor(
-      await companyPageOfConversation(db, conversationId),
-    );
+    systemPrompt = systemPromptFor(await companyPageOfConversation(db, conversationId));
     prompt = promptMessages(await loadHistory(db, conversationId), message);
-    reservationId = await reserveSpend(
-      db,
-      worstCaseMicroUsd([systemPrompt, ...prompt.map((turn) => turn.content)]),
-    );
+    reservationId = await reserveSpend(db, worstCaseMicroUsd([systemPrompt, ...prompt.map((turn) => turn.content)]));
     if (reservationId === null) {
       await release();
       return { kind: "refused", reason: "daily-cap" };
@@ -212,9 +168,7 @@ export async function answerMessage({
   } catch (error) {
     // No model call was made, so the hold is released at no cost.
     if (reservationId !== null) {
-      await settleSpend(db, reservationId, 0).catch((settleError) =>
-        logFailure("settle failed", settleError),
-      );
+      await settleSpend(db, reservationId, 0).catch((settleError) => logFailure("settle failed", settleError));
     }
     await release();
     throw error;
@@ -268,12 +222,7 @@ export async function answerMessage({
             usage = part.totalUsage;
           }
         }
-        if (
-          blockedReason === null &&
-          failure === undefined &&
-          usage === undefined &&
-          !visitorLeft.signal.aborted
-        ) {
+        if (blockedReason === null && failure === undefined && usage === undefined && !visitorLeft.signal.aborted) {
           failure = new Error("Answer timed out");
         }
       } catch (error) {
@@ -294,20 +243,12 @@ export async function answerMessage({
       }
 
       // Settled first and on its own: the money must be counted even if storing the answer fails.
-      await settleSpend(
-        db,
-        heldId,
-        usage === undefined ? null : usageMicroUsd(usage),
-      ).catch((error) => logFailure("settle failed", error));
+      await settleSpend(db, heldId, usage === undefined ? null : usageMicroUsd(usage)).catch((error) =>
+        logFailure("settle failed", error),
+      );
       try {
         if (blockedReason !== null) {
-          await storeMessage(
-            db,
-            conversationId,
-            "assistant",
-            BLOCKED_ANSWER_TEXT,
-            blockedReason,
-          );
+          await storeMessage(db, conversationId, "assistant", BLOCKED_ANSWER_TEXT, blockedReason);
         } else if (shown !== "") {
           await storeMessage(db, conversationId, "assistant", shown);
         }

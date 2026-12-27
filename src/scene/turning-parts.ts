@@ -42,23 +42,16 @@ interface TurningPart {
   lamps: { material: MeshBasicMaterial; strength: number }[];
 }
 
-function dress(
-  node: Object3D,
-  solid: Material | null,
-  glowOf: Manifest["glows"],
-): TurningPart["lamps"] {
+function dress(node: Object3D, solid: Material | null, glowOf: Manifest["glows"]): TurningPart["lamps"] {
   const lamps: TurningPart["lamps"] = [];
   node.traverse((object) => {
-    if (!(object instanceof Mesh && object.material instanceof Material))
-      return;
+    if (!(object instanceof Mesh && object.material instanceof Material)) return;
     const old = object.material;
     if (object.geometry.hasAttribute("uv")) {
       if (!solid) throw new Error(`${node.name} has no baked picture`);
       object.material = solid;
     } else {
-      const kind = z
-        .enum(["glow-lamp", "glow-string", "glow-room", "glow-headlight"])
-        .parse(old.name);
+      const kind = z.enum(["glow-lamp", "glow-string", "glow-room", "glow-headlight"]).parse(old.name);
       const material = glowMaterial(glowOf[kind]);
       object.material = material;
       lamps.push({ material, strength: glowOf[kind] });
@@ -84,8 +77,7 @@ export function createTurningParts(
   model.traverse((node) => {
     if ("motion" in node.userData) nodes.push(node);
   });
-  const solid =
-    picture && nodes.length > 0 ? bakedMaterial(picture, range, time) : null;
+  const solid = picture && nodes.length > 0 ? bakedMaterial(picture, range, time) : null;
   const parts = nodes.map((node): TurningPart => {
     const motion = motionSchema.parse(node.userData);
     return {
@@ -102,23 +94,15 @@ export function createTurningParts(
     update(delta, energy) {
       for (const part of parts) {
         const { motion } = part;
-        part.phase +=
-          delta * motion.speed * (1 + energy * (motion.excited - 1));
+        part.phase += delta * motion.speed * (1 + energy * (motion.excited - 1));
         if (motion.motion === "blink") {
           const lit = 0.5 + 0.5 * Math.cos(part.phase);
           for (const { material, strength } of part.lamps)
-            material.color.setScalar(
-              strength * (DIMMED + (1 - DIMMED) * lit ** 3),
-            );
+            material.color.setScalar(strength * (DIMMED + (1 - DIMMED) * lit ** 3));
           continue;
         }
-        const angle =
-          motion.motion === "sway"
-            ? motion.reach * Math.sin(part.phase)
-            : part.phase;
-        part.node.quaternion
-          .copy(part.rest)
-          .multiply(turn.setFromAxisAngle(part.axis, angle));
+        const angle = motion.motion === "sway" ? motion.reach * Math.sin(part.phase) : part.phase;
+        part.node.quaternion.copy(part.rest).multiply(turn.setFromAxisAngle(part.axis, angle));
       }
     },
   };

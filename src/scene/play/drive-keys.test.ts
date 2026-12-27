@@ -19,8 +19,7 @@ function press(code: string, more: Partial<KeyboardEvent> = {}) {
   window.dispatchEvent(Object.assign(event, { code, ...more }));
   return event;
 }
-const release = (code: string) =>
-  window.dispatchEvent(Object.assign(new Event("keyup"), { code }));
+const release = (code: string) => window.dispatchEvent(Object.assign(new Event("keyup"), { code }));
 
 describe("listenForKeys", () => {
   it("steers with arrows and with WASD", () => {
@@ -47,20 +46,14 @@ describe("listenForKeys", () => {
     expect(press("Tab").defaultPrevented).toBe(false);
   });
 
-  it.each(["ctrlKey", "altKey", "metaKey"])(
-    "leaves keys with %s to the browser",
-    (modifier) => {
-      expect(press("KeyW", { [modifier]: true }).defaultPrevented).toBe(false);
-      expect(keys.steering()).toEqual({ ahead: 0, turn: 0 });
-    },
-  );
+  it.each(["ctrlKey", "altKey", "metaKey"])("leaves keys with %s to the browser", (modifier) => {
+    expect(press("KeyW", { [modifier]: true }).defaultPrevented).toBe(false);
+    expect(keys.steering()).toEqual({ ahead: 0, turn: 0 });
+  });
 
   it.each([
     ["the window loses focus", () => window.dispatchEvent(new Event("blur"))],
-    [
-      "the tab is hidden",
-      () => document.dispatchEvent(new Event("visibilitychange")),
-    ],
+    ["the tab is hidden", () => document.dispatchEvent(new Event("visibilitychange"))],
     ["it ends", () => keys.dispose()],
   ])("lets go of a held key when %s", (_, happens) => {
     press("ArrowUp");

@@ -17,11 +17,10 @@ companies/
 /chat-review/
 chat-eval.md
 
-# Chapter video renders and cached TTS audio; rebuilt locally.
+# Voice audio, stills and film parts of the playing figures; rebuilt locally.
 video/out/
-video/.cache/
+
 __pycache__/
-.pytest_cache/
 
 # Art renders and Blender files; the scripts in art/ regenerate them.
 art/out/

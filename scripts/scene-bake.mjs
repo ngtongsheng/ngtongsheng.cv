@@ -26,8 +26,7 @@ const { values } = parseArgs({
   },
 });
 
-const given = (name) =>
-  values[name] === undefined ? [] : [`--${name}`, values[name]];
+const given = (name) => (values[name] === undefined ? [] : [`--${name}`, values[name]]);
 
 function run(...command) {
   const { status, error } = spawnSync(process.execPath, command, {
@@ -59,19 +58,14 @@ function planned() {
   if (error) throw error;
   if (status !== 0) throw new Error(`No plan:\n${stdout}${stderr}`);
   const lines = stdout.split(/\r?\n/);
-  for (const line of lines)
-    if (line.includes(" has to be staged: ")) console.log(line);
-  return lines
-    .filter((line) => line.startsWith("PLAN "))
-    .map((line) => JSON.parse(line.slice("PLAN ".length)));
+  for (const line of lines) if (line.includes(" has to be staged: ")) console.log(line);
+  return lines.filter((line) => line.startsWith("PLAN ")).map((line) => JSON.parse(line.slice("PLAN ".length)));
 }
 
 function askCard(query) {
-  const { status, stdout, stderr, error } = spawnSync(
-    "nvidia-smi",
-    [query, "--format=csv,noheader,nounits"],
-    { encoding: "utf8" },
-  );
+  const { status, stdout, stderr, error } = spawnSync("nvidia-smi", [query, "--format=csv,noheader,nounits"], {
+    encoding: "utf8",
+  });
   if (error) throw error;
   if (status !== 0) throw new Error(`nvidia-smi failed: ${stderr}`);
   return stdout.trim();
@@ -80,23 +74,18 @@ function askCard(query) {
 /** Why a bake should not start now, or null. */
 function obstacle() {
   const free = freemem() / 1e9;
-  if (free < LEAST_FREE_GB)
-    return `only ${free.toFixed(1)} of ${LEAST_FREE_GB} GB of memory are free`;
+  if (free < LEAST_FREE_GB) return `only ${free.toFixed(1)} of ${LEAST_FREE_GB} GB of memory are free`;
   const job = askCard("--query-compute-apps=process_name")
     .split(/\r?\n/)
     .find((path) => GPU_JOBS.test(path.split(/[\\/]/).at(-1) ?? ""));
   if (job) return `${job.trim()} is using the graphics card`;
   const used = Number(askCard("--query-gpu=memory.used"));
-  return used > BUSY_CARD_MB
-    ? `${used} MB of the graphics card are taken`
-    : null;
+  return used > BUSY_CARD_MB ? `${used} MB of the graphics card are taken` : null;
 }
 
 async function untilFree() {
   for (let reason = obstacle(); reason; reason = obstacle()) {
-    console.log(
-      `${new Date().toLocaleTimeString("en-GB")} waiting ${WAIT_MINUTES} minutes: ${reason}`,
-    );
+    console.log(`${new Date().toLocaleTimeString("en-GB")} waiting ${WAIT_MINUTES} minutes: ${reason}`);
     await pause(WAIT_MINUTES * 60_000);
   }
 }
@@ -108,33 +97,18 @@ async function bake(step, set, ...more) {
 
 /** True when every asked look of the set is baked and its files are written. */
 async function finish({ set, stage, looks, asked }) {
-  for (const look of asked)
-    if (!looks.includes(look))
-      console.log(`Skipped: ${set} ${look} is baked already`);
+  for (const look of asked) if (!looks.includes(look)) console.log(`Skipped: ${set} ${look} is baked already`);
   if (stage) {
     const settings = [...given("samples"), ...given("size")];
     if (values.melt) settings.push("--melt");
     if (!(await bake("stage", set, ...settings))) return false;
   }
   let whole = true;
-  for (const look of looks)
-    whole = (await bake("look", set, "--looks", look)) && whole;
+  for (const look of looks) whole = (await bake("look", set, "--looks", look)) && whole;
   if (!whole) return false;
-  const exported = blender(
-    "art/export.py",
-    "--set",
-    set,
-    "--looks",
-    asked.join(","),
-    ...given("quality"),
-  );
+  const exported = blender("art/export.py", "--set", set, "--looks", asked.join(","), ...given("quality"));
   // The files are there even when one is over its share.
-  const formatted = run(
-    "node_modules/@biomejs/biome/bin/biome",
-    "format",
-    "--write",
-    `public/scene/${set}`,
-  );
+  const formatted = run("node_modules/@biomejs/biome/bin/biome", "format", "--write", `public/scene/${set}`);
   return exported && formatted;
 }
 

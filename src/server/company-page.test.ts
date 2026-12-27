@@ -1,37 +1,15 @@
 import { simulateReadableStream } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
-import {
-  afterAll,
-  afterEach,
-  beforeAll,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import CompanyLinkPage from "@/app/[company]/[role]/page";
 import { POST as startSession } from "@/app/api/session/route";
 import PublicPage from "@/app/page";
 import type { Env } from "@/config/env";
 import { baseSystemPrompt } from "@/profile/instructions";
 import { addCompanyPage } from "../../scripts/company-add";
-import {
-  companyLinkPath,
-  companyPageInput,
-  newLinkCode,
-  parseCompanyLink,
-  slugify,
-} from "./company-link";
-import {
-  companyPageOfConversation,
-  conversationBelongsTo,
-  findCompanyPage,
-} from "./company-page";
-import {
-  answerMessage,
-  createConversation,
-  isCompanyConversation,
-} from "./conversation";
+import { companyLinkPath, companyPageInput, newLinkCode, parseCompanyLink, slugify } from "./company-link";
+import { companyPageOfConversation, conversationBelongsTo, findCompanyPage } from "./company-page";
+import { answerMessage, createConversation, isCompanyConversation } from "./conversation";
 import { fakeSiteverify, PASSING_SECRET } from "./fake-turnstile";
 import { verifySession } from "./session";
 import { createTestDatabase, type TestDatabase } from "./test-database";
@@ -50,11 +28,7 @@ const env: Env = {
 vi.mock("@/server/database", () => ({ getDatabase: () => test.db }));
 vi.mock("@/config/env", () => ({ getEnv: () => env }));
 
-async function addPage(
-  company: string,
-  role: string,
-  extra: { jobDescription?: string; context?: string } = {},
-) {
+async function addPage(company: string, role: string, extra: { jobDescription?: string; context?: string } = {}) {
   const codes: string[] = [];
   const link = await addCompanyPage(
     {
@@ -140,8 +114,7 @@ describe("company link pattern", () => {
   });
 
   it("makes four lowercase letters or digits", () => {
-    for (let i = 0; i < 50; i += 1)
-      expect(newLinkCode()).toMatch(/^[a-z0-9]{4}$/);
+    for (let i = 0; i < 50; i += 1) expect(newLinkCode()).toMatch(/^[a-z0-9]{4}$/);
   });
 });
 
@@ -190,16 +163,12 @@ describe("company file", () => {
 
   it("prints the full link and stores the page", async () => {
     const { link } = await addPage("Printed Co", "Engineer");
-    expect(link).toMatch(
-      /^https:\/\/example\.test\/printed-co\/engineer-[a-z0-9]{4}$/,
-    );
+    expect(link).toMatch(/^https:\/\/example\.test\/printed-co\/engineer-[a-z0-9]{4}$/);
   });
 
   it("explains a bad file without storing anything", async () => {
     const insert = vi.fn();
-    await expect(
-      addCompanyPage({ company: "Acme" }, { insert }, "https://example.test"),
-    ).rejects.toThrow(/role/);
+    await expect(addCompanyPage({ company: "Acme" }, { insert }, "https://example.test")).rejects.toThrow(/role/);
     expect(insert).not.toHaveBeenCalled();
   });
 });
@@ -214,17 +183,10 @@ describe("company lookup", () => {
       companyName: "Lookup Co",
       roleTitle: "Engineer",
     });
-    expect(
-      await findCompanyPage(test.db, { ...link, code: "0000" }),
-    ).toBeNull();
-    expect(
-      await findCompanyPage(test.db, { ...link, companySlug: "other" }),
-    ).toBeNull();
+    expect(await findCompanyPage(test.db, { ...link, code: "0000" })).toBeNull();
+    expect(await findCompanyPage(test.db, { ...link, companySlug: "other" })).toBeNull();
 
-    await test.db.query(
-      "UPDATE company_page SET active = false WHERE company_slug = $1",
-      [link.companySlug],
-    );
+    await test.db.query("UPDATE company_page SET active = false WHERE company_slug = $1", [link.companySlug]);
     expect(await findCompanyPage(test.db, link)).toBeNull();
   });
 
@@ -236,9 +198,7 @@ describe("company lookup", () => {
       code: "x' --",
     };
     expect(await findCompanyPage(test.db, hostile)).toBeNull();
-    const [row] = await test.db.query<{ n: number }>(
-      "SELECT count(*)::int AS n FROM company_page",
-    );
+    const [row] = await test.db.query<{ n: number }>("SELECT count(*)::int AS n FROM company_page");
     expect(row?.n).toBeGreaterThan(0);
   });
 });
@@ -276,9 +236,7 @@ describe("company route", () => {
 
   it("renders the public page for a switched-off link", async () => {
     const { company, role } = await addPage("Off Co", "Engineer");
-    await test.db.query(
-      "UPDATE company_page SET active = false WHERE company_slug = 'off-co'",
-    );
+    await test.db.query("UPDATE company_page SET active = false WHERE company_slug = 'off-co'");
     const element = await CompanyLinkPage({
       params: Promise.resolve({ company, role }),
     });
@@ -289,11 +247,7 @@ describe("company route", () => {
 // A new visitor each time, so the per-visitor session limit does not interfere.
 let nextIp = 0;
 
-function sessionRequest(
-  body: unknown,
-  cookie?: string,
-  token = crypto.randomUUID(),
-): Request {
+function sessionRequest(body: unknown, cookie?: string, token = crypto.randomUUID()): Request {
   nextIp += 1;
   return new Request("https://example.test/api/session", {
     method: "POST",
@@ -315,9 +269,7 @@ describe("session and company", () => {
   it("ties a new conversation to the company of a valid link", async () => {
     vi.stubGlobal("fetch", fakeSiteverify("example.test"));
     const { company, role } = await addPage("Session Co", "Engineer");
-    const response = await startSession(
-      sessionRequest({ link: { company, role } }),
-    );
+    const response = await startSession(sessionRequest({ link: { company, role } }));
     expect(response.status).toBe(204);
     const id = verifySession(cookieOf(response), env.SESSION_SECRET);
     if (id === null) throw new Error("no session");
@@ -332,12 +284,8 @@ describe("session and company", () => {
     const { company } = await addPage("Quiet Co", "Engineer");
     const replies: Response[] = [
       await startSession(sessionRequest({})),
-      await startSession(
-        sessionRequest({ link: { company, role: "engineer-0000" } }),
-      ),
-      await startSession(
-        sessionRequest({ link: { company: "' OR 1=1", role: "..%2f" } }),
-      ),
+      await startSession(sessionRequest({ link: { company, role: "engineer-0000" } })),
+      await startSession(sessionRequest({ link: { company: "' OR 1=1", role: "..%2f" } })),
     ];
     for (const response of replies) {
       expect(response.status).toBe(204);
@@ -356,21 +304,15 @@ describe("session and company", () => {
     const firstId = verifySession(firstCookie, env.SESSION_SECRET);
     if (!firstCookie || firstId === null) throw new Error("no session");
 
-    const switched = await startSession(
-      sessionRequest({ link: second }, firstCookie),
-    );
+    const switched = await startSession(sessionRequest({ link: second }, firstCookie));
     const secondId = verifySession(cookieOf(switched), env.SESSION_SECRET);
     expect(secondId).not.toBe(firstId);
     expect(await companyPageOfConversation(test.db, firstId)).toMatchObject({
       companyName: "First Co",
     });
 
-    const refreshed = await startSession(
-      sessionRequest({ link: first }, firstCookie),
-    );
-    expect(verifySession(cookieOf(refreshed), env.SESSION_SECRET)).toBe(
-      firstId,
-    );
+    const refreshed = await startSession(sessionRequest({ link: first }, firstCookie));
+    expect(verifySession(cookieOf(refreshed), env.SESSION_SECRET)).toBe(firstId);
   });
 
   it("rejects a client-supplied company id or extra field", async () => {

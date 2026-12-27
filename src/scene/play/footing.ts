@@ -16,14 +16,10 @@ export interface Footing {
   roll: number;
 }
 
-export function footingAt(
-  groundAt: DriveMap["groundAt"],
-  { x, z, heading }: ScooterPlace,
-): Footing {
+export function footingAt(groundAt: DriveMap["groundAt"], { x, z, heading }: ScooterPlace): Footing {
   const [east, south] = [Math.sin(heading), Math.cos(heading)];
   const height = (ahead: number, left: number) =>
-    groundAt(x + east * ahead + south * left, z + south * ahead - east * left)
-      .y;
+    groundAt(x + east * ahead + south * left, z + south * ahead - east * left).y;
   const rear = height(REAR, 0);
   const slope = (height(FRONT, 0) - rear) / (FRONT - REAR);
   const beside = rear + slope * (SIDECAR.ahead - REAR);

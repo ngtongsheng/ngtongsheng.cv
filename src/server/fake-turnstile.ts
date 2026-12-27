@@ -17,9 +17,7 @@ export function fakeSiteverify(hostname: string): typeof fetch {
     }
     return Response.json({
       success: false,
-      "error-codes": [
-        replayed ? "timeout-or-duplicate" : "invalid-input-response",
-      ],
+      "error-codes": [replayed ? "timeout-or-duplicate" : "invalid-input-response"],
     });
   };
 }

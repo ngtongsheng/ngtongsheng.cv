@@ -6,11 +6,7 @@ const exclude = {
   knownQuestions: ["Does he know Python?", "他做过哪些工作？"],
 };
 
-function conversation(
-  id: string,
-  visitorKey: string,
-  ...questions: string[]
-): StoredConversation {
+function conversation(id: string, visitorKey: string, ...questions: string[]): StoredConversation {
   return {
     id,
     visitorKey,
@@ -35,10 +31,7 @@ function conversation(
 
 describe("filterChats", () => {
   it("drops conversations from an owner key", () => {
-    const result = filterChats(
-      [conversation("id-a", "owner-key", "What did he build?")],
-      exclude,
-    );
+    const result = filterChats([conversation("id-a", "owner-key", "What did he build?")], exclude);
 
     expect(result).toEqual({
       conversations: [],
@@ -117,15 +110,11 @@ describe("filterChats", () => {
       exclude,
     );
 
-    expect(
-      result.conversations.map(({ alias, visitor }) => [alias, visitor]),
-    ).toEqual([
+    expect(result.conversations.map(({ alias, visitor }) => [alias, visitor])).toEqual([
       ["chat-1", "visitor-1"],
       ["chat-2", "visitor-2"],
       ["chat-3", "visitor-1"],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(
-      /key-a|key-b|owner-key|id-owner|id-a|id-b|id-c/,
-    );
+    expect(JSON.stringify(result)).not.toMatch(/key-a|key-b|owner-key|id-owner|id-a|id-b|id-c/);
   });
 });

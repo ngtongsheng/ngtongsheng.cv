@@ -1,13 +1,5 @@
 /** Puts sharp pictures in the place of the soft ones that the first download brings. */
-import {
-  Box2,
-  Mesh,
-  type Object3D,
-  Texture,
-  Vector2,
-  Vector3,
-  type WebGLRenderer,
-} from "three";
+import { Box2, Mesh, type Object3D, Texture, Vector2, Vector3, type WebGLRenderer } from "three";
 import { colourTexture } from "./baked-materials";
 import { picture } from "./load-scene";
 
@@ -29,14 +21,9 @@ const STRIP = 4096 * 512;
 /** One point in this many is enough to tell which set is nearer. All of them would hold up a frame. */
 const SAMPLED = 16;
 
-export function picturedPart(
-  model: Object3D,
-  pictures: readonly SoftPicture[],
-): PicturedPart {
+export function picturedPart(model: Object3D, pictures: readonly SoftPicture[]): PicturedPart {
   // The land is below every place, so its ground says nothing about what stands near.
-  const mesh = ["solid", "ground"]
-    .map((name) => model.getObjectByName(name))
-    .find((node) => node instanceof Mesh);
+  const mesh = ["solid", "ground"].map((name) => model.getObjectByName(name)).find((node) => node instanceof Mesh);
   return {
     pictures,
     distanceTo(place) {
@@ -47,17 +34,13 @@ export function picturedPart(
       const point = new Vector3();
       let nearest = Number.POSITIVE_INFINITY;
       for (let i = 0; i < points.count; i += SAMPLED)
-        nearest = Math.min(
-          nearest,
-          point.fromBufferAttribute(points, i).distanceToSquared(from),
-        );
+        nearest = Math.min(nearest, point.fromBufferAttribute(points, i).distanceToSquared(from));
       return Math.sqrt(nearest) * mesh.matrixWorld.getMaxScaleOnAxis();
     },
   };
 }
 
-const nextFrame = () =>
-  new Promise((resolve) => requestAnimationFrame(resolve));
+const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
 
 /**
  * Hands the picture to the graphics card in strips, one per frame, and then lets the texture change over to it at once.

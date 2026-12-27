@@ -12,11 +12,7 @@ function signature(payload: string, secret: string): Buffer {
 }
 
 /** Cookie value: conversation id and issue time, signed with HMAC-SHA256 so the visitor cannot change either. */
-export function signSession(
-  conversationId: string,
-  secret: string,
-  nowMs = Date.now(),
-): string {
+export function signSession(conversationId: string, secret: string, nowMs = Date.now()): string {
   const payload = `${conversationId}.${Math.floor(nowMs / 1000)}`;
   return `${payload}.${signature(payload, secret).toString("base64url")}`;
 }
@@ -37,11 +33,7 @@ const sessionValue = z
   );
 
 /** The conversation id from a valid, unexpired session, or null. */
-export function verifySession(
-  value: string | undefined,
-  secret: string,
-  nowMs = Date.now(),
-): string | null {
+export function verifySession(value: string | undefined, secret: string, nowMs = Date.now()): string | null {
   const parsed = sessionValue.safeParse(value);
   if (!parsed.success) return null;
   const { conversationId, issuedAt, mac } = parsed.data;

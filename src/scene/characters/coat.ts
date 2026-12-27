@@ -8,8 +8,7 @@ import { EDGE_SAFE } from "../baked-materials";
 
 const CREAM = "#fff0da";
 
-const edgeSafe = (chunk: string) =>
-  chunk.replaceAll("varying ", `${EDGE_SAFE} varying `);
+const edgeSafe = (chunk: string) => chunk.replaceAll("varying ", `${EDGE_SAFE} varying `);
 
 /** What the marking is made of, in GLSL, and how much of it a full mark takes. */
 const MARKINGS = {
@@ -38,10 +37,7 @@ export function coated(material: MeshStandardMaterial, marking: Marking): void {
         `#include <common>
         uniform vec3 cream;`,
       )
-      .replace(
-        "#include <color_pars_vertex>",
-        edgeSafe(ShaderChunk.color_pars_vertex),
-      )
+      .replace("#include <color_pars_vertex>", edgeSafe(ShaderChunk.color_pars_vertex))
       .replace(
         "#include <color_vertex>",
         `#include <color_vertex>

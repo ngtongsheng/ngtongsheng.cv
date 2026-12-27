@@ -20,15 +20,8 @@ export interface Gaze {
 export function createGaze() {
   const gaze: Gaze = { share: 0, yaw: 0 };
   /** `facing` is the turn of the body that carries the head. */
-  return (
-    seconds: number,
-    x: number,
-    z: number,
-    facing: number,
-    visitor: Visitor | null,
-  ): Readonly<Gaze> => {
-    const near =
-      visitor !== null && Math.hypot(visitor.x - x, visitor.z - z) < NEAR;
+  return (seconds: number, x: number, z: number, facing: number, visitor: Visitor | null): Readonly<Gaze> => {
+    const near = visitor !== null && Math.hypot(visitor.x - x, visitor.z - z) < NEAR;
     const step = eased(seconds, SOFT);
     gaze.share += ((near ? 1 : 0) - gaze.share) * step;
     if (near) {

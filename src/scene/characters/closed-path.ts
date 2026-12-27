@@ -38,8 +38,7 @@ export function createClosedPath(points: readonly PathPoint[]): ClosedPath {
   );
   curve.arcLengthDivisions = points.length * PIECES;
   const length = curve.getLength();
-  const spot = (distance: number) =>
-    curve.getPointAt((((distance / length) % 1) + 1) % 1);
+  const spot = (distance: number) => curve.getPointAt((((distance / length) % 1) + 1) % 1);
   return {
     length,
     at(distance) {
@@ -66,11 +65,7 @@ export function besidePath(path: ClosedPath, left: number): ClosedPath {
   return createClosedPath(
     Array.from({ length: count }, (_, i) => {
       const { position, heading } = path.at((i / count) * path.length);
-      return [
-        position.x + Math.cos(heading) * left,
-        position.y,
-        position.z - Math.sin(heading) * left,
-      ] as const;
+      return [position.x + Math.cos(heading) * left, position.y, position.z - Math.sin(heading) * left] as const;
     }),
   );
 }

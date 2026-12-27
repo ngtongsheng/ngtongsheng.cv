@@ -7,8 +7,7 @@ describe("a head", () => {
   const look = createGaze();
   const at = (x: number, z: number) => {
     let gaze = look(0, 0, 0, 0, null);
-    for (let i = 0; i < 180; i++)
-      gaze = look(1 / 60, 0, 0, 0, { x, z, heading: 0 });
+    for (let i = 0; i < 180; i++) gaze = look(1 / 60, 0, 0, 0, { x, z, heading: 0 });
     return gaze;
   };
 

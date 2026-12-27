@@ -1,27 +1,16 @@
 import { readFile } from "node:fs/promises";
 import { InstancedMesh } from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import characters from "../../../public/scene/characters/characters.json" with {
-  type: "json",
-};
+import characters from "../../../public/scene/characters/characters.json" with { type: "json" };
 import day from "../../../public/scene/corner/day.json" with { type: "json" };
-import night from "../../../public/scene/corner/night.json" with {
-  type: "json",
-};
+import night from "../../../public/scene/corner/night.json" with { type: "json" };
 import { type LookName, parseManifest } from "../load-scene";
 import castList from "./cast.json" with { type: "json" };
-import {
-  loadCast,
-  parseCast,
-  parseCharacters,
-  parseLayout,
-} from "./load-characters";
+import { loadCast, parseCast, parseCharacters, parseLayout } from "./load-characters";
 
 const look = parseManifest(day);
 const everySeat = Object.fromEntries(
-  [...castList.people, ...castList.cats, ...castList.sheep].map(
-    ({ seat }, i) => [seat, { at: [i, 0, 0], turn: 0 }],
-  ),
+  [...castList.people, ...castList.cats, ...castList.sheep].map(({ seat }, i) => [seat, { at: [i, 0, 0], turn: 0 }]),
 );
 
 const water = { pond: { at: [25, 0, 26], radius: 4 } };
@@ -57,9 +46,7 @@ describe("parsing", () => {
     const people = { file: "../corner/model.glb", bytes: 1 };
     expect(() => parseCharacters({ files: { people } })).toThrow();
     const [first] = castList.people;
-    expect(() =>
-      parseCast({ people: [{ ...first, pose: "flying" }] }),
-    ).toThrow();
+    expect(() => parseCast({ people: [{ ...first, pose: "flying" }] })).toThrow();
     expect(() => parseLayout({ seats: { easel: { turn: 0 } } })).toThrow();
   });
 });
@@ -74,13 +61,10 @@ describe("the island's animals", () => {
   });
 
   it("finds every one of them a place in the island's layout", async () => {
-    const { seats, pond } = parseLayout(
-      JSON.parse(await readFile("public/scene/land/layout.json", "utf8")),
-    );
+    const { seats, pond } = parseLayout(JSON.parse(await readFile("public/scene/land/layout.json", "utf8")));
     expect(pond?.radius).toBeGreaterThan(0);
     const { cats, sheep } = parseCast(castList);
-    for (const { seat } of [...cats, ...sheep])
-      expect(seats.has(seat), seat).toBe(true);
+    for (const { seat } of [...cats, ...sheep]) expect(seats.has(seat), seat).toBe(true);
   });
 });
 
@@ -93,12 +77,7 @@ describe("what flies and swims", () => {
       everywhere,
     );
     cast?.update(3);
-    return new Map(
-      cast?.group.children.map((child) => [
-        child.name,
-        child instanceof InstancedMesh ? child.count : 1,
-      ]),
-    );
+    return new Map(cast?.group.children.map((child) => [child.name, child instanceof InstancedMesh ? child.count : 1]));
   };
 
   it("has three ducks, one fish, nine birds, twenty butterflies and one drone", async () => {
@@ -113,15 +92,12 @@ describe("what flies and swims", () => {
     expect(counts.get("drone-rotor")).toBe(4);
   });
 
-  it.each(["dusk", "night"] as const)(
-    "lets the butterflies rest and lights the drone at %s",
-    async (look) => {
-      const counts = await drawn(look);
-      expect(counts.has("butterfly-wing")).toBe(false);
-      expect(counts.has("drone-halo")).toBe(true);
-      expect(counts.get("bird-body")).toBe(9);
-    },
-  );
+  it.each(["dusk", "night"] as const)("lets the butterflies rest and lights the drone at %s", async (look) => {
+    const counts = await drawn(look);
+    expect(counts.has("butterfly-wing")).toBe(false);
+    expect(counts.has("drone-halo")).toBe(true);
+    expect(counts.get("bird-body")).toBe(9);
+  });
 
   it("wakes the butterflies at dawn", async () => {
     const counts = await drawn("dawn");
@@ -140,8 +116,7 @@ describe("loadCast", () => {
   it("finds every part the cast names and draws shared parts once", async () => {
     serve();
     const names = await namesIn(everywhere);
-    for (const part of ["apron", "cat-sit", "cat-walk", "sheep-body"])
-      expect(names).toContain(part);
+    for (const part of ["apron", "cat-sit", "cat-walk", "sheep-body"]) expect(names).toContain(part);
     // Every name is one draw call, apart from a part with two surfaces.
     const animals = names.filter((name) => /^(cat|sheep)-/.test(name));
     expect(animals.length).toBeLessThanOrEqual(19);

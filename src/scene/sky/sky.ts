@@ -41,10 +41,7 @@ export const SKY_GRADIENT = `
   }`;
 
 /** `sun` is the direction in which the look's sun or moon shines. */
-export function skyUniforms(
-  { stops, glow }: Pick<SkyLook, "stops" | "glow">,
-  sun: Vector3,
-) {
+export function skyUniforms({ stops, glow }: Pick<SkyLook, "stops" | "glow">, sun: Vector3) {
   return {
     // The shader reads eight rows, so the last stop fills what a look leaves free.
     stops: {

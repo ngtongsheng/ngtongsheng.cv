@@ -1,30 +1,18 @@
 import { describe, expect, it } from "vitest";
-import {
-  createQualityGovernor,
-  type DeviceHints,
-  desktopTiers,
-  fileKindFor,
-  phoneTiers,
-  qualityPlan,
-} from "./quality";
+import { createQualityGovernor, type DeviceHints, desktopTiers, fileKindFor, phoneTiers, qualityPlan } from "./quality";
 
 const options = { sampleSize: 10, settleFrames: 5 };
 const desktop = qualityPlan({ coarsePointer: false });
 const phone = qualityPlan({ coarsePointer: true });
 
-function feed(
-  governor: ReturnType<typeof createQualityGovernor>,
-  frames: number[],
-) {
+function feed(governor: ReturnType<typeof createQualityGovernor>, frames: number[]) {
   return frames.map((frameMs) => governor.record(frameMs));
 }
 
-const repeat = (frameMs: number, count: number) =>
-  Array.from({ length: count }, () => frameMs);
+const repeat = (frameMs: number, count: number) => Array.from({ length: count }, () => frameMs);
 
 describe("qualityPlan", () => {
-  const startOf = (hints: DeviceHints) =>
-    createQualityGovernor(qualityPlan(hints)).tier;
+  const startOf = (hints: DeviceHints) => createQualityGovernor(qualityPlan(hints)).tier;
 
   it("gives a capable desktop the top tier", () => {
     expect(
@@ -37,9 +25,7 @@ describe("qualityPlan", () => {
   });
 
   it("steps a low-memory desktop down one tier", () => {
-    expect(startOf({ coarsePointer: false, deviceMemory: 4 }).name).toBe(
-      "balanced",
-    );
+    expect(startOf({ coarsePointer: false, deviceMemory: 4 }).name).toBe("balanced");
   });
 
   it("starts phones without lens blur, at 2 samples and a pixel ratio of at most 1.5", () => {
@@ -49,9 +35,7 @@ describe("qualityPlan", () => {
   });
 
   it("starts modest phones one tier lower", () => {
-    expect(startOf({ coarsePointer: true, hardwareConcurrency: 4 })).toBe(
-      phoneTiers[1],
-    );
+    expect(startOf({ coarsePointer: true, hardwareConcurrency: 4 })).toBe(phoneTiers[1]);
   });
 });
 

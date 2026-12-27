@@ -1,14 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { MathUtils, Vector3 } from "three";
-import {
-  afterEach,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import day from "../../../public/scene/corner/day.json" with { type: "json" };
 import type { Shot } from "../camera";
 import { stillBody } from "../characters/body";
@@ -20,14 +12,7 @@ import { thingHeight } from "../clearance";
 import { createOrbit } from "../orbit";
 import { nodeNamed } from "../static-parts";
 import { modelIn } from "../unpack-model";
-import {
-  fits,
-  lane,
-  loadNeighbours,
-  map,
-  openPlaces,
-  random,
-} from "./island-for-tests";
+import { fits, lane, loadNeighbours, map, openPlaces, random } from "./island-for-tests";
 import { createPlay, type Play } from "./play";
 import { outlineAt } from "./scooter";
 import { holdThumb, LET_GO } from "./steering";
@@ -48,10 +33,7 @@ beforeAll(async () => {
 beforeEach(async () => {
   vi.stubGlobal("window", new EventTarget());
   vi.stubGlobal("document", new EventTarget());
-  ride = createRide(
-    nodeNamed(await modelIn(new Response(file)), "rider"),
-    road,
-  );
+  ride = createRide(nodeNamed(await modelIn(new Response(file)), "rider"), road);
   ride.update(0, FRAME, 0);
   onLap = true;
 });
@@ -95,12 +77,7 @@ function run(play: Play, seconds: number) {
 /** Drives him off somewhere, with the camera behind him. */
 function putAt({ x, z, heading }: { x: number; z: number; heading: number }) {
   const position = new Vector3(x, map.groundAt(x, z).y, z);
-  ride.rig.show(
-    { position, heading, pitch: 0, roll: 0, speed: 0, bend: 0 },
-    0,
-    FRAME,
-    0,
-  );
+  ride.rig.show({ position, heading, pitch: 0, roll: 0, speed: 0, bend: 0 }, 0, FRAME, 0);
 }
 
 describe("createPlay", () => {
@@ -149,16 +126,10 @@ describe("createPlay", () => {
         const puts = warned.mock.calls.length;
         const now = frame(play);
         if (warned.mock.calls.length > puts) before = now;
-        expect(now.position.distanceTo(before.position), where).toBeLessThan(
-          0.2,
-        );
-        expect(
-          Math.abs(shortTurn(now.heading - before.heading)),
-          where,
-        ).toBeLessThan(play.pose ? 0.15 : 0.1);
+        expect(now.position.distanceTo(before.position), where).toBeLessThan(0.2);
+        expect(Math.abs(shortTurn(now.heading - before.heading)), where).toBeLessThan(play.pose ? 0.15 : 0.1);
         // Things in his way may stop him, the lane may not.
-        if (!play.pose)
-          expect(Math.abs(now.speed - before.speed), where).toBeLessThan(0.13);
+        if (!play.pose) expect(Math.abs(now.speed - before.speed), where).toBeLessThan(0.13);
         before = now;
         seconds += FRAME;
         if (!play.pose) on += FRAME;
@@ -191,10 +162,7 @@ describe("createPlay", () => {
           heading: next() * 2 * Math.PI,
         };
         const free = cast.bodies.every(({ x, z, radius }) =>
-          outlineAt(place).every(
-            (circle) =>
-              Math.hypot(circle.x - x, circle.z - z) > circle.radius + radius,
-          ),
+          outlineAt(place).every((circle) => Math.hypot(circle.x - x, circle.z - z) > circle.radius + radius),
         );
         if (!fits(place) || !free) continue;
         found++;
@@ -208,8 +176,7 @@ describe("createPlay", () => {
         frame(play);
         holdThumb(LET_GO);
         play.leave();
-        for (let passed = 0; play.pose && passed < 90; passed += FRAME)
-          frame(play);
+        for (let passed = 0; play.pose && passed < 90; passed += FRAME) frame(play);
         expect(play.pose, JSON.stringify(place)).toBeNull();
       }
     }
@@ -317,10 +284,7 @@ describe("createPlay", () => {
           const { x, y, z } = shot.eye;
           expect(map.takenAt(x, y, z)).toBe(false);
           fastest = Math.max(fastest, shot.eye.distanceTo(before.eye));
-          const away = Math.hypot(
-            x - ride.rig.pose.position.x,
-            z - ride.rig.pose.position.z,
-          );
+          const away = Math.hypot(x - ride.rig.pose.position.x, z - ride.rig.pose.position.z);
           if (away > 12) expect(y).toBeGreaterThan(thingHeight(x, z));
           before = shot;
         }
@@ -345,9 +309,7 @@ describe("createPlay", () => {
     play.enter(ride.rig.pose);
     frame(play);
     expect(play.near).toBe(true);
-    expect(
-      play.shot(orbit, 1).eye.distanceTo(ride.rig.pose.position),
-    ).toBeLessThan(9);
+    expect(play.shot(orbit, 1).eye.distanceTo(ride.rig.pose.position)).toBeLessThan(9);
     play.leave();
     frame(play);
     expect(play.shot(orbit, 1)).toBe(orbit);
@@ -364,12 +326,7 @@ describe("createPlay", () => {
       const shot = play.shot(orbit, 1);
       expect(shot.eye.distanceTo(before.eye)).toBeLessThan(1.5);
       expect(
-        MathUtils.radToDeg(
-          shot.target
-            .clone()
-            .sub(shot.eye)
-            .angleTo(before.target.clone().sub(before.eye)),
-        ),
+        MathUtils.radToDeg(shot.target.clone().sub(shot.eye).angleTo(before.target.clone().sub(before.eye))),
       ).toBeLessThan(10);
       before = shot;
     }

@@ -32,25 +32,38 @@ function PlainText({ message }: { message: Message }) {
   );
 }
 
+/** Keeps the newest words in view in the scrolling list. The welcome alone is read from its first line. */
+function showNewestWords(list: HTMLElement) {
+  list.scrollTop = list.childElementCount > 1 ? list.scrollHeight : 0;
+}
+
+/** Fills the answer's bubble until its first words arrive. The words are for screen readers. */
+function Waiting() {
+  return (
+    <p className="waiting">
+      <span>Writing an answer</span>
+    </p>
+  );
+}
+
+function BubbleText({ message }: { message: Message }) {
+  if (!message.markdown) return <PlainText message={message} />;
+  return message.text === "" ? <Waiting /> : <MessageText text={message.text} />;
+}
+
 function bubbleClass(message: Message): string {
   return message.from === "visitor" ? "bubble asked" : "bubble";
 }
 
 const FAILURE_TEXT = `Something went wrong and I could not answer. Please try again in a moment, or write to ${siteConfig.contactEmail}.`;
-const BUSY_TEXT =
-  "I am still answering the last question. Please wait a moment.";
+const BUSY_TEXT = "I am still answering the last question. Please wait a moment.";
 
 const VERIFY_TEXT = "Please confirm you are a person to keep talking.";
 // Refusals whose plain text the server writes for the visitor: limits, daily cap, bot check and PDF problems.
 const PLAIN_REFUSALS = new Set([401, 403, 413, 415, 422, 429, 503]);
 
 function hasErrorText(body: unknown): body is { error: string } {
-  return (
-    typeof body === "object" &&
-    body !== null &&
-    "error" in body &&
-    typeof body.error === "string"
-  );
+  return typeof body === "object" && body !== null && "error" in body && typeof body.error === "string";
 }
 
 async function refusalText(response: Response): Promise<string> {
@@ -103,11 +116,7 @@ async function startSession(
 ): Promise<string | null> {
   const token = await runBotCheck(botCheckBox);
   if (token === null) return VERIFY_TEXT;
-  const response = await postJson(
-    "/api/session",
-    { token, link, newConversation: !session.started },
-    signal,
-  );
+  const response = await postJson("/api/session", { token, link, newConversation: !session.started }, signal);
   if (response.ok) session.started = true;
   return response.ok ? null : refusalText(response);
 }
@@ -137,9 +146,7 @@ async function streamAnswer(
     }
     if (response.status === 409) return BUSY_TEXT;
     if (!response.ok || !response.body) return refusalText(response);
-    const reader = response.body
-      .pipeThrough(new TextDecoderStream())
-      .getReader();
+    const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
     let text = "";
     for (;;) {
       const { done, value } = await reader.read();
@@ -153,11 +160,7 @@ async function streamAnswer(
   }
 }
 
-export function Conversation({
-  company,
-}: {
-  company?: CompanyContext & { link: CompanyLinkParams };
-}) {
+export function Conversation({ company }: { company?: CompanyContext & { link: CompanyLinkParams } }) {
   const [messages, setMessages] = useState<Message[]>(() => [
     {
       id: WELCOME_ID,
@@ -176,21 +179,26 @@ export function Conversation({
   const nextId = useRef(1);
   const session = useRef<PageSession>({ started: false });
 
-  // Keep the newest words in view while the list scrolls inside its own box.
   useEffect(() => {
     const list = listRef.current;
-    if (list && messages.length > 0) list.scrollTop = list.scrollHeight;
+    if (list && messages.length > 0) showNewestWords(list);
   }, [messages]);
+
+  // Also when the list itself shrinks, as it does when a screen keyboard opens.
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const observer = new ResizeObserver(() => showNewestWords(list));
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => () => stopStream.current?.abort(), []);
 
   function showGuideText(text: string) {
     const id = nextId.current;
     nextId.current += 1;
-    setMessages((current) => [
-      ...current,
-      { id, from: "guide", text, markdown: false },
-    ]);
+    setMessages((current) => [...current, { id, from: "guide", text, markdown: false }]);
   }
 
   // Shows the visitor turn, then streams the answer into the bubble after it.
@@ -214,9 +222,7 @@ export function Conversation({
     stopStream.current = controller;
     const updateAnswer = (changes: Partial<Message>) =>
       setMessages((current) =>
-        current.map((message) =>
-          message.id === answerId ? { ...message, ...changes } : message,
-        ),
+        current.map((message) => (message.id === answerId ? { ...message, ...changes } : message)),
       );
     void streamAnswer(
       send,
@@ -259,33 +265,17 @@ export function Conversation({
       />
       {/* Folded away in globals.css, but still there: an answer goes on streaming into it. */}
       <section className="talk" inert={playing}>
-        <div
-          ref={listRef}
-          className="messages"
-          role="log"
-          aria-live="polite"
-          aria-label="Conversation"
-        >
+        <div ref={listRef} className="messages" role="log" aria-live="polite" aria-label="Conversation">
           {messages.map((message) => (
             <div key={message.id} className={bubbleClass(message)}>
-              {message.markdown ? (
-                <MessageText text={message.text} />
-              ) : (
-                <PlainText message={message} />
-              )}
+              <BubbleText message={message} />
             </div>
           ))}
         </div>
         <div ref={botCheckRef} className="bot-check" />
         <form onSubmit={ask}>
           {/* Company links already carry their job post, so they get no upload; the server refuses them too. */}
-          {company ? null : (
-            <JobPostUpload
-              disabled={answering}
-              onChoose={uploadJobPost}
-              onRefuse={showGuideText}
-            />
-          )}
+          {company ? null : <JobPostUpload disabled={answering} onChoose={uploadJobPost} onRefuse={showGuideText} />}
           <input
             ref={inputRef}
             value={draft}
@@ -295,12 +285,16 @@ export function Conversation({
             aria-label="Your question"
             autoComplete="off"
           />
+          {/* aria-disabled, so that it keeps the focus while an answer streams; ask() then does nothing. */}
+          <button type="submit" className="send" aria-disabled={answering} aria-label="Send" title="Send">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 19V6M6 11.5L12 5.5l6 6" />
+            </svg>
+          </button>
         </form>
       </section>
-      {/* Outside .talk: its transform would pin a fixed child to the conversation instead of the page. */}
-      <p className="notice">
-        Conversations are saved for 90 days and handled by an AI provider.
-      </p>
+      {/* Outside .talk: it has its own row in the page's grid. */}
+      <p className="notice">Conversations are saved for 90 days and handled by an AI provider.</p>
     </>
   );
 }

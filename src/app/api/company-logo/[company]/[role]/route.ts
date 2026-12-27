@@ -28,10 +28,7 @@ export async function GET(
       },
     });
   } catch (error) {
-    console.error(
-      "company logo lookup failed",
-      error instanceof Error ? error.name : "unknown",
-    );
+    console.error("company logo lookup failed", error instanceof Error ? error.name : "unknown");
     return notFound();
   }
 }

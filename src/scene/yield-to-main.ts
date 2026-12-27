@@ -3,12 +3,7 @@ interface YieldingScheduler {
 }
 
 function canYield(value: unknown): value is YieldingScheduler {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "yield" in value &&
-    typeof value.yield === "function"
-  );
+  return typeof value === "object" && value !== null && "yield" in value && typeof value.yield === "function";
 }
 
 /**

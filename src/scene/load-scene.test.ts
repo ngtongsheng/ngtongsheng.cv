@@ -48,15 +48,12 @@ describe("filesFor", () => {
   it.each([
     ["desktop", "solid-half.avif", "/x/solid.avif"],
     ["phone", "solid-quarter.avif", "/x/solid-half.avif"],
-  ] as const)(
-    "gives a %s a soft picture first and one twice as wide for later",
-    (kind, first, later) => {
-      const { files, sharp } = filesFor(threeSizes, kind, "/x/");
-      expect(files.solid.file).toBe(first);
-      expect(files.model).toBe(land.files.model);
-      expect(sharp.solid).toBe(later);
-    },
-  );
+  ] as const)("gives a %s a soft picture first and one twice as wide for later", (kind, first, later) => {
+    const { files, sharp } = filesFor(threeSizes, kind, "/x/");
+    expect(files.solid.file).toBe(first);
+    expect(files.model).toBe(land.files.model);
+    expect(sharp.solid).toBe(later);
+  });
 });
 
 describe("lookForHour", () => {
@@ -103,9 +100,7 @@ describe("loadSet", () => {
       "fetch",
       vi.fn(async (path: string) => {
         fetched.push(path);
-        return path.endsWith(".json")
-          ? Response.json(threeSizes)
-          : new Response("Not found", { status: 404 });
+        return path.endsWith(".json") ? Response.json(threeSizes) : new Response("Not found", { status: 404 });
       }),
     );
     await expect(loadSet("land", "day", kind)).rejects.toThrow("404");

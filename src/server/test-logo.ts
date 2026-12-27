@@ -6,11 +6,4 @@ export const PNG_BYTES = Uint8Array.from(
   ),
 );
 
-export const WEBP_BYTES = Uint8Array.from([
-  ...Buffer.from("RIFF"),
-  0x0c,
-  0x00,
-  0x00,
-  0x00,
-  ...Buffer.from("WEBPVP8 "),
-]);
+export const WEBP_BYTES = Uint8Array.from([...Buffer.from("RIFF"), 0x0c, 0x00, 0x00, 0x00, ...Buffer.from("WEBPVP8 ")]);

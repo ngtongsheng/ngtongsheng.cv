@@ -49,33 +49,17 @@ const part = new Matrix4();
 const step = new Matrix4();
 
 /** Heading about the up axis, then nose down by `pitch`, then rolled by `roll`. */
-function framed(
-  out: Matrix4,
-  at: Vector3,
-  heading: number,
-  pitch: number,
-  roll: number,
-  scale: number,
-): Matrix4 {
+function framed(out: Matrix4, at: Vector3, heading: number, pitch: number, roll: number, scale: number): Matrix4 {
   turn.setFromAxisAngle(UP, heading);
   out.compose(at, turn, size.setScalar(scale));
-  return out
-    .multiply(step.makeRotationX(pitch))
-    .multiply(step.makeRotationZ(roll));
+  return out.multiply(step.makeRotationX(pitch)).multiply(step.makeRotationZ(roll));
 }
 
 /** Both wings of one animal. The left one is the right one turned half round, so no copy is mirrored. */
-function putWings(
-  wings: { put(frame: Matrix4): void }[],
-  body: Matrix4,
-  shoulder: Vector3,
-  raised: number,
-): void {
+function putWings(wings: { put(frame: Matrix4): void }[], body: Matrix4, shoulder: Vector3, raised: number): void {
   for (const [i, wing] of wings.entries()) {
     const side = i === 0 ? 1 : -1;
-    hinge
-      .makeRotationZ(side > 0 ? raised : Math.PI - raised)
-      .setPosition(side * shoulder.x, shoulder.y, shoulder.z);
+    hinge.makeRotationZ(side > 0 ? raised : Math.PI - raised).setPosition(side * shoulder.x, shoulder.y, shoulder.z);
     wing.put(part.multiplyMatrices(body, hinge));
   }
 }
@@ -92,11 +76,7 @@ export function birdPlace(path: ClosedPath, index: number, distance: number) {
   return spot;
 }
 
-function createBirds(
-  flock: Flock,
-  shoulder: Vector3,
-  { count, speed, path }: CastList["birds"],
-) {
+function createBirds(flock: Flock, shoulder: Vector3, { count, speed, path }: CastList["birds"]) {
   const route = createClosedPath(path);
   const birds = Array.from({ length: count }, () => ({
     body: flock.copy("bird-body"),
@@ -104,28 +84,13 @@ function createBirds(
   }));
   return (time: number) => {
     for (const [i, bird] of birds.entries()) {
-      const { position, heading, slope, bend } = birdPlace(
-        route,
-        i,
-        speed * (time - BIRDS_DUE),
-      );
+      const { position, heading, slope, bend } = birdPlace(route, i, speed * (time - BIRDS_DUE));
       // A few seconds of flapping, then a glide with the wings a little up.
-      const flapping = MathUtils.smoothstep(
-        Math.sin(time * 0.9 + i * 0.6),
-        -0.35,
-        0.25,
-      );
+      const flapping = MathUtils.smoothstep(Math.sin(time * 0.9 + i * 0.6), -0.35, 0.25);
       const beat = Math.sin(time * 9 + i * 0.9);
       const raised = MathUtils.lerp(0.3, 0.12 + beat * 0.75, flapping);
       position.y += Math.sin(time * 1.3 + i) * 0.08 - beat * flapping * 0.04;
-      framed(
-        root,
-        position,
-        heading,
-        -Math.atan(slope),
-        MathUtils.clamp(-bend * 6, -0.5, 0.5),
-        BIRD_SIZE,
-      );
+      framed(root, position, heading, -Math.atan(slope), MathUtils.clamp(-bend * 6, -0.5, 0.5), BIRD_SIZE);
       bird.body.put(root);
       putWings(bird.wings, root, shoulder, raised);
     }
@@ -133,38 +98,22 @@ function createBirds(
 }
 
 /** A lazy figure round a haunt among the flowers. `i` sets each butterfly apart. */
-export function flutter(
-  home: Vector3,
-  i: number,
-  time: number,
-  out: Vector3,
-): Vector3 {
+export function flutter(home: Vector3, i: number, time: number, out: Vector3): Vector3 {
   const phase = i * 2.4;
   const pace = 0.8 + ((i * 0.37) % 0.5);
   return out.set(
     home.x + Math.sin(time * 0.55 * pace + phase) * 0.75,
-    home.y +
-      0.72 +
-      Math.sin(time * 1.9 + phase) * 0.14 +
-      Math.sin(time * 0.37 + phase * 2) * 0.24,
+    home.y + 0.72 + Math.sin(time * 1.9 + phase) * 0.14 + Math.sin(time * 0.37 + phase * 2) * 0.24,
     home.z + Math.cos(time * 0.43 * pace + phase * 2) * 0.75,
   );
 }
 
-function createButterflies(
-  flock: Flock,
-  rootPlace: Vector3,
-  { colours, haunts }: CastList["butterflies"],
-) {
+function createButterflies(flock: Flock, rootPlace: Vector3, { colours, haunts }: CastList["butterflies"]) {
   const butterflies = haunts
     .flatMap(({ at, count }) =>
       // Those that share a haunt start apart.
       Array.from({ length: count }, (_, k) =>
-        new Vector3(...at).add(
-          place
-            .set(Math.cos(k * 2.4), 0, Math.sin(k * 2.4))
-            .multiplyScalar(k * 0.35),
-        ),
+        new Vector3(...at).add(place.set(Math.cos(k * 2.4), 0, Math.sin(k * 2.4)).multiplyScalar(k * 0.35)),
       ),
     )
     .map((home, i) => {
@@ -172,10 +121,7 @@ function createButterflies(
       return {
         home,
         body: flock.copy("butterfly-body"),
-        wings: [
-          flock.copy("butterfly-wing", colour),
-          flock.copy("butterfly-wing", colour),
-        ],
+        wings: [flock.copy("butterfly-wing", colour), flock.copy("butterfly-wing", colour)],
       };
     });
   const here = new Vector3();
@@ -188,14 +134,7 @@ function createButterflies(
       // Quick beats, mostly raised: a wing seen edge on is only a line.
       const raised = 0.62 + Math.sin(time * 13 + i * 1.7) * 0.62;
       here.y -= Math.sin(time * 13 + i * 1.7) * 0.025;
-      framed(
-        root,
-        here,
-        Math.atan2(soon.x - here.x, soon.z - here.z),
-        -0.25,
-        0,
-        BUTTERFLY_SIZE,
-      );
+      framed(root, here, Math.atan2(soon.x - here.x, soon.z - here.z), -0.25, 0, BUTTERFLY_SIZE);
       butterfly.body.put(root);
       putWings(butterfly.wings, root, rootPlace, raised);
     }
@@ -203,16 +142,10 @@ function createButterflies(
 }
 
 /** How far along its line the drone is. It dawdles round distance 0, where the cafe is. */
-export function droneDistance(
-  length: number,
-  speed: number,
-  time: number,
-): number {
+export function droneDistance(length: number, speed: number, time: number): number {
   const lap = length / speed;
   const share = (time - DRONE_DUE) / lap;
-  return (
-    length * (share - (DAWDLE / (2 * Math.PI)) * Math.sin(2 * Math.PI * share))
-  );
+  return length * (share - (DAWDLE / (2 * Math.PI)) * Math.sin(2 * Math.PI * share));
 }
 
 /** A soft ring of light that always faces the eye. */
@@ -275,23 +208,15 @@ function lightUp(model: Object3D, lampsLit: boolean): void {
   nodeNamed(model, "drone-light").traverse((object) => {
     if (!(object instanceof Mesh)) return;
     const { material } = object;
-    if (!(material instanceof MeshStandardMaterial))
-      throw new Error("The drone's light has no material to glow with");
+    if (!(material instanceof MeshStandardMaterial)) throw new Error("The drone's light has no material to glow with");
     material.emissive.set(CYAN);
     material.emissiveIntensity = lampsLit ? 4 : 1.2;
   });
 }
 
-function createDrone(
-  flock: Flock,
-  places: (name: string) => Vector3,
-  { speed, path }: CastList["drone"],
-  look: Look,
-) {
+function createDrone(flock: Flock, places: (name: string) => Vector3, { speed, path }: CastList["drone"], look: Look) {
   const route = createClosedPath(path);
-  const still = ["drone-shell", "drone-frame", "drone-light"].map((name) =>
-    flock.copy(name),
-  );
+  const still = ["drone-shell", "drone-frame", "drone-light"].map((name) => flock.copy(name));
   const parcel = flock.copy("drone-parcel");
   const hubs = [0, 1, 2, 3].map((k) => ({
     at: places(`drone-rotor-${k}`),
@@ -312,22 +237,11 @@ function createDrone(
   const darkness = shadow.geometry.getAttribute("strength");
 
   const update = (time: number) => {
-    const { position, heading, slope, bend } = route.at(
-      droneDistance(route.length, speed, time),
-    );
+    const { position, heading, slope, bend } = route.at(droneDistance(route.length, speed, time));
     position.y += Math.sin(time * 2.1) * 0.05;
     // Nose down when it hurries, and leaning into the turns.
-    const hurry =
-      droneDistance(route.length, speed, time + 0.1) -
-      droneDistance(route.length, speed, time);
-    framed(
-      root,
-      position,
-      heading,
-      hurry * 0.7 - slope * 0.08,
-      MathUtils.clamp(-bend * hurry * 22, -0.38, 0.38),
-      1,
-    );
+    const hurry = droneDistance(route.length, speed, time + 0.1) - droneDistance(route.length, speed, time);
+    framed(root, position, heading, hurry * 0.7 - slope * 0.08, MathUtils.clamp(-bend * hurry * 22, -0.38, 0.38), 1);
     for (const copy of still) copy.put(root);
     parcel.put(
       part
@@ -359,11 +273,7 @@ function createDrone(
 /** The butterflies rest from dusk to dawn. */
 export function createFlyers(
   model: Object3D,
-  {
-    birds,
-    butterflies,
-    drone,
-  }: Pick<CastList, "birds" | "butterflies" | "drone">,
+  { birds, butterflies, drone }: Pick<CastList, "birds" | "butterflies" | "drone">,
   look: Look,
 ): Cast {
   const places = (name: string) => {
@@ -375,9 +285,7 @@ export function createFlyers(
 
   const flock = createFlock(model);
   const flyBirds = createBirds(flock, places("bird-shoulder"), birds);
-  const flyButterflies = butterfliesAsleep
-    ? null
-    : createButterflies(flock, places("butterfly-root"), butterflies);
+  const flyButterflies = butterfliesAsleep ? null : createButterflies(flock, places("butterfly-root"), butterflies);
   const flyDrone = createDrone(flock, places, drone, look);
   flock.build();
   const group = new Group().add(...flock.group.children, ...flyDrone.extras);

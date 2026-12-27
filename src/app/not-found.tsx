@@ -8,8 +8,7 @@ export default function NotFound() {
       <section className="talk">
         <div className="bubble">
           <p>
-            <strong>There is no page at this address.</strong>{" "}
-            <a href="/">Go to the island</a>
+            <strong>There is no page at this address.</strong> <a href="/">Go to the island</a>
           </p>
         </div>
       </section>

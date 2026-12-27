@@ -16,33 +16,24 @@ const DENIED_PATHS = [
   "docs/chat-reviews",
 ];
 const DENIED_TERMS = ["finago"];
-const SELF_FILES = [
-  "scripts/check-public-clean.ts",
-  "scripts/check-public-clean.test.ts",
-];
+const SELF_FILES = ["scripts/check-public-clean.ts", "scripts/check-public-clean.test.ts"];
 
 function hasNul(content: Buffer): boolean {
   return content.subarray(0, 8000).includes(0);
 }
 
 export function findOffenders(root: string): string[] {
-  const files = execFileSync(
-    "git",
-    ["ls-files", "-z", "--cached", "--others", "--exclude-standard"],
-    {
-      cwd: root,
-      encoding: "utf8",
-      maxBuffer: 64 * 1024 * 1024,
-    },
-  )
+  const files = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], {
+    cwd: root,
+    encoding: "utf8",
+    maxBuffer: 64 * 1024 * 1024,
+  })
     .split("\0")
     .filter((file) => file !== "");
   const offenders: string[] = [];
   for (const file of files) {
     const lowerPath = file.toLowerCase();
-    const deniedPath = DENIED_PATHS.find(
-      (path) => file === path || file.startsWith(`${path}/`),
-    );
+    const deniedPath = DENIED_PATHS.find((path) => file === path || file.startsWith(`${path}/`));
     if (deniedPath !== undefined) {
       offenders.push(`${file}: denied path ${deniedPath}`);
       continue;

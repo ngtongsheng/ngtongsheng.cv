@@ -70,8 +70,7 @@ export async function loadSky(signal?: AbortSignal): Promise<SkyFiles | null> {
     const path = `${FOLDER}sky.json`;
     const response = await get(path, signal);
     const { files, clouds, water, falls } = parseSky(await response.json());
-    const model = async (file: string) =>
-      modelIn(await get(FOLDER + file, signal), signal);
+    const model = async (file: string) => modelIn(await get(FOLDER + file, signal), signal);
     const [sheet, ripples, surface, sheets] = await Promise.all([
       picture(FOLDER + files.clouds.file, signal),
       picture(FOLDER + files.ripples.file, signal),
@@ -96,8 +95,7 @@ export async function loadSky(signal?: AbortSignal): Promise<SkyFiles | null> {
       },
     };
   } catch (error) {
-    if (!signal?.aborted)
-      console.error("The clouds and the water could not join the scene", error);
+    if (!signal?.aborted) console.error("The clouds and the water could not join the scene", error);
     return null;
   }
 }

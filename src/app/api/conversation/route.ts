@@ -1,10 +1,5 @@
 import { getEnv } from "@/config/env";
-import {
-  answerResponse,
-  FAILURE_TEXT,
-  NO_IP_TEXT,
-  VERIFY_TEXT,
-} from "@/server/answer-response";
+import { answerResponse, FAILURE_TEXT, NO_IP_TEXT, VERIFY_TEXT } from "@/server/answer-response";
 import { answerMessage, messageRequestSchema } from "@/server/conversation";
 import { getDatabase } from "@/server/database";
 import { getAnswerModel } from "@/server/deepseek";
@@ -22,10 +17,7 @@ export async function POST(request: Request): Promise<Response> {
 
   try {
     const env = getEnv();
-    const conversationId = verifySession(
-      readSessionCookie(request),
-      env.SESSION_SECRET,
-    );
+    const conversationId = verifySession(readSessionCookie(request), env.SESSION_SECRET);
     if (conversationId === null) {
       return reply(401, VERIFY_TEXT, { verify: true });
     }
@@ -43,10 +35,7 @@ export async function POST(request: Request): Promise<Response> {
     );
   } catch (error) {
     // Name only: provider and database messages can echo prompt text or query values.
-    console.error(
-      "conversation failed",
-      error instanceof Error ? error.name : "unknown",
-    );
+    console.error("conversation failed", error instanceof Error ? error.name : "unknown");
     return reply(500, FAILURE_TEXT);
   }
 }

@@ -44,9 +44,7 @@ describe("windowed limits", () => {
 
   it("starts a new window when the old one has passed", async () => {
     await takeMany(() => takeVisitorMessage(test.db, "a"), 40);
-    await test.db.query(
-      "UPDATE usage_counter SET window_start = window_start - interval '1 day'",
-    );
+    await test.db.query("UPDATE usage_counter SET window_start = window_start - interval '1 day'");
     expect(await takeVisitorMessage(test.db, "a")).toBe(true);
   });
 });
@@ -65,9 +63,7 @@ describe("conversation limits", () => {
 
   it("asks for a new session when the conversation is gone", async () => {
     const missing = "00000000-0000-4000-8000-000000000000";
-    expect(await takeConversationMessage(test.db, missing)).toBe(
-      "verify-again",
-    );
+    expect(await takeConversationMessage(test.db, missing)).toBe("verify-again");
     expect(await recordBotCheck(test.db, missing)).toBe(false);
   });
 });

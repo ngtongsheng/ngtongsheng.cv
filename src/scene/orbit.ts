@@ -110,8 +110,7 @@ function rimToward({ x, z }: Place): number {
     const away = (px * ez - pz * ex) / across;
     const along = (px * dz - pz * dx) / across;
     // A hair wide, so that nothing slips through where two edges meet.
-    if (away > 0 && along > -1e-6 && along < 1 + 1e-6)
-      nearest = Math.min(nearest, away);
+    if (away > 0 && along > -1e-6 && along < 1 + 1e-6) nearest = Math.min(nearest, away);
   }
   return nearest;
 }
@@ -146,13 +145,7 @@ function framingAt(near: number, aspect: number): Framing {
     const distance = far.distance * (close.distance / far.distance) ** near;
     return {
       distance,
-      height: MathUtils.mapLinear(
-        distance,
-        far.distance,
-        close.distance,
-        far.height,
-        close.height,
-      ),
+      height: MathUtils.mapLinear(distance, far.distance, close.distance, far.height, close.height),
       rise: MathUtils.lerp(far.rise, close.rise, near),
     };
   };
@@ -176,9 +169,7 @@ function sidesOf({ eye, target }: Shot) {
 
 function rayThrough(shot: Shot, { x, y, aspect }: Spot): Vector3 {
   const { ahead, right, up } = sidesOf(shot);
-  return ahead
-    .addScaledVector(right, x * shot.tall * aspect)
-    .addScaledVector(up, y * shot.tall);
+  return ahead.addScaledVector(right, x * shot.tall * aspect).addScaledVector(up, y * shot.tall);
 }
 
 /** Where a ray from the eye comes down to a height. Toward the sky that is far away, at that height. */
@@ -237,24 +228,16 @@ function groundNear({ x, z }: Place): number {
   let ground = 0;
   for (const { at } of Object.values(layout.places)) {
     const [east = 0, up = 0, south = 0] = at;
-    const share =
-      1 -
-      MathUtils.smoothstep(
-        Math.hypot(x - east, z - south),
-        ON_PLACE.full,
-        ON_PLACE.none,
-      );
+    const share = 1 - MathUtils.smoothstep(Math.hypot(x - east, z - south), ON_PLACE.full, ON_PLACE.none);
     ground = Math.max(ground, up * share);
   }
   return ground;
 }
 
 function isAtPlace({ x, z }: Place): boolean {
-  return Object.values(layout.places).some(
-    ({ at: [east = 0, , south = 0] }) => {
-      return Math.hypot(x - east, z - south) < ON_PLACE.none;
-    },
-  );
+  return Object.values(layout.places).some(({ at: [east = 0, , south = 0] }) => {
+    return Math.hypot(x - east, z - south) < ON_PLACE.none;
+  });
 }
 
 /** The larger of two heights, without a kink where they pass each other. */
@@ -288,25 +271,15 @@ export function createOrbit({
   /** From 0, standing still, to 1, turning at full speed. */
   let turning = reducedMotion ? 0 : 1;
 
-  const shotFrom = (
-    { angle, near, level, target: at }: typeof now,
-    aspect: number,
-    clear = true,
-  ): Shot => {
+  const shotFrom = ({ angle, near, level, target: at }: typeof now, aspect: number, clear = true): Shot => {
     const { distance, height, rise } = framingAt(near, aspect);
     const target = new Vector3(at.x, height + near * level, at.z);
     const upright = uprightShare(aspect);
-    const eye = new Vector3()
-      .setFromSphericalCoords(distance, Math.PI / 2 - rise, angle)
-      .add(target);
+    const eye = new Vector3().setFromSphericalCoords(distance, Math.PI / 2 - rise, angle).add(target);
     if (clear)
       eye.y = softMax(
         eye.y,
-        MathUtils.lerp(
-          lowestEye(eye.x, eye.z),
-          lowestEyeSeeing(eye, target),
-          MathUtils.smoothstep(near, SEES_OVER, 1),
-        ),
+        MathUtils.lerp(lowestEye(eye.x, eye.z), lowestEyeSeeing(eye, target), MathUtils.smoothstep(near, SEES_OVER, 1)),
       );
     return {
       eye,
@@ -333,8 +306,7 @@ export function createOrbit({
       const before = goal.near;
       const near = MathUtils.clamp(before + steps / STEPS, 0, 1);
       // Six sixths do not add up to exactly one, and the ends must be reached.
-      goal.near =
-        Math.abs(near - Math.round(near)) < 1e-9 ? Math.round(near) : near;
+      goal.near = Math.abs(near - Math.round(near)) < 1e-9 ? Math.round(near) : near;
       onZoomLimit?.(goal.near === 1 ? "in" : goal.near === 0 ? "out" : null);
       if (goal.near < before) {
         // The way out leads back to the middle, wherever the pointer is.
@@ -348,10 +320,7 @@ export function createOrbit({
         // Where the camera is bound for, so that quick steps of the wheel hold on to the same thing.
         const from = { ...goal, near: before };
         // While the pointer rests, the steps go to one place, also when the camera's lift shows something else there.
-        if (
-          !grip ||
-          Math.hypot(toward.x - grip.spot.x, toward.y - grip.spot.y) > RESTS
-        ) {
+        if (!grip || Math.hypot(toward.x - grip.spot.x, toward.y - grip.spot.y) > RESTS) {
           const hit = seenAt(shotFrom(from, aspect), toward);
           const { x, z } = within(hit, 1);
           grip = { spot: toward, place: new Vector3(x, hit.y, z) };

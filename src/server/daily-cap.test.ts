@@ -1,10 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import {
-  reserveSpend,
-  settleSpend,
-  usageMicroUsd,
-  worstCaseMicroUsd,
-} from "./daily-cap";
+import { reserveSpend, settleSpend, usageMicroUsd, worstCaseMicroUsd } from "./daily-cap";
 import { createTestDatabase, type TestDatabase } from "./test-database";
 
 let test: TestDatabase;
@@ -49,9 +44,7 @@ describe("worst-case and real cost", () => {
 
 describe("reserveSpend", () => {
   it("never lets concurrent reservations exceed US$1 in total", async () => {
-    const results = await Promise.all(
-      Array.from({ length: 100 }, () => reserveSpend(test.db, 30_000)),
-    );
+    const results = await Promise.all(Array.from({ length: 100 }, () => reserveSpend(test.db, 30_000)));
     expect(results.filter((id) => id !== null)).toHaveLength(33);
     expect(await today()).toEqual({ reserved: "0.990000", spent: "0.000000" });
     const [sum] = await test.db.query<{ total: string }>(
@@ -77,10 +70,7 @@ describe("reserveSpend", () => {
   it("counts a reservation unsettled for 5 minutes as spent", async () => {
     const id = await reserveSpend(test.db, 600_000);
     if (id === null) throw new Error("expected a reservation");
-    await test.db.query(
-      "UPDATE spend_reservation SET created_at = now() - interval '6 minutes' WHERE id = $1",
-      [id],
-    );
+    await test.db.query("UPDATE spend_reservation SET created_at = now() - interval '6 minutes' WHERE id = $1", [id]);
 
     expect(await reserveSpend(test.db, 500_000)).toBeNull();
     expect(await today()).toEqual({ reserved: "0.000000", spent: "0.600000" });

@@ -1,15 +1,7 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import {
-  afterAll,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET } from "@/app/api/company-logo/[company]/[role]/route";
 import { addCompanyPage } from "../../scripts/company-add";
 import { findCompanyLogo, findCompanyPage } from "./company-page";
@@ -96,14 +88,7 @@ describe("checkLogo", () => {
   });
 
   it("refuses a RIFF file that is not WebP", () => {
-    const wave = Uint8Array.from([
-      ...Buffer.from("RIFF"),
-      0,
-      0,
-      0,
-      0,
-      ...Buffer.from("WAVEfmt "),
-    ]);
+    const wave = Uint8Array.from([...Buffer.from("RIFF"), 0, 0, 0, 0, ...Buffer.from("WAVEfmt ")]);
     expect(() => checkLogo(wave)).toThrow("PNG or WebP");
   });
 
@@ -145,17 +130,13 @@ describe("company:add with a logo", () => {
     ["an SVG", "logo.svg", Buffer.from("<svg></svg>")],
     ["a file over 100 KB", "big.png", new Uint8Array(LOGO_MAX_BYTES + 1)],
   ])("refuses %s and stores nothing", async (_name, file, bytes) => {
-    await expect(
-      addPage({ logoFile: await logoFile(file, bytes) }),
-    ).rejects.toThrow(/logoFile/);
+    await expect(addPage({ logoFile: await logoFile(file, bytes) })).rejects.toThrow(/logoFile/);
     const rows = await test.db.query("SELECT 1 FROM company_page");
     expect(rows).toHaveLength(0);
   });
 
   it("refuses a missing file", async () => {
-    await expect(addPage({ logoFile: "nope.png" })).rejects.toThrow(
-      /logoFile: cannot read/,
-    );
+    await expect(addPage({ logoFile: "nope.png" })).rejects.toThrow(/logoFile: cannot read/);
   });
 });
 
@@ -189,9 +170,7 @@ describe("GET /api/company-logo/[company]/[role]", () => {
     const response = await getLogo(link);
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toBe("image/png");
-    expect(response.headers.get("cache-control")).toBe(
-      "private, max-age=86400",
-    );
+    expect(response.headers.get("cache-control")).toBe("private, max-age=86400");
     expect(response.headers.get("x-content-type-options")).toBe("nosniff");
     expect(new Uint8Array(await response.arrayBuffer())).toEqual(PNG_BYTES);
   });
@@ -200,17 +179,14 @@ describe("GET /api/company-logo/[company]/[role]", () => {
     const link = await addPage({
       logoFile: await logoFile("a.webp", WEBP_BYTES),
     });
-    expect((await getLogo(link)).headers.get("content-type")).toBe(
-      "image/webp",
-    );
+    expect((await getLogo(link)).headers.get("content-type")).toBe("image/webp");
   });
 
   it("answers 404 for a wrong code", async () => {
     const link = await addPage({
       logoFile: await logoFile("a.png", PNG_BYTES),
     });
-    const wrong =
-      link.role.slice(0, -4) + (link.role.endsWith("zzzz") ? "yyyy" : "zzzz");
+    const wrong = link.role.slice(0, -4) + (link.role.endsWith("zzzz") ? "yyyy" : "zzzz");
     expect((await getLogo({ ...link, role: wrong })).status).toBe(404);
   });
 
@@ -235,8 +211,6 @@ describe("GET /api/company-logo/[company]/[role]", () => {
 
   it("answers 404 for a malformed link", async () => {
     expect((await getLogo({ company: "..", role: "x-abcd" })).status).toBe(404);
-    expect(
-      (await getLogo({ company: "acme", role: "' OR 1=1--" })).status,
-    ).toBe(404);
+    expect((await getLogo({ company: "acme", role: "' OR 1=1--" })).status).toBe(404);
   });
 });

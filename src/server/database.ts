@@ -7,19 +7,14 @@ export type Row = Record<string, unknown>;
 // Parameterised SQL only: text uses $1, $2 placeholders and values go in params.
 // Callers state the row shape they select; it is not validated at runtime.
 export interface Database {
-  query<T extends Row = Row>(
-    text: string,
-    params?: readonly unknown[],
-  ): Promise<T[]>;
+  query<T extends Row = Row>(text: string, params?: readonly unknown[]): Promise<T[]>;
 }
 
 export function createNeonDatabase(url: string): Database {
   const sql = neon(url);
   return {
-    query: async <T extends Row>(
-      text: string,
-      params: readonly unknown[] = [],
-    ) => (await sql.query(text, [...params])) as T[],
+    query: async <T extends Row>(text: string, params: readonly unknown[] = []) =>
+      (await sql.query(text, [...params])) as T[],
   };
 }
 

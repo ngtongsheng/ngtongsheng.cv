@@ -28,35 +28,20 @@ const SPEAKER = { user: "visitor", assistant: "guide" } as const;
 function chatText(messages: ChatMessage[]): string {
   if (messages.length === 0) return "no chat (deleted or none)";
   // Continuation lines are indented, so text inside a message cannot pass as another speaker's turn.
-  return messages
-    .map(
-      ({ role, content }) =>
-        `${SPEAKER[role]}: ${content.replaceAll("\n", "\n  ")}`,
-    )
-    .join("\n");
+  return messages.map(({ role, content }) => `${SPEAKER[role]}: ${content.replaceAll("\n", "\n  ")}`).join("\n");
 }
 
 function downloadText(download: ListedDownload): string {
   const time = download.createdAt.toISOString().slice(0, 16).replace("T", " ");
-  const kind =
-    download.reason === null
-      ? download.kind
-      : `${download.kind} (${download.reason})`;
+  const kind = download.reason === null ? download.kind : `${download.kind} (${download.reason})`;
   const { summary, roles } = resolvePlan(download);
-  const printed = new Set(
-    roles.flatMap(({ lines }) => lines.map((line) => line.id)),
-  );
-  const removed = [...new Set(download.lineIds)].filter(
-    (id) => !printed.has(id),
-  );
+  const printed = new Set(roles.flatMap(({ lines }) => lines.map((line) => line.id)));
+  const removed = [...new Set(download.lineIds)].filter((id) => !printed.has(id));
   return [
     `${time} UTC · ${kind}`,
     summary,
     ...roles.map(({ role, lines }) =>
-      [
-        `${role.organisation} · ${role.title} · ${role.period}`,
-        ...lines.map((line) => `- ${line.text}`),
-      ].join("\n"),
+      [`${role.organisation} · ${role.title} · ${role.period}`, ...lines.map((line) => `- ${line.text}`)].join("\n"),
     ),
     ...(removed.length > 0 ? [`removed from bank: ${removed.join(", ")}`] : []),
     chatText(download.messages),
@@ -64,10 +49,7 @@ function downloadText(download: ListedDownload): string {
 }
 
 /** Every CV download of the page behind the owner's link, as readable text with its chat. */
-export async function showCompanyCvs(
-  reader: Reader,
-  input: string,
-): Promise<string> {
+export async function showCompanyCvs(reader: Reader, input: string): Promise<string> {
   const link = linkFrom(input);
   if (link === null) throw new Error(NO_MATCH);
   const page = await reader.find(link);

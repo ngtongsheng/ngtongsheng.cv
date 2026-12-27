@@ -1,10 +1,5 @@
 /** Live light does not know what the baked scenery blocks, so each copy says how much of it gets through. */
-import {
-  InstancedBufferAttribute,
-  type InstancedMesh,
-  type MeshStandardMaterial,
-  ShaderChunk,
-} from "three";
+import { InstancedBufferAttribute, type InstancedMesh, type MeshStandardMaterial, ShaderChunk } from "three";
 
 export interface Shelter {
   /** Height above the floor where the shade of a roof or awning begins; 0 is all in the shade. */
@@ -71,12 +66,7 @@ export function giveShelter(
     "shelter",
     new InstancedBufferAttribute(
       Float32Array.from(
-        copies.flatMap(({ shelter: { shadeFrom, sky, glow }, floor }) => [
-          shadeFrom,
-          sky,
-          glow * windowGlow,
-          floor,
-        ]),
+        copies.flatMap(({ shelter: { shadeFrom, sky, glow }, floor }) => [shadeFrom, sky, glow * windowGlow, floor]),
       ),
       4,
     ),

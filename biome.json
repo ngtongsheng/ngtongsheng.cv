@@ -1,45 +1,22 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.6/schema.json",
-  "vcs": {
-    "enabled": true,
-    "clientKind": "git",
-    "useIgnoreFile": true
-  },
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "files": {
-    "ignoreUnknown": true,
     "includes": [
       "**",
-      "!node_modules",
-      "!.next",
-      "!docs",
-      "!video/assets/gsap.min.js"
+      "!!**/dist",
+      "!!**/target",
+      "!!src-tauri/gen",
+      "!**/test/fixtures",
+      "!**/*.md",
+      "!**/.copier-answers.yml"
     ]
   },
   "formatter": {
-    "enabled": true,
     "indentStyle": "space",
-    "indentWidth": 2
+    "lineWidth": 120
   },
   "linter": {
     "enabled": true,
-    "rules": {
-      "preset": "recommended"
-    },
-    "domains": {
-      "next": "recommended",
-      "react": "recommended"
-    }
-  },
-  "markdown": {
-    "parser": {
-      "frontmatter": true
-    }
-  },
-  "assist": {
-    "actions": {
-      "source": {
-        "organizeImports": "on"
-      }
-    }
+    "rules": { "preset": "recommended" }
   }
 }

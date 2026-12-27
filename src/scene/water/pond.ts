@@ -1,12 +1,5 @@
 /** The water of the pond and of the two short channels that lead to the falls. */
-import {
-  type IUniform,
-  LinearFilter,
-  LinearMipmapLinearFilter,
-  RepeatWrapping,
-  Texture,
-  type Vector3,
-} from "three";
+import { type IUniform, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, Texture, type Vector3 } from "three";
 import type { SkyFiles } from "../sky/load-sky";
 import type { SkyLook } from "../sky/sky-looks";
 import { meshNamed } from "../static-parts";
@@ -31,16 +24,9 @@ export function createWater(
   texture.anisotropy = 8;
   texture.needsUpdate = true;
 
-  const near = [...streetLamps]
-    .sort((a, b) => a.distanceTo(lantern) - b.distanceTo(lantern))
-    .slice(0, STREET_LAMPS);
+  const near = [...streetLamps].sort((a, b) => a.distanceTo(lantern) - b.distanceTo(lantern)).slice(0, STREET_LAMPS);
   const mesh = meshNamed(surface, "water");
-  const uniforms = waterUniforms(
-    look,
-    texture,
-    { sun, lamps: [lantern, ...near] },
-    time,
-  );
+  const uniforms = waterUniforms(look, texture, { sun, lamps: [lantern, ...near] }, time);
   mesh.material = waterMaterial(uniforms, depth);
   // Before everything else one can see through: rings, shadows, glass and clouds all lie above it.
   mesh.renderOrder = -2;

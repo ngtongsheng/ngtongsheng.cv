@@ -26,11 +26,7 @@ export interface LampPool {
   /** Always holds the same number of lights: another count would rebuild every lit shader. */
   lights: Group;
   /** `lift` brightens all lamps together. */
-  update(
-    delta: number,
-    focuses: readonly [Vector3, Vector3],
-    lift: number,
-  ): void;
+  update(delta: number, focuses: readonly [Vector3, Vector3], lift: number): void;
 }
 
 export function createLampPool(lamps: readonly Lamp[]): LampPool {
@@ -46,11 +42,8 @@ export function createLampPool(lamps: readonly Lamp[]): LampPool {
     const lit = new Set(slots.map(({ lamp }) => lamp));
     const wanted = new Set<Lamp>();
     for (const focus of focuses) {
-      const distance = (lamp: Lamp) =>
-        lamp.position.distanceTo(focus) * (lit.has(lamp) ? LOYALTY : 1);
-      const near = lamps
-        .filter((lamp) => !wanted.has(lamp))
-        .sort((a, b) => distance(a) - distance(b));
+      const distance = (lamp: Lamp) => lamp.position.distanceTo(focus) * (lit.has(lamp) ? LOYALTY : 1);
+      const near = lamps.filter((lamp) => !wanted.has(lamp)).sort((a, b) => distance(a) - distance(b));
       for (const lamp of near.slice(0, PER_FOCUS)) wanted.add(lamp);
     }
     return wanted;
@@ -80,8 +73,7 @@ export function createLampPool(lamps: readonly Lamp[]): LampPool {
             light.color.copy(next.colour);
           }
         }
-        if (slot.lamp && wanted.has(slot.lamp))
-          slot.share = Math.min(1, slot.share + step);
+        if (slot.lamp && wanted.has(slot.lamp)) slot.share = Math.min(1, slot.share + step);
         light.intensity = (slot.lamp?.strength ?? 0) * slot.share * lift;
       }
     },

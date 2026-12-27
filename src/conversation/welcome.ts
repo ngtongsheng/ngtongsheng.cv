@@ -4,8 +4,7 @@ export interface CompanyContext {
 }
 
 /** His headline. The welcome shows it in bold; it replaced the fixed title badge in the corner. */
-export const HEADLINE =
-  "Staff Engineer for Agentic Engineering, AI Automation & Internal Platforms";
+export const HEADLINE = "Staff Engineer for Agentic Engineering, AI Automation & Internal Platforms";
 
 const introduction = `I'm the AI guide to Tong Sheng, a ${HEADLINE}.`;
 

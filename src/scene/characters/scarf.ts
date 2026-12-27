@@ -30,12 +30,9 @@ export function createScarf(scarf: Object3D): Scarf {
   };
   const places: number[] = [];
   const normals: number[] = [];
-  const loose: { index: number; at: Vector3; normal: Vector3; drop: number }[] =
-    [];
+  const loose: { index: number; at: Vector3; normal: Vector3; drop: number }[] = [];
   for (let index = 0; index < packed.position.count; index++) {
-    const at = new Vector3()
-      .fromBufferAttribute(packed.position, index)
-      .applyMatrix4(mesh.matrix);
+    const at = new Vector3().fromBufferAttribute(packed.position, index).applyMatrix4(mesh.matrix);
     const normal = new Vector3().fromBufferAttribute(packed.normal, index);
     places.push(...at);
     normals.push(...normal);
@@ -54,10 +51,7 @@ export function createScarf(scarf: Object3D): Scarf {
     stream(wind, phase) {
       const strength = 1 - Math.exp(-wind / 1.8);
       for (const { index, at, normal: rest, drop } of loose) {
-        const angle =
-          strength *
-          (LIFTED * Math.min(1, drop * 4) +
-            0.3 * drop * Math.sin(phase - drop * 4.5));
+        const angle = strength * (LIFTED * Math.min(1, drop * 4) + 0.3 * drop * Math.sin(phase - drop * 4.5));
         const cos = Math.cos(angle);
         const sin = Math.sin(angle);
         const y = at.y - SHOULDER.y;
@@ -68,12 +62,7 @@ export function createScarf(scarf: Object3D): Scarf {
           SHOULDER.y + y * cos - z * sin,
           SHOULDER.z + y * sin + z * cos,
         );
-        normal.setXYZ(
-          index,
-          rest.x,
-          rest.y * cos - rest.z * sin,
-          rest.y * sin + rest.z * cos,
-        );
+        normal.setXYZ(index, rest.x, rest.y * cos - rest.z * sin, rest.y * sin + rest.z * cos);
       }
       position.needsUpdate = true;
       normal.needsUpdate = true;

@@ -49,8 +49,7 @@ function drag(target: FakeElement, pointerType: string, pointerId = 1) {
   send("pointermove", target, { ...at, clientX: 200, clientY: 200 });
 }
 function wait(seconds: number, speed: number) {
-  for (let passed = 0; passed < seconds; passed += FRAME)
-    around.advance(FRAME, speed);
+  for (let passed = 0; passed < seconds; passed += FRAME) around.advance(FRAME, speed);
 }
 
 describe("createLookAround", () => {
@@ -88,8 +87,7 @@ describe("createLookAround", () => {
   });
 
   it("changes the distance with the wheel between 4 and 11 m, not with a pinch", () => {
-    const wheel = (deltaY: number, ctrlKey = false) =>
-      send("wheel", pad, { deltaY, deltaMode: 0, ctrlKey });
+    const wheel = (deltaY: number, ctrlKey = false) => send("wheel", pad, { deltaY, deltaMode: 0, ctrlKey });
     expect(wheel(100, true).defaultPrevented).toBe(true);
     expect(around.look.distance).toBe(7.5);
     wheel(100);

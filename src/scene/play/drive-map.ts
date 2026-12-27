@@ -65,16 +65,12 @@ function unit(x: number, z: number): Direction {
   return length > 0 ? { x: x / length, z: z / length } : { x: 0, z: 0 };
 }
 
-export function createDriveMap(
-  json: unknown,
-  road: readonly (readonly [number, number, number])[],
-): DriveMap {
+export function createDriveMap(json: unknown, road: readonly (readonly [number, number, number])[]): DriveMap {
   const map = mapSchema.parse(json);
   const { cell } = map;
   const wide = map.closed[0]?.length ?? 0;
   const deep = map.closed.length;
-  const codes = (lines: string[]) =>
-    Uint16Array.from(lines.join(""), (mark) => mark.charCodeAt(0));
+  const codes = (lines: string[]) => Uint16Array.from(lines.join(""), (mark) => mark.charCodeAt(0));
   const taken = codes(map.taken).map((code) => code - map.none);
   const closed = codes(map.closed).map((code) => code - map.none);
 
@@ -117,12 +113,7 @@ export function createDriveMap(
 
   function groundAt(x: number, z: number) {
     const spacing = cell * 2;
-    const { value, across, down } = blend(
-      ground,
-      nodesWide,
-      (x - map.x) / spacing,
-      (z - map.z) / spacing,
-    );
+    const { value, across, down } = blend(ground, nodesWide, (x - map.x) / spacing, (z - map.z) / spacing);
     return { y: value, dx: across / spacing, dz: down / spacing };
   }
 
@@ -130,17 +121,14 @@ export function createDriveMap(
   function cellOf(x: number, z: number): number {
     const column = Math.floor((x - map.x) / cell);
     const row = Math.floor((z - map.z) / cell);
-    return column < 0 || row < 0 || column >= wide || row >= deep
-      ? -1
-      : row * wide + column;
+    return column < 0 || row < 0 || column >= wide || row >= deep ? -1 : row * wide + column;
   }
   const isClosed = (at: number) => at < 0 || closed[at] !== 0;
 
   /** Signed metres from the middle of each cell to the border between open and closed. */
   function distances(): Float32Array {
     const out = new Float32Array(closed.length);
-    for (let at = 0; at < out.length; at++)
-      out[at] = closed[at] ? -MOST_ROOM : MOST_ROOM;
+    for (let at = 0; at < out.length; at++) out[at] = closed[at] ? -MOST_ROOM : MOST_ROOM;
     const reach = Math.ceil(MOST_ROOM / cell);
     for (let row = 0; row < deep; row++)
       for (let column = 0; column < wide; column++) {
@@ -161,9 +149,7 @@ export function createDriveMap(
             const other = y * wide + x;
             if (closed[other] === own) continue;
             const metres = (Math.hypot(i, j) - 0.5) * cell;
-            out[other] = own
-              ? Math.min(out[other] ?? 0, metres)
-              : Math.max(out[other] ?? 0, -metres);
+            out[other] = own ? Math.min(out[other] ?? 0, metres) : Math.max(out[other] ?? 0, -metres);
           }
       }
     return out;
@@ -171,12 +157,7 @@ export function createDriveMap(
   const room = distances();
 
   function roomAt(x: number, z: number) {
-    const { value, across, down } = blend(
-      room,
-      wide,
-      (x - map.x) / cell - 0.5,
-      (z - map.z) / cell - 0.5,
-    );
+    const { value, across, down } = blend(room, wide, (x - map.x) / cell - 0.5, (z - map.z) / cell - 0.5);
     return { metres: value, out: unit(across, down) };
   }
 
@@ -204,9 +185,7 @@ export function createDriveMap(
       }
     }
 
-    const around = [-1, 0, 1].flatMap((j) =>
-      [-1, 0, 1].flatMap((i) => (i || j ? [[i, j] as const] : [])),
-    );
+    const around = [-1, 0, 1].flatMap((j) => [-1, 0, 1].flatMap((i) => (i || j ? [[i, j] as const] : [])));
     // Grows while it is walked: a cell comes again when a shorter way to it turns up.
     for (const from of queue) {
       waiting[from] = 0;
@@ -216,8 +195,7 @@ export function createDriveMap(
         if (x < 0 || y < 0 || x >= wide || y >= deep) continue;
         const at = y * wide + x;
         // No cutting of corners.
-        if (closed[at] || closed[row * wide + x] || closed[y * wide + column])
-          continue;
+        if (closed[at] || closed[row * wide + x] || closed[y * wide + column]) continue;
         const near = Math.max(0, KEEP_OFF.metres - (room[at] ?? 0));
         const metres = Math.hypot(i, j) * cell * (1 + KEEP_OFF.cost * near);
         offer(at, from, (length[from] ?? 0) + metres);
@@ -249,10 +227,7 @@ export function createDriveMap(
       if (isClosed(at)) return roomAt(x, z).out;
       const to = next[at] ?? -1;
       if (to < 0 || to === at) return undefined;
-      return unit(
-        map.x + ((to % wide) + 0.5) * cell - x,
-        map.z + (Math.floor(to / wide) + 0.5) * cell - z,
-      );
+      return unit(map.x + ((to % wide) + 0.5) * cell - x, map.z + (Math.floor(to / wide) + 0.5) * cell - z);
     };
   }
 
@@ -260,19 +235,12 @@ export function createDriveMap(
   function sunAt(look: Manifest["look"], x: number, z: number) {
     let shares = shades.get(look);
     if (!shares) {
-      shares = Float32Array.from(
-        codes(map.shade[look]),
-        (code) => (code - map.none) / map.sun,
-      );
+      shares = Float32Array.from(codes(map.shade[look]), (code) => (code - map.none) / map.sun);
       shades.set(look, shares);
     }
     const spacing = cell * 2;
-    return blend(
-      shares,
-      map.shade[look][0]?.length ?? 0,
-      (x - map.x) / spacing - 0.5,
-      (z - map.z) / spacing - 0.5,
-    ).value;
+    return blend(shares, map.shade[look][0]?.length ?? 0, (x - map.x) / spacing - 0.5, (z - map.z) / spacing - 0.5)
+      .value;
   }
 
   return {

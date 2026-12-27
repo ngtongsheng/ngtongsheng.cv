@@ -68,12 +68,7 @@ export function plumeGeometry(mouths: Record<string, readonly number[]>) {
       course.push(plume.rise, plume.lean, plume.from, plume.grow);
       // A little out of step, so that the puffs bunch and leave gaps.
       const late = 0.35 * ((i * 0.755 + own) % 1);
-      birth.push(
-        (i + late) / PUFFS,
-        plume.rate * (0.85 + 0.3 * own),
-        plume.cover,
-        own,
-      );
+      birth.push((i + late) / PUFFS, plume.rate * (0.85 + 0.3 * own), plume.cover, own);
       fire.push(plume.fire ? 1 : 0);
     }
   }
@@ -87,10 +82,7 @@ export function plumeGeometry(mouths: Record<string, readonly number[]>) {
     ["birth", birth, 4],
     ["fire", fire, 1],
   ] as const)
-    geometry.setAttribute(
-      name,
-      new InstancedBufferAttribute(new Float32Array(values), width),
-    );
+    geometry.setAttribute(name, new InstancedBufferAttribute(new Float32Array(values), width));
   geometry.instanceCount = from.length / 3;
   return geometry;
 }

@@ -68,10 +68,7 @@ afterEach(async () => {
   await database.pglite.close();
 });
 
-function upload(
-  cookie: string | undefined,
-  body: Uint8Array<ArrayBuffer>,
-): Request {
+function upload(cookie: string | undefined, body: Uint8Array<ArrayBuffer>): Request {
   return new Request("https://example.test/api/job-post", {
     method: "POST",
     headers: {
@@ -87,10 +84,7 @@ function upload(
 async function session(companyPageId?: string): Promise<string> {
   const id = await createConversation(database.db, "visitor");
   if (companyPageId) {
-    await database.db.query(
-      "UPDATE conversation SET company_page_id = $1 WHERE id = $2",
-      [companyPageId, id],
-    );
+    await database.db.query("UPDATE conversation SET company_page_id = $1 WHERE id = $2", [companyPageId, id]);
   }
   return signSession(id, env.SESSION_SECRET);
 }
@@ -106,9 +100,7 @@ describe("POST /api/job-post", () => {
     const response = await POST(upload(await session(), jobPost));
     expect(response.status).toBe(200);
     expect(await response.text()).toBe("A good fit.");
-    expect(lastPrompt()).toMatch(
-      /<visitor_message>.*Staff Engineer at Example Co.*<\/visitor_message>/,
-    );
+    expect(lastPrompt()).toMatch(/<visitor_message>.*Staff Engineer at Example Co.*<\/visitor_message>/);
   });
 
   it("refuses a file over 2 MB before reading it", async () => {

@@ -1,17 +1,6 @@
-import {
-  BufferGeometry,
-  Float32BufferAttribute,
-  Group,
-  Mesh,
-  Texture,
-  Vector3,
-} from "three";
+import { BufferGeometry, Float32BufferAttribute, Group, Mesh, Texture, Vector3 } from "three";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  type PicturedPart,
-  picturedPart,
-  sharpenParts,
-} from "./sharp-pictures";
+import { type PicturedPart, picturedPart, sharpenParts } from "./sharp-pictures";
 
 const bitmap = (): ImageBitmap => ({ width: 2, height: 2, close: vi.fn() });
 const partAt = (name: string, away: (place: Vector3) => number) => {
@@ -109,10 +98,7 @@ describe("sharpenParts", () => {
 
 describe("picturedPart", () => {
   it("measures metres to the nearest point, wherever the mesh is placed", () => {
-    const geometry = new BufferGeometry().setAttribute(
-      "position",
-      new Float32BufferAttribute([1, 0, 0, 0, 0, 0], 3),
-    );
+    const geometry = new BufferGeometry().setAttribute("position", new Float32BufferAttribute([1, 0, 0, 0, 0, 0], 3));
     const solid = new Mesh(geometry);
     solid.name = "solid";
     solid.scale.setScalar(10);

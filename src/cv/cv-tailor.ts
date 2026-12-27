@@ -1,23 +1,8 @@
 import "server-only";
-import {
-  generateText,
-  type LanguageModel,
-  type LanguageModelUsage,
-  NoObjectGeneratedError,
-  Output,
-} from "ai";
+import { generateText, type LanguageModel, type LanguageModelUsage, NoObjectGeneratedError, Output } from "ai";
 import { z } from "zod";
-import {
-  cleanVisitorText,
-  removeHiddenCharacters,
-  visitorMessageBlock,
-} from "@/server/clean-input";
-import {
-  reserveSpend,
-  settleSpend,
-  usageMicroUsd,
-  worstCaseMicroUsd,
-} from "@/server/daily-cap";
+import { cleanVisitorText, removeHiddenCharacters, visitorMessageBlock } from "@/server/clean-input";
+import { reserveSpend, settleSpend, usageMicroUsd, worstCaseMicroUsd } from "@/server/daily-cap";
 import type { Database } from "@/server/database";
 import { answerProviderOptions, MAX_OUTPUT_TOKENS } from "@/server/deepseek";
 import { takeVisitorTailoredCv } from "@/server/limits";
@@ -35,9 +20,7 @@ export const tailoredPlanSchema = z.object({
   lineIds: z.array(z.string()).min(1).max(LINES_MAX),
 });
 
-const knownLineIds = new Set(
-  cvRoles.flatMap((role) => role.lines.map((line) => line.id)),
-);
+const knownLineIds = new Set(cvRoles.flatMap((role) => role.lines.map((line) => line.id)));
 
 function bankListing(): string {
   return cvRoles
@@ -119,14 +102,9 @@ export type CvFallback =
   | "error"
   | BlockedReason;
 
-export type CvTailorOutcome =
-  | { kind: "tailored"; plan: CvPlan }
-  | { kind: "default"; reason: CvFallback };
+export type CvTailorOutcome = { kind: "tailored"; plan: CvPlan } | { kind: "default"; reason: CvFallback };
 
-async function visitorMessages(
-  db: Database,
-  conversationId: string,
-): Promise<string[]> {
+async function visitorMessages(db: Database, conversationId: string): Promise<string[]> {
   const rows = await db.query<{ content: string }>(
     "SELECT content FROM message WHERE conversation_id = $1 AND role = 'user' ORDER BY created_at",
     [conversationId],
@@ -134,29 +112,18 @@ async function visitorMessages(
   return rows.map((row) => row.content);
 }
 
-function promptFor(
-  messages: readonly string[],
-  jobDescription: string | null,
-): string {
+function promptFor(messages: readonly string[], jobDescription: string | null): string {
   const parts = [
     jobDescription === null ? null : jobDescriptionBlock(jobDescription),
-    ...messages.map((message) =>
-      visitorMessageBlock(cleanVisitorText(message)),
-    ),
+    ...messages.map((message) => visitorMessageBlock(cleanVisitorText(message))),
   ].filter((part) => part !== null);
   return `Tailor the CV to this visitor. Reply in JSON.\n\n${parts.join("\n\n")}`;
 }
 
 /** Why the model's plan cannot be printed, or null when it can. */
-export function planProblem(
-  plan: CvPlan,
-  companyName: string | null,
-): CvFallback | null {
+export function planProblem(plan: CvPlan, companyName: string | null): CvFallback | null {
   if (plan.lineIds.some((id) => !knownLineIds.has(id))) return "unknown-line";
-  if (
-    companyName !== null &&
-    plan.summary.toLowerCase().includes(companyName.toLowerCase())
-  ) {
+  if (companyName !== null && plan.summary.toLowerCase().includes(companyName.toLowerCase())) {
     return "names-company";
   }
   return findBlockedReason(plan.summary);
@@ -166,10 +133,7 @@ type ModelReply =
   | { kind: "plan"; plan: CvPlan; usage: LanguageModelUsage }
   | { kind: "failed"; reason: CvFallback; usage: LanguageModelUsage | null };
 
-async function askModel(
-  model: LanguageModel,
-  prompt: string,
-): Promise<ModelReply> {
+async function askModel(model: LanguageModel, prompt: string): Promise<ModelReply> {
   try {
     const result = await generateText({
       model,
@@ -206,15 +170,10 @@ function logFailure(what: string, error: unknown): void {
   console.error(what, error instanceof Error ? error.name : "unknown");
 }
 
-function outcomeOf(
-  reply: ModelReply,
-  companyName: string | null,
-): CvTailorOutcome {
+function outcomeOf(reply: ModelReply, companyName: string | null): CvTailorOutcome {
   if (reply.kind === "failed") return { kind: "default", reason: reply.reason };
   const problem = planProblem(reply.plan, companyName);
-  return problem === null
-    ? { kind: "tailored", plan: reply.plan }
-    : { kind: "default", reason: problem };
+  return problem === null ? { kind: "tailored", plan: reply.plan } : { kind: "default", reason: problem };
 }
 
 async function tailor({
@@ -233,19 +192,14 @@ async function tailor({
     return { kind: "default", reason: "visitor-day" };
   }
   const prompt = promptFor(messages, jobDescription);
-  const reservationId = await reserveSpend(
-    db,
-    worstCaseMicroUsd([cvTailorInstructions, prompt]),
-  );
+  const reservationId = await reserveSpend(db, worstCaseMicroUsd([cvTailorInstructions, prompt]));
   if (reservationId === null) return { kind: "default", reason: "daily-cap" };
 
   const reply = await askModel(model, prompt);
   // Settled before anything else can fail: the money must be counted. Unknown usage settles as the whole hold.
-  await settleSpend(
-    db,
-    reservationId,
-    reply.usage === null ? null : usageMicroUsd(reply.usage),
-  ).catch((error) => logFailure("settle failed", error));
+  await settleSpend(db, reservationId, reply.usage === null ? null : usageMicroUsd(reply.usage)).catch((error) =>
+    logFailure("settle failed", error),
+  );
   return outcomeOf(reply, companyName);
 }
 
@@ -254,9 +208,7 @@ async function tailor({
  * output-rule hit, database error) returns the default, logged by reason only. No visitor messages and no job
  * description means the default with no model call and no limit taken.
  */
-export async function tailorCv(
-  request: CvTailorRequest,
-): Promise<CvTailorOutcome> {
+export async function tailorCv(request: CvTailorRequest): Promise<CvTailorOutcome> {
   try {
     const outcome = await tailor(request);
     if (outcome.kind === "default" && outcome.reason !== "no-input") {

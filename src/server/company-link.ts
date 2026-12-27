@@ -8,9 +8,7 @@ const CODE_LENGTH = 4;
 const CODE_ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789";
 
 const COMPANY_SEGMENT = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const ROLE_SEGMENT = new RegExp(
-  `^([a-z0-9]+(?:-[a-z0-9]+)*)-([a-z0-9]{${CODE_LENGTH}})$`,
-);
+const ROLE_SEGMENT = new RegExp(`^([a-z0-9]+(?:-[a-z0-9]+)*)-([a-z0-9]{${CODE_LENGTH}})$`);
 
 export type CompanyLink = {
   companySlug: string;
@@ -19,10 +17,7 @@ export type CompanyLink = {
 };
 
 /** The two route segments of `/{company}/{role}-{code}`, or null for anything that is not exactly that shape. */
-export function parseCompanyLink(
-  company: unknown,
-  role: unknown,
-): CompanyLink | null {
+export function parseCompanyLink(company: unknown, role: unknown): CompanyLink | null {
   if (typeof company !== "string" || typeof role !== "string") return null;
   if (company.length > SLUG_MAX || !COMPANY_SEGMENT.test(company)) return null;
   if (role.length > SLUG_MAX + 1 + CODE_LENGTH) return null;
@@ -32,20 +27,13 @@ export function parseCompanyLink(
   return { companySlug: company, roleSlug, code };
 }
 
-export function companyLinkPath({
-  companySlug,
-  roleSlug,
-  code,
-}: CompanyLink): string {
+export function companyLinkPath({ companySlug, roleSlug, code }: CompanyLink): string {
   return `/${companySlug}/${roleSlug}-${code}`;
 }
 
 /** Four random lowercase letters and digits from the system random source. */
 export function newLinkCode(): string {
-  return Array.from(
-    { length: CODE_LENGTH },
-    () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)],
-  ).join("");
+  return Array.from({ length: CODE_LENGTH }, () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]).join("");
 }
 
 // Letters NFKD leaves whole because they are not accented forms of a base letter.
@@ -82,18 +70,8 @@ const NEEDS_LETTER = "needs at least one letter or digit";
 // The JSON file the owner writes. Notes land in the model prompt, so they must be publishable (decision D19).
 export const companyPageInput = z
   .strictObject({
-    company: z
-      .string()
-      .trim()
-      .min(1)
-      .max(60)
-      .refine(hasLetterOrDigit, NEEDS_LETTER),
-    role: z
-      .string()
-      .trim()
-      .min(1)
-      .max(80)
-      .refine(hasLetterOrDigit, NEEDS_LETTER),
+    company: z.string().trim().min(1).max(60).refine(hasLetterOrDigit, NEEDS_LETTER),
+    role: z.string().trim().min(1).max(80).refine(hasLetterOrDigit, NEEDS_LETTER),
     jobDescription: z.string().trim().min(1).max(JOB_DESCRIPTION_MAX),
     context: z.string().trim().max(COMPANY_NOTES_MAX),
     // Relative to the JSON file; the script reads and checks it.

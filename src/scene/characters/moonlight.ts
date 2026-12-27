@@ -34,11 +34,7 @@ export function moonlit(...things: Object3D[]): void {
   const materials = new Set<MeshStandardMaterial>();
   for (const thing of things)
     thing.traverse((object) => {
-      if (
-        object instanceof Mesh &&
-        object.material instanceof MeshStandardMaterial
-      )
-        materials.add(object.material);
+      if (object instanceof Mesh && object.material instanceof MeshStandardMaterial) materials.add(object.material);
     });
   for (const material of materials) whitened(material);
 }

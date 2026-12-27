@@ -28,9 +28,7 @@ export function removeVisitorTags(text: string): string {
  * remain, so removing one cannot assemble another.
  */
 export function cleanVisitorText(text: string): string {
-  return removeVisitorTags(
-    removeHiddenCharacters(text.replace(/\r\n?/g, "\n").normalize("NFKC")),
-  );
+  return removeVisitorTags(removeHiddenCharacters(text.replace(/\r\n?/g, "\n").normalize("NFKC")));
 }
 
 /**

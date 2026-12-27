@@ -17,12 +17,7 @@ function armOf({ eye, target }: Shot): Spherical {
 }
 
 /** What is seen on the way, from `share` 0 at the orbit to 1 behind the rider, `turn` radians further round him. */
-function shotBetween(
-  orbit: Shot,
-  behind: Shot,
-  share: number,
-  turn: number,
-): Shot {
+function shotBetween(orbit: Shot, behind: Shot, share: number, turn: number): Shot {
   const [from, to] = [armOf(orbit), armOf(behind)];
   // Each moment as many times nearer as the one before, so that he grows evenly, and the target moves with that.
   const radius = from.radius * (to.radius / from.radius) ** share;
@@ -34,22 +29,12 @@ function shotBetween(
   );
   const target = orbit.target.clone().lerp(behind.target, come);
   const eye = new Vector3()
-    .setFromSphericalCoords(
-      radius,
-      MathUtils.lerp(from.phi, to.phi, share),
-      from.theta + turn * share,
-    )
+    .setFromSphericalCoords(radius, MathUtils.lerp(from.phi, to.phi, share), from.theta + turn * share)
     .add(target);
-  const across = Math.hypot(
-    orbit.target.x - behind.target.x,
-    orbit.target.z - behind.target.z,
-  );
+  const across = Math.hypot(orbit.target.x - behind.target.x, orbit.target.z - behind.target.z);
   eye.y += across * HOP * 4 * share * (1 - share);
   const away = Math.hypot(eye.x - behind.eye.x, eye.z - behind.eye.z);
-  eye.y = Math.max(
-    eye.y,
-    Math.min(lowestEye(eye.x, eye.z), behind.eye.y + away * CONE),
-  );
+  eye.y = Math.max(eye.y, Math.min(lowestEye(eye.x, eye.z), behind.eye.y + away * CONE));
   return {
     eye,
     target,
@@ -91,9 +76,7 @@ export function createFlight(cuts: boolean): Flight {
       if (flown === (toRider ? 1 : 0)) return;
       if (flown === 0 || flown === 1) pace = wanted;
       pace += (wanted - pace) * (1 - Math.exp(-seconds * TURN_BACK));
-      flown = cuts
-        ? Number(toRider)
-        : MathUtils.clamp(flown + (pace * seconds) / SECONDS, 0, 1);
+      flown = cuts ? Number(toRider) : MathUtils.clamp(flown + (pace * seconds) / SECONDS, 0, 1);
     },
   };
 }
