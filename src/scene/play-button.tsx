@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import type { CornerScene } from "./create-scene";
 import { DriveStick } from "./play/drive-stick";
 
-/** Below the zoom buttons at the bottom right, beside them on a narrower screen. While playing: the way out, which Escape is too, and what to drive with. */
+/** At the bottom right, level with the zoom buttons at the other side. While playing: the way out, which Escape is too, and what to drive with. */
 export function PlayButton({
   scene,
   playing,
@@ -76,7 +76,9 @@ export function PlayButton({
       }}
     >
       <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M8 5v14l11-7z" />
+        {/* A game controller: a triangle reads as playing music. */}
+        <path d="M7 6h10a5 5 0 0 1 5 5l.5 5a2.7 2.7 0 0 1-4.6 2.3L15.500 16h-7l-2.4 2.3A2.7 2.7 0 0 1 1.500 16L2 11a5 5 0 0 1 5-5z" />
+        <path d="M8 9v4M6 11h4M15 12h.01M18 10h.01" />
       </svg>
       Play
     </button>

@@ -151,21 +151,45 @@ body:has(.talk input:focus:not(:placeholder-shown)) .island {
 
 /* Chat bubbles and the question box: flat and opaque, without border or blur. */
 .bubble {
+  --tail: 10px;
+  position: relative;
   align-self: flex-start;
-  max-width: min(600px, 100%);
+  max-width: min(600px, 100% - var(--tail));
+  margin-left: var(--tail);
   box-sizing: border-box;
   padding: var(--space-16) 20px;
   border-radius: var(--radius-card);
+  border-bottom-left-radius: 0;
   background: var(--home-surface);
   color: var(--home-ink);
   overflow-wrap: anywhere;
 }
 
+/* The pointed tail, at the bottom corner on the speaker's side. The margin keeps it inside .messages, which clips. */
+.bubble::before {
+  content: "";
+  position: absolute;
+  right: 100%;
+  bottom: 0;
+  width: var(--tail);
+  height: 16px;
+  background: inherit;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
 /* The visitor's words have the reverse colours. */
 .bubble.asked {
   align-self: flex-end;
+  margin: 0 var(--tail) 0 0;
+  border-radius: var(--radius-card) var(--radius-card) 0;
   background: var(--home-ink);
   color: var(--home-surface);
+}
+
+.bubble.asked::before {
+  right: auto;
+  left: 100%;
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
 }
 
 .bubble > :first-child {
@@ -242,35 +266,25 @@ body:has(.talk input:focus:not(:placeholder-shown)) .island {
   }
 }
 
-/* One pill holds the job post button, the text field and the send button. */
+/* The job post button, the text field and the send button stand on the sky, each with its own surface. */
 .talk form {
   flex: none;
   display: flex;
   align-items: center;
   gap: var(--space-8);
-  height: 56px;
-  box-sizing: border-box;
-  padding: 6px;
-  border-radius: var(--radius-pill);
-  background: var(--home-surface);
 }
 
 .talk input {
   flex: 1 1 auto;
   min-width: 0;
-  height: var(--size-control);
-  padding: 0 var(--space-8);
+  height: 48px;
+  padding: 0 var(--space-16);
   border: 0;
   border-radius: var(--radius-pill);
-  background: transparent;
+  background: var(--home-surface);
   color: inherit;
   font: inherit;
   text-overflow: ellipsis;
-}
-
-/* A company page has no job post button, so the words keep clear of the pill's round end. */
-.talk input:first-child {
-  padding-left: var(--space-16);
 }
 
 .talk input::placeholder {
@@ -291,12 +305,12 @@ body:has(.talk input:focus:not(:placeholder-shown)) .island {
 }
 
 .job-post-upload {
-  background: transparent;
+  background: var(--home-surface);
   color: inherit;
 }
 
 .job-post-upload:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--home-ink) 10%, transparent);
+  background: color-mix(in srgb, var(--home-ink) 10%, var(--home-surface));
 }
 
 .send {
@@ -499,7 +513,7 @@ body:has(.talk input:focus:not(:placeholder-shown)) .island {
 .play svg {
   width: 18px;
   height: 18px;
-  fill: currentColor;
+  fill: none;
   stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;
@@ -638,15 +652,13 @@ body:has(.talk[inert]) .logo {
   filter: drop-shadow(0 0 2px var(--home-halo)) drop-shadow(0 0 5px var(--home-halo));
 }
 
-/* Small print at the bottom edge. It has a surface because a light road and dark woods both pass behind it. */
+/* Small print at the bottom edge, straight on the sky: the owner gave up some readability for it. */
 .notice {
   grid-area: 4 / 1 / 5 / -1;
   justify-self: center;
   z-index: 2;
   margin: 0;
   padding: 4px 10px;
-  border-radius: var(--radius-control);
-  background: var(--home-surface);
   color: var(--home-ink);
   font: var(--weight-body) var(--text-small) / 1.3 var(--ui);
   text-align: center;
@@ -686,7 +698,7 @@ body:has(.talk[inert]) .logo {
   }
 }
 
-/* Wide enough for a column of buttons beside the centred 720px chat: zoom over Play, in the bottom right corner. */
+/* Wide enough for buttons beside the centred 720px chat: zoom in the bottom left corner, Play in the bottom right. */
 @media (min-width: 1140px) {
   main:has(> .island) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 720px) minmax(0, 1fr);
@@ -702,20 +714,17 @@ body:has(.talk[inert]) .logo {
     grid-column: 2;
   }
 
-  .zoom,
+  .zoom {
+    grid-area: 1 / 1 / -1 / 2;
+    align-self: end;
+    flex-direction: column;
+    margin: 0;
+  }
+
   .play:not(.leave, .back) {
     grid-area: 1 / 3 / -1 / 4;
     align-self: end;
     justify-self: end;
-  }
-
-  .zoom {
-    flex-direction: column;
-    /* Play's height and the gap above it. */
-    margin-bottom: calc(72px + var(--space-8));
-  }
-
-  .play:not(.leave, .back) {
     height: 72px;
     font-size: 22px;
   }
@@ -724,16 +733,15 @@ body:has(.talk[inert]) .logo {
 /* The whole placeholder shows beside both buttons. The typed text stays 16px, so iOS does not zoom. */
 @media (max-width: 430px) {
   .talk form {
-    gap: 0;
-    padding-inline: 4px;
+    gap: 4px;
   }
 
   .talk input {
-    padding-inline: 4px 0;
+    padding-inline: 10px 0;
   }
 
   .talk input::placeholder {
-    font-size: clamp(12px, calc((100vw - 136px) / 15.1), 16px);
+    font-size: clamp(12px, calc((100vw - 138px) / 15.1), 16px);
   }
 }
 
