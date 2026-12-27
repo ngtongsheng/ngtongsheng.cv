@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import type { CornerScene } from "./create-scene";
 import { DriveStick } from "./play/drive-stick";
 
-/** At the bottom right, level with the zoom buttons at the other side. While playing: the way out, which Escape is too, and what to drive with. */
+/** Bottom right on a wide screen, under the top row on a narrower one, not shown on a phone. While playing: the way out, which Escape is too, and what to drive with. */
 export function PlayButton({
   scene,
   playing,

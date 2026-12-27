@@ -44,17 +44,19 @@ body {
   font-family: var(--ui);
 }
 
-/* The home page is one grid as high as the screen: the logo row's room, free sky, zoom and Play, the chat, the
-   notice. So the buttons sit above the chat whatever its height. */
+/* The home page is one grid as high as the screen, under the logo row: zoom and Play, free sky, the chat, the
+   notice. So the chat stops under the buttons however much it holds. */
 main:has(> .island) {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-rows: minmax(0, 1fr) auto minmax(0, auto) auto;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-rows: auto minmax(0, 1fr) minmax(0, auto) auto;
+  column-gap: var(--space-8);
   row-gap: var(--space-8);
   box-sizing: border-box;
   height: 100dvh;
-  padding: calc(80px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px))
-    calc(16px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  /* The sides are the top row's, so that the buttons line up under it. */
+  padding: calc(76px + env(safe-area-inset-top, 0px)) max(var(--edge), env(safe-area-inset-right, 0px))
+    calc(16px + env(safe-area-inset-bottom, 0px)) max(var(--edge), env(safe-area-inset-left, 0px));
   /* Empty places belong to the island behind: drag, pinch and wheel. */
   pointer-events: none;
 }
@@ -454,11 +456,11 @@ body:has(.talk input:focus:not(:placeholder-shown)) .island {
   cursor: progress;
 }
 
-/* One block for both directions, just above the chat at its left. */
+/* One block for both directions, under the top row, left of Play. */
 .zoom {
-  grid-area: 2 / 1;
+  grid-area: 1 / 2;
   align-self: center;
-  justify-self: start;
+  justify-self: end;
   z-index: 2;
   display: flex;
   min-width: 0;
@@ -522,7 +524,7 @@ body:has(.talk input:focus:not(:placeholder-shown)) .island {
 
 /* The one yellow control, at the right end of the zoom's row. The way out of play stays quiet. */
 .play:not(.leave, .back) {
-  grid-area: 2 / 3;
+  grid-area: 1 / 3;
   justify-self: end;
   gap: 10px;
   height: 60px;
@@ -717,6 +719,7 @@ body:has(.talk[inert]) .logo {
   .zoom {
     grid-area: 1 / 1 / -1 / 2;
     align-self: end;
+    justify-self: start;
     flex-direction: column;
     margin: 0;
   }
@@ -727,6 +730,15 @@ body:has(.talk[inert]) .logo {
     justify-self: end;
     height: 72px;
     font-size: 22px;
+  }
+}
+
+/* A phone turns and zooms by pinch and drag, and nobody gets to Play there. Leave and "Back to the road" stay, so a
+   window that shrinks while driving still has a way out. */
+@media (max-width: 600px), (pointer: coarse) and (max-height: 500px) {
+  .zoom,
+  .play:not(.leave, .back) {
+    display: none;
   }
 }
 

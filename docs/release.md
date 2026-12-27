@@ -51,6 +51,6 @@ them. A release waits for a check only when the change since the last release to
 | 3 | Upload a job post PDF | An answer about that job | `src/conversation/job-post-upload.tsx`, `src/app/api/job-post/`, `src/server/job-post-*` |
 | 4 | Open a private company page | Its welcome, cafe sign and answers | `src/app/[company]/`, `src/app/api/company-logo/`, `src/server/company-*` |
 | 5 | Press the music button | Music starts and stops | `src/identity/`, `public/music/` |
-| 6 | Turn and zoom the island and press Play on a real phone | Smooth, and the scooter drives | `src/scene/`, `public/scene/` |
+| 6 | Turn and zoom the island on a real phone; press Play on a computer or tablet | Smooth; the phone has no Play, the scooter drives on the other | `src/scene/`, `public/scene/` |
 | 7 | Open the site in Safari | Page, island and chat work | `src/app/`, `src/conversation/`, `src/scene/` |
 | 8 | Play the figure in the agentic setup post, with sound | Voice, captions and picture run together; the still figure returns | `src/blog-figure/`, `public/blog/figure/` |

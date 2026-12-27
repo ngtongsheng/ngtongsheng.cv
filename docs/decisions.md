@@ -79,3 +79,9 @@ section labels (`by-label`), are 21 units, at least the article's text size. A p
 Why: the owner read the blog at 110%, wanted one text per figure as large as the article, and padding moved the lanes out
 of line with their header.
 Rejected: `zoom`; padding around every drawing.
+
+## 2026-12-27 · A phone has no zoom buttons and no Play
+From 1140px wide zoom and Play sit in the bottom corners; narrower, under the top row. At 600px wide or less, or on a
+touch screen under 500px high, the home page shows neither. Play is checked on a computer or tablet.
+Why: buttons at the bottom were in the way on smaller screens, and a phone zooms by pinch.
+Rejected: a row just above the chat.
