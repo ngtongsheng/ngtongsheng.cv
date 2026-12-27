@@ -18,10 +18,19 @@ export function signText(text: string | null): string | null {
   return trimmed || null;
 }
 
-/** The site's font, which next/font names in a CSS variable. */
-function siteFont(size: number): string {
-  const family = getComputedStyle(document.documentElement).getPropertyValue("--font-ui").trim();
-  return `700 ${size}px ${family || "system-ui, sans-serif"}`;
+/** The site's fonts, which next/font names in a CSS variable. */
+function siteFamilies(): string {
+  return getComputedStyle(document.documentElement).getPropertyValue("--font-ui").trim() || "system-ui, sans-serif";
+}
+
+const signFont = (size: number, families: string) => `700 ${size}px ${families}`;
+
+/**
+ * Asks for each font by itself and goes on without those that the device lacks: asked for as a list, one missing font
+ * fails them all. next/font adds a fallback made of the device's own Arial, and Android has none.
+ */
+export async function loadFonts(fonts: { load(font: string): Promise<unknown> }, families: string): Promise<void> {
+  await Promise.allSettled(families.split(",").map((family) => fonts.load(signFont(100, family.trim()))));
 }
 
 export async function createCafeSign(node: Object3D) {
@@ -48,7 +57,8 @@ export async function createCafeSign(node: Object3D) {
   words.renderOrder = 1;
   node.add(words);
 
-  await document.fonts.load(siteFont(100));
+  const families = siteFamilies();
+  await loadFonts(document.fonts, families);
 
   const set = (text: string | null) => {
     const shown = signText(text) ?? DEFAULT_SIGN;
@@ -59,12 +69,12 @@ export async function createCafeSign(node: Object3D) {
     pen.textAlign = "center";
     pen.textBaseline = "middle";
     let size = Math.round(canvas.height * 0.72);
-    pen.font = siteFont(size);
+    pen.font = signFont(size, families);
     const wide = pen.measureText(shown).width;
     const limit = canvas.width * 0.94;
     if (wide > limit) {
       size = Math.floor((size * limit) / wide);
-      pen.font = siteFont(size);
+      pen.font = signFont(size, families);
     }
     pen.fillText(shown, canvas.width / 2, canvas.height / 2);
     texture.needsUpdate = true;

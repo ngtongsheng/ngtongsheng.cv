@@ -92,3 +92,9 @@ A visitor whose device cannot show the island sees a picture of its opening view
 backdrop while loading.
 Why: a plain colour looked like a broken page.
 Rejected: the plain backdrop; the picture also while the 3D loads.
+
+## 2026-12-27 · A missing font never stops the island
+The cafe sign asks for each of its fonts by itself and goes on without those that fail.
+Why: `next/font` adds a fallback made of the device's own Arial. Android has none, and `document.fonts.load` fails for a
+whole list when one font in it does, so Android showed no island at all. PCs have Arial, so it never failed there.
+Rejected: turning the fallback off (`adjustFontFallback`), which brings back the jump of the page when the font arrives.

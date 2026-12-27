@@ -21,6 +21,7 @@ import { join, parse } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { withChrome } from "./headless-chrome.mjs";
+import { COUNT_DRAWS, collectErrors, errors, MEASURE } from "./scene-measure.mjs";
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -65,19 +66,6 @@ function numberOption(name, fallback) {
   return value;
 }
 
-// The page does not expose its renderer, so draw calls are counted at the WebGL boundary.
-const COUNT_DRAWS = `{
-  window.__draws = 0;
-  const prototype = WebGL2RenderingContext.prototype;
-  for (const name of ["drawArrays", "drawElements", "drawArraysInstanced", "drawElementsInstanced", "drawRangeElements"]) {
-    const draw = prototype[name];
-    prototype[name] = function (...args) {
-      window.__draws++;
-      return draw.apply(this, args);
-    };
-  }
-}`;
-
 const freezeHour = (hour) => `{
   Date.prototype.getHours = () => ${Math.floor(hour)};
   Date.prototype.getMinutes = () => ${Math.round((hour % 1) * 60)};
@@ -109,32 +97,6 @@ const LOADED = `(() => {
   };
 })()`;
 
-const MEASURE = `new Promise((resolve) => {
-  const draws = [];
-  let frames = 0;
-  const start = performance.now();
-  window.__draws = 0;
-  const tick = () => {
-    frames++;
-    if (window.__draws > 0) draws.push(window.__draws);
-    window.__draws = 0;
-    const elapsed = performance.now() - start;
-    if (elapsed < 2000) return requestAnimationFrame(tick);
-    draws.sort((a, b) => a - b);
-    const gl = document.createElement("canvas").getContext("webgl2");
-    const info = gl?.getExtension("WEBGL_debug_renderer_info");
-    resolve({
-      fps: Math.round((frames * 1000) / elapsed),
-      msPerFrame: Number((elapsed / frames).toFixed(2)),
-      tier: document.querySelector("canvas[data-tier]")?.dataset.tier ?? null,
-      drawCalls: draws[draws.length >> 1] ?? null,
-      canvases: [...document.querySelectorAll("canvas")].map((c) => c.width + "x" + c.height),
-      gpu: info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : null,
-    });
-  };
-  requestAnimationFrame(tick);
-})`;
-
 // Until the canvas says that its pictures are sharp: how long that took and the longest times between two frames.
 const SHARPENED = `new Promise((resolve) => {
   const canvas = document.querySelector("canvas[data-pictures]");
@@ -150,19 +112,6 @@ const SHARPENED = `new Promise((resolve) => {
   };
   requestAnimationFrame(tick);
 })`;
-
-const errors = [];
-function collectErrors(method, params) {
-  if (method === "Runtime.consoleAPICalled" && params.type === "error") {
-    errors.push(params.args.map((arg) => arg.description ?? arg.value).join(" "));
-  } else if (method === "Runtime.exceptionThrown") {
-    const { exception, text } = params.exceptionDetails;
-    errors.push(exception?.description ?? text);
-  } else if (method === "Log.entryAdded" && params.entry.level === "error") {
-    const { text, url: source } = params.entry;
-    errors.push(source ? `${text} (${source})` : text);
-  }
-}
 
 const width = numberOption("width", screen.width);
 const height = numberOption("height", screen.height);

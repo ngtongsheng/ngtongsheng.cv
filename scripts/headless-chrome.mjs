@@ -23,7 +23,8 @@ async function pageSocketUrl(profileDir) {
   throw new Error("Chrome opened no page");
 }
 
-async function connect(socketUrl, onEvent) {
+/** The DevTools call for one page. */
+export async function connect(socketUrl, onEvent) {
   const socket = new WebSocket(socketUrl);
   await new Promise((resolve, reject) => {
     socket.onopen = resolve;
@@ -38,6 +39,10 @@ async function connect(socketUrl, onEvent) {
     pending.delete(data.id);
     if (data.error) call?.reject(new Error(data.error.message));
     else call?.resolve(data.result);
+  };
+  socket.onclose = () => {
+    for (const call of pending.values()) call.reject(new Error("The page has closed"));
+    pending.clear();
   };
   return (method, params = {}) =>
     new Promise((resolve, reject) => {

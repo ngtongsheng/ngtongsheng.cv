@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { signText } from "./cafe-sign";
+import { loadFonts, signText } from "./cafe-sign";
 
 describe("signText", () => {
   it("keeps short names as they are", () => {
@@ -17,5 +17,19 @@ describe("signText", () => {
   it("gives nothing for null or blank text", () => {
     expect(signText(null)).toBeNull();
     expect(signText("   ")).toBeNull();
+  });
+});
+
+describe("loadFonts", () => {
+  // next/font adds a fallback made of local("Arial"), which Android does not have.
+  it("waits for the web font when the device lacks the fallback", async () => {
+    let arrived = false;
+    const load = async (font: string) => {
+      if (font.includes("Fallback")) throw new DOMException("A network error occurred.", "NetworkError");
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      arrived = true;
+    };
+    await loadFonts({ load }, '"Inter", "Inter Fallback"');
+    expect(arrived).toBe(true);
   });
 });
