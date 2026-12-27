@@ -4,7 +4,7 @@
 svg.dg {
   display: block;
   width: 100%;
-  min-width: 880px;
+  min-width: 912px; /* 880px of drawing and its padding */
   height: auto;
   font-family: var(--font-body);
   font-size: 14px;

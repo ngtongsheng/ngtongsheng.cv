@@ -15,7 +15,7 @@ export type FigureBox = {
 export type FigureArrow = { line: SVGElement; marker: string; labels: SVGElement[]; dashed: boolean };
 export type FigureParts = {
   /** Everything the camera looks at, from back to front. `between` and `front` are empty, for parts that move. */
-  world: Record<"paper" | "layers" | "arrows" | "between" | "boxes" | "labels" | "front", SVGGElement>;
+  world: Record<"layers" | "arrows" | "between" | "boxes" | "labels" | "front", SVGGElement>;
   box(name: string): FigureBox;
   /** By the order in the figure, from 0. */
   arrow(index: number): FigureArrow;
@@ -29,7 +29,6 @@ export function takeApart(svg: SVGSVGElement): FigureParts {
   const pieces = [...svg.children].filter((child) => child instanceof SVGElement && child.tagName !== "defs");
   const layer = () => svgElement("g", {}, svg);
   const world = {
-    paper: layer(),
     layers: layer(),
     arrows: layer(),
     between: layer(),

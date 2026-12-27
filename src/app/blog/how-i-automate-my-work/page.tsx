@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Metadata } from "next";
+import { Article } from "../article";
 
 export const metadata: Metadata = {
   title: "How I automate my work",
@@ -12,10 +13,5 @@ export const metadata: Metadata = {
 const article = readFileSync(join(process.cwd(), "src/app/blog/how-i-automate-my-work/article.html"), "utf8");
 
 export default function Page() {
-  // Raw injection, not JSX: the article's HTML comments hold design notes for readers who view
-  // source, and React drops comments from JSX but keeps them in dangerouslySetInnerHTML.
-  return (
-    // biome-ignore lint/security/noDangerouslySetInnerHtml: a checked-in article, never user input
-    <div className="post" dangerouslySetInnerHTML={{ __html: article }} />
-  );
+  return <Article slug="how-i-automate-my-work" html={article} />;
 }

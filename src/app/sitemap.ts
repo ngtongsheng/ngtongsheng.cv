@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { visiblePosts } from "./blog/page";
+import { visiblePosts } from "./blog/posts";
 
 const SITE = "https://ngtongsheng.cv";
 

@@ -58,7 +58,11 @@ export function BlogScrollSpy() {
       }
     };
 
+    // The chapter the reader clicked stays marked until the page has arrived or the reader moves it: the last
+    // chapters are too short to reach the top, and the scroll would mark the chapters it passes.
+    let heldId = "";
     const pickCurrent = () => {
+      if (heldId) return;
       const offset = 140;
       const first = sections[0];
       const last = sections[sections.length - 1];
@@ -84,10 +88,29 @@ export function BlogScrollSpy() {
       });
     };
 
+    const release = () => {
+      heldId = "";
+    };
+    const releaseOn = ["scrollend", "wheel", "touchstart", "pointerdown", "keydown"];
+    const clicks = new AbortController();
+    for (const { id, link } of sections) {
+      link.addEventListener(
+        "click",
+        () => {
+          heldId = id;
+          setCurrent(id);
+        },
+        { signal: clicks.signal },
+      );
+    }
+
     pickCurrent();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
+    for (const type of releaseOn) window.addEventListener(type, release, { passive: true });
     return () => {
+      clicks.abort();
+      for (const type of releaseOn) window.removeEventListener(type, release);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };

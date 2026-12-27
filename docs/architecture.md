@@ -13,6 +13,8 @@ Private company links tailor the answers, the cafe sign and the CV.
 - `src/app/blog/`: `layout.tsx` loads `base.css` of the design library
   (`@ngtongsheng/design-system`), then `tokens.css` with the site's own values, then the rules: `post.css` (post page),
   `figure.css` (figures and videos), `diagram.css` (SVG drawings), `playing-figure.css`, `header.css` and `list.css`.
+  `posts.ts` is the list of posts, in the order of the list and of the links between posts. `article.tsx` shows one
+  post, those links, and keeps the chapter bar marked (`scroll-spy.tsx`).
   `base.css` reaches the home page too. The blog's own `tokens.css` and `post.css` style bare elements and `:root`, so
   they must never reach the island: links between the blog and the home page are plain `<a>`, and the full page load
   drops them.
@@ -22,6 +24,7 @@ Private company links tailor the answers, the cafe sign and the CV.
 - `src/eval/`: the questions for the answer check, and the filter that drops owner and test chats from an export.
 - `src/blog-figure/`: figures of a post that play with a voice. It adds controls to each `figure[data-figure]` and draws a
   copy of its SVG from the sound's current time. `figures/` has the drawing, the moments and the spoken words of each one.
+  No post has a playing figure now: the figure that had one shows its chapter video until the owner releases the new one.
 - `src/identity/`: the logo and the top right row: Writing, Download CV, LinkedIn and music.
 - `src/profile/`: the facts the guide answers from, and its instructions.
 - `src/scene/`: the 3D island: loading, camera, characters, water, sky, the zoom buttons and Play.

@@ -66,3 +66,8 @@ Why: controls match the blog and the owner's apps, while the page lies over an i
 day, and Play has to be the button seen first.
 Rejected: the library's colours for every control, one set for all four looks; nothing from the library, which keeps two
 sets of controls.
+
+## 2026-12-27 · The first playing figure is held back
+"How our agentic setup works" shows its old video again. The player, its figure and the video skill stay in the repo.
+Why: the owner does not want the new video released yet.
+Replaced by: nothing yet; this stands until the owner releases the figure.

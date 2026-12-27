@@ -1,6 +1,5 @@
 import { viewAt } from "../camera.ts";
 import { isStepping } from "../easing.ts";
-import { layPaper } from "../paper.ts";
 import { revealArrow, revealBox } from "../reveal.ts";
 import type { Draw } from "../stage.ts";
 import { takeApart } from "../take-apart.ts";
@@ -16,8 +15,7 @@ const NARROW = 700;
 
 export const draw: Draw = (svg) => {
   const figure = takeApart(svg);
-  const { paper, between, front } = figure.world;
-  layPaper(paper, "ov-play-paper");
+  const { between, front } = figure.world;
   const boxes = Object.entries(boxMoments).map(([name, moments]) => ({ name, box: figure.box(name), moments }));
   const arrows = arrowMoments.map((moments, index) => ({ arrow: figure.arrow(index), moments }));
   const movers = [

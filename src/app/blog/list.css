@@ -35,6 +35,17 @@
   line-height: 1.08;
   letter-spacing: -0.02em;
 }
+.blog-row .pin {
+  width: 0.8em;
+  height: 0.8em;
+  margin-right: var(--space-8);
+  vertical-align: -0.05em;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .blog-row p {
   max-width: 42ch;
   margin: 0;

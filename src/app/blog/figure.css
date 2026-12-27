@@ -19,10 +19,12 @@ figure.fig > img {
   display: block;
   width: 100%;
   height: auto;
+  padding: var(--space-16);
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
 }
-/* One card for every figure, on faint grid paper. The grid stays with the drawing when it scrolls. */
+/* One card for every figure. */
 .fig-scroll {
   overflow-x: auto;
   background: var(--bg);
@@ -30,14 +32,10 @@ figure.fig > img {
   border-radius: var(--radius-card);
   scrollbar-width: thin;
 }
-/* The paper is on the drawing itself, so it scrolls with it. */
+/* The space around a drawing is its own padding, so it also holds at both ends of a sideways scroll. */
 .fig .fig-scroll svg.dg {
   display: block;
-  background-image:
-    linear-gradient(var(--paper-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--paper-line) 1px, transparent 1px);
-  background-size: 32px 32px;
-  border-radius: var(--radius-card);
+  padding: var(--space-16);
 }
 figcaption {
   max-width: 66ch;
@@ -52,14 +50,18 @@ figcaption b {
 
 .lane-head {
   display: grid;
-  min-width: 880px;
+  /* The same width and side space as the drawing below, so the columns line up with its lanes. */
+  min-width: 912px;
+  padding: 0 var(--space-16);
   position: sticky;
-  top: var(--bar-h);
   z-index: 10;
   overflow: hidden;
   border-bottom: 1px solid var(--line-strong);
   border-radius: var(--radius-card) var(--radius-card) 0 0;
   background: var(--surface);
+}
+.lane-head {
+  top: calc(var(--head-h) + var(--bar-h));
 }
 .lane-head span {
   padding: 12px var(--space-16);
@@ -80,30 +82,23 @@ figcaption b {
 .lane-head-halves {
   grid-template-columns: 50% 50%;
 }
-.fig-lanes .fig-scroll svg.dg {
-  border-radius: 0 0 var(--radius-card) var(--radius-card);
-}
-
 .scroll-hint {
   display: none;
   margin: var(--space-8) 0 0;
   font-size: var(--text-body);
   color: var(--ink-3);
 }
-/* Lane figures are 880px wide at least. Where the column is narrower they scroll sideways; where it holds them,
+/* Lane figures are 912px wide at least. Where the column is narrower they scroll sideways; where it holds them,
    they do not clip, so the lane header can stick. */
-@media (max-width: 959px), (min-width: 1100px) and (max-width: 1199px) {
+@media (max-width: 963px), (min-width: 1100px) and (max-width: 1203px) {
   .scroll-hint {
     display: block;
   }
   .lane-head {
     position: static;
   }
-  .fig-lanes .fig-scroll svg.dg {
-    border-radius: 0;
-  }
 }
-@media (min-width: 960px) and (max-width: 1099px), (min-width: 1200px) {
+@media (min-width: 964px) and (max-width: 1099px), (min-width: 1204px) {
   .fig-lanes .fig-scroll {
     overflow: visible;
   }

@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { visiblePosts } from "../page";
+import { Article } from "../article";
+import { visiblePosts } from "../posts";
 
 // Also called from the metadata: without that, the 404 reply would still carry the title of a draft.
 function requirePost() {
@@ -21,10 +22,5 @@ const article = readFileSync(join(process.cwd(), "src/app/blog/from-singing-to-r
 
 export default function Page() {
   requirePost();
-  // Raw injection, not JSX: the article's HTML comments hold design notes for readers who view
-  // source, and React drops comments from JSX but keeps them in dangerouslySetInnerHTML.
-  return (
-    // biome-ignore lint/security/noDangerouslySetInnerHtml: a checked-in article, never user input
-    <div className="post" dangerouslySetInnerHTML={{ __html: article }} />
-  );
+  return <Article slug="from-singing-to-rust-apps" html={article} />;
 }

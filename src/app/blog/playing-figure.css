@@ -41,8 +41,7 @@ figure[data-figure] > * {
     margin-bottom: var(--controls-height);
   }
 }
-.fig-scroll:has(+ .figure-controls),
-.fig .fig-scroll:has(+ .figure-controls) svg.dg {
+.fig-scroll:has(+ .figure-controls) {
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
 }
@@ -83,7 +82,6 @@ figure[data-figure] > * {
   width: 100%;
   min-width: 0;
   height: 100%;
-  background-image: none;
 }
 /* Nothing to swipe while it plays. Hidden and not removed, so the page keeps its height. */
 .fig-scroll.is-playing ~ .scroll-hint {
