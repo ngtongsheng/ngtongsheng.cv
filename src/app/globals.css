@@ -108,6 +108,42 @@ main:has(> .island) > .identity {
   background: linear-gradient(180deg, #42417a 0%, #48437b 20%, #393a6e 50%, #2d3363 70%, #222c5a 100%);
 }
 
+/* The 3D failed: a still picture of the island. Only here is it named, so nobody else downloads it. Taken again with
+   the commands in docs/architecture.md. */
+.island[data-failed] {
+  background: url("/scene/still/dusk-wide.avif") center / cover;
+}
+
+[data-phase="dawn"] .island[data-failed] {
+  background-image: url("/scene/still/dawn-wide.avif");
+}
+
+[data-phase="day"] .island[data-failed] {
+  background-image: url("/scene/still/day-wide.avif");
+}
+
+[data-phase="night"] .island[data-failed] {
+  background-image: url("/scene/still/night-wide.avif");
+}
+
+@media (orientation: portrait) {
+  .island[data-failed] {
+    background-image: url("/scene/still/dusk-upright.avif");
+  }
+
+  [data-phase="dawn"] .island[data-failed] {
+    background-image: url("/scene/still/dawn-upright.avif");
+  }
+
+  [data-phase="day"] .island[data-failed] {
+    background-image: url("/scene/still/day-upright.avif");
+  }
+
+  [data-phase="night"] .island[data-failed] {
+    background-image: url("/scene/still/night-upright.avif");
+  }
+}
+
 /* Fades in once the first frame is drawn. */
 .island canvas {
   display: block;

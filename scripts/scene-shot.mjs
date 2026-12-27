@@ -1,13 +1,14 @@
 // Usage: pnpm scene:shot <url> <out.jpg|out.png> [--hour 13] [--width 1920] [--height 1080]
-//        [--wait 14000] [--turn 90] [--zoom 3] [--ask "text"] [--series 20 --every 400] [--hide-chat] [--uncapped]
-//        [--sharp] [--still] [--phone] [--play "up:3,up+left:2"]
+//        [--wait 14000] [--turn 90] [--zoom 3] [--ask "text"] [--series 20 --every 400] [--hide-chat] [--bare]
+//        [--uncapped] [--sharp] [--still] [--phone] [--play "up:3,up+left:2"]
 // Screenshots a page in headless Chrome on the real GPU and reports fps, draw calls, the quality tier and console
 // errors, and what was loaded from /scene/. After the wait, --turn drags the island that many degrees further round,
 // counter-clockwise from above (--turn=-90 goes the other way), then --zoom presses "Zoom in" that many times; the page
 // starts one step in, so eight reach the nearest place. After a zoom it waits for the sharp pictures and reports the slowest frames meanwhile.
 // --sharp zooms in and back out, for the picture from the start with sharp pictures. None of these work at a fixed
 // camera (?view=), which gets sharp pictures by itself. --still asks for reduced motion: the island does not turn. --ask then types into the chat box and submits;
-// the camera stays where it is, and on /scene-preview nothing is sent, only the answering motion starts. --series
+// the camera stays where it is, and on /scene-preview nothing is sent, only the answering motion starts. --bare hides
+// everything but the island, logo and buttons too. --series
 // writes numbered frames, out-01.jpg and so on, before it measures. --uncapped lifts the 60 Hz limit, so the
 // milliseconds per frame show what a frame really costs.
 // --play presses Play and holds arrow keys for so many seconds each: up, down, left and
@@ -34,6 +35,7 @@ const { values, positionals } = parseArgs({
     series: { type: "string", default: "1" },
     every: { type: "string", default: "400" },
     "hide-chat": { type: "boolean", default: false },
+    bare: { type: "boolean", default: false },
     uncapped: { type: "boolean", default: false },
     sharp: { type: "boolean", default: false },
     still: { type: "boolean", default: false },
@@ -44,7 +46,7 @@ const { values, positionals } = parseArgs({
 const [url, out] = positionals;
 if (url === undefined || out === undefined) {
   console.error(
-    "Usage: pnpm scene:shot <url> <out> [--hour h] [--width px] [--height px] [--wait ms] [--turn degrees] [--zoom steps] [--ask text] [--series n --every ms] [--hide-chat] [--uncapped] [--sharp] [--still] [--phone] [--play keys:seconds,…]",
+    "Usage: pnpm scene:shot <url> <out> [--hour h] [--width px] [--height px] [--wait ms] [--turn degrees] [--zoom steps] [--ask text] [--series n --every ms] [--hide-chat] [--bare] [--uncapped] [--sharp] [--still] [--phone] [--play keys:seconds,…]",
   );
   process.exit(2);
 }
@@ -349,6 +351,12 @@ await withChrome({ args, onEvent: collectErrors }, async (call) => {
     // Set through the CSSOM, which the page's Content-Security-Policy allows.
     await send("Runtime.evaluate", {
       expression: `for (const el of document.querySelectorAll(".talk, .notice")) el.style.visibility = "hidden";`,
+    });
+    await sleep(500);
+  }
+  if (values.bare) {
+    await send("Runtime.evaluate", {
+      expression: `for (const el of document.querySelectorAll("main > :not(.island), main > * *:not(.island, canvas)")) el.style.visibility = "hidden";`,
     });
     await sleep(500);
   }
