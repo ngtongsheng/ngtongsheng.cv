@@ -1,6 +1,6 @@
 {
   "name": "ngtongsheng.cv",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -13,6 +13,7 @@
     "figure:render": "node video/render.mjs",
     "figure:sound": "node video/sound.mjs",
     "figure:voice": "uv run video/voice.py",
+    "phone:shot": "node scripts/phone-shot.mjs",
     "scene:bake": "node scripts/scene-bake.mjs",
     "scene:shot": "node scripts/scene-shot.mjs",
     "scene:size": "node scripts/scene-size.mjs",

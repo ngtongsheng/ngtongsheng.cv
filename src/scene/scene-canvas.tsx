@@ -5,6 +5,7 @@ import type { CornerScene } from "./create-scene";
 import type { ZoomLimit } from "./orbit";
 import { PlayButton } from "./play-button";
 import type { DeviceHints } from "./quality";
+import { visibleTimeout } from "./visible-timeout";
 import { ZoomControls } from "./zoom-controls";
 
 interface SceneCanvasProps {
@@ -20,6 +21,12 @@ interface SceneCanvasProps {
   playBlocked?: boolean;
   onPlaying(playing: boolean): void;
 }
+
+/** A start with no first frame by then shows the still picture. */
+const START_LIMIT_MS = 45_000;
+
+/** Why the still picture stands in for the island. */
+type Failure = "no-webgl" | "start" | "lost" | "timeout";
 
 /** The scene is drawn in light, not in screen colours, so WebGL 2 alone is not enough: some devices show only black. */
 function canDrawLight(): boolean {
@@ -75,24 +82,42 @@ export function SceneCanvas({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [scene, setScene] = useState<CornerScene | null>(null);
   const [zoomLimit, setZoomLimit] = useState<ZoomLimit>(null);
+  const [failure, setFailure] = useState<Failure | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas || !canDrawLight()) return;
+    if (!canvas) return;
+    if (!canDrawLight()) {
+      console.warn("The scene cannot be drawn on this device (no-webgl)");
+      setFailure("no-webgl");
+      return;
+    }
+    setFailure(null);
+    // The start goes on after the limit: a late island still takes over.
+    const cancelTimeout = visibleTimeout(
+      () => {
+        console.warn(`The scene drew nothing in ${START_LIMIT_MS / 1000} seconds (timeout)`);
+        setFailure("timeout");
+      },
+      START_LIMIT_MS,
+      document,
+    );
     const abort = new AbortController();
     let started: CornerScene | null = null;
     const end = () => {
+      cancelTimeout();
       canvas.removeEventListener("webglcontextlost", onLost);
       abort.abort();
       started?.dispose();
       started = null;
       onPlaying(false);
     };
-    // The graphics card gave up on the page. The plain backdrop takes over for the rest of the visit.
+    // The graphics card gave up on the page. The still picture takes over for the rest of the visit.
     const onLost = () => {
-      console.warn("The scene lost its graphics context and ended");
+      console.warn("The scene lost its graphics context and ended (lost)");
       end();
       setScene(null);
+      setFailure("lost");
     };
     canvas.addEventListener("webglcontextlost", onLost);
     // Loaded after hydration, in its own chunk, so the page and conversation never wait on 3D.
@@ -112,14 +137,18 @@ export function SceneCanvas({
       .then((built) => {
         // The effect may have been cleaned up while the last frame was being prepared.
         if (abort.signal.aborted) return built.dispose();
+        cancelTimeout();
+        // A "timeout" marker stays: the canvas fades in over the picture, not over the plain backdrop.
         started = built;
         setZoomLimit(null);
         setScene(built);
       })
       .catch((error: unknown) => {
         if (abort.signal.aborted) return;
-        // The plain backdrop stays in place; the conversation works without the scene.
-        console.error("The scene could not start", error);
+        // The conversation works without the scene.
+        console.error("The scene could not start (start)", error);
+        cancelTimeout();
+        setFailure("start");
       });
     return end;
   }, [start, onPlaying]);
@@ -139,10 +168,11 @@ export function SceneCanvas({
 
   return (
     <>
-      {/* The backdrop gradient lives in globals.css, keyed on <html data-phase>. */}
+      {/* The backdrop gradient and the still pictures live in globals.css, keyed on <html data-phase>. */}
       <div
         ref={islandRef}
         className="island"
+        data-failed={failure ?? undefined}
         {...(playing
           ? {
               role: "application",
